@@ -256,20 +256,20 @@ private fun EntryCard(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(verticalAlignment = Alignment.Top) {
-                OutlinedTextField(
-                    value = entry.key,
-                    onValueChange = { onAction(DataObjectEditorUiAction.KeyChanged(entry.id, it)) },
-                    label = { Text("Key") },
-                    isError = keyError != null,
-                    supportingText = keyError?.let { { Text(it) } },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 IconButton(onClick = { onAction(DataObjectEditorUiAction.RemoveEntry(entry.id)) }) {
                     Icon(Icons.Outlined.DeleteOutline, contentDescription = "Remove ${entry.key}")
                 }
             }
+            OutlinedTextField(
+                value = entry.key,
+                onValueChange = { onAction(DataObjectEditorUiAction.KeyChanged(entry.id, it)) },
+                label = { Text("Key") },
+                isError = keyError != null,
+                supportingText = keyError?.let { { Text(it) } },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
             val masked = sensitive && !revealed
             OutlinedTextField(
                 value = entry.value,
