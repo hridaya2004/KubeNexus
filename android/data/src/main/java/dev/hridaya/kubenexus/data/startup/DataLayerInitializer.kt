@@ -8,7 +8,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Work the data layer needs once per process, before any screen talks to a cluster. */
+/**
+ * Work the data layer starts once per process. The native runtime initializes in the background,
+ * and any call that needs it waits for it.
+ */
 class DataLayerInitializer @Inject constructor(
     private val nativeBridge: KubeNexusNativeBridge,
     private val clusterRepository: ClusterRepositoryImpl,
@@ -16,7 +19,7 @@ class DataLayerInitializer @Inject constructor(
     @param:ApplicationScope private val applicationScope: CoroutineScope,
 ) {
     fun initialize() {
-        nativeBridge.initialize()
+        applicationScope.launch { nativeBridge.initialize() }
         logcatCollector.start()
         applicationScope.launch { clusterRepository.migratePlaintextClusters() }
     }
