@@ -20,14 +20,15 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -97,11 +98,15 @@ fun DataObjectEditorScreen(
                 },
                 actions = {
                     if (uiState.isSaving) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                        LoadingIndicator(
+                            modifier = Modifier.size(24.dp),
+                            color = LocalContentColor.current,
+                        )
                     } else {
                         TextButton(
                             onClick = { onAction(DataObjectEditorUiAction.Save) },
                             enabled = !uiState.isLoading && !uiState.loadFailed,
+                            shapes = ButtonDefaults.shapes(),
                         ) { Text("Save") }
                     }
                     Spacer(modifier = Modifier.padding(end = 8.dp))
@@ -134,7 +139,10 @@ fun DataObjectEditorScreen(
                         textAlign = TextAlign.Center,
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    OutlinedButton(onClick = { onAction(DataObjectEditorUiAction.Retry) }) { Text("Retry") }
+                    OutlinedButton(
+                        onClick = { onAction(DataObjectEditorUiAction.Retry) },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text("Retry") }
                 }
 
                 else -> EditorForm(uiState, onAction)
@@ -223,6 +231,7 @@ private fun EditorForm(
         OutlinedButton(
             onClick = { onAction(DataObjectEditorUiAction.AddEntry) },
             modifier = Modifier.fillMaxWidth(),
+            shapes = ButtonDefaults.shapes(),
         ) {
             Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.padding(start = 8.dp))
@@ -257,7 +266,10 @@ private fun EntryCard(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                IconButton(onClick = { onAction(DataObjectEditorUiAction.RemoveEntry(entry.id)) }) {
+                IconButton(
+                    onClick = { onAction(DataObjectEditorUiAction.RemoveEntry(entry.id)) },
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
                     Icon(Icons.Outlined.DeleteOutline, contentDescription = "Remove ${entry.key}")
                 }
             }
@@ -286,7 +298,7 @@ private fun EntryCard(
                 },
                 trailingIcon = if (sensitive) {
                     {
-                        IconButton(onClick = { revealed = !revealed }) {
+                        IconButton(onClick = { revealed = !revealed }, shapes = IconButtonDefaults.shapes()) {
                             Icon(
                                 imageVector = if (revealed) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                                 contentDescription = if (revealed) "Hide value" else "Reveal value",

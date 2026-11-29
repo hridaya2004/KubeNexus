@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -93,7 +94,7 @@ fun GenericDetailScreen(
                 },
                 actions = {
                     if (uiState.details != null) {
-                        IconButton(onClick = onEdit) {
+                        IconButton(onClick = onEdit, shapes = IconButtonDefaults.shapes()) {
                             Icon(imageVector = Icons.Outlined.Edit, contentDescription = "Edit")
                         }
                     }
@@ -124,7 +125,10 @@ fun GenericDetailScreen(
                             textAlign = TextAlign.Center,
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        OutlinedButton(onClick = { onAction(GenericDetailUiAction.Refresh) }) {
+                        OutlinedButton(
+                            onClick = { onAction(GenericDetailUiAction.Refresh) },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
                             Text("Retry")
                         }
                     }
