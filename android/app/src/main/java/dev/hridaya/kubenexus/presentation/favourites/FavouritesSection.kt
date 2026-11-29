@@ -5,6 +5,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,6 +63,9 @@ import dev.hridaya.kubenexus.ui.theme.FullShape
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import kotlinx.coroutines.launch
 
+private val MIN_CELL_WIDTH = 84.dp
+private val CELL_GAP = 8.dp
+
 /** Home category of favourite resources. Shows nothing while [favourites] is null (not loaded yet). */
 @Composable
 fun FavouritesSection(
@@ -92,23 +96,31 @@ fun FavouritesSection(
         if (favourites.isEmpty()) {
             EmptyFavouritesView(onAdd = { showEditSheet = true })
         } else {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
-            ) {
-                favourites.forEach { presentation ->
-                    key(presentation.kind.type.key) {
-                        FavouriteRoundButton(
-                            presentation = presentation,
-                            onOpen = { onOpenResources(presentation) },
-                            onRemove = { onRemoveFavourite(presentation) },
-                        )
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val columns = ((maxWidth + CELL_GAP) / (MIN_CELL_WIDTH + CELL_GAP)).toInt().coerceAtLeast(1)
+                FlowRow(
+                    maxItemsInEachRow = columns,
+                    horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
+                ) {
+                    favourites.forEach { presentation ->
+                        key(presentation.kind.type.key) {
+                            FavouriteRoundButton(
+                                presentation = presentation,
+                                onOpen = { onOpenResources(presentation) },
+                                onRemove = { onRemoveFavourite(presentation) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                    EditRoundButton(onClick = { showEditSheet = true }, modifier = Modifier.weight(1f))
+                    repeat((columns - (favourites.size + 1) % columns) % columns) {
+                        Spacer(modifier = Modifier.weight(1f))
                     }
                 }
-                EditRoundButton(onClick = { showEditSheet = true })
             }
         }
     }
@@ -129,7 +141,7 @@ private fun FavouriteRoundButton(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .width(72.dp)
+                .fillMaxWidth()
                 .combinedClickable(
                     onLongClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -188,12 +200,12 @@ private fun EditRoundButton(
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier.width(72.dp),
+        modifier = modifier,
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
             modifier = Modifier
-                .width(72.dp)
+                .fillMaxWidth()
                 .padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
