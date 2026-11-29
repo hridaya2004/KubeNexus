@@ -20,11 +20,9 @@ import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
@@ -52,7 +50,7 @@ internal fun TerminalHeaderBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = modifier
             .fillMaxWidth()
-            .height(36.dp)
+            .height(48.dp)
             .background(GhosttySurface)
             .padding(horizontal = 8.dp),
     ) {
@@ -103,80 +101,73 @@ internal fun TerminalHeaderBar(
             )
         }
 
-        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            // Toggle Keyboard button
+            IconButton(
+                onClick = onToggleKeyboard,
+                shapes = IconButtonDefaults.shapes(),
             ) {
-                // Toggle Keyboard button
-                IconButton(
-                    onClick = onToggleKeyboard,
-                    modifier = Modifier.size(24.dp),
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Keyboard,
-                        contentDescription = "Toggle Keyboard",
-                        tint = if (isImeVisible) GhosttyGreen else GhosttyText,
-                        modifier = Modifier.size(15.dp),
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Outlined.Keyboard,
+                    contentDescription = "Toggle Keyboard",
+                    tint = if (isImeVisible) GhosttyGreen else GhosttyText,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
 
-                // Select All button
-                IconButton(
-                    onClick = onSelectAll,
-                    modifier = Modifier.size(24.dp),
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.SelectAll,
-                        contentDescription = "Select All",
-                        tint = GhosttyText,
-                        modifier = Modifier.size(15.dp),
-                    )
-                }
+            // Select All button
+            IconButton(
+                onClick = onSelectAll,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.SelectAll,
+                    contentDescription = "Select All",
+                    tint = GhosttyText,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
 
-                // Copy button
-                IconButton(
-                    onClick = onCopy,
-                    modifier = Modifier.size(24.dp),
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.ContentCopy,
-                        contentDescription = "Copy",
-                        tint = GhosttyText,
-                        modifier = Modifier.size(15.dp),
-                    )
-                }
+            // Copy button
+            IconButton(
+                onClick = onCopy,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ContentCopy,
+                    contentDescription = "Copy",
+                    tint = GhosttyText,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
 
-                // Paste button
-                IconButton(
-                    onClick = onPaste,
-                    modifier = Modifier.size(24.dp),
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.ContentPaste,
-                        contentDescription = "Paste",
-                        tint = GhosttyText,
-                        modifier = Modifier.size(15.dp),
-                    )
-                }
+            // Paste button
+            IconButton(
+                onClick = onPaste,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ContentPaste,
+                    contentDescription = "Paste",
+                    tint = GhosttyText,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
 
-                // Clear button
-                IconButton(
-                    onClick = onClear,
-                    modifier = Modifier.size(24.dp),
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Clear,
-                        contentDescription = "Clear",
-                        tint = GhosttyText,
-                        modifier = Modifier.size(15.dp),
-                    )
-                }
+            // Clear button
+            IconButton(
+                onClick = onClear,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Clear,
+                    contentDescription = "Clear",
+                    tint = GhosttyText,
+                    modifier = Modifier.size(18.dp),
+                )
             }
         }
     }
