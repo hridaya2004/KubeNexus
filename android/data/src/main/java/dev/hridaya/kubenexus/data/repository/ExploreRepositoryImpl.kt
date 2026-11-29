@@ -166,7 +166,6 @@ class ExploreRepositoryImpl @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            if (e is CancellationException) throw e
             Log.w(TAG, LogSanitizer.withStackTrace("Explaining $resourceOrKind failed", e))
             Result.Error(
                 AppError.Unknown(

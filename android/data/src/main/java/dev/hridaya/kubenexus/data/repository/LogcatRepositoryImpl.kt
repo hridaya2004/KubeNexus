@@ -25,8 +25,9 @@ class LogcatRepositoryImpl @Inject constructor(
             try {
                 val logs = localDataSource.dumpLogs(maxLines)
                 Result.Success(logs)
-            } catch (e: Throwable) {
-                if (e is CancellationException) throw e
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 Result.Error(AppError.Unknown(e.message ?: "Failed to dump logcat", e))
             }
         }
@@ -35,8 +36,9 @@ class LogcatRepositoryImpl @Inject constructor(
         try {
             localDataSource.clearLogs()
             Result.Success(Unit)
-        } catch (e: Throwable) {
-            if (e is CancellationException) throw e
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             Result.Error(AppError.Unknown(e.message ?: "Failed to clear logcat", e))
         }
     }
