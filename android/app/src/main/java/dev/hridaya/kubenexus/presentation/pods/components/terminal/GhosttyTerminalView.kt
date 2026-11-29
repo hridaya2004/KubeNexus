@@ -42,7 +42,6 @@ import dev.hridaya.kubenexus.presentation.common.share.ClipboardHelper
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailUiAction
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailUiState
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GhosttyTerminalView(
     uiState: PodDetailUiState,

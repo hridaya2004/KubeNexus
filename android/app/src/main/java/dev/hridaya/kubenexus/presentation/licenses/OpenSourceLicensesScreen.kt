@@ -33,7 +33,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
@@ -62,6 +61,7 @@ import com.mikepenz.aboutlibraries.ui.compose.variant.LibrariesVariant
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryActionMode
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryDetailMode
 import dev.hridaya.kubenexus.R
+import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.ui.theme.appBarColors
 
 private const val SOURCE_URL = "https://github.com/hridaya2004/kubenexus"
@@ -73,7 +73,6 @@ private const val SOURCE_URL = "https://github.com/hridaya2004/kubenexus"
  * a user holds, so a notice living only in the repository does not satisfy it. If this renders
  * empty in a release build, the shrinker stripped `R.raw.aboutlibraries` — see res/raw/keep.xml.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OpenSourceLicensesScreen(
     onNavigateBack: () -> Unit,
@@ -145,7 +144,7 @@ private fun BoxedLoading(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        LoadingIndicator()
+        AppLoadingIndicator()
     }
 }
 

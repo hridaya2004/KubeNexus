@@ -15,7 +15,6 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -26,6 +25,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.namespaceOrNull
 import dev.hridaya.kubenexus.presentation.resources.kinds.ServicesPresentation
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
@@ -38,7 +38,7 @@ fun ResourceListLoading(modifier: Modifier = Modifier) {
             .padding(32.dp),
         contentAlignment = Alignment.Center,
     ) {
-        LoadingIndicator()
+        AppLoadingIndicator()
     }
 }
 

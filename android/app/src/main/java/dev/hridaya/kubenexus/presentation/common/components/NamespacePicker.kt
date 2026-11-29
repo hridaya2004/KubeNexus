@@ -17,7 +17,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -154,7 +153,7 @@ fun CreateNamespaceDialog(
                 shapes = ButtonDefaults.shapes(),
             ) {
                 if (isCreating) {
-                    LoadingIndicator(
+                    AppLoadingIndicator(
                         modifier = Modifier.size(18.dp),
                         color = LocalContentColor.current,
                     )

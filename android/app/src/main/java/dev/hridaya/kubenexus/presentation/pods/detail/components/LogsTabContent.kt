@@ -24,7 +24,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -41,12 +40,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.domain.model.ClusterConnectionStatus
+import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.pods.components.GhosttyTerminalLogViewer
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailUiAction
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailUiState
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LogsTabContent(
     uiState: PodDetailUiState,
@@ -135,7 +134,7 @@ fun LogsTabContent(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (uiState.isLoadingLogs) {
-                            LoadingIndicator(
+                            AppLoadingIndicator(
                                 modifier = Modifier.size(18.dp),
                                 color = LocalContentColor.current,
                             )

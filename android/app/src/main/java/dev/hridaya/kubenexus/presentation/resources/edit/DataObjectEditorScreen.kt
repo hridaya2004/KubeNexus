@@ -27,7 +27,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -51,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.ErrorBanner
 import dev.hridaya.kubenexus.presentation.common.components.NamespacePicker
 import dev.hridaya.kubenexus.ui.theme.appBarColors
@@ -70,7 +70,6 @@ fun DataObjectEditorRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DataObjectEditorScreen(
     uiState: DataObjectEditorUiState,
@@ -98,7 +97,7 @@ fun DataObjectEditorScreen(
                 },
                 actions = {
                     if (uiState.isSaving) {
-                        LoadingIndicator(
+                        AppLoadingIndicator(
                             modifier = Modifier.size(24.dp),
                             color = LocalContentColor.current,
                         )
@@ -122,7 +121,7 @@ fun DataObjectEditorScreen(
         ) {
             when {
                 uiState.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    LoadingIndicator()
+                    AppLoadingIndicator()
                 }
 
                 uiState.loadFailed -> Column(

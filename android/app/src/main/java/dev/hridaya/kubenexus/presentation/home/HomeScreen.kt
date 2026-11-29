@@ -176,7 +176,6 @@ fun ResourcesRoute(
 }
 
 /** The frame shared by the Home and Resources tabs. [content] is shown once a cluster exists. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     title: String,

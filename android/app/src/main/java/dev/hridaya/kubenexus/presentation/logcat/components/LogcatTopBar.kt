@@ -31,7 +31,6 @@ import dev.hridaya.kubenexus.presentation.logcat.LogcatUiAction
 import dev.hridaya.kubenexus.presentation.logcat.LogcatUiState
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogcatTopBar(
     uiState: LogcatUiState,

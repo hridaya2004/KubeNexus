@@ -16,7 +16,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -39,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.domain.model.ServiceDetails
 import dev.hridaya.kubenexus.domain.model.ServicePortDetail
+import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.portforward.ActivePortForward
 import dev.hridaya.kubenexus.presentation.portforward.PortForwardSessionList
 import dev.hridaya.kubenexus.presentation.portforward.PortForwardStatus
@@ -148,7 +148,7 @@ fun ServicePortForwardDialog(
                 shapes = ButtonDefaults.shapes(),
             ) {
                 if (uiState.isStarting) {
-                    LoadingIndicator(
+                    AppLoadingIndicator(
                         modifier = Modifier.size(16.dp),
                         color = LocalContentColor.current,
                     )

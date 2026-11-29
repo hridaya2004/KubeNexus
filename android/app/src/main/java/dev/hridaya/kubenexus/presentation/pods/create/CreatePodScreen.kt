@@ -48,7 +48,6 @@ fun CreatePodRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreatePodScreen(
     uiState: CreatePodUiState,

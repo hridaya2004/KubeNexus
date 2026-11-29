@@ -103,7 +103,6 @@ fun PodDetailRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PodDetailScreen(
     uiState: PodDetailUiState,

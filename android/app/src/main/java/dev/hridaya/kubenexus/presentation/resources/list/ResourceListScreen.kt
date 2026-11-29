@@ -80,7 +80,6 @@ fun ResourceListRoute(
 }
 
 /** The searchable, namespace-filtered list of one resource kind. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ResourceListScreen(
     presentation: ResourcePresentation<*>,

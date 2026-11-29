@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -21,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.ErrorBanner
 import dev.hridaya.kubenexus.presentation.common.components.StepHeader
 
@@ -88,7 +88,7 @@ internal fun CreateDeploymentReviewFields(
                 shapes = ButtonDefaults.shapes(),
             ) {
                 if (uiState.isSubmitting) {
-                    LoadingIndicator(
+                    AppLoadingIndicator(
                         modifier = Modifier.size(18.dp),
                         color = LocalContentColor.current,
                     )

@@ -171,12 +171,6 @@ android {
     }
 }
 
-kotlin {
-    compilerOptions {
-        optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
-    }
-}
-
 composeCompiler {
     stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("config/compose_stability.conf"))
 }

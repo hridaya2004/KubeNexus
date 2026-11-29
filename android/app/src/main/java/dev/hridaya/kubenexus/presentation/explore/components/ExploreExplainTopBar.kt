@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.domain.model.APIResource
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExploreExplainTopBar(
     resource: APIResource,

@@ -33,7 +33,6 @@ import dev.hridaya.kubenexus.domain.model.APIResource
 import dev.hridaya.kubenexus.ui.theme.FullShape
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun APIResourceCard(
     resource: APIResource,

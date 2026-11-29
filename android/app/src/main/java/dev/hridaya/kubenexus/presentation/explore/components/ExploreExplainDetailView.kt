@@ -36,7 +36,6 @@ import dev.hridaya.kubenexus.presentation.explore.ExploreUiAction
 import dev.hridaya.kubenexus.presentation.explore.ExploreUiState
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExploreExplainDetailView(
     resource: APIResource,

@@ -17,7 +17,6 @@ import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 /**
  * Detail screen app bar: back navigation and pod title.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PodDetailTopBar(
     podName: String,
