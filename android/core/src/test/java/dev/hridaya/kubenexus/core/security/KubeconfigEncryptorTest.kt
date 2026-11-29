@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.core.security
 
+import java.security.ProviderException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -118,7 +119,7 @@ class KubeconfigEncryptorTest {
     fun `a key store runtime failure is reported as unreadable credentials`() {
         val encrypted = encryptor.encrypt(sampleKubeconfig)
         val failingKeyStore =
-            AesGcmKubeconfigEncryptor { throw java.security.ProviderException("Keystore operation failed") }
+            AesGcmKubeconfigEncryptor { throw ProviderException("Keystore operation failed") }
 
         val thrown = runCatching { failingKeyStore.decrypt(encrypted) }.exceptionOrNull()
 

@@ -1,11 +1,13 @@
 package dev.hridaya.kubenexus.presentation.licenses
 
+import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -139,7 +141,7 @@ fun OpenSourceLicensesScreen(
 
 @Composable
 private fun BoxedLoading(modifier: Modifier = Modifier) {
-    androidx.compose.foundation.layout.Box(
+    Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
@@ -288,8 +290,8 @@ private fun AttributionFooter(modifier: Modifier = Modifier) {
         val openSource = remember { SOURCE_URL }
         TextButton(
             onClick = {
-                val intent = android.content.Intent(
-                    android.content.Intent.ACTION_VIEW,
+                val intent = Intent(
+                    Intent.ACTION_VIEW,
                     openSource.toUri(),
                 )
                 runCatching { context.startActivity(intent) }
