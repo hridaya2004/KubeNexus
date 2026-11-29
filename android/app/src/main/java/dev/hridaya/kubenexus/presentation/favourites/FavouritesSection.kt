@@ -1,6 +1,7 @@
 package dev.hridaya.kubenexus.presentation.favourites
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -148,9 +149,7 @@ private fun FavouriteRoundButton(
                         menuExpanded = true
                     },
                     onLongClickLabel = "Show options",
-                    onClick = {
-                        //noop
-                    },
+                    onClick = onOpen,
                 )
                 .padding(vertical = 4.dp),
         ) {
@@ -206,6 +205,7 @@ private fun EditRoundButton(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .clickable(onClick = onClick)
                 .padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
