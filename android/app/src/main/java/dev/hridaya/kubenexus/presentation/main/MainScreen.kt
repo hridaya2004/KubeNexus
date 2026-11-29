@@ -6,6 +6,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -22,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -45,6 +51,7 @@ import dev.hridaya.kubenexus.presentation.portforward.sessions.rememberPortForwa
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun MainScreen(
     homeViewModel: HomeViewModel,
@@ -88,6 +95,15 @@ fun MainScreen(
     }
 
     val openScreen: (Screen) -> Unit = { backStack.add(it) }
+    // In the two-pane layout the list stays beside the opened item, so choosing another row
+    // replaces the item instead of stacking a second one over it.
+    val openFromList: (Screen) -> Unit = { screen ->
+        if (screen is Screen.ResourceDetail && backStack.lastOrNull() is Screen.ResourceDetail) {
+            backStack.removeLastOrNull()
+        }
+        backStack.add(screen)
+    }
+    val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
     val goBack: () -> Unit = { if (backStack.size > 1) backStack.removeLastOrNull() }
 
     CompositionLocalProvider(LocalAppMessenger provides messenger) {
@@ -96,6 +112,7 @@ fun MainScreen(
                 backStack = backStack,
                 modifier = Modifier.fillMaxSize(),
                 onBack = goBack,
+                sceneStrategies = listOf(listDetailStrategy),
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberViewModelStoreNavEntryDecorator(),
@@ -114,7 +131,11 @@ fun MainScreen(
                         )
                     }
 
-                    entry<Screen.ResourceList> { screen ->
+                    entry<Screen.ResourceList>(
+                        metadata = ListDetailSceneStrategy.listPane(
+                            detailPlaceholder = { DetailPlaceholder() },
+                        ),
+                    ) { screen ->
                         ClustersLoadedGate(clustersLoaded) {
                             val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
                             ResourceListDestination(
@@ -122,13 +143,13 @@ fun MainScreen(
                                 clusterId = homeUiState.activeCluster?.id,
                                 initialNamespace = namespaceOrNull(homeUiState.selectedNamespace),
                                 onNavigateBack = goBack,
-                                onOpen = openScreen,
+                                onOpen = openFromList,
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
                     }
 
-                    entry<Screen.ResourceDetail> { screen ->
+                    entry<Screen.ResourceDetail>(metadata = ListDetailSceneStrategy.detailPane()) { screen ->
                         ClustersLoadedGate(clustersLoaded) {
                             ResourceDetailDestination(
                                 screen = screen,
@@ -210,6 +231,18 @@ fun MainScreen(
                 onDismiss = { showPortForwardSessions = false },
             )
         }
+    }
+}
+
+/** What the detail pane shows beside a resource list until an item is opened. */
+@Composable
+private fun DetailPlaceholder() {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(
+            text = "Select an item to see its details",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
