@@ -162,7 +162,6 @@ private fun CollapsibleJsonMetadataRow(
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
                     ),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
