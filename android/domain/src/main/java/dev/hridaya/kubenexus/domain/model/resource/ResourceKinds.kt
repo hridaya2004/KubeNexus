@@ -21,4 +21,18 @@ object ResourceKinds {
     val Services = ResourceKind<ServiceSummary, ServiceDetails>(
         ResourceType(group = "", version = "v1", plural = "services", kind = "Service"),
     )
+
+    /**
+     * A kind shown through [GenericObjectSummary] and [GenericObjectDetails]. Declaring
+     * one is a single line; the data layer pairs it with a generic codec.
+     */
+    fun generic(type: ResourceType) = ResourceKind<GenericObjectSummary, GenericObjectDetails>(type)
+
+    val ConfigMaps = generic(
+        ResourceType(group = "", version = "v1", plural = "configmaps", kind = "ConfigMap"),
+    )
+
+    val Secrets = generic(
+        ResourceType(group = "", version = "v1", plural = "secrets", kind = "Secret"),
+    )
 }

@@ -32,5 +32,12 @@ interface ResourcePresentation<Summary : KubeObjectSummary> {
     val searchHint: String
         get() = "Search"
 
+    /**
+     * Whether the app can create this kind. The shared screens offer "add" only when it can;
+     * a kind without a create screen is listed and described but not created.
+     */
+    val creatable: Boolean
+        get() = true
+
     fun row(item: Summary): ResourceRow
 }

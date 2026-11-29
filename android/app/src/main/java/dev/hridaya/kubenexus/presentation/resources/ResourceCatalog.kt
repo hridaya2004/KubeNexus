@@ -1,10 +1,14 @@
 package dev.hridaya.kubenexus.presentation.resources
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.hridaya.kubenexus.domain.model.resource.ResourceKinds
 import dev.hridaya.kubenexus.domain.model.resource.ResourceType
 import dev.hridaya.kubenexus.presentation.resources.kinds.DeploymentsPresentation
+import dev.hridaya.kubenexus.presentation.resources.kinds.GenericPresentation
 import dev.hridaya.kubenexus.presentation.resources.kinds.PodsPresentation
 import dev.hridaya.kubenexus.presentation.resources.kinds.ServicesPresentation
 
@@ -40,6 +44,23 @@ object ResourceCatalog {
         ResourceGroup(
             title = "Networking",
             resources = listOf(ServicesPresentation),
+        ),
+        ResourceGroup(
+            title = "Configuration",
+            resources = listOf(
+                GenericPresentation(
+                    kind = ResourceKinds.ConfigMaps,
+                    title = "ConfigMaps",
+                    description = "Configuration data for Pods",
+                    icon = Icons.Outlined.Tune,
+                ),
+                GenericPresentation(
+                    kind = ResourceKinds.Secrets,
+                    title = "Secrets",
+                    description = "Credentials and keys, hidden until revealed",
+                    icon = Icons.Outlined.Lock,
+                ),
+            ),
         ),
     )
 

@@ -34,7 +34,7 @@ fun CreateFabMenu(
 ) {
     BackHandler(enabled = expanded) { onExpandedChange(false) }
 
-    val items = creatableResources.map { presentation ->
+    val items = creatableResources.filter { it.creatable }.map { presentation ->
         MenuEntry("Add ${presentation.singularTitle}", presentation.icon) {
             onAddResourceClick(
                 presentation

@@ -1,0 +1,36 @@
+package dev.hridaya.kubenexus.domain.model.resource
+
+/**
+ * The list row of any kind that has no summary fields of its own: just what every
+ * Kubernetes object carries. A new resource kind that needs nothing more gets
+ * listed and described with these and no per-kind models.
+ */
+data class GenericObjectSummary(
+    override val id: String,
+    override val name: String,
+    override val namespace: String,
+    override val creationTimestampMillis: Long?,
+) : KubeObjectSummary
+
+/** One key of an object's data, such as a ConfigMap or Secret entry. */
+data class DataEntry(
+    val key: String,
+    /** Null when the value is not text, which is shown as a size instead. */
+    val value: String?,
+    val sizeBytes: Int,
+)
+
+/** The describe view of a [GenericObjectSummary] kind. */
+data class GenericObjectDetails(
+    val name: String,
+    /** Empty for cluster-scoped objects. */
+    val namespace: String,
+    val creationTimestampMillis: Long?,
+    val labels: Map<String, String>,
+    val annotations: Map<String, String>,
+    /** The object's own `type` field, e.g. a Secret's "Opaque"; null when it has none. */
+    val type: String?,
+    val entries: List<DataEntry>,
+    /** Values are credentials and stay hidden until the user reveals them. */
+    val sensitive: Boolean,
+)

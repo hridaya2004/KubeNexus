@@ -11,6 +11,9 @@ import dev.hridaya.kubenexus.presentation.navigation.Screen
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailRoute
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailViewModel
 import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
+import dev.hridaya.kubenexus.presentation.resources.detail.GenericDetailRoute
+import dev.hridaya.kubenexus.presentation.resources.detail.GenericDetailViewModel
+import dev.hridaya.kubenexus.presentation.resources.kinds.GenericPresentation
 import dev.hridaya.kubenexus.presentation.resources.list.ResourceListRoute
 import dev.hridaya.kubenexus.presentation.resources.list.ResourceListViewModel
 import dev.hridaya.kubenexus.presentation.services.detail.ServiceDetailRoute
@@ -56,7 +59,11 @@ internal fun ResourceListDestination(
                 )
             )
         },
-        onCreateResource = { onOpen(Screen.CreateResource(screen.typeKey)) },
+        onCreateResource = if (presentation.creatable) {
+            { onOpen(Screen.CreateResource(screen.typeKey)) }
+        } else {
+            null
+        },
         modifier = modifier,
     )
 }
@@ -111,7 +118,20 @@ internal fun ResourceDetailDestination(
             )
         }
 
-        else -> error("No detail screen is registered for '${screen.typeKey}'")
+        else -> {
+            val presentation = ResourceCatalog.of(screen.typeKey) as? GenericPresentation
+                ?: error("No detail screen is registered for '${screen.typeKey}'")
+            val viewModel: GenericDetailViewModel = hiltViewModel(
+                creationCallback = { factory: GenericDetailViewModel.Factory ->
+                    factory.create(presentation.kind, namespace = screen.namespace, name = screen.name)
+                },
+            )
+            GenericDetailRoute(
+                viewModel = viewModel,
+                onNavigateBack = onNavigateBack,
+                modifier = modifier
+            )
+        }
     }
 }
 
