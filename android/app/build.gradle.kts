@@ -53,10 +53,6 @@ android {
         "the pinned libghostty commit",
         "KUBENEXUS_LIBGHOSTTY_COMMIT_SHA",
     ) { pinnedGhosttySha() }
-    val ghosttyBridgeCommitSha = resolved(
-        "the libghostty commit SHA",
-        "KUBENEXUS_GHOSTTY_BRIDGE_COMMIT_SHA",
-    ) { gitCommitSha("libghostty") }
     val goCoreCommitSha = resolved(
         "the k8s-engine commit SHA",
         "KUBENEXUS_GO_CORE_COMMIT_SHA",
@@ -75,7 +71,6 @@ android {
 
         buildConfigField("String", "APP_COMMIT_SHA", "\"$appCommitSha\"")
         buildConfigField("String", "LIBGHOSTTY_COMMIT_SHA", "\"$libghosttyCommitSha\"")
-        buildConfigField("String", "GHOSTTY_BRIDGE_COMMIT_SHA", "\"$ghosttyBridgeCommitSha\"")
         buildConfigField("String", "GO_CORE_COMMIT_SHA", "\"$goCoreCommitSha\"")
         buildConfigField("String", "CLIENT_GO_VERSION", "\"$clientGoVersion\"")
 
