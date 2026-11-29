@@ -157,6 +157,7 @@ fun ResourceListScreen(
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
                     placeholder = presentation.searchHint,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 )
 
                 NamespaceFilterBar(

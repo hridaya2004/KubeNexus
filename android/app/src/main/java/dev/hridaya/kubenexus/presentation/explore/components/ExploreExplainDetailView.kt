@@ -31,6 +31,7 @@ import dev.hridaya.kubenexus.domain.model.APIResource
 import dev.hridaya.kubenexus.domain.model.ResourceExplain
 import dev.hridaya.kubenexus.domain.model.ResourceField
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
+import dev.hridaya.kubenexus.presentation.common.components.SearchField
 import dev.hridaya.kubenexus.presentation.explore.ExploreUiAction
 import dev.hridaya.kubenexus.presentation.explore.ExploreUiState
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
@@ -136,22 +137,12 @@ fun ExploreExplainDetailView(
 
                             // Field Search Bar
                             item {
-                                FieldSearchBar(
-                                    fieldSearchQuery = uiState.fieldSearchQuery,
+                                SearchField(
+                                    query = uiState.fieldSearchQuery,
                                     onQueryChange = { newFieldQuery ->
-                                        onAction(
-                                            ExploreUiAction.UpdateFieldSearchQuery(
-                                                newFieldQuery
-                                            )
-                                        )
+                                        onAction(ExploreUiAction.UpdateFieldSearchQuery(newFieldQuery))
                                     },
-                                    onClearQuery = {
-                                        onAction(
-                                            ExploreUiAction.UpdateFieldSearchQuery(
-                                                ""
-                                            )
-                                        )
-                                    },
+                                    placeholder = "Filter fields",
                                 )
                             }
 

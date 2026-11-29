@@ -2,24 +2,29 @@ package dev.hridaya.kubenexus.presentation.common.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.DockedSearchBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
-/** The pill-shaped search box at the top of resource lists. */
+/**
+ * The search bar at the top of a list. It filters in place, so it never expands into a results
+ * overlay.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchField(
     query: String,
@@ -27,44 +32,44 @@ fun SearchField(
     placeholder: String,
     modifier: Modifier = Modifier,
 ) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        placeholder = {
-            Text(
-                text = placeholder,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        },
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Outlined.Search,
-                contentDescription = "Search",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
+    val focusManager = LocalFocusManager.current
+    DockedSearchBar(
+        inputField = {
+            SearchBarDefaults.InputField(
+                query = query,
+                onQueryChange = onQueryChange,
+                onSearch = { focusManager.clearFocus() },
+                expanded = false,
+                onExpandedChange = {},
+                placeholder = { Text(text = placeholder) },
+                leadingIcon = {
                     Icon(
-                        imageVector = Icons.Outlined.Clear,
-                        contentDescription = "Clear search",
+                        imageVector = Icons.Outlined.Search,
+                        contentDescription = "Search",
                     )
-                }
-            }
+                },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(
+                            onClick = { onQueryChange("") },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Clear,
+                                contentDescription = "Clear search",
+                            )
+                        }
+                    }
+                },
+            )
         },
-        singleLine = true,
-        shape = CircleShape,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+        expanded = false,
+        onExpandedChange = {},
+        colors = SearchBarDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ),
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier = modifier.fillMaxWidth(),
+        content = {},
     )
 }
 
@@ -72,6 +77,11 @@ fun SearchField(
 @Composable
 private fun SearchFieldPreview() {
     KubeNexusTheme {
-        SearchField(query = "nginx", onQueryChange = {}, placeholder = "Search")
+        SearchField(
+            query = "nginx",
+            onQueryChange = {},
+            placeholder = "Search",
+            modifier = Modifier.padding(16.dp),
+        )
     }
 }
