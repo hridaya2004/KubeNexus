@@ -164,8 +164,8 @@ class DataObjectEditorViewModel @AssistedInject constructor(
             }
             when (result) {
                 is Result.Success -> {
-                    val verb = if (isEdit) "updated" else "created"
-                    _effects.send(DataObjectEditorUiEffect.Saved("${kind.type.kind} '${draft.name}' $verb"))
+                    val message = if (isEdit) null else "${kind.type.kind} '${draft.name}' created"
+                    _effects.send(DataObjectEditorUiEffect.Saved(message))
                     _uiState.update { it.copy(isSaving = false) }
                 }
 

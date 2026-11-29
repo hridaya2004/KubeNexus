@@ -44,19 +44,19 @@ class FavouritesViewModel @Inject constructor(
 
     private fun addFavourite(presentation: ResourcePresentation<*>) {
         viewModelScope.launch(dispatcherProvider.main) {
-            val message = if (addFavouriteResource(presentation.kind.type.key)) {
-                "${presentation.title} added to favourites"
-            } else {
-                "You can keep up to $MAX_FAVOURITE_RESOURCES favourites. Remove one to add another."
+            if (!addFavouriteResource(presentation.kind.type.key)) {
+                _effects.send(
+                    FavouritesUiEffect.ShowMessage(
+                        "You can keep up to $MAX_FAVOURITE_RESOURCES favourites. Remove one to add another."
+                    )
+                )
             }
-            _effects.send(FavouritesUiEffect.ShowToast(message))
         }
     }
 
     private fun removeFavourite(presentation: ResourcePresentation<*>) {
         viewModelScope.launch(dispatcherProvider.main) {
             removeFavouriteResource(presentation.kind.type.key)
-            _effects.send(FavouritesUiEffect.ShowToast("${presentation.title} removed from favourites"))
         }
     }
 }

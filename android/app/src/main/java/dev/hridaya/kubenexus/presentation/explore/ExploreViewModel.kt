@@ -226,7 +226,6 @@ class ExploreViewModel @Inject constructor(
             is ExploreUiAction.CopyText -> {
                 viewModelScope.launch {
                     _events.send(ExploreUiEvent.CopyToClipboard(action.text, action.label))
-                    _events.send(ExploreUiEvent.ShowMessage("Copied ${action.label} to clipboard"))
                 }
             }
         }

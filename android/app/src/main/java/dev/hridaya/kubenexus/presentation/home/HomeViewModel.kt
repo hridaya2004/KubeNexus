@@ -385,17 +385,6 @@ class HomeViewModel @Inject constructor(
                 _uiState.update { it.copy(errorDialogData = null) }
             }
 
-            is HomeUiAction.CopyErrorClicked -> {
-                viewModelScope.launch {
-                    _effects.send(HomeUiEffect.ShowToast("Error details copied to clipboard"))
-                }
-            }
-
-            is HomeUiAction.TriggerNoopAction -> {
-                viewModelScope.launch {
-                    _effects.send(HomeUiEffect.ShowToast(action.message))
-                }
-            }
         }
     }
 
@@ -430,7 +419,7 @@ class HomeViewModel @Inject constructor(
                             clusterConnectionStatus = ClusterConnectionStatus.DISCONNECTED,
                         )
                     }
-                    _effects.send(HomeUiEffect.ShowToast("Couldn't refresh the cluster right now. Check that it is reachable and try again."))
+                    _effects.send(HomeUiEffect.ShowMessage("Couldn't refresh the cluster right now. Check that it is reachable and try again."))
                 }
 
                 is Result.Loading -> Unit
@@ -471,7 +460,7 @@ class HomeViewModel @Inject constructor(
                             customClusterName = "",
                         )
                     }
-                    _effects.send(HomeUiEffect.ShowToast("Connected to cluster '${result.data.name}' successfully!"))
+                    _effects.send(HomeUiEffect.ShowMessage("Connected to cluster '${result.data.name}' successfully!"))
                     _effects.send(HomeUiEffect.NavigateToHome)
                 }
 
@@ -512,7 +501,6 @@ class HomeViewModel @Inject constructor(
                             clusterConnectionStatus = ClusterConnectionStatus.CONNECTED,
                         )
                     }
-                    _effects.send(HomeUiEffect.ShowToast("Active cluster updated successfully!"))
                 }
 
                 is Result.Error -> {
@@ -552,7 +540,6 @@ class HomeViewModel @Inject constructor(
                             clusterConnectionStatus = if (it.activeCluster?.id == clusterId) ClusterConnectionStatus.CONNECTED else it.clusterConnectionStatus,
                         )
                     }
-                    _effects.send(HomeUiEffect.ShowToast("Connection successful: ${result.data}"))
                     delay(2500)
                     _uiState.update {
                         it.copy(
@@ -592,11 +579,10 @@ class HomeViewModel @Inject constructor(
             when (val result = updateClusterNameUseCase(clusterId, newName)) {
                 is Result.Success -> {
                     _uiState.update { it.copy(editingCluster = null) }
-                    _effects.send(HomeUiEffect.ShowToast("Cluster renamed successfully!"))
                 }
 
                 is Result.Error -> {
-                    _effects.send(HomeUiEffect.ShowToast("Couldn't rename the cluster. Please try again."))
+                    _effects.send(HomeUiEffect.ShowMessage("Couldn't rename the cluster. Please try again."))
                 }
 
                 is Result.Loading -> Unit
@@ -608,11 +594,11 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch(dispatcherProvider.main) {
             when (val result = deleteClusterUseCase(clusterId)) {
                 is Result.Success -> {
-                    _effects.send(HomeUiEffect.ShowToast("Cluster removed"))
+                    _effects.send(HomeUiEffect.ShowMessage("Cluster removed"))
                 }
 
                 is Result.Error -> {
-                    _effects.send(HomeUiEffect.ShowToast("Couldn't remove the cluster. Check your connection and try again."))
+                    _effects.send(HomeUiEffect.ShowMessage("Couldn't remove the cluster. Check your connection and try again."))
                 }
 
                 is Result.Loading -> Unit
@@ -624,11 +610,11 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch(dispatcherProvider.main) {
             when (clearCachedDataUseCase()) {
                 is Result.Success -> _effects.send(
-                    HomeUiEffect.ShowToast("Cached cluster data cleared. Your clusters are kept."),
+                    HomeUiEffect.ShowMessage("Cached cluster data cleared. Your clusters are kept."),
                 )
 
                 is Result.Error -> _effects.send(
-                    HomeUiEffect.ShowToast("Couldn't clear cached data. Please try again."),
+                    HomeUiEffect.ShowMessage("Couldn't clear cached data. Please try again."),
                 )
 
                 is Result.Loading -> Unit
@@ -652,7 +638,7 @@ class HomeViewModel @Inject constructor(
                     if (_selectedNamespace.value == namespace) {
                         _selectedNamespace.value = "All Namespaces"
                     }
-                    _effects.send(HomeUiEffect.ShowToast("Namespace deleted"))
+                    _effects.send(HomeUiEffect.ShowMessage("Namespace deleted"))
                     performRefresh(
                         activeClusterId,
                         _selectedNamespace.value,
@@ -662,7 +648,7 @@ class HomeViewModel @Inject constructor(
 
                 is Result.Error -> {
                     _uiState.update { it.copy(isDeletingNamespace = false) }
-                    _effects.send(HomeUiEffect.ShowToast("Couldn't delete this namespace. It may still contain workloads, or the cluster is unreachable."))
+                    _effects.send(HomeUiEffect.ShowMessage("Couldn't delete this namespace. It may still contain workloads, or the cluster is unreachable."))
                 }
 
                 is Result.Loading -> Unit

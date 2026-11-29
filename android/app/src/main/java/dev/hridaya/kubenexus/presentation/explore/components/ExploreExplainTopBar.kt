@@ -3,7 +3,6 @@ package dev.hridaya.kubenexus.presentation.explore.components
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -46,7 +45,6 @@ fun ExploreExplainTopBar(
                         val commandClip =
                             ClipData.newPlainText("Command", "kubectl explain ${resource.name}")
                         clipboard.setPrimaryClip(commandClip)
-                        Toast.makeText(context, "Command copied", Toast.LENGTH_SHORT).show()
                     }
                     .padding(vertical = 4.dp),
             )

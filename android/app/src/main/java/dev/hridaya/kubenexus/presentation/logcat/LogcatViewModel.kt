@@ -142,7 +142,6 @@ class LogcatViewModel @Inject constructor(
                     val textToCopy = buildFormattedLogText(_uiState.value.filteredLogs)
                     if (textToCopy.isNotBlank()) {
                         _events.send(LogcatUiEvent.CopyToClipboard(textToCopy, "KubeNexus Logcat"))
-                        _events.send(LogcatUiEvent.ShowMessage("Logs copied to clipboard"))
                     } else {
                         _events.send(LogcatUiEvent.ShowMessage("No logs to copy"))
                     }
@@ -152,7 +151,6 @@ class LogcatViewModel @Inject constructor(
             is LogcatUiAction.CopyLogEntry -> {
                 viewModelScope.launch {
                     _events.send(LogcatUiEvent.CopyToClipboard(action.entry.raw, "Log Entry"))
-                    _events.send(LogcatUiEvent.ShowMessage("Log entry copied"))
                 }
             }
         }

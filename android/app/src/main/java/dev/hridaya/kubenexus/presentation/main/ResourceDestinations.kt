@@ -1,15 +1,14 @@
 package dev.hridaya.kubenexus.presentation.main
 
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.domain.model.resource.GenericKind
 import dev.hridaya.kubenexus.domain.model.resource.ResourceKinds
+import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.namespaceOrNull
 import dev.hridaya.kubenexus.presentation.deployments.detail.DeploymentDetailRoute
 import dev.hridaya.kubenexus.presentation.deployments.detail.DeploymentDetailViewModel
@@ -215,7 +214,7 @@ private fun DataObjectEditorDestination(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
+    val messenger = LocalAppMessenger.current
     val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val viewModel: DataObjectEditorViewModel = hiltViewModel(
         creationCallback = { factory: DataObjectEditorViewModel.Factory ->
@@ -233,7 +232,7 @@ private fun DataObjectEditorDestination(
             when (effect) {
                 is DataObjectEditorUiEffect.Saved -> {
                     onDismiss()
-                    Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
+                    effect.message?.let(messenger::show)
                 }
             }
         }

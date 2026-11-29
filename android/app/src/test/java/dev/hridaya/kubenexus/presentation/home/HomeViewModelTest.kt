@@ -400,7 +400,7 @@ class HomeViewModelTest {
     fun `clearing cached data keeps clusters and confirms`() = runTest(testDispatcher) {
         val toasts = mutableListOf<String>()
         val job = launch {
-            viewModel.effects.collect { if (it is HomeUiEffect.ShowToast) toasts += it.message }
+            viewModel.effects.collect { if (it is HomeUiEffect.ShowMessage) toasts += it.message }
         }
         advanceUntilIdle()
         val clustersBefore = fakeClusterRepository.clustersFlow.value
@@ -441,7 +441,7 @@ class HomeViewModelTest {
     fun `a slow refresh of the previous cluster does not overwrite the new one`() = runTest(testDispatcher) {
         val toasts = mutableListOf<String>()
         val job = launch {
-            viewModel.effects.collect { if (it is HomeUiEffect.ShowToast) toasts += it.message }
+            viewModel.effects.collect { if (it is HomeUiEffect.ShowMessage) toasts += it.message }
         }
         resources.onSync = { call ->
             if (call.clusterId == "a") {

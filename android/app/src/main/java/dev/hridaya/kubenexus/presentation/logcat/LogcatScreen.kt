@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.logcat
 
-import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.domain.model.LogLevel
 import dev.hridaya.kubenexus.domain.model.LogcatEntry
+import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.share.ClipboardHelper
 import dev.hridaya.kubenexus.presentation.common.share.LogExportHelper
 import dev.hridaya.kubenexus.presentation.logcat.components.LogcatEmptyState
@@ -47,13 +47,12 @@ fun LogcatRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val messenger = LocalAppMessenger.current
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
             when (event) {
-                is LogcatUiEvent.ShowMessage -> {
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
-                }
+                is LogcatUiEvent.ShowMessage -> messenger.show(event.message)
 
                 is LogcatUiEvent.ShareText -> {
                     // As a file: thousands of lines in EXTRA_TEXT can exceed the binder

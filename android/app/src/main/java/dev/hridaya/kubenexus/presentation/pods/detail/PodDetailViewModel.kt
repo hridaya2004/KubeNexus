@@ -409,7 +409,7 @@ class PodDetailViewModel @AssistedInject constructor(
                             isLoadingMetrics = it.isLoadingMetrics && it.podDetails != null,
                         )
                     }
-                    _effects.send(PodDetailUiEffect.ShowToast("Failed to describe pod: ${result.error.message}"))
+                    _effects.send(PodDetailUiEffect.ShowMessage("Failed to describe pod: ${result.error.message}"))
                 }
 
                 is Result.Loading -> Unit
@@ -516,10 +516,9 @@ class PodDetailViewModel @AssistedInject constructor(
     private fun uploadLogs() {
         val logs = _uiState.value.logs.joinToString("\n")
         viewModelScope.launch(dispatcherProvider.main) {
-            _effects.send(PodDetailUiEffect.ShowToast("Uploading logs to ${uploadLogsUseCase.destination.name}..."))
             when (val result = uploadLogsUseCase(logs)) {
                 is Result.Success -> _effects.send(PodDetailUiEffect.LogsUploaded(result.data))
-                is Result.Error -> _effects.send(PodDetailUiEffect.ShowToast("Export failed: ${result.error.message}"))
+                is Result.Error -> _effects.send(PodDetailUiEffect.ShowMessage("Export failed: ${result.error.message}"))
                 is Result.Loading -> Unit
             }
         }
@@ -538,7 +537,7 @@ class PodDetailViewModel @AssistedInject constructor(
                             showDeleteConfirmDialog = false,
                         )
                     }
-                    _effects.send(PodDetailUiEffect.ShowToast("Pod '$podName' deleted successfully"))
+                    _effects.send(PodDetailUiEffect.ShowMessage("Pod '$podName' deleted successfully"))
                     _effects.send(PodDetailUiEffect.NavigateBack)
                 }
 
@@ -549,7 +548,7 @@ class PodDetailViewModel @AssistedInject constructor(
                             showDeleteConfirmDialog = false,
                         )
                     }
-                    _effects.send(PodDetailUiEffect.ShowToast("Failed to delete pod: ${result.error.message}"))
+                    _effects.send(PodDetailUiEffect.ShowMessage("Failed to delete pod: ${result.error.message}"))
                 }
 
                 is Result.Loading -> Unit

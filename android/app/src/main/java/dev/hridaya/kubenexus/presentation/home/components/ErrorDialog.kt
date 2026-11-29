@@ -41,7 +41,6 @@ import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 fun ErrorDialog(
     data: ErrorDialogData,
     onDismiss: () -> Unit,
-    onCopy: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -113,7 +112,6 @@ fun ErrorDialog(
                         data.rawErrorTrace,
                         sensitive = true
                     )
-                    onCopy(data.rawErrorTrace)
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -152,7 +150,6 @@ private fun ErrorDialogPreview() {
                 rawErrorTrace = "HTTP 503 Service Unavailable: connection refused at https://192.168.1.1:6443/version",
             ),
             onDismiss = {},
-            onCopy = {},
         )
     }
 }

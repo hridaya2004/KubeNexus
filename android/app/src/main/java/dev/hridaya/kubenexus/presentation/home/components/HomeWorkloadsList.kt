@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.core.common.util.TimeFormatter
@@ -37,7 +38,6 @@ fun HomeWorkloadsList(
     isRefreshing: Boolean,
     lastRefreshedAt: Long?,
     onOpenResources: (ResourcePresentation<*>) -> Unit,
-    onNoopAction: (String) -> Unit,
     modifier: Modifier = Modifier,
     groups: List<ResourceGroup> = ResourceCatalog.groups,
     listState: LazyListState = rememberLazyListState(),
@@ -74,7 +74,6 @@ fun HomeWorkloadsList(
                 GroupEntries(
                     group = group,
                     onOpenResources = onOpenResources,
-                    onNoopAction = onNoopAction,
                 )
             }
         }
@@ -117,11 +116,12 @@ internal fun ResourceGroupHeader(title: String?, lastRefreshedAt: Long?) {
     }
 }
 
+private const val UPCOMING_ALPHA = 0.5f
+
 @Composable
 private fun GroupEntries(
     group: ResourceGroup,
     onOpenResources: (ResourcePresentation<*>) -> Unit,
-    onNoopAction: (String) -> Unit,
 ) {
     val count = group.resources.size + group.upcoming.size
     Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
@@ -139,11 +139,12 @@ private fun GroupEntries(
                 title = upcoming.title,
                 subtitle = upcoming.description,
                 icon = upcoming.icon,
-                onClick = { onNoopAction("${upcoming.title} management coming soon") },
+                onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(
                     index = group.resources.size + index,
                     count = count
                 ),
+                modifier = Modifier.alpha(UPCOMING_ALPHA),
             )
         }
     }
@@ -157,7 +158,6 @@ private fun HomeWorkloadsListPreview() {
             isRefreshing = false,
             lastRefreshedAt = System.currentTimeMillis(),
             onOpenResources = {},
-            onNoopAction = {},
         )
     }
 }

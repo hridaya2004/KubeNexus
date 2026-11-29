@@ -1,7 +1,6 @@
 package dev.hridaya.kubenexus.presentation.pods.detail
 
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +37,7 @@ import dev.hridaya.kubenexus.domain.model.ContainerDetail
 import dev.hridaya.kubenexus.domain.model.PodConditionDetail
 import dev.hridaya.kubenexus.domain.model.PodDetails
 import dev.hridaya.kubenexus.domain.model.PodStatus
+import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
 import dev.hridaya.kubenexus.presentation.common.share.LogExportHelper
 import dev.hridaya.kubenexus.presentation.pods.components.terminal.GhosttyTerminalEngine
@@ -56,13 +56,12 @@ fun PodDetailRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val messenger = LocalAppMessenger.current
 
     LaunchedEffect(viewModel.effects) {
         viewModel.effects.collect { effect ->
             when (effect) {
-                is PodDetailUiEffect.ShowToast -> {
-                    Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
-                }
+                is PodDetailUiEffect.ShowMessage -> messenger.show(effect.message)
 
                 is PodDetailUiEffect.NavigateBack -> onNavigateBack()
 
@@ -73,11 +72,7 @@ fun PodDetailRoute(
                         "Pastebin URL",
                         sensitive = false
                     )
-                    Toast.makeText(
-                        context,
-                        "Logs uploaded! URL copied to clipboard: ${effect.url}",
-                        Toast.LENGTH_LONG,
-                    ).show()
+                    messenger.show("Logs uploaded. URL copied to clipboard: ${effect.url}", long = true)
                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_SUBJECT, uiState.podName)

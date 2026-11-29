@@ -1,13 +1,12 @@
 package dev.hridaya.kubenexus.presentation.main
 
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.namespaceOrNull
 import dev.hridaya.kubenexus.presentation.home.HomeUiAction
 import dev.hridaya.kubenexus.presentation.home.HomeViewModel
@@ -21,7 +20,7 @@ internal fun CreateServiceOverlay(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
+    val messenger = LocalAppMessenger.current
     val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val createServiceViewModel: CreateServiceViewModel = hiltViewModel(
         creationCallback = { factory: CreateServiceViewModel.Factory ->
@@ -37,16 +36,12 @@ internal fun CreateServiceOverlay(
             when (effect) {
                 is CreateServiceUiEffect.Created -> {
                     onDismiss()
-                    Toast.makeText(
-                        context,
-                        "Service '${effect.serviceName}' created successfully",
-                        Toast.LENGTH_SHORT,
-                    ).show()
+                    messenger.show("Service '${effect.serviceName}' created successfully")
                     homeViewModel.onAction(HomeUiAction.RefreshWorkloads)
                 }
 
                 is CreateServiceUiEffect.NamespaceCreated -> {
-                    Toast.makeText(context, "Namespace created", Toast.LENGTH_SHORT).show()
+                    messenger.show("Namespace created")
                 }
             }
         }

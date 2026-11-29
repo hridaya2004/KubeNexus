@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.common.components
 
-import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -219,11 +218,6 @@ private fun CollapsibleJsonMetadataRow(
                             onClick = {
                                 // Annotations such as last-applied-configuration can carry secrets.
                                 ClipboardHelper.copy(context, key, formattedJson, sensitive = true)
-                                Toast.makeText(
-                                    context,
-                                    "Copied $key JSON to clipboard",
-                                    Toast.LENGTH_SHORT,
-                                ).show()
                             },
                             modifier = Modifier.size(28.dp),
                             shapes = IconButtonDefaults.shapes(),

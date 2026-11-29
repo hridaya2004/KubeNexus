@@ -169,7 +169,6 @@ fun ResourcesRoute(
             isRefreshing = uiState.isRefreshing,
             lastRefreshedAt = uiState.lastRefreshedAt,
             onOpenResources = onOpenResources,
-            onNoopAction = { viewModel.onAction(HomeUiAction.TriggerNoopAction(it)) },
             listState = listState,
         )
     }
@@ -307,7 +306,6 @@ fun HomeScreen(
             ErrorDialog(
                 data = errorData,
                 onDismiss = { onAction(HomeUiAction.DismissErrorDialog) },
-                onCopy = { text -> onAction(HomeUiAction.CopyErrorClicked(text)) },
             )
         }
     }
@@ -350,7 +348,6 @@ private fun HomeScreenPreview() {
                 isRefreshing = false,
                 lastRefreshedAt = null,
                 onOpenResources = {},
-                onNoopAction = {},
                 listState = listState,
             )
         }
@@ -375,7 +372,6 @@ private fun HomeScreenEmptyPreview() {
                 isRefreshing = false,
                 lastRefreshedAt = null,
                 onOpenResources = {},
-                onNoopAction = {},
                 listState = listState,
             )
         }

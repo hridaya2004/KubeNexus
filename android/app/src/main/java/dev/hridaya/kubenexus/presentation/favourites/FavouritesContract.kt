@@ -8,5 +8,5 @@ sealed interface FavouritesUiAction {
 }
 
 sealed interface FavouritesUiEffect {
-    data class ShowToast(val message: String) : FavouritesUiEffect
+    data class ShowMessage(val message: String) : FavouritesUiEffect
 }

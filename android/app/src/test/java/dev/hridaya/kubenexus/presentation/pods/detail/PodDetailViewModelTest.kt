@@ -516,7 +516,7 @@ class PodDetailViewModelTest {
         assertFalse(state.showDeleteConfirmDialog)
         assertEquals(
             listOf(
-                PodDetailUiEffect.ShowToast("Pod 'test-pod-1' deleted successfully"),
+                PodDetailUiEffect.ShowMessage("Pod 'test-pod-1' deleted successfully"),
                 PodDetailUiEffect.NavigateBack,
             ),
             viewModel.effects.take(2).toList(),

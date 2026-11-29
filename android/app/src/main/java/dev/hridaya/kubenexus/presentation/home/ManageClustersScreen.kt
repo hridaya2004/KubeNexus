@@ -181,7 +181,6 @@ fun ManageClustersScreen(
         ErrorDialog(
             data = data,
             onDismiss = { onAction(HomeUiAction.DismissErrorDialog) },
-            onCopy = { onAction(HomeUiAction.CopyErrorClicked(it)) },
         )
     }
 }

@@ -102,7 +102,7 @@ sealed interface PodDetailUiAction {
 }
 
 sealed interface PodDetailUiEffect {
-    data class ShowToast(val message: String) : PodDetailUiEffect
+    data class ShowMessage(val message: String) : PodDetailUiEffect
     data object NavigateBack : PodDetailUiEffect
     data class LogsUploaded(val url: String) : PodDetailUiEffect
 }

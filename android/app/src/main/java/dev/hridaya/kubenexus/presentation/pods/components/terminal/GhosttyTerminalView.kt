@@ -3,7 +3,6 @@ package dev.hridaya.kubenexus.presentation.pods.components.terminal
 import android.content.ClipboardManager
 import android.content.Context
 import android.view.KeyEvent
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -166,11 +165,6 @@ fun GhosttyTerminalView(
                                     copiedText,
                                     sensitive = true
                                 )
-                                Toast.makeText(
-                                    context,
-                                    "Terminal output copied",
-                                    Toast.LENGTH_SHORT
-                                ).show()
                             }
                         }
                     },

@@ -74,11 +74,9 @@ sealed interface HomeUiAction {
     data object DismissNamespacePicker : HomeUiAction
     data class SelectNamespace(val namespace: String) : HomeUiAction
     data object DismissErrorDialog : HomeUiAction
-    data class CopyErrorClicked(val text: String) : HomeUiAction
-    data class TriggerNoopAction(val message: String) : HomeUiAction
 }
 
 sealed interface HomeUiEffect {
-    data class ShowToast(val message: String) : HomeUiEffect
+    data class ShowMessage(val message: String) : HomeUiEffect
     data object NavigateToHome : HomeUiEffect
 }

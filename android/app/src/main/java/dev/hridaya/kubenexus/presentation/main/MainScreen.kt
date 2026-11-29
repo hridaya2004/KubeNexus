@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.main
 
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -9,9 +8,14 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -21,12 +25,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.hridaya.kubenexus.presentation.common.AppMessenger
+import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
+import dev.hridaya.kubenexus.presentation.common.components.AppSnackbarHost
 import dev.hridaya.kubenexus.presentation.common.components.LoadingContent
 import dev.hridaya.kubenexus.presentation.common.namespaceOrNull
 import dev.hridaya.kubenexus.presentation.home.HomeUiEffect
@@ -72,17 +80,13 @@ fun MainScreen(
         if (clustersLoaded && !transitionRunning) screenStores.retainOnly(liveScreenKeys)
     }
 
-    val context = LocalContext.current
+    val messenger = remember { AppMessenger() }
     // The only collector of Home's effects. They come from a Channel, which hands each event to
     // exactly one collector, so a second collector elsewhere silently took half of them.
     LaunchedEffect(homeViewModel.effects) {
         homeViewModel.effects.collect { effect ->
             when (effect) {
-                is HomeUiEffect.ShowToast -> Toast.makeText(
-                    context,
-                    effect.message,
-                    Toast.LENGTH_SHORT
-                ).show()
+                is HomeUiEffect.ShowMessage -> messenger.show(effect.message)
 
                 HomeUiEffect.NavigateToHome -> {
                     backStack.clear()
@@ -104,55 +108,66 @@ fun MainScreen(
     val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
 
-    Box(modifier = modifier.fillMaxSize()) {
-        AnimatedContent(
-            targetState = screen,
-            transitionSpec = {
-                val direction = if (depth > previousDepth) 1 else -1
-                (slideInHorizontally(spatialSpec) { it / SLIDE_FRACTION * direction } +
-                        fadeIn(effectsSpec)) togetherWith
-                        (slideOutHorizontally(spatialSpec) { -it / SLIDE_FRACTION * direction } +
-                                fadeOut(effectsSpec))
-            },
-            label = "screens",
-            modifier = Modifier.fillMaxSize(),
-        ) { target ->
-            LaunchedEffect(transition.isRunning) { transitionRunning = transition.isRunning }
-            if (target == null) {
-                MainTopLevelScaffold(
-                    homeViewModel = homeViewModel,
-                    currentDestination = currentDestination,
-                    onSelectDestination = { currentDestination = it },
-                    onOpen = backStack::push,
-                    activeForwardCount = portForwardSessionsState.activeCount,
-                    onOpenPortForwardSessions = { showPortForwardSessions = true },
-                    tabStateHolder = tabStateHolder,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else if (!clustersLoaded) {
-                LoadingContent(modifier = Modifier.fillMaxSize())
-            } else {
-                ScreenContent(
-                    screen = target,
-                    homeViewModel = homeViewModel,
-                    stores = screenStores,
-                    clusterKey = clusterKey,
-                    onOpen = backStack::push,
-                    onNavigateBack = backStack::pop,
-                    modifier = Modifier.fillMaxSize(),
-                )
+    CompositionLocalProvider(LocalAppMessenger provides messenger) {
+        Box(modifier = modifier.fillMaxSize()) {
+            AnimatedContent(
+                targetState = screen,
+                transitionSpec = {
+                    val direction = if (depth > previousDepth) 1 else -1
+                    (slideInHorizontally(spatialSpec) { it / SLIDE_FRACTION * direction } +
+                            fadeIn(effectsSpec)) togetherWith
+                            (slideOutHorizontally(spatialSpec) { -it / SLIDE_FRACTION * direction } +
+                                    fadeOut(effectsSpec))
+                },
+                label = "screens",
+                modifier = Modifier.fillMaxSize(),
+            ) { target ->
+                LaunchedEffect(transition.isRunning) { transitionRunning = transition.isRunning }
+                if (target == null) {
+                    MainTopLevelScaffold(
+                        homeViewModel = homeViewModel,
+                        currentDestination = currentDestination,
+                        onSelectDestination = { currentDestination = it },
+                        onOpen = backStack::push,
+                        activeForwardCount = portForwardSessionsState.activeCount,
+                        onOpenPortForwardSessions = { showPortForwardSessions = true },
+                        tabStateHolder = tabStateHolder,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else if (!clustersLoaded) {
+                    LoadingContent(modifier = Modifier.fillMaxSize())
+                } else {
+                    ScreenContent(
+                        screen = target,
+                        homeViewModel = homeViewModel,
+                        stores = screenStores,
+                        clusterKey = clusterKey,
+                        onOpen = backStack::push,
+                        onNavigateBack = backStack::pop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
-        }
-    }
 
-    if (showPortForwardSessions) {
-        MainPortForwardSessionsEntry(
-            onDismiss = { showPortForwardSessions = false },
-        )
+            AppSnackbarHost(
+                messenger = messenger,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(bottom = if (screen == null) NAVIGATION_BAR_HEIGHT else 0.dp),
+            )
+        }
+
+        if (showPortForwardSessions) {
+            MainPortForwardSessionsEntry(
+                onDismiss = { showPortForwardSessions = false },
+            )
+        }
     }
 }
 
 private const val SLIDE_FRACTION = 4
+private val NAVIGATION_BAR_HEIGHT = 80.dp
 
 @Composable
 private fun ScreenContent(

@@ -35,5 +35,5 @@ sealed interface DataObjectEditorUiAction {
 }
 
 sealed interface DataObjectEditorUiEffect {
-    data class Saved(val message: String) : DataObjectEditorUiEffect
+    data class Saved(val message: String?) : DataObjectEditorUiEffect
 }

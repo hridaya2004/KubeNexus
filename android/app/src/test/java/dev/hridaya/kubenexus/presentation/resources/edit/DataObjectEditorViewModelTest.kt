@@ -145,7 +145,7 @@ class DataObjectEditorViewModelTest {
     }
 
     @Test
-    fun `saving an edit patches only what changed and leaves binary data alone`() = runTest(testDispatcher) {
+    fun `saving an edit patches only what changed, leaves binary data alone and stays quiet`() = runTest(testDispatcher) {
         resources.givenDescribe(ResourceKinds.ConfigMaps, Result.Success(existing))
         val viewModel = createViewModel(ResourceKinds.ConfigMaps, editName = "app")
         advanceUntilIdle()
@@ -160,7 +160,7 @@ class DataObjectEditorViewModelTest {
         assertEquals("app", call.name)
         assertEquals("""{"data":{"level":"info"}}""", call.mergePatch)
         assertTrue(resources.createCalls.isEmpty())
-        assertEquals(DataObjectEditorUiEffect.Saved("ConfigMap 'app' updated"), viewModel.effects.first())
+        assertEquals(DataObjectEditorUiEffect.Saved(null), viewModel.effects.first())
     }
 
     @Test

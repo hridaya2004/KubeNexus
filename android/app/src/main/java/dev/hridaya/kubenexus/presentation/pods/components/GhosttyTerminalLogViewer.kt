@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.pods.components
 
-import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -41,6 +40,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.domain.model.LogPasteDestination
+import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.share.LogExportHelper
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import kotlinx.coroutines.Dispatchers
@@ -69,6 +69,7 @@ fun GhosttyTerminalLogViewer(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val messenger = LocalAppMessenger.current
 
     var appliedQuery by remember { mutableStateOf("") }
     LaunchedEffect(searchQuery) {
@@ -167,11 +168,6 @@ fun GhosttyTerminalLogViewer(
                 onCopyAll = {
                     val textToCopy = logs.joinToString("\n")
                     LogExportHelper.copyToClipboard(context, textToCopy, "Pod Logs")
-                    Toast.makeText(
-                        context,
-                        "Copied ${logs.size} log lines to clipboard",
-                        Toast.LENGTH_SHORT,
-                    ).show()
                 },
                 onExportFile = {
                     val snapshot = logs
@@ -182,7 +178,7 @@ fun GhosttyTerminalLogViewer(
                 },
                 onExportPastebin = {
                     if (logs.isEmpty()) {
-                        Toast.makeText(context, "No logs to export", Toast.LENGTH_SHORT).show()
+                        messenger.show("No logs to export")
                     } else {
                         confirmUpload = true
                     }
