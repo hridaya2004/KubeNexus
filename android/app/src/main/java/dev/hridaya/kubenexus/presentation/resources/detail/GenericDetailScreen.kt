@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.presentation.resources.detail
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -218,22 +220,34 @@ private fun DataEntryRow(entry: DataEntry, sensitive: Boolean) {
             }
         }
         val valueStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
-        when {
-            showValue -> SelectionContainer {
-                Text(text = entry.value.orEmpty(), style = valueStyle)
+        // Boxed, so the value reads as separate from its key.
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp),
+        ) {
+            Box(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+                when {
+                    showValue -> SelectionContainer {
+                        Text(text = entry.value.orEmpty(), style = valueStyle)
+                    }
+
+                    entry.value == null -> Text(
+                        text = "${entry.sizeBytes} bytes of binary data",
+                        style = valueStyle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    else -> Text(
+                        text = MASK,
+                        style = valueStyle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-
-            entry.value == null -> Text(
-                text = "${entry.sizeBytes} bytes of binary data",
-                style = valueStyle,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            else -> Text(
-                text = MASK,
-                style = valueStyle,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
