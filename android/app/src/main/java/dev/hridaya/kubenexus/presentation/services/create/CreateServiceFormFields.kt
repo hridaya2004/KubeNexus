@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -20,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.domain.model.ServiceDraft
 import dev.hridaya.kubenexus.presentation.common.components.ErrorBanner
 import dev.hridaya.kubenexus.presentation.common.components.NamespacePicker
+import dev.hridaya.kubenexus.presentation.common.components.SingleChoiceButtonGroup
 import dev.hridaya.kubenexus.presentation.common.components.StepHeader
 
 @Composable
@@ -82,25 +81,12 @@ internal fun CreateServiceFormFields(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            ServiceDraft.TYPES.forEach { type ->
-                FilterChip(
-                    selected = type == uiState.serviceType,
-                    onClick = { onAction(CreateServiceUiAction.ServiceTypeSelected(type)) },
-                    label = { Text(type) },
-                    shape = MaterialTheme.shapes.small,
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        labelColor = MaterialTheme.colorScheme.onSurface,
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
-                )
-            }
-        }
+        SingleChoiceButtonGroup(
+            options = ServiceDraft.TYPES,
+            selected = uiState.serviceType,
+            label = { it },
+            onSelect = { onAction(CreateServiceUiAction.ServiceTypeSelected(it)) },
+        )
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
