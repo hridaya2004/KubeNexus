@@ -10,7 +10,6 @@ import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.network.NetworkMonitor
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.model.ClusterConnectionStatus
-import dev.hridaya.kubenexus.domain.model.TerminalSession
 import dev.hridaya.kubenexus.domain.model.resource.ResourceKinds
 import dev.hridaya.kubenexus.domain.usecase.CheckClusterHealthUseCase
 import dev.hridaya.kubenexus.domain.usecase.DeleteResourceUseCase
@@ -22,7 +21,6 @@ import dev.hridaya.kubenexus.domain.usecase.StartExecSessionUseCase
 import dev.hridaya.kubenexus.domain.usecase.StreamPodLogsUseCase
 import dev.hridaya.kubenexus.domain.usecase.UploadLogsUseCase
 import dev.hridaya.kubenexus.presentation.pods.components.terminal.GhosttyTerminalEngine
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -36,7 +34,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import java.util.concurrent.atomic.AtomicBoolean
 
 private const val METRICS_POLL_INTERVAL_MS = 5_000L
 
@@ -96,15 +93,15 @@ class PodDetailViewModel @AssistedInject constructor(
     /** Container the current log lines belong to, so the Logs tab never shows another's. */
     private var logsContainer: String? = null
 
-    private var terminalJob: Job? = null
-    private var activeTerminalSession: TerminalSession? = null
-
-    /**
-     * Incremented for every attach attempt and on stop. Session callbacks arrive on native
-     * threads, possibly after a newer attempt began, and only act if their attempt is current.
-     */
-    @Volatile
-    private var terminalAttempt = 0
+    private val terminal = PodTerminalController(
+        scope = viewModelScope,
+        dispatcherProvider = dispatcherProvider,
+        engine = terminalEngine,
+        startExecSessionUseCase = startExecSessionUseCase,
+        state = _uiState,
+        namespace = namespace,
+        podName = podName,
+    )
 
     init {
         terminalEngine.initialize(80, 24)
@@ -206,7 +203,7 @@ class PodDetailViewModel @AssistedInject constructor(
                     }
                 } else {
                     if (_uiState.value.isTerminalActive) {
-                        stopTerminal(notice = "Network disconnected - terminal session closed")
+                        terminal.stop(notice = "Network disconnected - terminal session closed")
                     }
                     if (_uiState.value.isStreamingLogs) {
                         stopStreaming()
@@ -295,7 +292,7 @@ class PodDetailViewModel @AssistedInject constructor(
                 // A shell stays attached to the container it was opened in; switching the
                 // selected container ends it rather than silently typing into the old one.
                 if (previous != action.containerName && _uiState.value.isTerminalActive) {
-                    stopTerminal(notice = "Switched to container '${action.containerName}'. Start a shell to attach.")
+                    terminal.stop(notice = "Switched to container '${action.containerName}'. Start a shell to attach.")
                 }
                 if (_uiState.value.isStreamingLogs) {
                     startStreaming()
@@ -339,11 +336,11 @@ class PodDetailViewModel @AssistedInject constructor(
             is PodDetailUiAction.UploadLogs -> uploadLogs()
 
             is PodDetailUiAction.StartInteractiveTerminal -> {
-                startTerminal(action.shell)
+                terminal.start(activeClusterId, action.shell)
             }
 
             is PodDetailUiAction.StopInteractiveTerminal -> {
-                stopTerminal()
+                terminal.stop()
             }
 
             is PodDetailUiAction.ClearTerminal -> {
@@ -528,160 +525,6 @@ class PodDetailViewModel @AssistedInject constructor(
         }
     }
 
-    private fun startTerminal(preferredShell: String? = null) {
-        stopTerminal()
-        val cid = activeClusterId ?: return
-        val container = _uiState.value.selectedContainer ?: "default"
-
-        _uiState.update {
-            it.copy(
-                isTerminalActive = true,
-                activeShellCommand = preferredShell ?: "bash"
-            )
-        }
-        terminalNotice("Attaching to container '$container'...")
-
-        terminalJob = viewModelScope.launch(dispatcherProvider.main) {
-            val shells = (listOfNotNull(preferredShell) + DEFAULT_SHELLS).distinct()
-            for ((index, shell) in shells.withIndex()) {
-                if (tryAttachExec(cid, container, shell)) return@launch
-                shells.getOrNull(index + 1)?.let { next ->
-                    terminalNotice("$shell is not available, trying $next...")
-                }
-            }
-            _uiState.update { it.copy(isTerminalActive = false) }
-            terminalNotice("No shell found in container '$container' (tried ${shells.joinToString()}).")
-        }
-    }
-
-    /**
-     * Opens [command] as the terminal's shell. Returns false if the container cannot run it,
-     * which the runtime reports as an exec error shortly after the stream opens.
-     */
-    private suspend fun tryAttachExec(
-        clusterId: String,
-        container: String,
-        command: String,
-    ): Boolean {
-        val attempt = ++terminalAttempt
-        // Set from native callback threads, read here on the main thread.
-        val shellMissing = AtomicBoolean(false)
-        var attached = false
-        // Held until the probe passes, so a failed shell's error never reaches the grid.
-        val probeOutput = StringBuilder()
-        var live = false
-        fun output(text: String) {
-            if (attempt != terminalAttempt) return
-            synchronized(probeOutput) {
-                if (live) terminalEngine.feedRemoteOutput(text) else probeOutput.append(text)
-            }
-        }
-
-        val sessionResult = startExecSessionUseCase(
-            clusterId = clusterId,
-            namespace = namespace,
-            podName = podName,
-            containerName = container,
-            command = command,
-            tty = true,
-            onStdout = { text -> output(text) },
-            onStderr = { text ->
-                if (isMissingExecutable(text)) shellMissing.set(true)
-                output(text)
-            },
-            onError = { err ->
-                if (isMissingExecutable(err)) {
-                    shellMissing.set(true)
-                } else {
-                    viewModelScope.launch(dispatcherProvider.main) {
-                        if (attempt == terminalAttempt && attached) endTerminalSession("Shell error: $err")
-                    }
-                }
-            },
-            onDone = {
-                viewModelScope.launch(dispatcherProvider.main) {
-                    if (attempt == terminalAttempt && attached) endTerminalSession("Session closed")
-                }
-            },
-        )
-
-        val session = when (sessionResult) {
-            is Result.Success -> sessionResult.data
-            is Result.Error -> {
-                terminalNotice("Failed to start $command: ${sessionResult.error.message}")
-                return false
-            }
-
-            is Result.Loading -> return false
-        }
-
-        try {
-            // A missing shell is reported by the runtime just after the stream opens.
-            delay(SHELL_PROBE_MS)
-        } catch (e: CancellationException) {
-            // Stopped while attaching: never leave the session open.
-            closeQuietly(session)
-            throw e
-        }
-        if (shellMissing.get() || attempt != terminalAttempt) {
-            closeQuietly(session)
-            return false
-        }
-
-        attached = true
-        activeTerminalSession = session
-        terminalEngine.attachSession(session)
-        synchronized(probeOutput) {
-            live = true
-            if (probeOutput.isNotEmpty()) terminalEngine.feedRemoteOutput(probeOutput.toString())
-        }
-        _uiState.update {
-            it.copy(isTerminalActive = true, activeShellCommand = command.substringAfterLast('/'))
-        }
-        return true
-    }
-
-    /** Called when the attached shell ends on its own. */
-    private fun endTerminalSession(reason: String) {
-        terminalAttempt++
-        terminalEngine.detachSession()
-        activeTerminalSession = null
-        _uiState.update { it.copy(isTerminalActive = false) }
-        terminalNotice(reason)
-    }
-
-    private fun stopTerminal(notice: String? = "Terminal disconnected") {
-        val wasActive = _uiState.value.isTerminalActive
-        terminalJob?.cancel()
-        terminalJob = null
-        terminalAttempt++
-        terminalEngine.detachSession()
-        activeTerminalSession?.let(::closeQuietly)
-        activeTerminalSession = null
-        _uiState.update { it.copy(isTerminalActive = false) }
-        if (wasActive && notice != null) terminalNotice(notice)
-    }
-
-    /**
-     * Shows a status line in the terminal itself, dimmed like a shell's own notices, and
-     * keeps it in the UI state for the header.
-     */
-    private fun terminalNotice(message: String) {
-        terminalEngine.feedRemoteOutput("\r\n\u001B[2m[$message]\u001B[0m\r\n")
-        _uiState.update { it.copy(terminalNotice = message) }
-    }
-
-    private fun closeQuietly(session: TerminalSession) {
-        try {
-            session.close()
-        } catch (_: Exception) {
-            // Already closed on the remote side.
-        }
-    }
-
-    private fun isMissingExecutable(message: String): Boolean =
-        MISSING_EXECUTABLE_MARKERS.any { message.contains(it, ignoreCase = true) }
-
     private fun deletePod() {
         val cid = activeClusterId ?: return
         _uiState.update { it.copy(isDeletingPod = true) }
@@ -716,28 +559,15 @@ class PodDetailViewModel @AssistedInject constructor(
 
     override fun onCleared() {
         stopStreaming()
-        stopTerminal(notice = null)
+        terminal.stop(notice = null)
         terminalEngine.destroy()
     }
 
     companion object {
-        /** Shells tried in order when the user does not pick one. */
-        private val DEFAULT_SHELLS = listOf("/bin/bash", "/bin/sh", "/busybox/sh")
-
-        /** How long to wait for the runtime to report that a shell does not exist. */
-        private const val SHELL_PROBE_MS = 500L
-
         private const val LOG_BATCH_WINDOW_MS = 100L
 
         /** Upper bound for the log view, so a long stream cannot grow without limit. */
         const val MAX_LOG_LINES = 5_000
-
-        private val MISSING_EXECUTABLE_MARKERS = listOf(
-            "executable file not found",
-            "no such file",
-            "exit status 127",
-            "OCI runtime exec failed",
-        )
     }
 }
 
