@@ -10,8 +10,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
@@ -35,40 +35,38 @@ fun SearchField(
     val focusManager = LocalFocusManager.current
     val textState = rememberSyncedTextFieldState(query, onQueryChange)
     val searchBarState = rememberSearchBarState()
-    SearchBar(
-        state = searchBarState,
-        inputField = {
-            SearchBarDefaults.InputField(
-                textFieldState = textState,
-                searchBarState = searchBarState,
-                onSearch = { focusManager.clearFocus() },
-                placeholder = { Text(text = placeholder) },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Outlined.Search,
-                        contentDescription = "Search",
-                    )
-                },
-                trailingIcon = {
-                    if (textState.text.isNotEmpty()) {
-                        IconButton(
-                            onClick = { textState.clearText() },
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Clear,
-                                contentDescription = "Clear search",
-                            )
-                        }
-                    }
-                },
-            )
-        },
-        colors = SearchBarDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ),
+
+    Surface(
+        shape = SearchBarDefaults.inputFieldShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier.fillMaxWidth(),
-    )
+    ) {
+        SearchBarDefaults.InputField(
+            textFieldState = textState,
+            searchBarState = searchBarState,
+            onSearch = { focusManager.clearFocus() },
+            placeholder = { Text(text = placeholder) },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Outlined.Search,
+                    contentDescription = "Search",
+                )
+            },
+            trailingIcon = {
+                if (textState.text.isNotEmpty()) {
+                    IconButton(
+                        onClick = { textState.clearText() },
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Clear,
+                            contentDescription = "Clear search",
+                        )
+                    }
+                }
+            },
+        )
+    }
 }
 
 @Preview(showBackground = true)
