@@ -3,6 +3,7 @@ package dev.hridaya.kubenexus.data.mapper
 import dev.hridaya.kubenexus.core.security.AesGcmKubeconfigEncryptor
 import dev.hridaya.kubenexus.core.security.KubeconfigDecryptionException
 import dev.hridaya.kubenexus.core.security.KubeconfigEncryptor
+import dev.hridaya.kubenexus.core.security.NoOpKubeconfigEncryptor
 import dev.hridaya.kubenexus.data.source.local.entity.ClusterEntity
 import dev.hridaya.kubenexus.domain.model.Cluster
 import dev.hridaya.kubenexus.domain.model.ClusterStatus
@@ -29,7 +30,7 @@ class ClusterMapperTest {
             status = "CONNECTED",
         )
 
-        val domain = entity.toDomain()
+        val domain = entity.toDomain(NoOpKubeconfigEncryptor)
 
         assertEquals("c-1", domain.id)
         assertEquals("Production", domain.name)
@@ -54,7 +55,7 @@ class ClusterMapperTest {
             status = ClusterStatus.DISCONNECTED,
         )
 
-        val entity = domain.toEntity("apiVersion: v1...")
+        val entity = domain.toEntity("apiVersion: v1...", NoOpKubeconfigEncryptor)
 
         assertEquals("c-2", entity.id)
         assertEquals("Staging", entity.name)
