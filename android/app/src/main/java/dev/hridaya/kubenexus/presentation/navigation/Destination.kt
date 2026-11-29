@@ -11,11 +11,14 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 
+enum class IconMotion { Reveal, Spin, Turn }
+
 enum class Destination(
     val route: String,
     val title: String,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
+    val motion: IconMotion,
     val badgeCount: Int? = null,
 ) {
     Home(
@@ -23,24 +26,28 @@ enum class Destination(
         title = "Home",
         selectedIcon = Icons.Filled.Home,
         unselectedIcon = Icons.Outlined.Home,
+        motion = IconMotion.Reveal,
     ),
     Resources(
         route = "resources",
         title = "Resources",
         selectedIcon = Icons.Filled.Category,
         unselectedIcon = Icons.Outlined.Category,
+        motion = IconMotion.Reveal,
     ),
     Explore(
         route = "explore",
         title = "Explore",
         selectedIcon = Icons.Filled.Explore,
         unselectedIcon = Icons.Outlined.Explore,
+        motion = IconMotion.Spin,
     ),
     Settings(
         route = "settings",
         title = "Settings",
         selectedIcon = Icons.Filled.Settings,
         unselectedIcon = Icons.Outlined.Settings,
+        motion = IconMotion.Turn,
     ),
     ;
 

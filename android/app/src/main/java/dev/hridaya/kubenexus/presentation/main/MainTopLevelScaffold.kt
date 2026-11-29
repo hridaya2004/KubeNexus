@@ -4,7 +4,6 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Badge
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -22,6 +21,7 @@ import dev.hridaya.kubenexus.presentation.home.HomeRoute
 import dev.hridaya.kubenexus.presentation.home.HomeUiAction
 import dev.hridaya.kubenexus.presentation.home.HomeViewModel
 import dev.hridaya.kubenexus.presentation.home.ResourcesRoute
+import dev.hridaya.kubenexus.presentation.navigation.AnimatedNavigationIcon
 import dev.hridaya.kubenexus.presentation.navigation.Destination
 import dev.hridaya.kubenexus.presentation.navigation.Screen
 import dev.hridaya.kubenexus.presentation.settings.SettingsScreen
@@ -57,12 +57,7 @@ internal fun MainTopLevelScaffold(
                         homeViewModel.onAction(HomeUiAction.DismissFabMenu)
                         onSelectDestination(destination)
                     },
-                    icon = {
-                        Icon(
-                            imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
-                            contentDescription = null,
-                        )
-                    },
+                    icon = { AnimatedNavigationIcon(destination = destination, selected = selected) },
                     label = { Text(text = destination.title) },
                     badge = destination.badgeCount?.let { count -> { Badge { Text(text = "$count") } } },
                 )
