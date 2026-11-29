@@ -22,7 +22,10 @@ android/.externalNativeBuild/
 android/captures/
 
 # IntelliJ / Android Studio
-.idea/
+# Tracked so Android Studio links the Gradle build in android/ on a fresh clone.
+.idea/*
+!.idea/gradle.xml
+android/.idea/
 *.iws
 out/
 
