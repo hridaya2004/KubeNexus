@@ -9,9 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,12 +28,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.domain.model.Cluster
 import dev.hridaya.kubenexus.domain.model.ClusterConnectionStatus
@@ -64,36 +65,56 @@ fun ClusterSelectorSection(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         ResourceGroupHeader(title = "Cluster", lastRefreshedAt = null)
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val columns = ((maxWidth + TileGap) / (MinTileWidth + TileGap)).toInt().coerceAtLeast(2)
-            Column(verticalArrangement = Arrangement.spacedBy(TileGap)) {
-                entries.chunked(columns).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(TileGap)) {
-                        row.forEach { cluster ->
-                            val tileModifier = Modifier.weight(1f)
-                            if (cluster == null) {
-                                ClusterTile(
-                                    label = "Manage clusters",
-                                    icon = Icons.Outlined.Tune,
-                                    selected = false,
-                                    onClick = onManageClustersClick,
-                                    modifier = tileModifier,
-                                )
-                            } else {
-                                val isSelected = cluster.id == activeClusterId
-                                ClusterTile(
-                                    label = cluster.name,
-                                    icon = Icons.Outlined.CloudQueue,
-                                    selected = isSelected,
-                                    onClick = { if (!isSelected) onSelectCluster(cluster.id) },
-                                    connectionStatus = connectionStatus.takeIf { isSelected },
-                                    modifier = tileModifier.semantics { role = Role.RadioButton },
-                                )
-                            }
-                        }
-                        repeat(columns - row.size) { Spacer(modifier = Modifier.weight(1f)) }
-                    }
+        TileGrid(minTileWidth = MinTileWidth, gap = TileGap, modifier = Modifier.fillMaxWidth()) {
+            entries.forEach { cluster ->
+                if (cluster == null) {
+                    ClusterTile(
+                        label = "Manage clusters",
+                        icon = Icons.Outlined.Tune,
+                        selected = false,
+                        onClick = onManageClustersClick,
+                    )
+                } else {
+                    val isSelected = cluster.id == activeClusterId
+                    ClusterTile(
+                        label = cluster.name,
+                        icon = Icons.Outlined.CloudQueue,
+                        selected = isSelected,
+                        onClick = { if (!isSelected) onSelectCluster(cluster.id) },
+                        connectionStatus = connectionStatus.takeIf { isSelected },
+                        modifier = Modifier.semantics { role = Role.RadioButton },
+                    )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Lays [content] out as equal-width tiles in as many columns as fit [minTileWidth], measured in
+ * one pass so it needs no subcomposition.
+ */
+@Composable
+private fun TileGrid(
+    minTileWidth: Dp,
+    gap: Dp,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Layout(content = content, modifier = modifier) { measurables, constraints ->
+        val gapPx = gap.roundToPx()
+        val columns = ((constraints.maxWidth + gapPx) / (minTileWidth.roundToPx() + gapPx)).coerceAtLeast(2)
+        val tileWidth = (constraints.maxWidth - gapPx * (columns - 1)) / columns
+        val rows = measurables.map { it.measure(Constraints.fixedWidth(tileWidth)) }.chunked(columns)
+        val rowHeights = rows.map { row -> row.maxOf { it.height } }
+        val height = rowHeights.sum() + gapPx * (rows.size - 1).coerceAtLeast(0)
+        layout(constraints.maxWidth, height) {
+            var y = 0
+            rows.forEachIndexed { rowIndex, row ->
+                row.forEachIndexed { column, placeable ->
+                    placeable.placeRelative(column * (tileWidth + gapPx), y)
+                }
+                y += rowHeights[rowIndex] + gapPx
             }
         }
     }
