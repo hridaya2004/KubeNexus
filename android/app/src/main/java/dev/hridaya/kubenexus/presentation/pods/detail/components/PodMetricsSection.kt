@@ -38,9 +38,6 @@ import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.domain.model.PodMetricSample
 import dev.hridaya.kubenexus.presentation.pods.detail.MetricsRange
 
-internal val CPU_COLOR = Color(0xFF6C9EFF)
-internal val MEMORY_COLOR = Color(0xFF63D8A6)
-
 @Composable
 fun PodMetricsSection(
     samples: List<PodMetricSample>,
@@ -81,8 +78,8 @@ fun PodMetricsSection(
             val latest = windowed.lastOrNull()
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                LegendDot(CPU_COLOR, "CPU", latest?.cpuCores?.let(::formatCores) ?: "—")
-                LegendDot(MEMORY_COLOR, "Mem", latest?.memoryBytes?.let(::formatBytes) ?: "—")
+                LegendDot(MaterialTheme.colorScheme.primary, "CPU", latest?.cpuCores?.let(::formatCores) ?: "—")
+                LegendDot(MaterialTheme.colorScheme.tertiary, "Mem", latest?.memoryBytes?.let(::formatBytes) ?: "—")
             }
 
             Spacer(Modifier.height(8.dp))

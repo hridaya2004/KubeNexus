@@ -24,6 +24,8 @@ import kotlin.math.roundToLong
 
 @Composable
 internal fun UsageChart(samples: List<PodMetricSample>, range: MetricsRange) {
+    val cpuColor = MaterialTheme.colorScheme.primary
+    val memoryColor = MaterialTheme.colorScheme.tertiary
     val gridColor = MaterialTheme.colorScheme.surfaceVariant
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val textMeasurer = rememberTextMeasurer()
@@ -109,7 +111,7 @@ internal fun UsageChart(samples: List<PodMetricSample>, range: MetricsRange) {
 
         drawPath(
             brush = Brush.verticalGradient(
-                colors = listOf(CPU_COLOR.copy(alpha = 0.22f), Color.Transparent),
+                colors = listOf(cpuColor.copy(alpha = 0.22f), Color.Transparent),
                 startY = padTop,
                 endY = bottom,
             ),
@@ -121,8 +123,8 @@ internal fun UsageChart(samples: List<PodMetricSample>, range: MetricsRange) {
             },
         )
 
-        drawPath(cpuPath, CPU_COLOR, style = Stroke(width = 4f, cap = StrokeCap.Round))
-        drawPath(memPath, MEMORY_COLOR, style = Stroke(width = 4f, cap = StrokeCap.Round))
+        drawPath(cpuPath, cpuColor, style = Stroke(width = 4f, cap = StrokeCap.Round))
+        drawPath(memPath, memoryColor, style = Stroke(width = 4f, cap = StrokeCap.Round))
 
         val spanLabel = formatSpan(spanMs, range)
         drawText(
