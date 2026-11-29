@@ -5,16 +5,13 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowDownward
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 
 @Composable
 fun LogcatScrollToLatestButton(
@@ -30,17 +27,14 @@ fun LogcatScrollToLatestButton(
                 scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
         modifier = modifier,
     ) {
-        FloatingActionButton(
+        SmallFloatingActionButton(
             onClick = onClick,
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            shape = CircleShape,
-            modifier = Modifier.size(44.dp),
         ) {
             Icon(
                 imageVector = Icons.Outlined.ArrowDownward,
                 contentDescription = "Scroll to latest log",
-                modifier = Modifier.size(22.dp),
             )
         }
     }
