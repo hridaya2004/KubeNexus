@@ -21,6 +21,7 @@ import dev.hridaya.kubenexus.domain.usecase.ListResourcesUseCase
 import dev.hridaya.kubenexus.domain.usecase.ObserveResourcesUseCase
 import dev.hridaya.kubenexus.domain.usecase.RestartDeploymentUseCase
 import dev.hridaya.kubenexus.domain.usecase.ScaleDeploymentUseCase
+import dev.hridaya.kubenexus.presentation.testing.FakeNetworkMonitor
 import dev.hridaya.kubenexus.presentation.testing.FakeResourceRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -138,6 +139,7 @@ class DeploymentDetailViewModelTest {
                 fakeDeploymentRepository,
                 resources
             ),
+            networkMonitor = FakeNetworkMonitor(),
             dispatcherProvider = testDispatcherProvider,
         )
     }

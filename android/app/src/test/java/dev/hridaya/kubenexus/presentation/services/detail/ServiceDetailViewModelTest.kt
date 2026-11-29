@@ -16,6 +16,7 @@ import dev.hridaya.kubenexus.domain.repository.ClusterRepository
 import dev.hridaya.kubenexus.domain.usecase.DescribeResourceUseCase
 import dev.hridaya.kubenexus.domain.usecase.GetActiveClusterUseCase
 import dev.hridaya.kubenexus.domain.usecase.ObserveResourcesUseCase
+import dev.hridaya.kubenexus.presentation.testing.FakeNetworkMonitor
 import dev.hridaya.kubenexus.presentation.testing.FakeResourceRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -133,6 +134,7 @@ class ServiceDetailViewModelTest {
             ),
             describeResource = DescribeResourceUseCase(resources),
             observeResources = ObserveResourcesUseCase(resources),
+            networkMonitor = FakeNetworkMonitor(),
             dispatcherProvider = testDispatcherProvider,
         )
     }

@@ -18,7 +18,6 @@ import dev.hridaya.kubenexus.domain.usecase.ListResourcesUseCase
 import dev.hridaya.kubenexus.domain.usecase.ObserveResourcesUseCase
 import dev.hridaya.kubenexus.domain.usecase.RestartDeploymentUseCase
 import dev.hridaya.kubenexus.domain.usecase.ScaleDeploymentUseCase
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -48,8 +47,8 @@ class DeploymentDetailViewModel @AssistedInject constructor(
     private val deleteResource: DeleteResourceUseCase,
     private val scaleDeploymentUseCase: ScaleDeploymentUseCase,
     private val restartDeploymentUseCase: RestartDeploymentUseCase,
-    private val networkMonitor: NetworkMonitor? = null,
-    private val dispatcherProvider: DispatcherProvider? = null,
+    private val networkMonitor: NetworkMonitor,
+    private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -81,10 +80,9 @@ class DeploymentDetailViewModel @AssistedInject constructor(
     }
 
     private fun observeNetwork() {
-        val monitor = networkMonitor ?: return
-        val dispatcher = dispatcherProvider?.main ?: Dispatchers.Main.immediate
+        val dispatcher = dispatcherProvider.main
         viewModelScope.launch(dispatcher) {
-            monitor.isOnline.collect { online ->
+            networkMonitor.isOnline.collect { online ->
                 if (online && wasOffline) {
                     load()
                 }
@@ -145,7 +143,7 @@ class DeploymentDetailViewModel @AssistedInject constructor(
                 errorMessage = null,
             )
         }
-        val dispatcher = dispatcherProvider?.main ?: Dispatchers.Main.immediate
+        val dispatcher = dispatcherProvider.main
         loadJob?.cancel()
         loadJob = viewModelScope.launch(dispatcher) {
             val clusterId = getActiveClusterUseCase().firstOrNull()?.id
