@@ -41,13 +41,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.domain.model.K8sEventSummary
 import dev.hridaya.kubenexus.domain.model.ServiceDetails
 import dev.hridaya.kubenexus.domain.model.ServicePortDetail
+import dev.hridaya.kubenexus.presentation.common.components.ObjectMetadataCard
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
 import dev.hridaya.kubenexus.presentation.common.rememberNotificationPermissionRequest
 import dev.hridaya.kubenexus.presentation.portforward.ActivePortForwardChipsRow
 import dev.hridaya.kubenexus.presentation.portforward.PortForwardUiState
 import dev.hridaya.kubenexus.presentation.services.detail.components.ServiceEventsCard
 import dev.hridaya.kubenexus.presentation.services.detail.components.ServiceExternalIpsCard
-import dev.hridaya.kubenexus.presentation.services.detail.components.ServiceMetadataCard
 import dev.hridaya.kubenexus.presentation.services.detail.components.ServiceOverviewCard
 import dev.hridaya.kubenexus.presentation.services.detail.components.ServicePortForwardDialog
 import dev.hridaya.kubenexus.presentation.services.detail.components.ServicePortsCard
@@ -293,7 +293,7 @@ private fun ServiceDetailContent(
             )
         }
 
-        ServiceMetadataCard(
+        ObjectMetadataCard(
             labels = service.labels,
             annotations = service.annotations,
             modifier = Modifier.fillMaxWidth(),

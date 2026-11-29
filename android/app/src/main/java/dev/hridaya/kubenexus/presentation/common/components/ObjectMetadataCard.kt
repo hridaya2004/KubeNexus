@@ -1,4 +1,4 @@
-package dev.hridaya.kubenexus.presentation.services.detail.components
+package dev.hridaya.kubenexus.presentation.common.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,11 +11,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.hridaya.kubenexus.presentation.common.components.MetadataKeyValueRow
 
 /** Labels and annotations rendered as monospace key/value sections with collapsible JSON support. */
 @Composable
-internal fun ServiceMetadataCard(
+internal fun ObjectMetadataCard(
     labels: Map<String, String>,
     annotations: Map<String, String>,
     modifier: Modifier = Modifier,
