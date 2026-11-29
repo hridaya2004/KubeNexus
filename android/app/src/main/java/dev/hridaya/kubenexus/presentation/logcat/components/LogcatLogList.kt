@@ -54,6 +54,7 @@ fun LogcatLogList(
                 itemsIndexed(
                     items = logs,
                     key = { _, logEntry -> logEntry.id },
+                    contentType = { _, _ -> "log" },
                 ) { entryIndex, entry ->
                     LogcatEntryRow(
                         index = entryIndex + 1,

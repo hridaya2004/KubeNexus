@@ -196,7 +196,11 @@ fun ResourceListScreen(
                         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                         modifier = Modifier.fillMaxSize(),
                     ) {
-                        itemsIndexed(visibleRows, key = { _, row -> row.id }) { index, row ->
+                        itemsIndexed(
+                            visibleRows,
+                            key = { _, row -> row.id },
+                            contentType = { _, _ -> "resource" },
+                        ) { index, row ->
                             ResourceCard(
                                 row = row,
                                 showNamespace = uiState.showsNamespaces,

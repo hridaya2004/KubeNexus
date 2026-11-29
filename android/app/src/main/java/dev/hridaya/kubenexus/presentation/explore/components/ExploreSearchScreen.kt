@@ -184,7 +184,7 @@ fun ExploreSearchScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                items(uiState.availableCategories) { cat ->
+                items(uiState.availableCategories, key = { it }, contentType = { "category" }) { cat ->
                     val isSelected = cat == uiState.selectedCategory
                     FilterChip(
                         selected = isSelected,
@@ -251,6 +251,7 @@ fun ExploreSearchScreen(
                         itemsIndexed(
                             uiState.pagedResources,
                             key = { _, it -> "${it.groupVersion}/${it.name}" },
+                            contentType = { _, _ -> "resource" },
                         ) { index, resource ->
                             APIResourceCard(
                                 shape = segmentedShape(index, uiState.pagedResources.size),

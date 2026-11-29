@@ -39,7 +39,7 @@ internal fun LogLinesList(
             state = listState,
             modifier = modifier.fillMaxSize(),
         ) {
-            items(count = lines.size, key = lines::numberAt) { position ->
+            items(count = lines.size, key = lines::numberAt, contentType = { "line" }) { position ->
                 val line = lines.lineAt(position)
                 Row(
                     modifier = Modifier

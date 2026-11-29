@@ -75,7 +75,11 @@ fun DescribeTabContent(
             val isConnected =
                 uiState.isOnline && uiState.clusterConnectionStatus == ClusterConnectionStatus.CONNECTED
 
-            items(details.initContainers, key = { "init/${it.name}" }) { container ->
+            items(
+                details.initContainers,
+                key = { "init/${it.name}" },
+                contentType = { "container" },
+            ) { container ->
                 ContainerCard(
                     container = container,
                     isInitContainer = true,
@@ -93,7 +97,11 @@ fun DescribeTabContent(
         val isConnected =
             uiState.isOnline && uiState.clusterConnectionStatus == ClusterConnectionStatus.CONNECTED
 
-        items(details.containers, key = { "container/${it.name}" }) { container ->
+        items(
+            details.containers,
+            key = { "container/${it.name}" },
+            contentType = { "container" },
+        ) { container ->
             ContainerCard(
                 container = container,
                 isInitContainer = false,
@@ -129,7 +137,7 @@ fun DescribeTabContent(
                 SectionTitle(text = "Events")
             }
 
-            items(details.events) { event ->
+            items(details.events, contentType = { "event" }) { event ->
                 EventCard(event = event)
             }
         }

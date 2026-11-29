@@ -84,7 +84,7 @@ fun NamespaceFilterBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            items(namespaces) { namespace ->
+            items(namespaces, key = { it }, contentType = { "namespace" }) { namespace ->
                 FilterChip(
                     selected = namespace == selectedNamespace,
                     onClick = { onSelectNamespace(namespace) },

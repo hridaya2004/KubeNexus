@@ -115,7 +115,9 @@ fun ManageClustersScreen(
             ) {
                 itemsIndexed(
                     uiState.clusters,
-                    key = { _, cluster -> cluster.id }) { index, cluster ->
+                    key = { _, cluster -> cluster.id },
+                    contentType = { _, _ -> "cluster" },
+                ) { index, cluster ->
                     ManageClusterCard(
                         shape = segmentedShape(index, uiState.clusters.size),
                         cluster = cluster,

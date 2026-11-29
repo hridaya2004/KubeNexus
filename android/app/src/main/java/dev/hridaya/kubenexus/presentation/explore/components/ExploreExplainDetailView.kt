@@ -162,7 +162,7 @@ fun ExploreExplainDetailView(
                                     }
                                 }
                             } else {
-                                items(uiState.filteredFields, key = { it.name }) { field ->
+                                items(uiState.filteredFields, key = { it.name }, contentType = { "field" }) { field ->
                                     ResourceFieldCard(
                                         field = field,
                                         resourceKind = resource.kind,

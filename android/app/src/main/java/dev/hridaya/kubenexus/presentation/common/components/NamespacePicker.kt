@@ -65,7 +65,7 @@ fun NamespacePicker(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            items(options) { namespace ->
+            items(options, key = { it }, contentType = { "namespace" }) { namespace ->
                 FilterChip(
                     selected = namespace == selectedNamespace,
                     onClick = { onSelectNamespace(namespace) },

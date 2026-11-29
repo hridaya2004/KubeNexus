@@ -76,7 +76,7 @@ fun LogsTabContent(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(containers) { c ->
+                    items(containers, key = { it.name }, contentType = { "container" }) { c ->
                         FilterChip(
                             selected = c.name == uiState.selectedContainer,
                             onClick = { onAction(PodDetailUiAction.SelectContainer(c.name)) },

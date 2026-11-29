@@ -103,7 +103,7 @@ internal fun PortForwardSessionsSheetContent(
                     .fillMaxWidth()
                     .heightIn(max = SESSION_LIST_MAX_HEIGHT),
             ) {
-                items(items = rows, key = { it.handleId }) { session ->
+                items(items = rows, key = { it.handleId }, contentType = { "session" }) { session ->
                     PortForwardSessionRow(session = session, onAction = onAction)
                 }
             }

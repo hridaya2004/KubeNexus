@@ -59,7 +59,7 @@ internal fun TerminalTargetBar(
             Spacer(modifier = Modifier.width(6.dp))
             if (containers.size > 1) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(containers) { container ->
+                    items(containers, key = { it.name }, contentType = { "container" }) { container ->
                         FilterChip(
                             selected = container.name == uiState.selectedContainer,
                             onClick = { onAction(PodDetailUiAction.SelectContainer(container.name)) },
