@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Android
 import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.DataObject
 import androidx.compose.material.icons.outlined.DeleteSweep
@@ -189,22 +188,16 @@ fun SettingsScreen(
                         icon = Icons.Outlined.Terminal,
                     ),
                     ModuleInfo(
-                        title = "Ghostty Bridge",
-                        subtitle = "libghostty JNI bridge",
-                        version = BuildConfig.GHOSTTY_BRIDGE_COMMIT_SHA,
-                        icon = Icons.Outlined.Build,
-                    ),
-                    ModuleInfo(
-                        title = "Go-core Client",
-                        subtitle = "kubenexus-go-client runtime",
-                        version = BuildConfig.GO_CORE_COMMIT_SHA,
-                        icon = Icons.Outlined.DataObject,
-                    ),
-                    ModuleInfo(
-                        title = "k8s client-go",
-                        subtitle = "k8s.io/client-go ${BuildConfig.CLIENT_GO_VERSION}, unmodified",
+                        title = "go-engine",
+                        subtitle = "k8s.io/client-go ${BuildConfig.CLIENT_GO_VERSION}, official and unmodified",
                         version = BuildConfig.CLIENT_GO_VERSION,
                         icon = Icons.Outlined.Hub,
+                    ),
+                    ModuleInfo(
+                        title = "k8s-engine",
+                        subtitle = "KubeNexus Go wrapper around client-go",
+                        version = BuildConfig.GO_CORE_COMMIT_SHA,
+                        icon = Icons.Outlined.DataObject,
                     ),
                 )
                 SegmentedListSection(title = "Modules & Versions") {
@@ -243,6 +236,7 @@ fun SettingsScreen(
                     PreferenceNavigationItem(
                         painter = painterResource(R.drawable.github),
                         title = "GitHub",
+                        subtitle = "View source code",
                         onClick = { context.openUrl(SOURCE_CODE_URL) },
                         shapes = ListItemDefaults.segmentedShapes(index = 3, count = 4),
                     )
