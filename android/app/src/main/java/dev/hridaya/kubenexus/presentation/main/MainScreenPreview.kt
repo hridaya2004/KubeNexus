@@ -8,11 +8,11 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import dev.hridaya.kubenexus.presentation.navigation.Destination
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
-@Preview(showBackground = true)
+@PreviewScreenSizes
 @Composable
 private fun MainScreenNavigationPreview() {
     KubeNexusTheme {
