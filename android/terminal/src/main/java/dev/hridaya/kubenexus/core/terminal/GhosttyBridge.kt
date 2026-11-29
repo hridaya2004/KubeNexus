@@ -28,8 +28,13 @@ class GhosttyBridge {
     external fun nativeScroll(handle: Long, delta: Int, x: Float, y: Float)
     external fun nativeScrollToActive(handle: Long)
     external fun nativeSnapshot(handle: Long): ByteBuffer
-    external fun nativePollTitle(handle: Long): String?
-    external fun nativePollPwd(handle: Long): String?
+    private external fun nativePollTitleBytes(handle: Long): ByteArray?
+    private external fun nativePollPwdBytes(handle: Long): ByteArray?
+
+    fun nativePollTitle(handle: Long): String? = nativePollTitleBytes(handle)?.decodeUtf8()
+
+    fun nativePollPwd(handle: Long): String? = nativePollPwdBytes(handle)?.decodeUtf8()
+
     external fun nativePollClipboard(handle: Long): ByteArray?
     external fun nativeDrainBellCount(handle: Long): Int
     external fun nativeSetColorScheme(handle: Long, scheme: Int)
@@ -78,14 +83,31 @@ class GhosttyBridge {
     external fun nativeDrainPtyWrites(handle: Long): ByteArray
     external fun nativeSnapshotImages(handle: Long): ByteBuffer
     external fun nativeIsImageLoading(handle: Long): Boolean
-    external fun nativeFormatSelectionRange(handle: Long, startCell: Int, endCell: Int): String?
-    external fun nativeFormatSelectionScreenRange(
+    private external fun nativeFormatSelectionRangeBytes(handle: Long, startCell: Int, endCell: Int): ByteArray?
+    private external fun nativeFormatSelectionScreenRangeBytes(
         handle: Long,
         startScreenCell: Int,
         endScreenCell: Int
-    ): String?
+    ): ByteArray?
 
-    external fun nativeSelectWordAt(handle: Long, cellX: Int, cellY: Int): String?
-    external fun nativeSelectLineAt(handle: Long, cellX: Int, cellY: Int): String?
-    external fun nativeSelectAll(handle: Long): String?
+    private external fun nativeSelectWordAtBytes(handle: Long, cellX: Int, cellY: Int): ByteArray?
+    private external fun nativeSelectLineAtBytes(handle: Long, cellX: Int, cellY: Int): ByteArray?
+    private external fun nativeSelectAllBytes(handle: Long): ByteArray?
+
+    fun nativeFormatSelectionRange(handle: Long, startCell: Int, endCell: Int): String? =
+        nativeFormatSelectionRangeBytes(handle, startCell, endCell)?.decodeUtf8()
+
+    fun nativeFormatSelectionScreenRange(handle: Long, startScreenCell: Int, endScreenCell: Int): String? =
+        nativeFormatSelectionScreenRangeBytes(handle, startScreenCell, endScreenCell)?.decodeUtf8()
+
+    fun nativeSelectWordAt(handle: Long, cellX: Int, cellY: Int): String? =
+        nativeSelectWordAtBytes(handle, cellX, cellY)?.decodeUtf8()
+
+    fun nativeSelectLineAt(handle: Long, cellX: Int, cellY: Int): String? =
+        nativeSelectLineAtBytes(handle, cellX, cellY)?.decodeUtf8()
+
+    fun nativeSelectAll(handle: Long): String? = nativeSelectAllBytes(handle)?.decodeUtf8()
+
+    /** Terminal text is standard UTF-8, not JNI's modified UTF-8; malformed bytes become U+FFFD. */
+    private fun ByteArray.decodeUtf8(): String = String(this, Charsets.UTF_8)
 }

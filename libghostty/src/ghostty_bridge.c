@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <pthread.h>
+
 #include <ghostty/vt.h>
 
 // Snapshot header layout (LE i32 fields):
@@ -133,12 +135,73 @@ static bool bytesAppendU32(Bytes *bytes, uint32_t value) {
     return bytesAppend(bytes, le, sizeof(le));
 }
 
-static int32_t clampI32(jint value, int32_t minimum, int32_t fallback) {
-    return value < minimum ? fallback : (int32_t)value;
+#define MAX_TERMINAL_DIMENSION 1000
+#define MAX_CELL_PIXELS 1000
+#define MAX_SCROLLBACK_LINES 100000
+#define MAX_SCREEN_PIXELS 100000
+
+/// Returns value when it lies within [minimum, maximum], otherwise fallback.
+static int32_t boundedOr(jint value, int32_t minimum, int32_t maximum, int32_t fallback) {
+    return (value < minimum || value > maximum) ? fallback : (int32_t)value;
+}
+
+/// Handles are raw pointers, so a stale or forged one would be a use-after-free. Live terminals
+/// are listed here and a handle that is not in the list resolves to NULL, which every entry
+/// point already treats as "no terminal".
+static pthread_mutex_t registry_lock = PTHREAD_MUTEX_INITIALIZER;
+static Terminal **registry = NULL;
+static size_t registry_len = 0;
+static size_t registry_cap = 0;
+
+static bool registryAdd(Terminal *term) {
+    bool added = false;
+    pthread_mutex_lock(&registry_lock);
+    if (registry_len == registry_cap) {
+        size_t cap = registry_cap ? registry_cap * 2 : 4;
+        Terminal **grown = realloc(registry, cap * sizeof(*grown));
+        if (grown) {
+            registry = grown;
+            registry_cap = cap;
+        }
+    }
+    if (registry_len < registry_cap) {
+        registry[registry_len++] = term;
+        added = true;
+    }
+    pthread_mutex_unlock(&registry_lock);
+    return added;
+}
+
+static bool registryRemove(Terminal *term) {
+    bool removed = false;
+    pthread_mutex_lock(&registry_lock);
+    for (size_t i = 0; i < registry_len; i++) {
+        if (registry[i] == term) {
+            registry[i] = registry[--registry_len];
+            removed = true;
+            break;
+        }
+    }
+    pthread_mutex_unlock(&registry_lock);
+    return removed;
+}
+
+static bool registryContains(const Terminal *term) {
+    bool found = false;
+    pthread_mutex_lock(&registry_lock);
+    for (size_t i = 0; i < registry_len; i++) {
+        if (registry[i] == term) {
+            found = true;
+            break;
+        }
+    }
+    pthread_mutex_unlock(&registry_lock);
+    return found;
 }
 
 static Terminal *fromHandle(jlong handle) {
-    return (Terminal *)(uintptr_t)handle;
+    Terminal *term = (Terminal *)(uintptr_t)handle;
+    return term && registryContains(term) ? term : NULL;
 }
 
 static bool modeGet(GhosttyTerminal terminal, GhosttyMode mode) {
@@ -153,8 +216,16 @@ static void appendPtyWrite(Terminal *term, const void *data, size_t len) {
 }
 
 static jbyteArray jniBytes(JNIEnv *env, const void *data, size_t len) {
+    if (len > (size_t)INT32_MAX) return NULL;
     jbyteArray out = (*env)->NewByteArray(env, (jsize)len);
-    if (out && len > 0) (*env)->SetByteArrayRegion(env, out, 0, (jsize)len, (const jbyte *)data);
+    if (!out) return NULL;
+    if (len > 0) {
+        (*env)->SetByteArrayRegion(env, out, 0, (jsize)len, (const jbyte *)data);
+        if ((*env)->ExceptionCheck(env)) {
+            (*env)->DeleteLocalRef(env, out);
+            return NULL;
+        }
+    }
     return out;
 }
 
@@ -433,8 +504,8 @@ static void destroyTerminal(Terminal *term) {
 static Terminal *createTerminal(jint cols, jint rows, jint max_scrollback) {
     Terminal *term = calloc(1, sizeof(Terminal));
     if (!term) return NULL;
-    term->cols = (uint16_t)clampI32(cols, 1, 80);
-    term->rows = (uint16_t)clampI32(rows, 1, 24);
+    term->cols = (uint16_t)boundedOr(cols, 1, MAX_TERMINAL_DIMENSION, 80);
+    term->rows = (uint16_t)boundedOr(rows, 1, MAX_TERMINAL_DIMENSION, 24);
     term->cell_width = 1;
     term->cell_height = 1;
     term->color_scheme = GHOSTTY_COLOR_SCHEME_DARK;
@@ -462,7 +533,7 @@ static Terminal *createTerminal(jint cols, jint rows, jint max_scrollback) {
     ghostty_terminal_set(t, GHOSTTY_TERMINAL_OPT_XTVERSION, (const void *)onXtversion);
     ghostty_terminal_set(t, GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE, (const void *)onClipboardWrite);
 
-    size_t scrollback = (size_t)clampI32(max_scrollback, 0, 10000);
+    size_t scrollback = (size_t)boundedOr(max_scrollback, 0, MAX_SCROLLBACK_LINES, 10000);
     ghostty_terminal_set(t, GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_LINES, &scrollback);
 
     uint64_t image_limit = 64ull * 1024 * 1024;
@@ -647,7 +718,7 @@ static bool gridRef(GhosttyTerminal terminal, GhosttyPointTag tag, uint32_t x, u
     return ghostty_terminal_grid_ref(terminal, point, out) == GHOSTTY_SUCCESS;
 }
 
-static jstring selectionText(JNIEnv *env, Terminal *term, const GhosttySelection *selection) {
+static jbyteArray selectionText(JNIEnv *env, Terminal *term, const GhosttySelection *selection) {
     GhosttyTerminalSelectionFormatOptions options = GHOSTTY_INIT_SIZED(GhosttyTerminalSelectionFormatOptions);
     options.emit = GHOSTTY_FORMATTER_FORMAT_PLAIN;
     options.unwrap = true;
@@ -659,19 +730,12 @@ static jstring selectionText(JNIEnv *env, Terminal *term, const GhosttySelection
     if (ghostty_terminal_selection_format_alloc(term->terminal, NULL, options, &text, &len) != GHOSTTY_SUCCESS) {
         return NULL;
     }
-    char *terminated = malloc(len + 1);
-    if (terminated) {
-        if (len > 0) memcpy(terminated, text, len);
-        terminated[len] = 0;
-    }
+    jbyteArray out = jniBytes(env, text, len);
     ghostty_free(NULL, text, len);
-    if (!terminated) return NULL;
-    jstring out = (*env)->NewStringUTF(env, terminated);
-    free(terminated);
     return out;
 }
 
-static jstring selectionBetween(JNIEnv *env, Terminal *term, const GhosttyGridRef *start, const GhosttyGridRef *end) {
+static jbyteArray selectionBetween(JNIEnv *env, Terminal *term, const GhosttyGridRef *start, const GhosttyGridRef *end) {
     GhosttySelection selection = GHOSTTY_INIT_SIZED(GhosttySelection);
     selection.start = *start;
     selection.end = *end;
@@ -689,13 +753,20 @@ JNIEXPORT jstring JNICALL JNI(nativeVersion)(JNIEnv *env, jclass clazz) {
 JNIEXPORT jlong JNICALL JNI(nativeCreate)(JNIEnv *env, jobject thiz, jint cols, jint rows, jint max_scrollback) {
     (void)env;
     (void)thiz;
-    return (jlong)(uintptr_t)createTerminal(cols, rows, max_scrollback);
+    Terminal *term = createTerminal(cols, rows, max_scrollback);
+    if (!term) return 0;
+    if (!registryAdd(term)) {
+        destroyTerminal(term);
+        return 0;
+    }
+    return (jlong)(uintptr_t)term;
 }
 
 JNIEXPORT void JNICALL JNI(nativeDestroy)(JNIEnv *env, jobject thiz, jlong handle) {
     (void)env;
     (void)thiz;
-    destroyTerminal(fromHandle(handle));
+    Terminal *term = fromHandle(handle);
+    if (term && registryRemove(term)) destroyTerminal(term);
 }
 
 JNIEXPORT void JNICALL JNI(nativeWriteRemote)(JNIEnv *env, jobject thiz, jlong handle, jbyteArray data) {
@@ -717,10 +788,10 @@ JNIEXPORT void JNICALL JNI(nativeResize)(JNIEnv *env, jobject thiz, jlong handle
     (void)thiz;
     Terminal *term = fromHandle(handle);
     if (!term) return;
-    uint16_t new_cols = (uint16_t)clampI32(cols, 1, term->cols);
-    uint16_t new_rows = (uint16_t)clampI32(rows, 1, term->rows);
-    uint32_t new_cell_width = (uint32_t)clampI32(cell_width, 1, 1);
-    uint32_t new_cell_height = (uint32_t)clampI32(cell_height, 1, 1);
+    uint16_t new_cols = (uint16_t)boundedOr(cols, 1, MAX_TERMINAL_DIMENSION, term->cols);
+    uint16_t new_rows = (uint16_t)boundedOr(rows, 1, MAX_TERMINAL_DIMENSION, term->rows);
+    uint32_t new_cell_width = (uint32_t)boundedOr(cell_width, 1, MAX_CELL_PIXELS, 1);
+    uint32_t new_cell_height = (uint32_t)boundedOr(cell_height, 1, MAX_CELL_PIXELS, 1);
     // Also turns off synchronized output and sends the DEC 2048 in-band size
     // report that TUIs like Textual rely on once they disable SIGWINCH.
     if (ghostty_terminal_resize(term->terminal, new_cols, new_rows, new_cell_width, new_cell_height) !=
@@ -821,19 +892,20 @@ JNIEXPORT jboolean JNICALL JNI(nativeIsImageLoading)(JNIEnv *env, jobject thiz, 
     return JNI_FALSE;
 }
 
-static jstring pollString(JNIEnv *env, PolledString *polled) {
+static jbyteArray pollString(JNIEnv *env, PolledString *polled) {
     if (!polled->dirty) return NULL;
     polled->dirty = false;
-    return (*env)->NewStringUTF(env, polled->value ? polled->value : "");
+    const char *value = polled->value ? polled->value : "";
+    return jniBytes(env, value, strlen(value));
 }
 
-JNIEXPORT jstring JNICALL JNI(nativePollTitle)(JNIEnv *env, jobject thiz, jlong handle) {
+JNIEXPORT jbyteArray JNICALL JNI(nativePollTitleBytes)(JNIEnv *env, jobject thiz, jlong handle) {
     (void)thiz;
     Terminal *term = fromHandle(handle);
     return term ? pollString(env, &term->title) : NULL;
 }
 
-JNIEXPORT jstring JNICALL JNI(nativePollPwd)(JNIEnv *env, jobject thiz, jlong handle) {
+JNIEXPORT jbyteArray JNICALL JNI(nativePollPwdBytes)(JNIEnv *env, jobject thiz, jlong handle) {
     (void)thiz;
     Terminal *term = fromHandle(handle);
     return term ? pollString(env, &term->pwd) : NULL;
@@ -870,6 +942,7 @@ static bool readRgb(JNIEnv *env, jintArray array, GhosttyColorRgb *out) {
     if (!array || (*env)->GetArrayLength(env, array) < 3) return false;
     jint values[3];
     (*env)->GetIntArrayRegion(env, array, 0, 3, values);
+    if ((*env)->ExceptionCheck(env)) return false;
     uint8_t channels[3];
     for (int i = 0; i < 3; i++) channels[i] = (uint8_t)(values[i] < 0 ? 0 : (values[i] > 255 ? 255 : values[i]));
     *out = (GhosttyColorRgb){.r = channels[0], .g = channels[1], .b = channels[2]};
@@ -893,6 +966,7 @@ JNIEXPORT void JNICALL JNI(nativeSetDefaultColors)(JNIEnv *env, jobject thiz, jl
     if (has_palette) {
         uint8_t raw[256 * 3];
         (*env)->GetByteArrayRegion(env, palette_rgb, 0, 256 * 3, (jbyte *)raw);
+        if ((*env)->ExceptionCheck(env)) return;
         for (int i = 0; i < 256; i++) {
             palette[i] = (GhosttyColorRgb){.r = raw[i * 3], .g = raw[i * 3 + 1], .b = raw[i * 3 + 2]};
         }
@@ -978,14 +1052,14 @@ JNIEXPORT void JNICALL JNI(nativeSetMouseEncodingSize)(JNIEnv *env, jobject thiz
     Terminal *term = fromHandle(handle);
     if (!term) return;
     GhosttyMouseEncoderSize size = GHOSTTY_INIT_SIZED(GhosttyMouseEncoderSize);
-    size.screen_width = (uint32_t)clampI32(screen_width, 1, 1);
-    size.screen_height = (uint32_t)clampI32(screen_height, 1, 1);
-    size.cell_width = (uint32_t)clampI32(cell_width, 1, 1);
-    size.cell_height = (uint32_t)clampI32(cell_height, 1, 1);
-    size.padding_top = (uint32_t)clampI32(padding_top, 0, 0);
-    size.padding_bottom = (uint32_t)clampI32(padding_bottom, 0, 0);
-    size.padding_left = (uint32_t)clampI32(padding_left, 0, 0);
-    size.padding_right = (uint32_t)clampI32(padding_right, 0, 0);
+    size.screen_width = (uint32_t)boundedOr(screen_width, 1, MAX_SCREEN_PIXELS, 1);
+    size.screen_height = (uint32_t)boundedOr(screen_height, 1, MAX_SCREEN_PIXELS, 1);
+    size.cell_width = (uint32_t)boundedOr(cell_width, 1, MAX_CELL_PIXELS, 1);
+    size.cell_height = (uint32_t)boundedOr(cell_height, 1, MAX_CELL_PIXELS, 1);
+    size.padding_top = (uint32_t)boundedOr(padding_top, 0, MAX_SCREEN_PIXELS, 0);
+    size.padding_bottom = (uint32_t)boundedOr(padding_bottom, 0, MAX_SCREEN_PIXELS, 0);
+    size.padding_left = (uint32_t)boundedOr(padding_left, 0, MAX_SCREEN_PIXELS, 0);
+    size.padding_right = (uint32_t)boundedOr(padding_right, 0, MAX_SCREEN_PIXELS, 0);
     setMouseSize(term, &size);
     term->mouse_size_set = true;
 }
@@ -1040,7 +1114,7 @@ JNIEXPORT jbyteArray JNICALL JNI(nativeDrainPtyWrites)(JNIEnv *env, jobject thiz
     return out;
 }
 
-JNIEXPORT jstring JNICALL JNI(nativeFormatSelectionRange)(JNIEnv *env, jobject thiz, jlong handle, jint start_cell,
+JNIEXPORT jbyteArray JNICALL JNI(nativeFormatSelectionRangeBytes)(JNIEnv *env, jobject thiz, jlong handle, jint start_cell,
                                                           jint end_cell) {
     (void)thiz;
     Terminal *term = fromHandle(handle);
@@ -1061,7 +1135,7 @@ JNIEXPORT jstring JNICALL JNI(nativeFormatSelectionRange)(JNIEnv *env, jobject t
 /// Used for content-tracking selections that span off-screen scrollback —
 /// the host converts viewport-space to screen-space via viewportScrollY so
 /// the full selected range (including scrolled-away content) is extracted.
-JNIEXPORT jstring JNICALL JNI(nativeFormatSelectionScreenRange)(JNIEnv *env, jobject thiz, jlong handle,
+JNIEXPORT jbyteArray JNICALL JNI(nativeFormatSelectionScreenRangeBytes)(JNIEnv *env, jobject thiz, jlong handle,
                                                                 jint start_screen_cell, jint end_screen_cell) {
     (void)thiz;
     Terminal *term = fromHandle(handle);
@@ -1077,7 +1151,7 @@ JNIEXPORT jstring JNICALL JNI(nativeFormatSelectionScreenRange)(JNIEnv *env, job
     return selectionBetween(env, term, &start, &end);
 }
 
-JNIEXPORT jstring JNICALL JNI(nativeSelectWordAt)(JNIEnv *env, jobject thiz, jlong handle, jint cell_x, jint cell_y) {
+JNIEXPORT jbyteArray JNICALL JNI(nativeSelectWordAtBytes)(JNIEnv *env, jobject thiz, jlong handle, jint cell_x, jint cell_y) {
     (void)thiz;
     Terminal *term = fromHandle(handle);
     if (!term) return NULL;
@@ -1093,7 +1167,7 @@ JNIEXPORT jstring JNICALL JNI(nativeSelectWordAt)(JNIEnv *env, jobject thiz, jlo
     return selectionText(env, term, &selection);
 }
 
-JNIEXPORT jstring JNICALL JNI(nativeSelectLineAt)(JNIEnv *env, jobject thiz, jlong handle, jint cell_x, jint cell_y) {
+JNIEXPORT jbyteArray JNICALL JNI(nativeSelectLineAtBytes)(JNIEnv *env, jobject thiz, jlong handle, jint cell_x, jint cell_y) {
     (void)thiz;
     Terminal *term = fromHandle(handle);
     if (!term) return NULL;
@@ -1108,7 +1182,7 @@ JNIEXPORT jstring JNICALL JNI(nativeSelectLineAt)(JNIEnv *env, jobject thiz, jlo
     return selectionText(env, term, &selection);
 }
 
-JNIEXPORT jstring JNICALL JNI(nativeSelectAll)(JNIEnv *env, jobject thiz, jlong handle) {
+JNIEXPORT jbyteArray JNICALL JNI(nativeSelectAllBytes)(JNIEnv *env, jobject thiz, jlong handle) {
     (void)thiz;
     Terminal *term = fromHandle(handle);
     if (!term) return NULL;
