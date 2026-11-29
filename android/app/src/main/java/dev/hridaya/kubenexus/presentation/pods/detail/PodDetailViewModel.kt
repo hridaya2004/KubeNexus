@@ -1,7 +1,6 @@
 package dev.hridaya.kubenexus.presentation.pods.detail
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -739,17 +738,6 @@ class PodDetailViewModel @AssistedInject constructor(
             "exit status 127",
             "OCI runtime exec failed",
         )
-
-        fun provideFactory(
-            factory: Factory,
-            podName: String,
-            namespace: String,
-        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return factory.create(podName, namespace) as T
-            }
-        }
     }
 }
 
