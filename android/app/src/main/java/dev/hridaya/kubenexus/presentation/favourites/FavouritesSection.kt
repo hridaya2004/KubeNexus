@@ -19,9 +19,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,6 +46,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
@@ -70,13 +73,14 @@ fun FavouritesSection(
     modifier: Modifier = Modifier,
 ) {
     if (favourites == null) return
-    var showAddSheet by rememberSaveable { mutableStateOf(false) }
+    var showEditSheet by rememberSaveable { mutableStateOf(false) }
 
-    if (showAddSheet) {
-        AddFavouriteSheet(
+    if (showEditSheet) {
+        EditFavouritesSheet(
             favourites = favourites,
             onAddFavourite = onAddFavourite,
-            onDismiss = { showAddSheet = false },
+            onRemoveFavourite = onRemoveFavourite,
+            onDismiss = { showEditSheet = false },
         )
     }
 
@@ -86,7 +90,7 @@ fun FavouritesSection(
     ) {
         ResourceGroupHeader(title = "Favourite", lastRefreshedAt = lastRefreshedAt)
         if (favourites.isEmpty()) {
-            EmptyFavouritesView(onAdd = { showAddSheet = true })
+            EmptyFavouritesView(onAdd = { showEditSheet = true })
         } else {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -104,7 +108,7 @@ fun FavouritesSection(
                         )
                     }
                 }
-                AddRoundButton(onClick = { showAddSheet = true })
+                EditRoundButton(onClick = { showEditSheet = true })
             }
         }
     }
@@ -177,9 +181,9 @@ private fun FavouriteRoundButton(
     }
 }
 
-/** Round Add button with plus icon inside, matching the user sketch. */
+/** Round Edit button; opens the sheet where favourites are ticked on and off. */
 @Composable
-private fun AddRoundButton(
+private fun EditRoundButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -203,14 +207,14 @@ private fun AddRoundButton(
                 onClick = onClick,
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Add,
-                    contentDescription = "Add favourite",
+                    imageVector = Icons.Outlined.Edit,
+                    contentDescription = "Edit favourites",
                     modifier = Modifier.size(26.dp),
                 )
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Add more",
+                text = "Edit",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -221,12 +225,13 @@ private fun AddRoundButton(
     }
 }
 
-/** Lists the resource kinds that are not favourites yet; picking one adds it. */
+/** Every resource kind with a checkbox: ticked ones are favourites, up to [MAX_FAVOURITE_RESOURCES]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AddFavouriteSheet(
+private fun EditFavouritesSheet(
     favourites: List<ResourcePresentation<*>>,
     onAddFavourite: (ResourcePresentation<*>) -> Unit,
+    onRemoveFavourite: (ResourcePresentation<*>) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(
@@ -234,16 +239,11 @@ private fun AddFavouriteSheet(
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
     val scope = rememberCoroutineScope()
-    val hideThen: (() -> Unit) -> Unit = { action ->
-        scope.launch { sheetState.hide() }.invokeOnCompletion { action() }
-    }
     val favouriteKeys = favourites.mapTo(HashSet()) { it.kind.type.key }
-    val groups = ResourceCatalog.groups
-        .map { group -> group.copy(resources = group.resources.filterNot { it.kind.type.key in favouriteKeys }) }
-        .filter { it.resources.isNotEmpty() }
+    val atLimit = favourites.size >= MAX_FAVOURITE_RESOURCES
 
     ModalBottomSheet(
-        onDismissRequest = { hideThen(onDismiss) },
+        onDismissRequest = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() } },
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
@@ -256,30 +256,21 @@ private fun AddFavouriteSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "Add to favourites",
+                text = "Edit favourites",
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
-            when {
-                favourites.size >= MAX_FAVOURITE_RESOURCES -> SheetMessage(
-                    "You can keep up to $MAX_FAVOURITE_RESOURCES favourites. " +
-                            "Long-press one to remove it before adding another.",
+            SheetMessage("${favourites.size} of $MAX_FAVOURITE_RESOURCES selected")
+            ResourceCatalog.groups.forEach { group ->
+                EditableGroup(
+                    group = group,
+                    favouriteKeys = favouriteKeys,
+                    atLimit = atLimit,
+                    onToggle = { presentation, isFavourite ->
+                        if (isFavourite) onRemoveFavourite(presentation) else onAddFavourite(presentation)
+                    },
                 )
-
-                groups.isEmpty() -> SheetMessage("Every resource is already a favourite.")
-
-                else -> groups.forEach { group ->
-                    AddableGroup(
-                        group = group,
-                        onAdd = { presentation ->
-                            hideThen {
-                                onAddFavourite(presentation)
-                                onDismiss()
-                            }
-                        },
-                    )
-                }
             }
             Spacer(modifier = Modifier.height(16.dp))
         }
@@ -287,20 +278,32 @@ private fun AddFavouriteSheet(
 }
 
 @Composable
-private fun AddableGroup(group: ResourceGroup, onAdd: (ResourcePresentation<*>) -> Unit) {
+private fun EditableGroup(
+    group: ResourceGroup,
+    favouriteKeys: Set<String>,
+    atLimit: Boolean,
+    onToggle: (ResourcePresentation<*>, isFavourite: Boolean) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
         ResourceGroupHeader(title = group.title, lastRefreshedAt = null)
         group.resources.forEachIndexed { index, presentation ->
+            val isFavourite = presentation.kind.type.key in favouriteKeys
+            val enabled = isFavourite || !atLimit
             ResourcePreferenceCard(
                 title = presentation.title,
                 subtitle = presentation.description,
                 icon = presentation.icon,
-                onClick = { onAdd(presentation) },
+                onClick = { if (enabled) onToggle(presentation, isFavourite) },
                 shapes = ListItemDefaults.segmentedShapes(
                     index = index,
                     count = group.resources.size
                 ),
-                trailingIcon = Icons.Filled.Add,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .alpha(if (enabled) 1f else 0.5f),
+                trailing = {
+                    Checkbox(checked = isFavourite, onCheckedChange = null, enabled = enabled)
+                },
             )
         }
     }

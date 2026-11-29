@@ -31,6 +31,7 @@ fun ResourcePreferenceCard(
     trailingIcon: ImageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     SegmentedListItem(
         onClick = onClick,
@@ -45,7 +46,7 @@ fun ResourcePreferenceCard(
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
-        trailingContent = { Icon(imageVector = trailingIcon, contentDescription = null) },
+        trailingContent = trailing ?: { Icon(imageVector = trailingIcon, contentDescription = null) },
         onLongClick = onLongClick,
         onLongClickLabel = onLongClickLabel,
     ) {
