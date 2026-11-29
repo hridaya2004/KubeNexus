@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material3.Icon
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.domain.model.LogPasteDestination
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.share.LogExportHelper
+import dev.hridaya.kubenexus.ui.theme.FullShape
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -265,7 +265,7 @@ private fun BoxScope.ScrollToBottomFab(
             onClick = onClick,
             containerColor = TerminalFabBg,
             contentColor = TerminalText,
-            shape = CircleShape,
+            shape = FullShape,
         ) {
             Icon(
                 imageVector = Icons.Outlined.ArrowDownward,

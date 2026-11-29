@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.WrapText
 import androidx.compose.material.icons.outlined.Clear
@@ -36,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.ui.theme.FullShape
 
 @Composable
 internal fun LogViewerHeaderBar(
@@ -67,7 +67,7 @@ internal fun LogViewerHeaderBar(
                     .size(8.dp)
                     .background(
                         if (isStreaming) TerminalGreen else TerminalYellow,
-                        shape = CircleShape,
+                        shape = FullShape,
                     ),
             )
             Spacer(modifier = Modifier.width(8.dp))

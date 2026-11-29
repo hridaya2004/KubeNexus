@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +22,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.domain.model.LogLevel
+import dev.hridaya.kubenexus.ui.theme.FullShape
 import dev.hridaya.kubenexus.ui.theme.logColors
 
 @Composable
@@ -96,7 +96,7 @@ fun LogLevelFilterChipsRow(
                     Box(
                         modifier = Modifier
                             .size(8.dp)
-                            .background(logColors.forLevel(level), CircleShape),
+                            .background(logColors.forLevel(level), FullShape),
                     )
                 },
                 colors = FilterChipDefaults.filterChipColors(

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -25,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.core.common.util.TimeFormatter
 import dev.hridaya.kubenexus.domain.model.DeploymentDetails
 import dev.hridaya.kubenexus.domain.model.DeploymentSummary
+import dev.hridaya.kubenexus.ui.theme.FullShape
 
 @Composable
 internal fun DeploymentStatusCard(
@@ -69,7 +69,7 @@ internal fun DeploymentStatusCard(
                             } else {
                                 MaterialTheme.colorScheme.error
                             },
-                            shape = CircleShape,
+                            shape = FullShape,
                         ),
                 )
                 Text(

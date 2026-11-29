@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.presentation.resources.RowDetail
 import dev.hridaya.kubenexus.presentation.resources.StatusTone
+import dev.hridaya.kubenexus.ui.theme.FullShape
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import dev.hridaya.kubenexus.ui.theme.StatusColors
 import dev.hridaya.kubenexus.ui.theme.statusColors
@@ -78,7 +78,7 @@ private fun TitleLine(row: ResourceRow, showNamespace: Boolean) {
             Box(
                 modifier = Modifier
                     .size(10.dp)
-                    .background(color = statusColors.forTone(tone), shape = CircleShape),
+                    .background(color = statusColors.forTone(tone), shape = FullShape),
             )
             Spacer(modifier = Modifier.width(8.dp))
         }

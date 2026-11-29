@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Speed
@@ -37,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.domain.model.PodMetricSample
 import dev.hridaya.kubenexus.presentation.pods.detail.MetricsRange
+import dev.hridaya.kubenexus.ui.theme.FullShape
 
 @Composable
 fun PodMetricsSection(
@@ -164,7 +164,7 @@ private fun LegendDot(color: Color, label: String, value: String) {
         Box(
             modifier = Modifier
                 .size(8.dp)
-                .background(color, CircleShape),
+                .background(color, FullShape),
         )
         Spacer(Modifier.width(5.dp))
         Text(

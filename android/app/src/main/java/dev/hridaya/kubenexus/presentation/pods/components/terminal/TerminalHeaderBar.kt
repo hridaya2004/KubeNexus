@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -31,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.core.terminal.TerminalSnapshot
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailUiState
+import dev.hridaya.kubenexus.ui.theme.FullShape
 
 @Composable
 internal fun TerminalHeaderBar(
@@ -77,7 +77,7 @@ internal fun TerminalHeaderBar(
             Box(
                 modifier = Modifier
                     .size(8.dp)
-                    .background(dotColor, CircleShape),
+                    .background(dotColor, FullShape),
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(

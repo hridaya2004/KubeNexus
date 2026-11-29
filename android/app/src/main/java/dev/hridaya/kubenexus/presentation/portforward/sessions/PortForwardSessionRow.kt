@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Stop
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.domain.model.ActivePortForwardSession
 import dev.hridaya.kubenexus.domain.model.PortForwardSessionStatus
 import dev.hridaya.kubenexus.domain.model.PortForwardTargetKind
+import dev.hridaya.kubenexus.ui.theme.FullShape
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
 /**
@@ -107,7 +107,7 @@ internal fun PortForwardSessionRow(
 @Composable
 private fun KindBadge(kind: PortForwardTargetKind, modifier: Modifier = Modifier) {
     Surface(
-        shape = CircleShape,
+        shape = FullShape,
         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
         modifier = modifier.size(40.dp),
     ) {
@@ -140,7 +140,7 @@ private fun SessionStatusChip(status: PortForwardSessionStatus, modifier: Modifi
         PortForwardSessionStatus.STOPPED -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
-    Surface(shape = CircleShape, color = containerColor, modifier = modifier) {
+    Surface(shape = FullShape, color = containerColor, modifier = modifier) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -158,7 +158,7 @@ private fun SessionStatusChip(status: PortForwardSessionStatus, modifier: Modifi
                     Box(
                         modifier = Modifier
                             .size(6.dp)
-                            .background(color = contentColor, shape = CircleShape),
+                            .background(color = contentColor, shape = FullShape),
                     )
 
                 PortForwardSessionStatus.STOPPED -> Unit

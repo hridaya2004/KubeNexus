@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
@@ -23,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.core.common.util.TimeFormatter
 import dev.hridaya.kubenexus.domain.model.PodDetails
+import dev.hridaya.kubenexus.ui.theme.FullShape
 import dev.hridaya.kubenexus.ui.theme.LocalStatusColors
 
 @Composable
@@ -56,7 +56,7 @@ internal fun PodStatusCard(
                     Box(
                         modifier = Modifier
                             .size(8.dp)
-                            .background(dotColor, CircleShape),
+                            .background(dotColor, FullShape),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
