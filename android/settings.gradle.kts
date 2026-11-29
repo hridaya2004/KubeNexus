@@ -28,3 +28,8 @@ include(":core")
 include(":domain")
 include(":data")
 include(":terminal")
+
+include(":k8s-engine")
+project(":k8s-engine").projectDir = file("../k8s-engine")
+include(":libghostty")
+project(":libghostty").projectDir = file("../libghostty")
