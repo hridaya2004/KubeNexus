@@ -3,7 +3,6 @@ package dev.hridaya.kubenexus.presentation.pods.components.terminal
 import android.content.ClipboardManager
 import android.content.Context
 import android.view.KeyEvent
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -38,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.presentation.common.HandleBack
 import dev.hridaya.kubenexus.presentation.common.share.ClipboardHelper
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailUiAction
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailUiState
@@ -64,7 +64,7 @@ fun GhosttyTerminalView(
     var modifiers by remember { mutableStateOf(TerminalModifiers()) }
 
     // When soft keyboard is visible and user presses back, forcefully clear focus and hide keyboard so layout expands to full screen
-    BackHandler(enabled = isImeVisible) {
+    HandleBack(enabled = isImeVisible) {
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
     }

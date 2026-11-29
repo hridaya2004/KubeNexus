@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.explore
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,6 +9,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.domain.model.APIResource
 import dev.hridaya.kubenexus.domain.model.Cluster
+import dev.hridaya.kubenexus.presentation.common.HandleBack
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.share.ClipboardHelper
 import dev.hridaya.kubenexus.presentation.explore.components.ExploreExplainDetailView
@@ -39,13 +39,9 @@ fun ExploreRoute(
     }
 
     if (uiState.selectedResource != null) {
-        BackHandler {
-            viewModel.onAction(ExploreUiAction.DismissExplain)
-        }
+        HandleBack { viewModel.onAction(ExploreUiAction.DismissExplain) }
     } else if (uiState.isSearchActive) {
-        BackHandler {
-            viewModel.onAction(ExploreUiAction.CloseSearch)
-        }
+        HandleBack { viewModel.onAction(ExploreUiAction.CloseSearch) }
     }
 
     ExploreScreen(

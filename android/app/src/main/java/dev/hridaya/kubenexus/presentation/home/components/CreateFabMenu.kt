@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.home.components
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -20,6 +19,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
+import dev.hridaya.kubenexus.presentation.common.HandleBack
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 
 @Composable
@@ -32,7 +32,7 @@ fun CreateFabMenu(
     onAddClusterClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BackHandler(enabled = expanded) { onExpandedChange(false) }
+    HandleBack(enabled = expanded) { onExpandedChange(false) }
 
     val items = creatableResources.filter { it.creatable }.map { presentation ->
         MenuEntry("Add ${presentation.singularTitle}", presentation.icon) {
