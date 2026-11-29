@@ -213,7 +213,7 @@ private fun DataCard(entries: List<DataEntry>, sensitive: Boolean) {
 private fun DataEntryRow(entry: DataEntry, sensitive: Boolean) {
     // Plain `remember`, not saveable: a revealed value must not survive a rotation or restart.
     var revealed by remember { mutableStateOf(false) }
-    val showValue = entry.value != null && (!sensitive || revealed)
+    val shown = if (sensitive && !revealed) entry.encoded else entry.value
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -242,19 +242,11 @@ private fun DataEntryRow(entry: DataEntry, sensitive: Boolean) {
                 .padding(top = 4.dp),
         ) {
             Box(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-                when {
-                    showValue -> SelectionContainer {
-                        Text(text = entry.value.orEmpty(), style = valueStyle)
-                    }
-
-                    entry.value == null -> Text(
+                if (shown != null) {
+                    SelectionContainer { Text(text = shown, style = valueStyle) }
+                } else {
+                    Text(
                         text = "${entry.sizeBytes} bytes of binary data",
-                        style = valueStyle,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
-                    else -> Text(
-                        text = MASK,
                         style = valueStyle,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -263,6 +255,3 @@ private fun DataEntryRow(entry: DataEntry, sensitive: Boolean) {
         }
     }
 }
-
-// A fixed mask, so a hidden value does not reveal its length.
-private const val MASK = "••••••••"

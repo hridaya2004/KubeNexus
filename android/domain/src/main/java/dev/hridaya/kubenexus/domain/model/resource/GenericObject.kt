@@ -18,6 +18,8 @@ data class DataEntry(
     /** Null when the value is not text, which is shown as a size instead. */
     val value: String?,
     val sizeBytes: Int,
+    /** The value as the API stores it, base64 for a Secret; null for kinds that store text. */
+    val encoded: String? = null,
 )
 
 /** The describe view of a [GenericObjectSummary] kind. */

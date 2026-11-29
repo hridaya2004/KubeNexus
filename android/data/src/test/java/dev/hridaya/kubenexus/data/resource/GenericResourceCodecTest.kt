@@ -20,6 +20,8 @@ class GenericResourceCodecTest {
 
     private val lastApplied = "kubectl.kubernetes.io/last-applied-configuration"
 
+    private val blobBase64 = Base64.getEncoder().encodeToString(byteArrayOf(0xC3.toByte(), 0x28))
+
     private val secretJson = """
         {
           "metadata": {
@@ -30,7 +32,7 @@ class GenericResourceCodecTest {
           "type": "Opaque",
           "data": {
             "password": "${b64("hunter2")}",
-            "blob": "${Base64.getEncoder().encodeToString(byteArrayOf(0xC3.toByte(), 0x28))}"
+            "blob": "$blobBase64"
           },
           "stringData": {"token": "s3cr3t-token"}
         }
@@ -69,8 +71,8 @@ class GenericResourceCodecTest {
         assertEquals("Opaque", details.type)
         assertEquals(
             listOf(
-                DataEntry("blob", value = null, sizeBytes = 2),
-                DataEntry("password", value = "hunter2", sizeBytes = 7),
+                DataEntry("blob", value = null, sizeBytes = 2, encoded = blobBase64),
+                DataEntry("password", value = "hunter2", sizeBytes = 7, encoded = b64("hunter2")),
             ),
             details.entries,
         )

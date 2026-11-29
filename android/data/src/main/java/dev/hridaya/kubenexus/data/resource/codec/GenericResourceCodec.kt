@@ -112,8 +112,9 @@ class GenericResourceCodec(
 
     /** A Secret value is base64; anything that is not valid UTF-8 text is shown as a size. */
     private fun decoded(key: String, base64: String): DataEntry {
-        val bytes = decodeBase64(base64) ?: return DataEntry(key, value = null, sizeBytes = base64.length)
-        return DataEntry(key, value = utf8OrNull(bytes), sizeBytes = bytes.size)
+        val bytes = decodeBase64(base64)
+            ?: return DataEntry(key, value = null, sizeBytes = base64.length, encoded = base64)
+        return DataEntry(key, value = utf8OrNull(bytes), sizeBytes = bytes.size, encoded = base64)
     }
 
     private fun decodeBase64(value: String): ByteArray? =
