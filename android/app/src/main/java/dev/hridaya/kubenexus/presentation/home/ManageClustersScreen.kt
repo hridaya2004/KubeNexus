@@ -23,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.domain.model.Cluster
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
+import dev.hridaya.kubenexus.presentation.common.rememberFabVisible
 import dev.hridaya.kubenexus.presentation.home.components.AddClusterBottomSheet
 import dev.hridaya.kubenexus.presentation.home.components.DeleteClusterDialog
 import dev.hridaya.kubenexus.presentation.home.components.EditClusterDialog
@@ -53,9 +53,7 @@ fun ManageClustersScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val listState = rememberLazyListState()
-    val fabVisible by remember {
-        derivedStateOf { listState.firstVisibleItemIndex == 0 || !listState.canScrollForward }
-    }
+    val fabVisible = listState.rememberFabVisible()
     Scaffold(
         modifier = modifier
             .fillMaxSize()

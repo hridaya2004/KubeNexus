@@ -27,7 +27,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -40,6 +39,7 @@ import dev.hridaya.kubenexus.domain.model.Cluster
 import dev.hridaya.kubenexus.domain.model.ClusterConnectionStatus
 import dev.hridaya.kubenexus.presentation.common.components.LoadingContent
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
+import dev.hridaya.kubenexus.presentation.common.rememberFabVisible
 import dev.hridaya.kubenexus.presentation.favourites.FavouritesSection
 import dev.hridaya.kubenexus.presentation.favourites.FavouritesUiAction
 import dev.hridaya.kubenexus.presentation.favourites.FavouritesViewModel
@@ -191,9 +191,7 @@ fun HomeScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val listState = rememberLazyListState()
-    val fabVisible by remember {
-        derivedStateOf { listState.firstVisibleItemIndex == 0 || !listState.canScrollForward }
-    }
+    val fabVisible = listState.rememberFabVisible()
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = Color.Transparent,
