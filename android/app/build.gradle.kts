@@ -10,7 +10,9 @@ plugins {
 android {
     namespace = "dev.hridaya.kubenexus"
     compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt())
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
     }
 
     ndkVersion = libs.versions.ndk.get()
