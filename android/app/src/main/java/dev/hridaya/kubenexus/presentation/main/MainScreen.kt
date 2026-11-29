@@ -2,15 +2,28 @@ package dev.hridaya.kubenexus.presentation.main
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -54,8 +67,9 @@ fun MainScreen(
     // Runs after the screen that was left has already gone from composition, so its
     // ViewModels are cleared (streams, sessions and native terminals released) only once
     // nothing on screen uses them.
-    LaunchedEffect(liveScreenKeys, clustersLoaded) {
-        if (clustersLoaded) screenStores.retainOnly(liveScreenKeys)
+    var transitionRunning by remember { mutableStateOf(false) }
+    LaunchedEffect(liveScreenKeys, clustersLoaded, transitionRunning) {
+        if (clustersLoaded && !transitionRunning) screenStores.retainOnly(liveScreenKeys)
     }
 
     val context = LocalContext.current
@@ -84,29 +98,51 @@ fun MainScreen(
     BackHandler(enabled = backStack.current != null) { backStack.pop() }
 
     val screen = backStack.current
-    if (screen == null) {
-        MainTopLevelScaffold(
-            homeViewModel = homeViewModel,
-            currentDestination = currentDestination,
-            onSelectDestination = { currentDestination = it },
-            onOpen = backStack::push,
-            activeForwardCount = portForwardSessionsState.activeCount,
-            onOpenPortForwardSessions = { showPortForwardSessions = true },
-            tabStateHolder = tabStateHolder,
-            modifier = modifier,
-        )
-    } else if (!clustersLoaded) {
-        LoadingContent(modifier = modifier)
-    } else {
-        ScreenContent(
-            screen = screen,
-            homeViewModel = homeViewModel,
-            stores = screenStores,
-            clusterKey = clusterKey,
-            onOpen = backStack::push,
-            onNavigateBack = backStack::pop,
-            modifier = modifier,
-        )
+    val depth = backStack.screens.size
+    var previousDepth by remember { mutableIntStateOf(depth) }
+    SideEffect { previousDepth = depth }
+    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+
+    Box(modifier = modifier.fillMaxSize()) {
+        AnimatedContent(
+            targetState = screen,
+            transitionSpec = {
+                val direction = if (depth > previousDepth) 1 else -1
+                (slideInHorizontally(spatialSpec) { it / SLIDE_FRACTION * direction } +
+                        fadeIn(effectsSpec)) togetherWith
+                        (slideOutHorizontally(spatialSpec) { -it / SLIDE_FRACTION * direction } +
+                                fadeOut(effectsSpec))
+            },
+            label = "screens",
+            modifier = Modifier.fillMaxSize(),
+        ) { target ->
+            LaunchedEffect(transition.isRunning) { transitionRunning = transition.isRunning }
+            if (target == null) {
+                MainTopLevelScaffold(
+                    homeViewModel = homeViewModel,
+                    currentDestination = currentDestination,
+                    onSelectDestination = { currentDestination = it },
+                    onOpen = backStack::push,
+                    activeForwardCount = portForwardSessionsState.activeCount,
+                    onOpenPortForwardSessions = { showPortForwardSessions = true },
+                    tabStateHolder = tabStateHolder,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else if (!clustersLoaded) {
+                LoadingContent(modifier = Modifier.fillMaxSize())
+            } else {
+                ScreenContent(
+                    screen = target,
+                    homeViewModel = homeViewModel,
+                    stores = screenStores,
+                    clusterKey = clusterKey,
+                    onOpen = backStack::push,
+                    onNavigateBack = backStack::pop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
     }
 
     if (showPortForwardSessions) {
@@ -115,6 +151,8 @@ fun MainScreen(
         )
     }
 }
+
+private const val SLIDE_FRACTION = 4
 
 @Composable
 private fun ScreenContent(
