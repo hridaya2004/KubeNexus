@@ -34,3 +34,13 @@ data class GenericObjectDetails(
     /** Values are credentials and stay hidden until the user reveals them. */
     val sensitive: Boolean,
 )
+
+/**
+ * A kind shown through [GenericObjectSummary] and [GenericObjectDetails]. [sensitive] is the
+ * single place a kind declares that its values are credentials, which the data layer reads to
+ * decode them, and the screens read to hide, mask and encode them.
+ */
+class GenericKind(
+    type: ResourceType,
+    val sensitive: Boolean = false,
+) : ResourceKind<GenericObjectSummary, GenericObjectDetails>(type)

@@ -23,10 +23,10 @@ object ResourceKinds {
     )
 
     /**
-     * A kind shown through [GenericObjectSummary] and [GenericObjectDetails]. Declaring
-     * one is a single line; the data layer pairs it with a generic codec.
+     * Declares a kind shown through the generic summary and details. The data layer pairs it
+     * with a generic codec.
      */
-    fun generic(type: ResourceType) = ResourceKind<GenericObjectSummary, GenericObjectDetails>(type)
+    fun generic(type: ResourceType, sensitive: Boolean = false) = GenericKind(type, sensitive)
 
     val ConfigMaps = generic(
         ResourceType(group = "", version = "v1", plural = "configmaps", kind = "ConfigMap"),
@@ -34,5 +34,6 @@ object ResourceKinds {
 
     val Secrets = generic(
         ResourceType(group = "", version = "v1", plural = "secrets", kind = "Secret"),
+        sensitive = true,
     )
 }

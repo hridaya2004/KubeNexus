@@ -11,7 +11,7 @@ package dev.hridaya.kubenexus.domain.model.resource
  * Equality is by [type] alone; two kinds for the same API resource cannot
  * coexist, which the data layer enforces when its codecs are registered.
  */
-class ResourceKind<Summary : KubeObjectSummary, Details : Any>(val type: ResourceType) {
+open class ResourceKind<Summary : KubeObjectSummary, Details : Any>(val type: ResourceType) {
 
     override fun equals(other: Any?): Boolean = other is ResourceKind<*, *> && other.type == type
 

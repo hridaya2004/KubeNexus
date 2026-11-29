@@ -9,7 +9,7 @@ import dev.hridaya.kubenexus.data.source.remote.dto.ObjectMetaDto
 import dev.hridaya.kubenexus.domain.model.resource.DataEntry
 import dev.hridaya.kubenexus.domain.model.resource.GenericObjectDetails
 import dev.hridaya.kubenexus.domain.model.resource.GenericObjectSummary
-import dev.hridaya.kubenexus.domain.model.resource.ResourceKind
+import dev.hridaya.kubenexus.domain.model.resource.GenericKind
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -32,18 +32,20 @@ data class GenericObjectDto(
  * ConfigMap, a Secret, or a kind discovered later. It reads the `data` and `binaryData`
  * maps when the object has them and ignores the rest.
  *
- * A [secret] kind holds credentials: its `data` is base64, its values are marked for
- * hiding by the UI, and, as the list DTO has no `data` field, they never reach the cache.
+ * A sensitive kind ([GenericKind.sensitive]) holds credentials: its `data` is base64, its
+ * values are marked for hiding by the UI, and, as the list DTO has no `data` field, they
+ * never reach the cache.
  */
 class GenericResourceCodec(
-    kind: ResourceKind<GenericObjectSummary, GenericObjectDetails>,
-    private val secret: Boolean = false,
+    private val genericKind: GenericKind,
 ) : JsonResourceCodec<GenericObjectDto, GenericObjectSummary, GenericObjectDetails>(
-    kind,
+    genericKind,
     GenericObjectDto.serializer(),
 ) {
 
-    // These kinds rarely have events, and the describe view does not show them.
+    private val secret: Boolean
+        get() = genericKind.sensitive
+
     override val showsEvents: Boolean = false
 
     override fun toSummary(dto: GenericObjectDto): GenericObjectSummary {

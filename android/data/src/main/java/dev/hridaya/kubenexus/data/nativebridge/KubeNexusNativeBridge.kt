@@ -80,6 +80,18 @@ interface KubeNexusNativeBridge {
         manifest: String,
     ): Result<String>
 
+    /**
+     * Applies [mergePatch], a JSON merge patch (RFC 7386), to one object of [type] and returns
+     * the updated object as JSON. A key set to null in the patch is removed from the object.
+     */
+    fun patchResource(
+        rawKubeconfig: String,
+        type: ResourceType,
+        namespace: String,
+        name: String,
+        mergePatch: String,
+    ): Result<String>
+
     /** Deletes one object of [type], leaving propagation to the server default. */
     fun deleteResource(
         rawKubeconfig: String,

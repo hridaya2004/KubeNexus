@@ -38,6 +38,14 @@ class FakeResourceRepository : ResourceRepository {
 
     data class CreateCall(val clusterId: String?, val manifest: String)
 
+    data class PatchCall(
+        val clusterId: String?,
+        val kind: ResourceKind<*, *>,
+        val namespace: String,
+        val name: String,
+        val mergePatch: String,
+    )
+
     private val cache =
         mutableMapOf<ResourceKind<*, *>, MutableStateFlow<List<KubeObjectSummary>>>()
     private val listResults = mutableMapOf<ResourceKind<*, *>, Result<List<KubeObjectSummary>>>()
@@ -50,12 +58,14 @@ class FakeResourceRepository : ResourceRepository {
     var onSync: suspend (SyncCall) -> Result<Unit> = { syncResult }
     var deleteResult: Result<Unit> = Result.Success(Unit)
     var createResult: Result<Unit> = Result.Success(Unit)
+    var patchResult: Result<Unit> = Result.Success(Unit)
 
     val syncCalls = mutableListOf<SyncCall>()
     val listCalls = mutableListOf<ListCall>()
     val describeCalls = mutableListOf<ObjectCall>()
     val deleteCalls = mutableListOf<ObjectCall>()
     val createCalls = mutableListOf<CreateCall>()
+    val patchCalls = mutableListOf<PatchCall>()
 
     fun <S : KubeObjectSummary> givenCached(kind: ResourceKind<S, *>, items: List<S>) {
         cacheOf(kind).value = items
@@ -130,6 +140,17 @@ class FakeResourceRepository : ResourceRepository {
     override suspend fun create(clusterId: String?, manifest: String): Result<Unit> {
         createCalls += CreateCall(clusterId, manifest)
         return createResult
+    }
+
+    override suspend fun patch(
+        clusterId: String?,
+        kind: ResourceKind<*, *>,
+        namespace: String,
+        name: String,
+        mergePatch: String,
+    ): Result<Unit> {
+        patchCalls += PatchCall(clusterId, kind, namespace, name, mergePatch)
+        return patchResult
     }
 
     private fun cacheOf(kind: ResourceKind<*, *>) =

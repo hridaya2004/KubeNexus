@@ -39,6 +39,6 @@ object ResourceCodecModule {
     @ElementsIntoSet
     fun provideGenericCodecs(): Set<ResourceCodec<*, *>> = setOf(
         GenericResourceCodec(ResourceKinds.ConfigMaps),
-        GenericResourceCodec(ResourceKinds.Secrets, secret = true),
+        GenericResourceCodec(ResourceKinds.Secrets),
     )
 }

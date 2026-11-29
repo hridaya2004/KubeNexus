@@ -223,6 +223,17 @@ class KubeNexusNativeBridgeImpl @Inject constructor(
             clientFor(rawKubeconfig).createResource(identifierOf(type), "", manifest)
         }
 
+    override fun patchResource(
+        rawKubeconfig: String,
+        type: ResourceType,
+        namespace: String,
+        name: String,
+        mergePatch: String,
+    ): Result<String> =
+        nativeCatching("Failed to update ${type.kind} '$name' from native client") {
+            clientFor(rawKubeconfig).patchResource(identifierOf(type), namespace, name, mergePatch)
+        }
+
     override fun deleteResource(
         rawKubeconfig: String,
         type: ResourceType,

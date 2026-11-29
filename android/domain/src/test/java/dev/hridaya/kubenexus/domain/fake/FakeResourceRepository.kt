@@ -89,6 +89,31 @@ class FakeResourceRepository : ResourceRepository {
         return deleteResult
     }
 
-    override suspend fun create(clusterId: String?, manifest: String): Result<Unit> =
-        Result.Success(Unit)
+    data class PatchCall(
+        val clusterId: String?,
+        val kind: ResourceKind<*, *>,
+        val namespace: String,
+        val name: String,
+        val mergePatch: String,
+    )
+
+    val patchCalls = mutableListOf<PatchCall>()
+
+    override suspend fun patch(
+        clusterId: String?,
+        kind: ResourceKind<*, *>,
+        namespace: String,
+        name: String,
+        mergePatch: String,
+    ): Result<Unit> {
+        patchCalls += PatchCall(clusterId, kind, namespace, name, mergePatch)
+        return Result.Success(Unit)
+    }
+
+    val createdManifests = mutableListOf<String>()
+
+    override suspend fun create(clusterId: String?, manifest: String): Result<Unit> {
+        createdManifests += manifest
+        return Result.Success(Unit)
+    }
 }

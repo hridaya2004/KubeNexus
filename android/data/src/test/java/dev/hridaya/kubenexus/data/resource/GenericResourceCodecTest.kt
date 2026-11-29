@@ -14,7 +14,7 @@ import java.util.Base64
 class GenericResourceCodecTest {
 
     private val configMaps = GenericResourceCodec(ResourceKinds.ConfigMaps)
-    private val secrets = GenericResourceCodec(ResourceKinds.Secrets, secret = true)
+    private val secrets = GenericResourceCodec(ResourceKinds.Secrets)
 
     private fun b64(text: String) = Base64.getEncoder().encodeToString(text.toByteArray())
 

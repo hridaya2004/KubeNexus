@@ -31,4 +31,10 @@ object K8sNames {
 
     fun isValidLabelValue(value: String): Boolean =
         value.length <= MAX_LABEL_LENGTH && LABEL_VALUE.matches(value)
+
+    const val MAX_SUBDOMAIN_LENGTH = 253
+
+    /** DNS-1123 subdomain: dot-separated DNS-1123 labels, up to 253 characters. */
+    fun isValidDnsSubdomain(value: String): Boolean =
+        value.length <= MAX_SUBDOMAIN_LENGTH && value.split('.').all { isValidDnsLabel(it) }
 }

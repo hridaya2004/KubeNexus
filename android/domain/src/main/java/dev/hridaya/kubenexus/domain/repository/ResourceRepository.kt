@@ -77,4 +77,16 @@ interface ResourceRepository {
      * read from the manifest; creation stops at the first failure.
      */
     suspend fun create(clusterId: String?, manifest: String): Result<Unit>
+
+    /**
+     * Applies [mergePatch], a JSON merge patch (RFC 7386), to one object: a key set to null
+     * is removed, any other key is set, and the rest of the object is left as it is.
+     */
+    suspend fun patch(
+        clusterId: String?,
+        kind: ResourceKind<*, *>,
+        namespace: String,
+        name: String,
+        mergePatch: String,
+    ): Result<Unit>
 }

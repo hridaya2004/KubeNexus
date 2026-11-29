@@ -136,6 +136,18 @@ class ResourceRepositoryImpl @Inject constructor(
             }
         }
 
+    override suspend fun patch(
+        clusterId: String?,
+        kind: ResourceKind<*, *>,
+        namespace: String,
+        name: String,
+        mergePatch: String,
+    ): Result<Unit> =
+        clusterCalls.run(clusterId, "Failed to update ${kind.type.kind} '$name'") { cluster ->
+            nativeBridge.patchResource(cluster.kubeconfig, kind.type, namespace, name, mergePatch)
+                .map { }
+        }
+
     override suspend fun create(clusterId: String?, manifest: String): Result<Unit> =
         ManifestParser.parse(manifest).flatMap { documents ->
             val types = documents.map { document ->
