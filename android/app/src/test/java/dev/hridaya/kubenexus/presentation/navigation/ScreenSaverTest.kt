@@ -16,6 +16,7 @@ class ScreenSaverTest {
                 name = "coredns-7db6d8ff4d-x2v9k"
             ),
             Screen.CreateResource(typeKey = "v1/services"),
+            Screen.EditResource(typeKey = "v1/secrets", namespace = "prod", name = "db"),
             Screen.ManageClusters,
             Screen.Logcat,
             Screen.OpenSourceLicenses,
@@ -35,5 +36,9 @@ class ScreenSaverTest {
 
         assertEquals("detail/c-1/v1/pods/web/web-1", detail.storeKey("c-1"))
         assertNull(Screen.ManageClusters.storeKey("c-1"))
+        assertEquals(
+            "edit/c-1/v1/secrets/prod/db",
+            Screen.EditResource("v1/secrets", "prod", "db").storeKey("c-1"),
+        )
     }
 }

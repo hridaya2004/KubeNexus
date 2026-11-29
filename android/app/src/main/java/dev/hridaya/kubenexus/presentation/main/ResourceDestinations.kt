@@ -1,9 +1,16 @@
 package dev.hridaya.kubenexus.presentation.main
 
+import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.domain.model.resource.GenericKind
 import dev.hridaya.kubenexus.domain.model.resource.ResourceKinds
+import dev.hridaya.kubenexus.presentation.common.namespaceOrNull
 import dev.hridaya.kubenexus.presentation.deployments.detail.DeploymentDetailRoute
 import dev.hridaya.kubenexus.presentation.deployments.detail.DeploymentDetailViewModel
 import dev.hridaya.kubenexus.presentation.home.HomeViewModel
@@ -13,6 +20,9 @@ import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailViewModel
 import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.detail.GenericDetailRoute
 import dev.hridaya.kubenexus.presentation.resources.detail.GenericDetailViewModel
+import dev.hridaya.kubenexus.presentation.resources.edit.DataObjectEditorRoute
+import dev.hridaya.kubenexus.presentation.resources.edit.DataObjectEditorUiEffect
+import dev.hridaya.kubenexus.presentation.resources.edit.DataObjectEditorViewModel
 import dev.hridaya.kubenexus.presentation.resources.kinds.GenericPresentation
 import dev.hridaya.kubenexus.presentation.resources.list.ResourceListRoute
 import dev.hridaya.kubenexus.presentation.resources.list.ResourceListViewModel
@@ -129,6 +139,7 @@ internal fun ResourceDetailDestination(
             GenericDetailRoute(
                 viewModel = viewModel,
                 onNavigateBack = onNavigateBack,
+                onEdit = { onOpen(Screen.EditResource(screen.typeKey, screen.namespace, screen.name)) },
                 modifier = modifier
             )
         }
@@ -161,6 +172,71 @@ internal fun CreateResourceDestination(
             modifier = modifier
         )
 
-        else -> error("No create screen is registered for '${screen.typeKey}'")
+        else -> {
+            val presentation = ResourceCatalog.of(screen.typeKey) as? GenericPresentation
+                ?: error("No create screen is registered for '${screen.typeKey}'")
+            DataObjectEditorDestination(
+                kind = presentation.kind,
+                editNamespace = null,
+                editName = null,
+                homeViewModel = homeViewModel,
+                onDismiss = onDismiss,
+                modifier = modifier,
+            )
+        }
     }
+}
+
+@Composable
+internal fun EditResourceDestination(
+    screen: Screen.EditResource,
+    homeViewModel: HomeViewModel,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val presentation = ResourceCatalog.of(screen.typeKey) as? GenericPresentation
+        ?: error("No edit screen is registered for '${screen.typeKey}'")
+    DataObjectEditorDestination(
+        kind = presentation.kind,
+        editNamespace = screen.namespace,
+        editName = screen.name,
+        homeViewModel = homeViewModel,
+        onDismiss = onDismiss,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun DataObjectEditorDestination(
+    kind: GenericKind,
+    editNamespace: String?,
+    editName: String?,
+    homeViewModel: HomeViewModel,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
+    val viewModel: DataObjectEditorViewModel = hiltViewModel(
+        creationCallback = { factory: DataObjectEditorViewModel.Factory ->
+            factory.create(
+                kind = kind,
+                clusterId = homeUiState.activeCluster?.id,
+                namespace = editNamespace ?: namespaceOrNull(homeUiState.selectedNamespace) ?: "default",
+                availableNamespaces = homeUiState.availableNamespaces,
+                name = editName,
+            )
+        },
+    )
+    LaunchedEffect(viewModel.effects) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                is DataObjectEditorUiEffect.Saved -> {
+                    onDismiss()
+                    Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+    DataObjectEditorRoute(viewModel = viewModel, onNavigateBack = onDismiss, modifier = modifier)
 }

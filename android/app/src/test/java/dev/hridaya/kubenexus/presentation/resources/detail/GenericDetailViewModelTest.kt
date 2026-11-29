@@ -69,6 +69,7 @@ class GenericDetailViewModelTest {
         resources.givenDescribe(ResourceKinds.Secrets, Result.Success(secret))
 
         val viewModel = createViewModel()
+        viewModel.onAction(GenericDetailUiAction.Refresh)
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -87,6 +88,7 @@ class GenericDetailViewModelTest {
         resources.givenDescribe(ResourceKinds.Secrets, Result.Error(AppError.Network(forbidden)))
 
         val viewModel = createViewModel()
+        viewModel.onAction(GenericDetailUiAction.Refresh)
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -99,6 +101,7 @@ class GenericDetailViewModelTest {
     fun `a failed refresh keeps what was already shown`() = runTest(testDispatcher) {
         resources.givenDescribe(ResourceKinds.Secrets, Result.Success(secret))
         val viewModel = createViewModel()
+        viewModel.onAction(GenericDetailUiAction.Refresh)
         advanceUntilIdle()
 
         resources.givenDescribe(ResourceKinds.Secrets, Result.Error(AppError.Network("offline")))

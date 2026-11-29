@@ -36,7 +36,7 @@ fun NamespacePicker(
     namespaceError: String?,
     availableNamespaces: List<String>,
     onSelectNamespace: (String) -> Unit,
-    onCreateNamespaceClick: () -> Unit,
+    onCreateNamespaceClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     // The workload must land in one concrete namespace; keep the current value
@@ -78,7 +78,7 @@ fun NamespacePicker(
                     ),
                 )
             }
-            item {
+            if (onCreateNamespaceClick != null) item {
                 FilterChip(
                     selected = false,
                     onClick = onCreateNamespaceClick,

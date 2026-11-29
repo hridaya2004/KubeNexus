@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Card
@@ -32,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,13 +56,16 @@ import dev.hridaya.kubenexus.ui.theme.appBarColors
 fun GenericDetailRoute(
     viewModel: GenericDetailViewModel,
     onNavigateBack: () -> Unit,
+    onEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) { viewModel.onAction(GenericDetailUiAction.Refresh) }
     GenericDetailScreen(
         uiState = uiState,
         onAction = viewModel::onAction,
         onNavigateBack = onNavigateBack,
+        onEdit = onEdit,
         modifier = modifier,
     )
 }
@@ -71,6 +76,7 @@ fun GenericDetailScreen(
     uiState: GenericDetailUiState,
     onAction: (GenericDetailUiAction) -> Unit,
     onNavigateBack: () -> Unit,
+    onEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -83,6 +89,13 @@ fun GenericDetailScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    if (uiState.details != null) {
+                        IconButton(onClick = onEdit) {
+                            Icon(imageVector = Icons.Outlined.Edit, contentDescription = "Edit")
+                        }
                     }
                 },
                 colors = appBarColors(),
@@ -220,7 +233,6 @@ private fun DataEntryRow(entry: DataEntry, sensitive: Boolean) {
             }
         }
         val valueStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
-        // Boxed, so the value reads as separate from its key.
         Surface(
             shape = MaterialTheme.shapes.small,
             color = MaterialTheme.colorScheme.surface,

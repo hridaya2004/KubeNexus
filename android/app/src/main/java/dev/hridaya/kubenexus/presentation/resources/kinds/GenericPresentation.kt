@@ -1,9 +1,8 @@
 package dev.hridaya.kubenexus.presentation.resources.kinds
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import dev.hridaya.kubenexus.domain.model.resource.GenericObjectDetails
+import dev.hridaya.kubenexus.domain.model.resource.GenericKind
 import dev.hridaya.kubenexus.domain.model.resource.GenericObjectSummary
-import dev.hridaya.kubenexus.domain.model.resource.ResourceKind
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 
@@ -13,14 +12,13 @@ import dev.hridaya.kubenexus.presentation.resources.ResourceRow
  * in the catalog.
  */
 class GenericPresentation(
-    override val kind: ResourceKind<GenericObjectSummary, GenericObjectDetails>,
+    override val kind: GenericKind,
     override val title: String,
     override val description: String,
     override val icon: ImageVector,
 ) : ResourcePresentation<GenericObjectSummary> {
 
-    // There is no create screen for generic kinds yet.
-    override val creatable: Boolean = false
+    override val creatable: Boolean = true
 
     override fun row(item: GenericObjectSummary) = ResourceRow(
         id = item.id,

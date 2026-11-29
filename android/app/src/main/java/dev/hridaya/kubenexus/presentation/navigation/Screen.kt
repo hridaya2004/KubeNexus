@@ -14,6 +14,8 @@ sealed interface Screen {
 
     data class CreateResource(val typeKey: String) : Screen
 
+    data class EditResource(val typeKey: String, val namespace: String, val name: String) : Screen
+
     data object ManageClusters : Screen
 
     data object Logcat : Screen
@@ -30,6 +32,7 @@ sealed interface Screen {
         is ResourceList -> "list/$clusterKey/$typeKey"
         is ResourceDetail -> "detail/$clusterKey/$typeKey/$namespace/$name"
         is CreateResource -> "create/$clusterKey/$typeKey"
+        is EditResource -> "edit/$clusterKey/$typeKey/$namespace/$name"
         Logcat -> "logcat"
         ManageClusters, OpenSourceLicenses -> null
     }
@@ -48,6 +51,7 @@ internal object ScreenSaver {
         is Screen.ResourceList -> join("list", screen.typeKey)
         is Screen.ResourceDetail -> join("detail", screen.typeKey, screen.namespace, screen.name)
         is Screen.CreateResource -> join("create", screen.typeKey)
+        is Screen.EditResource -> join("edit", screen.typeKey, screen.namespace, screen.name)
         Screen.ManageClusters -> "clusters"
         Screen.Logcat -> "logcat"
         Screen.OpenSourceLicenses -> "licenses"
@@ -64,6 +68,12 @@ internal object ScreenSaver {
             )
 
             "create" -> Screen.CreateResource(typeKey = parts[1])
+            "edit" -> Screen.EditResource(
+                typeKey = parts[1],
+                namespace = parts[2],
+                name = parts[3]
+            )
+
             "clusters" -> Screen.ManageClusters
             "logcat" -> Screen.Logcat
             "licenses" -> Screen.OpenSourceLicenses

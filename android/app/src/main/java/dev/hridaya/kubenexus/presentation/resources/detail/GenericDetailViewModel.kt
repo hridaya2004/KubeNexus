@@ -51,10 +51,6 @@ class GenericDetailViewModel @AssistedInject constructor(
 
     private var loadJob: Job? = null
 
-    init {
-        load()
-    }
-
     fun onAction(action: GenericDetailUiAction) {
         when (action) {
             GenericDetailUiAction.Refresh -> load()
@@ -83,7 +79,6 @@ class GenericDetailViewModel @AssistedInject constructor(
                     it.copy(
                         isLoading = false,
                         isRefreshing = false,
-                        // The server's own reason, such as a forbidden Secret, is what helps.
                         errorMessage = if (it.details == null) result.error.message else null,
                         staleNotice = if (it.details != null) STALE_REFRESH_NOTICE else null,
                     )

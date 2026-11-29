@@ -166,6 +166,15 @@ private fun ScreenContent(
             )
         }
 
+        is Screen.EditResource -> Scoped {
+            EditResourceDestination(
+                screen = screen,
+                homeViewModel = homeViewModel,
+                onDismiss = onNavigateBack,
+                modifier = modifier,
+            )
+        }
+
         // Scoped so the logcat process it streams from stops when the screen is left.
         Screen.Logcat -> Scoped {
             val logcatViewModel: LogcatViewModel = hiltViewModel()
