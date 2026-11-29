@@ -48,6 +48,7 @@ fun AnimatedNavigationIcon(
         defaultHeight = 24.dp,
         viewportWidth = VIEWPORT,
         viewportHeight = VIEWPORT,
+        autoMirror = false,
     ) { _, _ ->
         val pose = destination.motion.poseAt(progress)
         val edge = VIEWPORT * (1f - pose.reveal)

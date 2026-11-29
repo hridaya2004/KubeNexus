@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -30,6 +31,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -44,8 +46,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.ErrorBanner
 import dev.hridaya.kubenexus.presentation.common.components.NamespacePicker
+import dev.hridaya.kubenexus.presentation.common.components.rememberSyncedTextFieldState
 import dev.hridaya.kubenexus.ui.theme.appBarColors
 
 @Composable
@@ -281,34 +282,41 @@ private fun EntryCard(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            val masked = sensitive && !revealed
-            OutlinedTextField(
-                value = entry.value,
-                onValueChange = { onAction(DataObjectEditorUiAction.ValueChanged(entry.id, it)) },
-                label = { Text("Value") },
-                textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-                minLines = if (masked) 1 else 2,
-                singleLine = masked,
-                visualTransformation = if (masked) PasswordVisualTransformation() else VisualTransformation.None,
-                keyboardOptions = if (sensitive) {
-                    KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password)
-                } else {
-                    KeyboardOptions.Default
-                },
-                trailingIcon = if (sensitive) {
-                    {
-                        IconButton(onClick = { revealed = !revealed }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(
-                                imageVector = if (revealed) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                contentDescription = if (revealed) "Hide value" else "Reveal value",
-                            )
-                        }
-                    }
-                } else {
-                    null
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
+            val valueState = rememberSyncedTextFieldState(entry.value) {
+                onAction(DataObjectEditorUiAction.ValueChanged(entry.id, it))
+            }
+            val valueStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
+            val revealToggle: @Composable () -> Unit = {
+                IconButton(onClick = { revealed = !revealed }, shapes = IconButtonDefaults.shapes()) {
+                    Icon(
+                        imageVector = if (revealed) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        contentDescription = if (revealed) "Hide value" else "Reveal value",
+                    )
+                }
+            }
+            if (sensitive && !revealed) {
+                OutlinedSecureTextField(
+                    state = valueState,
+                    label = { Text("Value") },
+                    textStyle = valueStyle,
+                    trailingIcon = revealToggle,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                OutlinedTextField(
+                    state = valueState,
+                    label = { Text("Value") },
+                    textStyle = valueStyle,
+                    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2),
+                    keyboardOptions = if (sensitive) {
+                        KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password)
+                    } else {
+                        KeyboardOptions.Default
+                    },
+                    trailingIcon = if (sensitive) revealToggle else null,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }

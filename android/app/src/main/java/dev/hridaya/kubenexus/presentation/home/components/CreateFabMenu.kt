@@ -141,14 +141,15 @@ private fun CreateFabSheet(
             ) {
                 items.forEach { item ->
                     ListItem(
-                        headlineContent = { Text(item.label) },
                         leadingContent = { Icon(item.icon, contentDescription = null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         modifier = Modifier.clickable {
                             onExpandedChange(false)
                             item.onClick()
                         },
-                    )
+                    ) {
+                        Text(item.label)
+                    }
                 }
             }
         }

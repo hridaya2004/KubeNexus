@@ -7,8 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material3.Icon
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.presentation.common.components.rememberSyncedTextFieldState
 
 @Composable
 internal fun TerminalCommandInput(
@@ -54,22 +56,19 @@ internal fun TerminalCommandInput(
             color = Color.White,
         )
         BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
+            state = rememberSyncedTextFieldState(value, onValueChange),
             textStyle = MaterialTheme.typography.bodySmall.copy(
                 fontFamily = FontFamily.Monospace,
                 color = GhosttyText,
             ),
             cursorBrush = SolidColor(Color.White),
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             keyboardOptions = KeyboardOptions(
                 autoCorrectEnabled = false,
                 keyboardType = KeyboardType.Ascii,
                 imeAction = ImeAction.Send,
             ),
-            keyboardActions = KeyboardActions(
-                onSend = { onExecute() },
-            ),
+            onKeyboardAction = KeyboardActionHandler { onExecute() },
             modifier = Modifier
                 .weight(1f)
                 .focusRequester(focusRequester),
