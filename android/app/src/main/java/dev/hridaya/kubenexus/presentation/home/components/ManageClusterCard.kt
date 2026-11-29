@@ -18,13 +18,14 @@ import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -282,9 +283,9 @@ private fun PrimaryAction(
         shapes = ButtonDefaults.shapes()
     ) {
         if (testing) {
-            CircularProgressIndicator(
+            LoadingIndicator(
                 modifier = Modifier.size(ButtonDefaults.IconSize),
-                strokeWidth = 2.dp,
+                color = LocalContentColor.current,
             )
             Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
         }

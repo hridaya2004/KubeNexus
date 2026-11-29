@@ -15,8 +15,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -147,9 +148,9 @@ fun ServicePortForwardDialog(
                 shapes = ButtonDefaults.shapes(),
             ) {
                 if (uiState.isStarting) {
-                    CircularProgressIndicator(
-                        strokeWidth = 2.dp,
+                    LoadingIndicator(
                         modifier = Modifier.size(16.dp),
+                        color = LocalContentColor.current,
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                 }
