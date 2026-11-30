@@ -12,6 +12,7 @@ import dev.hridaya.kubenexus.domain.model.resource.GenericObjectSummary
 import dev.hridaya.kubenexus.domain.model.resource.GenericKind
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -79,8 +80,13 @@ class GenericResourceCodec(
             type = (root[TYPE] as? JsonPrimitive)?.contentOrNull,
             entries = (text + binary).sortedBy { it.key },
             sensitive = secret,
+            fields = if (secret) null else fieldsOf(root),
         )
     }
+
+    private fun fieldsOf(root: JsonObject): String? =
+        JsonObject(root - NON_FIELD_KEYS).takeIf { it.isNotEmpty() }
+            ?.let { PRETTY_JSON.encodeToString(JsonObject.serializer(), it) }
 
     /**
      * Parsing failures are rethrown without their cause: the serialization messages quote
@@ -141,6 +147,8 @@ class GenericResourceCodec(
         const val DATA = "data"
         const val BINARY_DATA = "binaryData"
         const val TYPE = "type"
+        val NON_FIELD_KEYS = setOf("apiVersion", "kind", METADATA, DATA, BINARY_DATA, TYPE)
+        val PRETTY_JSON = Json { prettyPrint = true }
         const val LAST_APPLIED_ANNOTATION = "kubectl.kubernetes.io/last-applied-configuration"
     }
 }

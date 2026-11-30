@@ -6,6 +6,7 @@ import dev.hridaya.kubenexus.data.resource.codec.ServiceCodec
 import dev.hridaya.kubenexus.domain.model.Pod
 import dev.hridaya.kubenexus.domain.model.PodDetails
 import dev.hridaya.kubenexus.domain.model.resource.ResourceKinds
+import dev.hridaya.kubenexus.domain.model.resource.ResourceType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -29,6 +30,18 @@ class ResourceCodecRegistryTest {
     @Test
     fun `does not resolve a kind under the wrong api group`() {
         assertNull(registry.typeOf("v1", "Deployment"))
+    }
+
+    @Test
+    fun `a generic kind nobody registered, such as a custom resource, gets its own codec`() {
+        val widgets = ResourceKinds.generic(
+            ResourceType(group = "example.com", version = "v1", plural = "widgets", kind = "Widget"),
+        )
+
+        val codec = registry.codecFor(widgets)
+
+        assertEquals(widgets, codec.kind)
+        assertSame(codec, registry.codecFor(widgets))
     }
 
     @Test(expected = IllegalStateException::class)

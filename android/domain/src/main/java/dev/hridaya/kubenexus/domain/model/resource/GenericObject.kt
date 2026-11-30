@@ -35,6 +35,8 @@ data class GenericObjectDetails(
     val entries: List<DataEntry>,
     /** Values are credentials and stay hidden until the user reveals them. */
     val sensitive: Boolean,
+    /** The object's fields beyond metadata and data, such as a custom resource's spec and status, as JSON. */
+    val fields: String? = null,
 )
 
 /**

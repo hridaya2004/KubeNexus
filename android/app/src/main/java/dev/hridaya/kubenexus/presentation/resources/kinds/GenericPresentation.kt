@@ -16,9 +16,8 @@ class GenericPresentation(
     override val title: String,
     override val description: String,
     override val icon: ImageVector,
+    override val creatable: Boolean = true,
 ) : ResourcePresentation<GenericObjectSummary> {
-
-    override val creatable: Boolean = true
 
     override fun row(item: GenericObjectSummary) = ResourceRow(
         id = item.id,

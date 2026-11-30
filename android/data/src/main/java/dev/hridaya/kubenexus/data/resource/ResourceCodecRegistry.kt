@@ -1,8 +1,11 @@
 package dev.hridaya.kubenexus.data.resource
 
+import dev.hridaya.kubenexus.data.resource.codec.GenericResourceCodec
+import dev.hridaya.kubenexus.domain.model.resource.GenericKind
 import dev.hridaya.kubenexus.domain.model.resource.KubeObjectSummary
 import dev.hridaya.kubenexus.domain.model.resource.ResourceKind
 import dev.hridaya.kubenexus.domain.model.resource.ResourceType
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -29,8 +32,12 @@ class ResourceCodecRegistry @Inject constructor(
         }
     }
 
+    /** Kinds discovered at runtime, such as custom resources, which no module registered. */
+    private val discoveredCodecs = ConcurrentHashMap<ResourceType, ResourceCodec<*, *>>()
+
     /**
-     * The codec for [kind].
+     * The codec for [kind]. A [GenericKind] nobody registered, such as a custom resource found
+     * on a cluster, gets a [GenericResourceCodec] of its own.
      *
      * The cast is safe because codecs are keyed by [ResourceType] and a
      * [ResourceKind] is identified by its type alone: the registered codec's kind
@@ -40,8 +47,12 @@ class ResourceCodecRegistry @Inject constructor(
     fun <Summary : KubeObjectSummary, Details : Any> codecFor(
         kind: ResourceKind<Summary, Details>,
     ): ResourceCodec<Summary, Details> =
-        checkNotNull(codecsByType[kind.type]) { "No codec is registered for $kind" }
-                as ResourceCodec<Summary, Details>
+        checkNotNull(codecsByType[kind.type] ?: discoveredCodecFor(kind)) {
+            "No codec is registered for $kind"
+        } as ResourceCodec<Summary, Details>
+
+    private fun discoveredCodecFor(kind: ResourceKind<*, *>): ResourceCodec<*, *>? =
+        (kind as? GenericKind)?.let { discoveredCodecs.getOrPut(it.type) { GenericResourceCodec(it) } }
 
     /** The resource a manifest of [apiVersion] and [kind] creates, if the app models it. */
     fun typeOf(apiVersion: String, kind: String): ResourceType? =

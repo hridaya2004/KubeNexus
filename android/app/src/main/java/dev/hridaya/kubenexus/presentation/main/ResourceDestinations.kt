@@ -16,7 +16,9 @@ import dev.hridaya.kubenexus.presentation.home.HomeViewModel
 import dev.hridaya.kubenexus.presentation.navigation.Screen
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailRoute
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailViewModel
+import dev.hridaya.kubenexus.presentation.resources.CustomResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
+import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.detail.GenericDetailRoute
 import dev.hridaya.kubenexus.presentation.resources.detail.GenericDetailViewModel
 import dev.hridaya.kubenexus.presentation.resources.edit.DataObjectEditorRoute
@@ -40,6 +42,17 @@ private val PODS = ResourceKinds.Pods.type.key
 private val DEPLOYMENTS = ResourceKinds.Deployments.type.key
 private val SERVICES = ResourceKinds.Services.type.key
 
+/**
+ * The presentation for [typeKey]: a built-in one, or a custom resource once the cluster has
+ * reported it. Null until then, for example when a custom resource screen is restored before the
+ * cluster's API resources are, so the caller shows nothing for that moment.
+ */
+@Composable
+private fun rememberPresentation(typeKey: String): ResourcePresentation<*>? {
+    val custom by CustomResourceCatalog.presentations.collectAsStateWithLifecycle()
+    return ResourceCatalog.find(typeKey) ?: custom.find { it.kind.type.key == typeKey }
+}
+
 @Composable
 internal fun ResourceListDestination(
     screen: Screen.ResourceList,
@@ -49,7 +62,7 @@ internal fun ResourceListDestination(
     onOpen: (Screen) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val presentation = ResourceCatalog.of(screen.typeKey)
+    val presentation = rememberPresentation(screen.typeKey) ?: return
     val viewModel: ResourceListViewModel = hiltViewModel(
         creationCallback = { factory: ResourceListViewModel.Factory ->
             factory.create(presentation, clusterId, initialNamespace)
@@ -128,8 +141,7 @@ internal fun ResourceDetailDestination(
         }
 
         else -> {
-            val presentation = ResourceCatalog.of(screen.typeKey) as? GenericPresentation
-                ?: error("No detail screen is registered for '${screen.typeKey}'")
+            val presentation = rememberPresentation(screen.typeKey) as? GenericPresentation ?: return
             val viewModel: GenericDetailViewModel = hiltViewModel(
                 creationCallback = { factory: GenericDetailViewModel.Factory ->
                     factory.create(presentation.kind, namespace = screen.namespace, name = screen.name)

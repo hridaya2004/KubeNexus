@@ -68,6 +68,9 @@ object ResourceCatalog {
 
     private val byKey: Map<String, ResourcePresentation<*>> = all.associateBy { it.kind.type.key }
 
+    /** The built-in presentation for [typeKey], or null for a kind that is not built in. */
+    fun find(typeKey: String): ResourcePresentation<*>? = byKey[typeKey]
+
     /** The presentation for [ResourceType.key]; navigation routes carry the key. */
     fun of(typeKey: String): ResourcePresentation<*> =
         checkNotNull(byKey[typeKey]) { "No presentation is registered for '$typeKey'" }

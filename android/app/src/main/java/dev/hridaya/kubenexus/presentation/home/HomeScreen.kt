@@ -50,6 +50,7 @@ import dev.hridaya.kubenexus.presentation.home.components.CreateFabMenu
 import dev.hridaya.kubenexus.presentation.home.components.EmptyClustersView
 import dev.hridaya.kubenexus.presentation.home.components.ErrorDialog
 import dev.hridaya.kubenexus.presentation.home.components.HomeWorkloadsList
+import dev.hridaya.kubenexus.presentation.resources.CustomResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
@@ -152,6 +153,7 @@ fun ResourcesRoute(
     onOpenPortForwardSessions: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val customResources by CustomResourceCatalog.presentations.collectAsStateWithLifecycle()
 
     // Toasts are shown by MainScreen, the single collector of viewModel.effects.
 
@@ -170,6 +172,7 @@ fun ResourcesRoute(
             isRefreshing = uiState.isRefreshing,
             lastRefreshedAt = uiState.lastRefreshedAt,
             onOpenResources = onOpenResources,
+            customResources = customResources,
             listState = listState,
         )
     }

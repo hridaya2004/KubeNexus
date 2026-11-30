@@ -133,4 +133,34 @@ class GenericResourceCodecTest {
             registry.typeOf("v1", "Secret"),
         )
     }
+
+    private val widgetJson = """
+        {
+          "apiVersion": "example.com/v1", "kind": "Widget",
+          "metadata": {"name": "w1", "namespace": "prod"},
+          "spec": {"size": 3},
+          "status": {"phase": "Ready"}
+        }
+    """.trimIndent()
+
+    @Test
+    fun `a custom resource shows its spec and status as fields`() {
+        val fields = configMaps.toDetails(widgetJson, emptyList()).fields
+
+        assertTrue(fields!!.contains("\"size\": 3"))
+        assertTrue(fields.contains("\"phase\": \"Ready\""))
+        assertFalse(fields.contains("metadata"))
+    }
+
+    @Test
+    fun `an object with nothing beyond metadata and data has no fields`() {
+        val json = """{"metadata":{"name":"c"},"data":{"k":"v"}}"""
+
+        assertNull(configMaps.toDetails(json, emptyList()).fields)
+    }
+
+    @Test
+    fun `a secret never exposes fields`() {
+        assertNull(secrets.toDetails(secretJson, emptyList()).fields)
+    }
 }

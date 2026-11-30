@@ -2,6 +2,8 @@ package dev.hridaya.kubenexus.presentation.home.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Layers
@@ -17,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.presentation.common.components.segmentedListItemColors
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
@@ -24,7 +27,7 @@ import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 fun ResourcePreferenceCard(
     title: String,
     subtitle: String,
-    icon: ImageVector,
+    icon: ImageVector?,
     onClick: () -> Unit,
     shapes: ListItemShapes,
     modifier: Modifier = Modifier,
@@ -32,14 +35,19 @@ fun ResourcePreferenceCard(
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
     trailing: (@Composable () -> Unit)? = null,
+    enabled: Boolean = true,
 ) {
     SegmentedListItem(
         onClick = onClick,
+        enabled = enabled,
         shapes = shapes,
         modifier = modifier,
         colors = segmentedListItemColors(),
         verticalAlignment = Alignment.CenterVertically,
-        leadingContent = { Icon(imageVector = icon, contentDescription = null) },
+        leadingContent = {
+            // Keeps the text of a child row under its parent's title.
+            if (icon != null) Icon(imageVector = icon, contentDescription = null) else Spacer(Modifier.size(24.dp))
+        },
         supportingContent = {
             Text(
                 text = subtitle,

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -23,8 +24,10 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -40,6 +43,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -173,7 +178,10 @@ private fun GenericDetailContent(details: GenericObjectDetails, staleNotice: Str
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        DataCard(entries = details.entries, sensitive = details.sensitive)
+        if (details.entries.isNotEmpty() || details.fields == null) {
+            DataCard(entries = details.entries, sensitive = details.sensitive)
+        }
+        details.fields?.let { FieldsCard(it) }
         ObjectMetadataCard(
             labels = details.labels,
             annotations = details.annotations,
@@ -181,6 +189,46 @@ private fun GenericDetailContent(details: GenericObjectDetails, staleNotice: Str
         )
     }
 }
+
+@Composable
+private fun FieldsCard(fields: String) {
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+        ) {
+            Text(
+                text = "Fields",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() },
+            )
+            var showAll by remember { mutableStateOf(false) }
+            val truncated = !showAll && fields.length > FIELDS_PREVIEW_LENGTH
+            SelectionContainer {
+                Text(
+                    text = if (truncated) fields.take(FIELDS_PREVIEW_LENGTH) + "\n\u2026" else fields,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                )
+            }
+            if (truncated) {
+                TextButton(onClick = { showAll = true }, shapes = ButtonDefaults.shapes()) {
+                    Text("Show all")
+                }
+            }
+        }
+    }
+}
+
+private const val FIELDS_PREVIEW_LENGTH = 4_000
 
 @Composable
 private fun DataCard(entries: List<DataEntry>, sensitive: Boolean) {
@@ -199,6 +247,7 @@ private fun DataCard(entries: List<DataEntry>, sensitive: Boolean) {
                 text = "Data (${entries.size})",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() },
             )
             if (entries.isEmpty()) {
                 Text(
@@ -227,7 +276,11 @@ private fun DataEntryRow(entry: DataEntry, sensitive: Boolean) {
                 modifier = Modifier.weight(1f),
             )
             if (sensitive && entry.value != null) {
-                IconButton(onClick = { revealed = !revealed }) {
+                IconToggleButton(
+                    checked = revealed,
+                    onCheckedChange = { revealed = it },
+                    shapes = IconButtonDefaults.toggleableShapes(),
+                ) {
                     Icon(
                         imageVector = if (revealed) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                         contentDescription = if (revealed) "Hide ${entry.key}" else "Reveal ${entry.key}",

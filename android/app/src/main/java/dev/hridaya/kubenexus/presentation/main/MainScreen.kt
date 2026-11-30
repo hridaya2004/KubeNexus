@@ -50,6 +50,7 @@ import dev.hridaya.kubenexus.presentation.logcat.LogcatRoute
 import dev.hridaya.kubenexus.presentation.logcat.LogcatViewModel
 import dev.hridaya.kubenexus.presentation.navigation.Destination
 import dev.hridaya.kubenexus.presentation.navigation.Screen
+import dev.hridaya.kubenexus.presentation.resources.CustomResourcesViewModel
 import dev.hridaya.kubenexus.presentation.navigation.isClusterBound
 import dev.hridaya.kubenexus.presentation.portforward.sessions.PortForwardSessionsViewModel
 import dev.hridaya.kubenexus.presentation.portforward.sessions.rememberPortForwardSessionsState
@@ -72,6 +73,8 @@ fun MainScreen(
     // Only the cluster id, so MainScreen does not recompose on every Home state change.
     val activeClusterId by homeViewModel.activeClusterId.collectAsStateWithLifecycle()
     val clustersLoaded by homeViewModel.clustersLoaded.collectAsStateWithLifecycle()
+    val customResourcesViewModel: CustomResourcesViewModel = hiltViewModel()
+    LaunchedEffect(activeClusterId) { customResourcesViewModel.setCluster(activeClusterId) }
 
     // The active cluster is not known until the clusters load, so a change is only a change
     // once they have; before that a restored screen must be left alone.
