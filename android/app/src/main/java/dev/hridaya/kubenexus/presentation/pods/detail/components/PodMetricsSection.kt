@@ -18,8 +18,10 @@ import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -135,24 +137,27 @@ private fun IntervalDropdown(
                 tint = MaterialTheme.colorScheme.primary,
             )
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            MetricsRange.entries.forEach { range ->
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            text = range.label,
-                            color = if (range == selected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
-                        )
-                    },
-                    onClick = {
-                        expanded = false
-                        onSelect(range)
-                    },
-                )
+        DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+                MetricsRange.entries.forEach { range ->
+                    DropdownMenuItem(
+                        shape = MenuDefaults.itemShape(0, 1).shape,
+                        text = {
+                            Text(
+                                text = range.label,
+                                color = if (range == selected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                        },
+                        onClick = {
+                            expanded = false
+                            onSelect(range)
+                        },
+                    )
+                }
             }
         }
     }

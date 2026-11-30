@@ -6,8 +6,10 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -37,40 +39,45 @@ fun LogcatOverflowMenu(
                 tint = MaterialTheme.colorScheme.onSurface,
             )
         }
-        DropdownMenu(
+        DropdownMenuPopup(
             expanded = menuExpanded,
             onDismissRequest = { menuExpanded = false },
         ) {
-            DropdownMenuItem(
-                text = { Text("Copy All") },
-                leadingIcon = {
-                    Icon(Icons.Outlined.ContentCopy, contentDescription = null)
-                },
-                onClick = {
-                    menuExpanded = false
-                    onCopyLogs()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text("Share Logs") },
-                leadingIcon = {
-                    Icon(Icons.Outlined.Share, contentDescription = null)
-                },
-                onClick = {
-                    menuExpanded = false
-                    onShareLogs()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text("Refresh Dump") },
-                leadingIcon = {
-                    Icon(Icons.Outlined.Refresh, contentDescription = null)
-                },
-                onClick = {
-                    menuExpanded = false
-                    onRefreshLogs()
-                },
-            )
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+                DropdownMenuItem(
+                    shape = MenuDefaults.itemShape(0, 3).shape,
+                    text = { Text("Copy All") },
+                    leadingIcon = {
+                        Icon(Icons.Outlined.ContentCopy, contentDescription = null)
+                    },
+                    onClick = {
+                        menuExpanded = false
+                        onCopyLogs()
+                    },
+                )
+                DropdownMenuItem(
+                    shape = MenuDefaults.itemShape(1, 3).shape,
+                    text = { Text("Share Logs") },
+                    leadingIcon = {
+                        Icon(Icons.Outlined.Share, contentDescription = null)
+                    },
+                    onClick = {
+                        menuExpanded = false
+                        onShareLogs()
+                    },
+                )
+                DropdownMenuItem(
+                    shape = MenuDefaults.itemShape(2, 3).shape,
+                    text = { Text("Refresh Dump") },
+                    leadingIcon = {
+                        Icon(Icons.Outlined.Refresh, contentDescription = null)
+                    },
+                    onClick = {
+                        menuExpanded = false
+                        onRefreshLogs()
+                    },
+                )
+            }
         }
     }
 }

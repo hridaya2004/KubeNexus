@@ -17,8 +17,10 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -157,38 +159,42 @@ internal fun LogViewerHeaderBar(
                     )
                 }
 
-                DropdownMenu(
+                DropdownMenuPopup(
                     expanded = showExportMenu,
                     onDismissRequest = { showExportMenu = false },
                 ) {
-                    DropdownMenuItem(
-                        text = { Text("Export as file") },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Outlined.FileDownload,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                        onClick = {
-                            showExportMenu = false
-                            onExportFile()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Upload to dpaste.org…") },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Outlined.CloudUpload,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                        onClick = {
-                            showExportMenu = false
-                            onExportPastebin()
-                        },
-                    )
+                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+                        DropdownMenuItem(
+                            shape = MenuDefaults.itemShape(0, 2).shape,
+                            text = { Text("Export as file") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.FileDownload,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                            onClick = {
+                                showExportMenu = false
+                                onExportFile()
+                            },
+                        )
+                        DropdownMenuItem(
+                            shape = MenuDefaults.itemShape(1, 2).shape,
+                            text = { Text("Upload to dpaste.org…") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.CloudUpload,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                            onClick = {
+                                showExportMenu = false
+                                onExportPastebin()
+                            },
+                        )
+                    }
                 }
             }
 
