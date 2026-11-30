@@ -25,7 +25,7 @@ object ServicesPresentation : ResourcePresentation<ServiceSummary> {
         namespace = item.namespace,
         badge = item.type,
         details = listOfNotNull(
-            RowDetail(item.clusterIP.ifBlank { "None" }, label = "ClusterIP:", monospace = true),
+            RowDetail(item.clusterIP.ifBlank { "None" }, label = "IP:", monospace = true),
             item.ports.takeIf { it.isNotEmpty() }?.let { RowDetail(portsSummary(it)) },
         ),
         createdAtMillis = item.creationTimestampMillis,

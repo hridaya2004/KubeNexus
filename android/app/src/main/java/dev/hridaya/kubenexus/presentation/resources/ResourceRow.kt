@@ -31,7 +31,7 @@ data class ResourceRow(
     }
 }
 
-/** One line under a row's name, optionally led by a [label] such as "ClusterIP:". */
+/** One line under a row's name, optionally led by a [label] such as "IP:". */
 @Immutable
 data class RowDetail(
     val text: String,

@@ -310,7 +310,7 @@ private fun ResourceListScreenPreview() {
                         details = listOf(
                             RowDetail(
                                 "10.96.0.42",
-                                label = "ClusterIP:",
+                                label = "IP:",
                                 monospace = true
                             )
                         ),

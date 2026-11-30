@@ -170,7 +170,7 @@ private fun ResourceCardPreview() {
                 status = StatusTone.Healthy,
                 badge = "ClusterIP",
                 details = listOf(
-                    RowDetail("10.96.0.42", label = "ClusterIP:", monospace = true),
+                    RowDetail("10.96.0.42", label = "IP:", monospace = true),
                     RowDetail("80:8080/TCP"),
                 ),
                 createdAtMillis = System.currentTimeMillis(),
