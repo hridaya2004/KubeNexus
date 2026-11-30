@@ -104,18 +104,8 @@ class HomeViewModel @Inject constructor(
     private fun observeNetworkConnectivity() {
         viewModelScope.launch(dispatcherProvider.main) {
             networkMonitor.isOnline.collect { online ->
-                val wasOffline = !_uiState.value.isOnline
                 _uiState.update { it.copy(isOnline = online) }
-                if (online) {
-                    val activeCluster = _uiState.value.activeCluster
-                    if (activeCluster != null && wasOffline) {
-                        performRefresh(
-                            clusterId = activeCluster.id,
-                            namespace = _selectedNamespace.value,
-                            showLoading = false,
-                        )
-                    }
-                } else {
+                if (!online) {
                     _uiState.update {
                         if (it.activeCluster != null) {
                             it.copy(clusterConnectionStatus = ClusterConnectionStatus.DISCONNECTED)
@@ -197,11 +187,13 @@ class HomeViewModel @Inject constructor(
                 if (data.activeCluster != null && lastSyncedClusterId != data.activeCluster.id) {
                     lastSyncedClusterId = data.activeCluster.id
                     checkActiveClusterHealth(data.activeCluster.id)
-                    performRefresh(
-                        data.activeCluster.id,
-                        data.selectedNamespace,
-                        showLoading = data.lastRefreshed == null,
-                    )
+                    if (data.lastRefreshed == null) {
+                        performRefresh(
+                            data.activeCluster.id,
+                            data.selectedNamespace,
+                            showLoading = true,
+                        )
+                    }
                 }
             }
         }

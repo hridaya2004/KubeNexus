@@ -171,7 +171,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `ConnectAndSaveSubmitted with valid kubeconfig saves, sets active and refreshes its pods`() =
+    fun `ConnectAndSaveSubmitted with valid kubeconfig saves, sets active and fetches its pods the first time`() =
         runTest(testDispatcher) {
             val validYaml = """
             apiVersion: v1
@@ -183,6 +183,7 @@ class HomeViewModelTest {
             current-context: test-cluster
         """.trimIndent()
 
+            resources.lastSynced.value = null
             viewModel.onAction(HomeUiAction.KubeconfigInputChanged(validYaml))
             viewModel.onAction(HomeUiAction.ConnectAndSaveSubmitted)
             advanceUntilIdle()
@@ -243,7 +244,7 @@ class HomeViewModelTest {
         }
 
     @Test
-    fun `network reconnection triggers auto-refresh when active cluster exists`() =
+    fun `network reconnection brings the cluster back online without refetching`() =
         runTest(testDispatcher) {
             val validYaml = """
             apiVersion: v1
@@ -432,6 +433,7 @@ class HomeViewModelTest {
         advanceUntilIdle()
         assertEquals("kube-system", viewModel.uiState.value.selectedNamespace)
 
+        resources.lastSynced.value = null
         fakeClusterRepository.setActiveCluster("b")
         advanceUntilIdle()
 

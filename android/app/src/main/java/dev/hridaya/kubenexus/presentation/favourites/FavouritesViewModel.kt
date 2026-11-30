@@ -4,17 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
-import dev.hridaya.kubenexus.domain.model.MAX_FAVOURITE_RESOURCES
 import dev.hridaya.kubenexus.domain.usecase.AddFavouriteResourceUseCase
 import dev.hridaya.kubenexus.domain.usecase.ObserveFavouriteResourcesUseCase
 import dev.hridaya.kubenexus.domain.usecase.RemoveFavouriteResourceUseCase
 import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -32,9 +29,6 @@ class FavouritesViewModel @Inject constructor(
         .map { keys -> keys.mapNotNull { key -> ResourceCatalog.all.find { it.kind.type.key == key } } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    private val _effects = Channel<FavouritesUiEffect>(Channel.BUFFERED)
-    val effects = _effects.receiveAsFlow()
-
     fun onAction(action: FavouritesUiAction) {
         when (action) {
             is FavouritesUiAction.AddFavourite -> addFavourite(action.presentation)
@@ -44,13 +38,7 @@ class FavouritesViewModel @Inject constructor(
 
     private fun addFavourite(presentation: ResourcePresentation<*>) {
         viewModelScope.launch(dispatcherProvider.main) {
-            if (!addFavouriteResource(presentation.kind.type.key)) {
-                _effects.send(
-                    FavouritesUiEffect.ShowMessage(
-                        "You can keep up to $MAX_FAVOURITE_RESOURCES favourites. Remove one to add another."
-                    )
-                )
-            }
+            addFavouriteResource(presentation.kind.type.key)
         }
     }
 

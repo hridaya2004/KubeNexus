@@ -2,7 +2,6 @@ package dev.hridaya.kubenexus.data.repository
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import dev.hridaya.kubenexus.data.testing.TestDispatcherProvider
-import dev.hridaya.kubenexus.domain.model.MAX_FAVOURITE_RESOURCES
 import dev.hridaya.kubenexus.domain.model.resource.ResourceKinds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -10,8 +9,6 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -60,14 +57,14 @@ class FavouriteResourcesRepositoryImplTest {
     @Test
     fun `added favourites keep the order they were added in`() = testScope.runTest {
         repository.removeFavourite(pods)
-        assertTrue(repository.addFavourite(pods))
+        repository.addFavourite(pods)
 
         assertEquals(listOf(deployments, services, pods), repository.getFavouritesStream().first())
     }
 
     @Test
     fun `adding an existing favourite changes nothing`() = testScope.runTest {
-        assertTrue(repository.addFavourite(deployments))
+        repository.addFavourite(deployments)
 
         assertEquals(listOf(pods, deployments, services), repository.getFavouritesStream().first())
     }
@@ -75,17 +72,5 @@ class FavouriteResourcesRepositoryImplTest {
     @Test(expected = IllegalArgumentException::class)
     fun `a key that cannot be stored is refused`() = testScope.runTest {
         repository.addFavourite("apps/v1/deployments,v1/pods")
-    }
-
-    @Test
-    fun `no more than the maximum favourites are kept`() = testScope.runTest {
-        val extra = (1..MAX_FAVOURITE_RESOURCES - 3).map { "example.com/v1/kind$it" }
-        extra.forEach { assertTrue(repository.addFavourite(it)) }
-
-        assertFalse(repository.addFavourite("example.com/v1/onemore"))
-        assertEquals(
-            listOf(pods, deployments, services) + extra,
-            repository.getFavouritesStream().first()
-        )
     }
 }

@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.domain.repository
 
-import dev.hridaya.kubenexus.domain.model.MAX_FAVOURITE_RESOURCES
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -12,11 +11,8 @@ interface FavouriteResourcesRepository {
     /** Favourite type keys in the order they were added. */
     fun getFavouritesStream(): Flow<List<String>>
 
-    /**
-     * Adds [typeKey] to the end of the favourites. Returns false, and changes nothing,
-     * when [MAX_FAVOURITE_RESOURCES] are already kept; adding an existing favourite returns true.
-     */
-    suspend fun addFavourite(typeKey: String): Boolean
+    /** Adds [typeKey] to the end of the favourites; adding an existing favourite changes nothing. */
+    suspend fun addFavourite(typeKey: String)
 
     suspend fun removeFavourite(typeKey: String)
 }

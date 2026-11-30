@@ -22,16 +22,13 @@ import dev.hridaya.kubenexus.domain.usecase.SyncResourcesUseCase
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -43,11 +40,11 @@ import kotlinx.coroutines.launch
  * The offline-first list behind every resource kind's list screen.
  *
  * The cache is the single source of truth: rows render from it immediately,
- * offline included, and a sync only ever writes to it. The visible namespace is
- * synced whenever the screen is shown ([ResourceListUiAction.Refresh], sent by
- * the route), on every filter change, and when the device comes back online.
+ * offline included, and a sync only ever writes to it. A selection is synced on its
+ * own only while the cache has nothing to show for it; after that, only on
+ * [ResourceListUiAction.Refresh].
  */
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = ResourceListViewModel.Factory::class)
 class ResourceListViewModel @AssistedInject constructor(
     @Assisted private val presentation: ResourcePresentation<*>,
@@ -93,6 +90,7 @@ class ResourceListViewModel @AssistedInject constructor(
     private val syncedAt = mutableMapOf<Set<String>, Long>()
     private var cachedKindSyncedAt: Long? = null
     private var openedSelection: Set<String>? = null
+    private val autoSynced = mutableSetOf<Set<String>>()
 
     init {
         initialNamespace?.takeIf { namespaced && it.isNotBlank() }
@@ -100,8 +98,7 @@ class ResourceListViewModel @AssistedInject constructor(
         observeFilter()
         observeCachedRows()
         observeNamespaces()
-        syncOnNamespaceChange()
-        resyncOnReconnect()
+        observeConnectivity()
     }
 
     fun onAction(action: ResourceListUiAction) {
@@ -157,9 +154,10 @@ class ResourceListViewModel @AssistedInject constructor(
                     combine(
                         rowsIn(presentation, selected),
                         observeLastSynced(clusterId, presentation.kind),
-                    ) { rows, lastSyncedAt -> CachedRows(rows, lastSyncedAt) }
+                    ) { rows, lastSyncedAt -> CachedRows(selected, rows, lastSyncedAt) }
                 }
                 .collect { cached ->
+                    if (cached.rows.isEmpty() && autoSynced.add(cached.selected)) sync()
                     cachedKindSyncedAt = cached.lastSyncedAt
                     _uiState.update { state ->
                         state.copy(
@@ -182,23 +180,10 @@ class ResourceListViewModel @AssistedInject constructor(
         }
     }
 
-    /**
-     * The initial selection is synced when the screen is shown, so only later
-     * selections are synced here. Quick successive taps on chips sync once.
-     */
-    private fun syncOnNamespaceChange() {
+    private fun observeConnectivity() {
         viewModelScope.launch(dispatcherProvider.main) {
-            selection.drop(1).debounce(SYNC_DEBOUNCE_MS).collect { sync() }
-        }
-    }
-
-    private fun resyncOnReconnect() {
-        viewModelScope.launch(dispatcherProvider.main) {
-            var wasOffline = false
             networkMonitor.isOnline.collect { online ->
                 _uiState.update { it.copy(isOffline = !online) }
-                if (online && wasOffline) sync()
-                wasOffline = !online
             }
         }
     }
@@ -248,9 +233,9 @@ class ResourceListViewModel @AssistedInject constructor(
             scope
         ).map { items -> items.map(presentation::row) }
 
-    private data class CachedRows(val rows: List<ResourceRow>, val lastSyncedAt: Long?)
-
-    private companion object {
-        const val SYNC_DEBOUNCE_MS = 300L
-    }
+    private data class CachedRows(
+        val selected: Set<String>,
+        val rows: List<ResourceRow>,
+        val lastSyncedAt: Long?,
+    )
 }

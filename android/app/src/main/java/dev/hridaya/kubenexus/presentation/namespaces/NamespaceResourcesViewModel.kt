@@ -23,13 +23,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
  * Everything inside one namespace: the cached objects of every namespaced kind the app lists,
- * grouped by kind, refreshed by syncing each kind for this namespace.
+ * grouped by kind. Synced when the cache has nothing to show, and after that only on [NamespaceResourcesUiAction.Refresh].
  */
 @HiltViewModel(assistedFactory = NamespaceResourcesViewModel.Factory::class)
 class NamespaceResourcesViewModel @AssistedInject constructor(
@@ -55,10 +56,10 @@ class NamespaceResourcesViewModel @AssistedInject constructor(
     val uiState: StateFlow<NamespaceResourcesUiState> = _uiState.asStateFlow()
 
     private var syncJob: Job? = null
+    private var firstLoadDone = false
 
     init {
         observeCachedRows()
-        sync()
     }
 
     fun onAction(action: NamespaceResourcesUiAction) {
@@ -73,8 +74,12 @@ class NamespaceResourcesViewModel @AssistedInject constructor(
                 presentations.zip(rowsByKind.toList())
                     .filter { (_, rows) -> rows.isNotEmpty() }
                     .map { (presentation, rows) -> NamespaceSection(presentation, rows) }
-            }.collect { sections ->
+            }.flowOn(dispatcherProvider.default).collect { sections ->
                 _uiState.update { it.copy(sections = sections, isCacheLoaded = true) }
+                if (!firstLoadDone) {
+                    firstLoadDone = true
+                    if (sections.isEmpty()) sync()
+                }
             }
         }
     }

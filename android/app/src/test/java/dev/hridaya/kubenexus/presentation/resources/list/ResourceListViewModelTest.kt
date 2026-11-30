@@ -48,6 +48,7 @@ class ResourceListViewModelTest {
     private val namespaces = FakeNamespaceRepository(names = listOf("team-a", "team-b"))
     private val network = FakeNetworkMonitor()
     private val filter = FakeNamespaceFilterRepository()
+    private var syncsOnOpen = emptyList<FakeResourceRepository.SyncCall>()
 
     @Before
     fun setUp() {
@@ -61,8 +62,10 @@ class ResourceListViewModelTest {
 
     private fun vmTest(
         initialNamespace: String? = "team-a",
+        cached: List<ServiceSummary> = emptyList(),
         block: suspend TestScope.(ResourceListViewModel) -> Unit,
     ) = runTest(testDispatcher) {
+        if (cached.isNotEmpty()) resources.givenCached(ResourceKinds.Services, cached)
         val viewModel = ResourceListViewModel(
             presentation = ServicesPresentation,
             clusterId = CLUSTER,
@@ -80,6 +83,8 @@ class ResourceListViewModelTest {
         )
         try {
             advanceUntilIdle()
+            syncsOnOpen = resources.syncCalls.toList()
+            resources.syncCalls.clear()
             block(viewModel)
         } finally {
             viewModel.viewModelScope.cancel()
@@ -117,8 +122,16 @@ class ResourceListViewModelTest {
         }
 
     @Test
-    fun `nothing syncs until the screen asks`() = vmTest {
-        assertTrue(resources.syncCalls.isEmpty())
+    fun `opening with an empty cache syncs the namespace once`() = vmTest {
+        assertEquals(
+            listOf(NamespaceScope.Only("team-a")),
+            syncsOnOpen.map { it.scope },
+        )
+    }
+
+    @Test
+    fun `opening with cached rows does not sync`() = vmTest(cached = listOf(service("web"))) {
+        assertTrue(syncsOnOpen.isEmpty())
     }
 
     @Test
@@ -147,20 +160,15 @@ class ResourceListViewModelTest {
         }
 
     @Test
-    fun `selecting a namespace re-scopes the rows and syncs that namespace`() =
-        vmTest { viewModel ->
-            resources.givenCached(
-                ResourceKinds.Services,
-                listOf(service("web", "team-a"), service("api", "team-b"))
-            )
-            advanceUntilIdle()
+    fun `selecting a cached namespace re-scopes the rows without syncing`() =
+        vmTest(cached = listOf(service("web", "team-a"), service("api", "team-b"))) { viewModel ->
             assertEquals(listOf("web"), viewModel.uiState.value.rows.map { it.name })
 
             viewModel.onAction(ResourceListUiAction.SetNamespaces(setOf("team-b")))
             advanceUntilIdle()
 
             assertEquals(listOf("api"), viewModel.uiState.value.rows.map { it.name })
-            assertEquals(NamespaceScope.Only("team-b"), resources.syncCalls.single().scope)
+            assertTrue(resources.syncCalls.isEmpty())
         }
 
     @Test
@@ -177,20 +185,14 @@ class ResourceListViewModelTest {
     }
 
     @Test
-    fun `several selected namespaces show their rows together and each is synced`() =
-        vmTest { viewModel ->
-            resources.givenCached(
-                ResourceKinds.Services,
-                listOf(service("web", "team-a"), service("api", "team-b"), service("db", "team-c"))
-            )
+    fun `several selected namespaces show their rows together`() =
+        vmTest(
+            cached = listOf(service("web", "team-a"), service("api", "team-b"), service("db", "team-c")),
+        ) { viewModel ->
             viewModel.onAction(ResourceListUiAction.SetNamespaces(setOf("team-a", "team-b")))
             advanceUntilIdle()
 
             assertEquals(listOf("web", "api"), viewModel.uiState.value.rows.map { it.name })
-            assertEquals(
-                setOf(NamespaceScope.Only("team-b"), NamespaceScope.Only("team-a")),
-                resources.syncCalls.map { it.scope }.toSet(),
-            )
             assertTrue(viewModel.uiState.value.showsNamespaces)
         }
 
@@ -206,18 +208,19 @@ class ResourceListViewModelTest {
         }
 
     @Test
-    fun `quick successive selections sync once`() = vmTest { viewModel ->
-        viewModel.onAction(ResourceListUiAction.ToggleNamespace("team-b"))
-        runCurrent()
-        viewModel.onAction(ResourceListUiAction.ToggleNamespace("team-a"))
+    fun `selecting a namespace with nothing cached syncs it once`() = vmTest { viewModel ->
+        viewModel.onAction(ResourceListUiAction.SetNamespaces(setOf("team-b")))
+        advanceUntilIdle()
+        viewModel.onAction(ResourceListUiAction.SetNamespaces(setOf("team-a")))
+        viewModel.onAction(ResourceListUiAction.SetNamespaces(setOf("team-b")))
         advanceUntilIdle()
 
-        assertEquals(1, resources.syncCalls.size)
-        assertEquals(NamespaceScope.Only("team-b"), resources.syncCalls.single().scope)
+        assertEquals(listOf(NamespaceScope.Only("team-b")), resources.syncCalls.map { it.scope })
     }
 
     @Test
-    fun `the sync time only shows for a selection that has synced`() = vmTest { viewModel ->
+    fun `the sync time only shows for a selection that has synced`() =
+        vmTest(cached = listOf(service("api", "team-b"))) { viewModel ->
         viewModel.onAction(ResourceListUiAction.Refresh)
         advanceUntilIdle()
         assertTrue(viewModel.uiState.value.lastSyncedAt != null)
@@ -225,7 +228,7 @@ class ResourceListViewModelTest {
         viewModel.onAction(ResourceListUiAction.SetNamespaces(setOf("team-b")))
         runCurrent()
         assertEquals(null, viewModel.uiState.value.lastSyncedAt)
-    }
+        }
 
     @Test
     fun `a namespace that fails to sync is reported while the others show`() = vmTest { viewModel ->
@@ -288,13 +291,13 @@ class ResourceListViewModelTest {
     }
 
     @Test
-    fun `coming back online syncs again`() = vmTest {
+    fun `coming back online does not sync on its own`() = vmTest {
         network.isOnline.value = false
         advanceUntilIdle()
         network.isOnline.value = true
         advanceUntilIdle()
 
-        assertEquals(1, resources.syncCalls.size)
+        assertTrue(resources.syncCalls.isEmpty())
     }
 
     @Test
@@ -318,6 +321,7 @@ class ResourceListViewModelTest {
             )
             try {
                 advanceUntilIdle()
+                resources.syncCalls.clear()
                 viewModel.onAction(ResourceListUiAction.Refresh)
                 advanceUntilIdle()
 

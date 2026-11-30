@@ -7,14 +7,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.explore.ExploreRoute
 import dev.hridaya.kubenexus.presentation.explore.ExploreViewModel
-import dev.hridaya.kubenexus.presentation.favourites.FavouritesUiEffect
 import dev.hridaya.kubenexus.presentation.favourites.FavouritesViewModel
 import dev.hridaya.kubenexus.presentation.home.HomeRoute
 import dev.hridaya.kubenexus.presentation.home.HomeUiAction
@@ -37,14 +34,6 @@ internal fun MainTopLevelScaffold(
     modifier: Modifier = Modifier,
 ) {
     val favouritesViewModel: FavouritesViewModel = hiltViewModel()
-    val messenger = LocalAppMessenger.current
-    LaunchedEffect(favouritesViewModel.effects) {
-        favouritesViewModel.effects.collect { effect ->
-            when (effect) {
-                is FavouritesUiEffect.ShowMessage -> messenger.show(effect.message)
-            }
-        }
-    }
 
     NavigationSuiteScaffold(
         navigationItems = {

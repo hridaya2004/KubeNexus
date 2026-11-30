@@ -48,14 +48,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import dev.hridaya.kubenexus.domain.model.MAX_FAVOURITE_RESOURCES
 import dev.hridaya.kubenexus.presentation.home.components.ResourceGroupHeader
 import dev.hridaya.kubenexus.presentation.home.components.ResourcePreferenceCard
 import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
@@ -245,7 +243,7 @@ private fun EditRoundButton(
     }
 }
 
-/** Every resource kind with a checkbox: ticked ones are favourites, up to [MAX_FAVOURITE_RESOURCES]. */
+/** Every resource kind with a checkbox: ticked ones are favourites. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditFavouritesSheet(
@@ -260,7 +258,6 @@ private fun EditFavouritesSheet(
     )
     val scope = rememberCoroutineScope()
     val favouriteKeys = favourites.mapTo(HashSet()) { it.kind.type.key }
-    val atLimit = favourites.size >= MAX_FAVOURITE_RESOURCES
 
     ModalBottomSheet(
         onDismissRequest = {
@@ -283,12 +280,11 @@ private fun EditFavouritesSheet(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
-            SheetMessage("${favourites.size} of $MAX_FAVOURITE_RESOURCES selected")
+            SheetMessage("${favourites.size} selected")
             ResourceCatalog.groups.forEach { group ->
                 EditableGroup(
                     group = group,
                     favouriteKeys = favouriteKeys,
-                    atLimit = atLimit,
                     onToggle = { presentation, isFavourite ->
                         if (isFavourite) onRemoveFavourite(presentation) else onAddFavourite(
                             presentation
@@ -305,28 +301,24 @@ private fun EditFavouritesSheet(
 private fun EditableGroup(
     group: ResourceGroup,
     favouriteKeys: Set<String>,
-    atLimit: Boolean,
     onToggle: (ResourcePresentation<*>, isFavourite: Boolean) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
         ResourceGroupHeader(title = group.title, lastRefreshedAt = null)
         group.resources.forEachIndexed { index, presentation ->
             val isFavourite = presentation.kind.type.key in favouriteKeys
-            val enabled = isFavourite || !atLimit
             ResourcePreferenceCard(
                 title = presentation.title,
                 subtitle = presentation.description,
                 icon = presentation.icon,
-                onClick = { if (enabled) onToggle(presentation, isFavourite) },
+                onClick = { onToggle(presentation, isFavourite) },
                 shapes = ListItemDefaults.segmentedShapes(
                     index = index,
                     count = group.resources.size
                 ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .alpha(if (enabled) 1f else 0.5f),
+                modifier = Modifier.fillMaxWidth(),
                 trailing = {
-                    Checkbox(checked = isFavourite, onCheckedChange = null, enabled = enabled)
+                    Checkbox(checked = isFavourite, onCheckedChange = null)
                 },
             )
         }

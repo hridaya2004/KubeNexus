@@ -26,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,7 +70,6 @@ fun ResourceListRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // Runs each time the list is shown, including on the way back from a detail
     // or create screen, so it reflects what was just changed there.
-    LaunchedEffect(viewModel) { viewModel.onAction(ResourceListUiAction.Refresh) }
     ResourceListScreen(
         presentation = presentation,
         uiState = uiState,

@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
-import dev.hridaya.kubenexus.domain.model.MAX_FAVOURITE_RESOURCES
 import dev.hridaya.kubenexus.domain.model.resource.ResourceKinds
 import dev.hridaya.kubenexus.domain.repository.FavouriteResourcesRepository
 import kotlinx.coroutines.flow.Flow
@@ -40,22 +39,15 @@ class FavouriteResourcesRepositoryImpl @Inject constructor(
             .flowOn(dispatcherProvider.io)
     }
 
-    override suspend fun addFavourite(typeKey: String): Boolean {
+    override suspend fun addFavourite(typeKey: String) {
         requireStorable(typeKey)
-        return withContext(dispatcherProvider.io) {
-            var added = false
+        withContext(dispatcherProvider.io) {
             dataStore.edit { preferences ->
                 val current = preferences.favourites()
-                added = when {
-                    typeKey in current -> true
-                    current.size >= MAX_FAVOURITE_RESOURCES -> false
-                    else -> {
-                        preferences[KEY_FAVOURITES] = (current + typeKey).joinToString(SEPARATOR)
-                        true
-                    }
+                if (typeKey !in current) {
+                    preferences[KEY_FAVOURITES] = (current + typeKey).joinToString(SEPARATOR)
                 }
             }
-            added
         }
     }
 
