@@ -9,10 +9,14 @@ import dev.hridaya.kubenexus.domain.model.resource.NamespaceScope
 import dev.hridaya.kubenexus.domain.model.resource.ResourceKinds
 import dev.hridaya.kubenexus.domain.usecase.GetNamespacesUseCase
 import dev.hridaya.kubenexus.domain.usecase.ObserveLastSyncedUseCase
+import dev.hridaya.kubenexus.domain.usecase.ObserveNamespaceFilterUseCase
 import dev.hridaya.kubenexus.domain.usecase.ObserveResourcesUseCase
+import dev.hridaya.kubenexus.domain.usecase.SelectNamespacesUseCase
+import dev.hridaya.kubenexus.domain.usecase.SetNamespacePinnedUseCase
+import dev.hridaya.kubenexus.domain.usecase.SetShowSystemNamespacesUseCase
 import dev.hridaya.kubenexus.domain.usecase.SyncResourcesUseCase
-import dev.hridaya.kubenexus.presentation.common.ALL_NAMESPACES_FILTER
 import dev.hridaya.kubenexus.presentation.resources.kinds.ServicesPresentation
+import dev.hridaya.kubenexus.presentation.testing.FakeNamespaceFilterRepository
 import dev.hridaya.kubenexus.presentation.testing.FakeNamespaceRepository
 import dev.hridaya.kubenexus.presentation.testing.FakeNetworkMonitor
 import dev.hridaya.kubenexus.presentation.testing.FakeResourceRepository
@@ -42,6 +46,7 @@ class ResourceListViewModelTest {
     private val resources = FakeResourceRepository()
     private val namespaces = FakeNamespaceRepository(names = listOf("team-a", "team-b"))
     private val network = FakeNetworkMonitor()
+    private val filter = FakeNamespaceFilterRepository()
 
     @Before
     fun setUp() {
@@ -65,6 +70,10 @@ class ResourceListViewModelTest {
             syncResources = SyncResourcesUseCase(resources),
             observeLastSynced = ObserveLastSyncedUseCase(resources),
             getNamespaces = GetNamespacesUseCase(namespaces),
+            observeNamespaceFilter = ObserveNamespaceFilterUseCase(filter),
+            selectNamespaces = SelectNamespacesUseCase(filter),
+            setNamespacePinned = SetNamespacePinnedUseCase(filter),
+            setShowSystemNamespaces = SetShowSystemNamespacesUseCase(filter),
             networkMonitor = network,
             dispatcherProvider = TestDispatcherProvider(testDispatcher),
         )
@@ -132,7 +141,7 @@ class ResourceListViewModelTest {
             viewModel.onAction(ResourceListUiAction.Refresh)
             advanceUntilIdle()
 
-            assertEquals(ALL_NAMESPACES_FILTER, viewModel.uiState.value.selectedNamespace)
+            assertTrue(viewModel.uiState.value.selectedNamespaces.isEmpty())
             assertEquals(NamespaceScope.All, resources.syncCalls.single().scope)
         }
 
@@ -146,7 +155,7 @@ class ResourceListViewModelTest {
             advanceUntilIdle()
             assertEquals(listOf("web"), viewModel.uiState.value.rows.map { it.name })
 
-            viewModel.onAction(ResourceListUiAction.SelectNamespace("team-b"))
+            viewModel.onAction(ResourceListUiAction.SetNamespaces(setOf("team-b")))
             advanceUntilIdle()
 
             assertEquals(listOf("api"), viewModel.uiState.value.rows.map { it.name })
@@ -155,18 +164,80 @@ class ResourceListViewModelTest {
 
     @Test
     fun `re-selecting the visible namespace does not sync again`() = vmTest { viewModel ->
-        viewModel.onAction(ResourceListUiAction.SelectNamespace("team-a"))
+        viewModel.onAction(ResourceListUiAction.SetNamespaces(setOf("team-a")))
         advanceUntilIdle()
 
         assertTrue(resources.syncCalls.isEmpty())
     }
 
     @Test
-    fun `namespace chips lead with all namespaces`() = vmTest { viewModel ->
-        assertEquals(
-            listOf(ALL_NAMESPACES_FILTER, "team-a", "team-b"),
-            viewModel.uiState.value.namespaces
-        )
+    fun `the picker lists the cluster's namespaces`() = vmTest { viewModel ->
+        assertEquals(listOf("team-a", "team-b"), viewModel.uiState.value.namespaces)
+    }
+
+    @Test
+    fun `several selected namespaces show their rows together and each is synced`() =
+        vmTest { viewModel ->
+            resources.givenCached(
+                ResourceKinds.Services,
+                listOf(service("web", "team-a"), service("api", "team-b"), service("db", "team-c"))
+            )
+            viewModel.onAction(ResourceListUiAction.SetNamespaces(setOf("team-a", "team-b")))
+            advanceUntilIdle()
+
+            assertEquals(listOf("web", "api"), viewModel.uiState.value.rows.map { it.name })
+            assertEquals(
+                setOf(NamespaceScope.Only("team-b"), NamespaceScope.Only("team-a")),
+                resources.syncCalls.map { it.scope }.toSet(),
+            )
+            assertTrue(viewModel.uiState.value.showsNamespaces)
+        }
+
+    @Test
+    fun `toggling the only selected namespace clears it, and pinning is independent`() =
+        vmTest { viewModel ->
+            viewModel.onAction(ResourceListUiAction.ToggleNamespace("team-a"))
+            viewModel.onAction(ResourceListUiAction.TogglePinned("team-b"))
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.selectedNamespaces.isEmpty())
+            assertEquals(setOf("team-b"), viewModel.uiState.value.pinnedNamespaces)
+        }
+
+    @Test
+    fun `quick successive selections sync once`() = vmTest { viewModel ->
+        viewModel.onAction(ResourceListUiAction.ToggleNamespace("team-b"))
+        runCurrent()
+        viewModel.onAction(ResourceListUiAction.ToggleNamespace("team-a"))
+        advanceUntilIdle()
+
+        assertEquals(1, resources.syncCalls.size)
+        assertEquals(NamespaceScope.Only("team-b"), resources.syncCalls.single().scope)
+    }
+
+    @Test
+    fun `the sync time only shows for a selection that has synced`() = vmTest { viewModel ->
+        viewModel.onAction(ResourceListUiAction.Refresh)
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.lastSyncedAt != null)
+
+        viewModel.onAction(ResourceListUiAction.SetNamespaces(setOf("team-b")))
+        runCurrent()
+        assertEquals(null, viewModel.uiState.value.lastSyncedAt)
+    }
+
+    @Test
+    fun `a namespace that fails to sync is reported while the others show`() = vmTest { viewModel ->
+        resources.givenCached(ResourceKinds.Services, listOf(service("web", "team-a")))
+        viewModel.onAction(ResourceListUiAction.SetNamespaces(setOf("team-a", "team-b")))
+        advanceUntilIdle()
+        resources.syncResult = Result.Error(AppError.Network("offline"))
+        resources.syncCalls.clear()
+
+        viewModel.onAction(ResourceListUiAction.Refresh)
+        advanceUntilIdle()
+
+        assertEquals("2 of 2 namespaces didn't refresh", viewModel.uiState.value.syncIssue)
     }
 
     @Test

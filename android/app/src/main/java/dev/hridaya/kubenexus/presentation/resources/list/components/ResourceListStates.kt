@@ -3,6 +3,8 @@ package dev.hridaya.kubenexus.presentation.resources.list.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -17,6 +19,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,7 +30,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
-import dev.hridaya.kubenexus.presentation.common.namespaceOrNull
 import dev.hridaya.kubenexus.presentation.resources.kinds.ServicesPresentation
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
@@ -47,20 +50,26 @@ fun ResourceListLoading(modifier: Modifier = Modifier) {
 fun ResourceListEmpty(
     title: String,
     icon: ImageVector,
-    selectedNamespace: String,
+    selectedNamespaces: Set<String>,
+    onShowAllNamespaces: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val namespace = namespaceOrNull(selectedNamespace)
     ListMessage(
         icon = icon,
         headline = "No $title",
-        message = if (namespace != null) {
-            "No ${title.lowercase()} in namespace '$namespace'."
-        } else {
-            "No ${title.lowercase()} in this cluster."
+        message = when (selectedNamespaces.size) {
+            0 -> "No ${title.lowercase()} in this cluster."
+            1 -> "No ${title.lowercase()} in namespace '${selectedNamespaces.first()}'."
+            else -> "No ${title.lowercase()} in ${selectedNamespaces.size} namespaces."
         },
         modifier = modifier,
-    )
+    ) {
+        if (selectedNamespaces.isNotEmpty()) {
+            OutlinedButton(onClick = onShowAllNamespaces, shapes = ButtonDefaults.shapes()) {
+                Text("Show all namespaces")
+            }
+        }
+    }
 }
 
 /** The search matched nothing among the rows on screen. */
@@ -70,6 +79,7 @@ fun ResourceListNoMatch(
     searchQuery: String,
     onClearSearch: () -> Unit,
     modifier: Modifier = Modifier,
+    onSearchAllNamespaces: (() -> Unit)? = null,
 ) {
     ListMessage(
         icon = Icons.Outlined.SearchOff,
@@ -85,6 +95,12 @@ fun ResourceListNoMatch(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text("Clear Search")
+        }
+        if (onSearchAllNamespaces != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedButton(onClick = onSearchAllNamespaces, shapes = ButtonDefaults.shapes()) {
+                Text("Search all namespaces")
+            }
         }
     }
 }
@@ -104,6 +120,35 @@ fun ResourceListSyncError(
     ) {
         OutlinedButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
             Text(text = "Retry", style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/** Some namespaces failed to refresh while the rest of the list is still shown. */
+@Composable
+fun ResourceListSyncIssue(
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 16.dp, end = 8.dp),
+        ) {
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = 12.dp),
+            )
+            TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text("Retry") }
         }
     }
 }
@@ -161,7 +206,8 @@ private fun ResourceListEmptyPreview() {
         ResourceListEmpty(
             title = ServicesPresentation.title,
             icon = ServicesPresentation.icon,
-            selectedNamespace = "default",
+            selectedNamespaces = setOf("default"),
+            onShowAllNamespaces = {},
         )
     }
 }

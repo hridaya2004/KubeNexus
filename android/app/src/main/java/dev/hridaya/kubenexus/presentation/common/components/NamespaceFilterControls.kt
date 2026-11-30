@@ -1,0 +1,170 @@
+package dev.hridaya.kubenexus.presentation.common.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
+
+/**
+ * Opens the namespace picker. The badge counts the selected namespaces, and the button takes the
+ * primary container colour while a filter is active. An empty [selected] means every namespace.
+ */
+@Composable
+fun NamespaceFilterButton(
+    selected: Set<String>,
+    onOpenPicker: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val first = selected.minOrNull()
+    val description = when {
+        first == null -> "Namespace filter, all namespaces"
+        selected.size == 1 -> "Namespace filter, $first"
+        else -> "Namespace filter, $first and ${selected.size - 1} more"
+    }
+    val active = selected.isNotEmpty()
+
+    FilledTonalIconButton(
+        onClick = onOpenPicker,
+        shapes = IconButtonDefaults.shapes(),
+        colors = IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = if (active) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.secondaryContainer
+            },
+            contentColor = if (active) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            },
+        ),
+        modifier = modifier
+            .size(IconButtonDefaults.mediumContainerSize())
+            .clearAndSetSemantics {
+                contentDescription = description
+                role = Role.Button
+                onClick(label = "Change namespaces") {
+                    onOpenPicker()
+                    true
+                }
+            },
+    ) {
+        BadgedBox(
+            badge = {
+                if (active) {
+                    Badge(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ) { Text(selected.size.toString()) }
+                }
+            },
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.FilterList,
+                contentDescription = null,
+                modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
+            )
+        }
+    }
+}
+
+/**
+ * "All", then the selected and pinned namespaces, selected first. Tapping a namespace adds it to
+ * or removes it from the selection, and "All" clears the selection. Nothing is drawn while there
+ * is nothing selected or pinned.
+ */
+@Composable
+fun NamespaceChipRow(
+    selected: Set<String>,
+    pinned: Set<String>,
+    onToggleNamespace: (String) -> Unit,
+    onClearSelection: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (selected.isEmpty() && pinned.isEmpty()) return
+    val chips = remember(selected, pinned) { selected.sorted() + (pinned - selected).sorted() }
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        item(key = ALL_CHIP_KEY, contentType = "all") {
+            NamespaceChip(label = "All", isSelected = selected.isEmpty(), onClick = onClearSelection)
+        }
+        items(chips, key = { it }, contentType = { "namespace" }) { namespace ->
+            NamespaceChip(
+                label = namespace,
+                isSelected = namespace in selected,
+                onClick = { onToggleNamespace(namespace) },
+            )
+        }
+    }
+}
+
+/** Namespace names are DNS labels, so no real namespace can collide with this key. */
+private const val ALL_CHIP_KEY = "_all"
+
+@Composable
+private fun NamespaceChip(label: String, isSelected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = isSelected,
+        onClick = onClick,
+        label = { Text(label) },
+        leadingIcon = if (isSelected) {
+            {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                )
+            }
+        } else {
+            null
+        },
+        shape = MaterialTheme.shapes.small,
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            labelColor = MaterialTheme.colorScheme.onSurface,
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun NamespaceFilterControlsPreview() {
+    KubeNexusTheme {
+        NamespaceFilterButton(selected = setOf("argocd", "monitoring"), onOpenPicker = {})
+        NamespaceChipRow(
+            selected = setOf("argocd"),
+            pinned = setOf("argocd", "default"),
+            onToggleNamespace = {},
+            onClearSelection = {},
+        )
+    }
+}
