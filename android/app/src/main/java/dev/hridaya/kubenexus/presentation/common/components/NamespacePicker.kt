@@ -1,21 +1,23 @@
 package dev.hridaya.kubenexus.presentation.common.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -23,13 +25,19 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.presentation.common.ALL_NAMESPACES_FILTER
 
 /**
- * Namespace chip picker shared by the create-deployment and create-pod flows.
+ * Typeahead namespace picker shared by the create flows. Typing narrows the list; the chosen
+ * namespace only changes when an option is picked, and the field falls back to it otherwise.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NamespacePicker(
     selectedNamespace: String,
@@ -43,68 +51,95 @@ fun NamespacePicker(
     // selectable even if it is not in the fetched list yet.
     val options = remember(availableNamespaces, selectedNamespace) {
         (availableNamespaces + selectedNamespace)
-            .filter { it.isNotBlank() && it != "All Namespaces" }
+            .filter { it.isNotBlank() && it != ALL_NAMESPACES_FILTER }
             .distinct()
+            .sorted()
+    }
+    var expanded by remember { mutableStateOf(false) }
+    var query by remember(selectedNamespace) { mutableStateOf(selectedNamespace) }
+    var edited by remember(selectedNamespace) { mutableStateOf(false) }
+    val shown = remember(options, query, edited) {
+        if (edited) options.filter { it.contains(query.trim(), ignoreCase = true) } else options
     }
 
-    Column(
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(
-            text = "Namespace",
-            style = MaterialTheme.typography.bodySmall,
-            color = if (namespaceError != null) {
-                MaterialTheme.colorScheme.error
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+        OutlinedTextField(
+            value = query,
+            onValueChange = {
+                query = it
+                edited = true
+                expanded = true
             },
-        )
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            items(options, key = { it }, contentType = { "namespace" }) { namespace ->
-                FilterChip(
-                    selected = namespace == selectedNamespace,
-                    onClick = { onSelectNamespace(namespace) },
-                    label = { Text(namespace) },
-                    shape = MaterialTheme.shapes.small,
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        labelColor = MaterialTheme.colorScheme.onSurface,
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
+            label = { Text("Namespace") },
+            singleLine = true,
+            isError = namespaceError != null,
+            supportingText = namespaceError?.let { error -> { Text(error) } },
+            trailingIcon = {
+                ExposedDropdownMenuDefaults.TrailingIcon(
+                    expanded = expanded,
+                    modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.SecondaryEditable),
                 )
-            }
-            if (onCreateNamespaceClick != null) item {
-                FilterChip(
-                    selected = false,
-                    onClick = onCreateNamespaceClick,
-                    label = { Text("Create new") },
+            },
+            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = {
+                expanded = false
+                query = selectedNamespace
+                edited = false
+            },
+            modifier = Modifier.heightIn(max = 280.dp),
+        ) {
+            if (onCreateNamespaceClick != null) {
+                DropdownMenuItem(
+                    text = { Text("Create new namespace", color = MaterialTheme.colorScheme.primary) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Outlined.Add,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                     },
-                    shape = MaterialTheme.shapes.small,
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        labelColor = MaterialTheme.colorScheme.primary,
-                        iconColor = MaterialTheme.colorScheme.primary,
-                    ),
+                    onClick = {
+                        expanded = false
+                        onCreateNamespaceClick()
+                    },
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                 )
             }
-        }
-        namespaceError?.let { error ->
-            Text(
-                text = error,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
+            if (shown.isEmpty()) {
+                DropdownMenuItem(
+                    text = { Text("No namespaces match \"${query.trim()}\"") },
+                    onClick = {},
+                    enabled = false,
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                )
+            }
+            shown.forEach { namespace ->
+                DropdownMenuItem(
+                    text = { Text(namespace) },
+                    trailingIcon = if (namespace == selectedNamespace) {
+                        { Icon(Icons.Filled.Check, contentDescription = "Selected") }
+                    } else {
+                        null
+                    },
+                    onClick = {
+                        onSelectNamespace(namespace)
+                        query = namespace
+                        edited = false
+                        expanded = false
+                    },
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                )
+            }
         }
     }
 }
