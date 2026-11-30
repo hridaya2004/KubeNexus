@@ -5,8 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,15 +26,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -43,7 +43,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -100,7 +99,8 @@ fun FavouritesSection(
             EmptyFavouritesView(onAdd = { showEditSheet = true })
         } else {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val columns = ((maxWidth + CELL_GAP) / (MIN_CELL_WIDTH + CELL_GAP)).toInt().coerceAtLeast(1)
+                val columns =
+                    ((maxWidth + CELL_GAP) / (MIN_CELL_WIDTH + CELL_GAP)).toInt().coerceAtLeast(1)
                 FlowRow(
                     maxItemsInEachRow = columns,
                     horizontalArrangement = Arrangement.spacedBy(CELL_GAP),
@@ -119,7 +119,10 @@ fun FavouritesSection(
                             )
                         }
                     }
-                    EditRoundButton(onClick = { showEditSheet = true }, modifier = Modifier.weight(1f))
+                    EditRoundButton(
+                        onClick = { showEditSheet = true },
+                        modifier = Modifier.weight(1f)
+                    )
                     repeat((columns - (favourites.size + 1) % columns) % columns) {
                         Spacer(modifier = Modifier.weight(1f))
                     }
@@ -260,7 +263,9 @@ private fun EditFavouritesSheet(
     val atLimit = favourites.size >= MAX_FAVOURITE_RESOURCES
 
     ModalBottomSheet(
-        onDismissRequest = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() } },
+        onDismissRequest = {
+            scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
+        },
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
@@ -285,7 +290,9 @@ private fun EditFavouritesSheet(
                     favouriteKeys = favouriteKeys,
                     atLimit = atLimit,
                     onToggle = { presentation, isFavourite ->
-                        if (isFavourite) onRemoveFavourite(presentation) else onAddFavourite(presentation)
+                        if (isFavourite) onRemoveFavourite(presentation) else onAddFavourite(
+                            presentation
+                        )
                     },
                 )
             }

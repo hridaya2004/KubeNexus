@@ -61,7 +61,14 @@ class CustomResourcesTest {
     @Test
     fun `cluster-scoped custom resources stay cluster-scoped`() {
         val type = customResourcePresentations(
-            listOf(api("clusterissuers", "ClusterIssuer", "cert-manager.io/v1", namespaced = false)),
+            listOf(
+                api(
+                    "clusterissuers",
+                    "ClusterIssuer",
+                    "cert-manager.io/v1",
+                    namespaced = false
+                )
+            ),
         ).single().kind.type
 
         assertFalse(type.namespaced)

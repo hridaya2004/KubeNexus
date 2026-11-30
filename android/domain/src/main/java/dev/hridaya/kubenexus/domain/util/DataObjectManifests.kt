@@ -30,7 +30,8 @@ object DataObjectManifests {
      * changed or removed.
      */
     fun patch(kind: GenericKind, original: GenericObjectDetails, draft: DataObjectDraft): String? {
-        val before = original.entries.mapNotNull { entry -> entry.value?.let { entry.key to it } }.toMap()
+        val before =
+            original.entries.mapNotNull { entry -> entry.value?.let { entry.key to it } }.toMap()
         val after = draft.entries.associate { it.key to it.value }
         val removed = (before.keys - after.keys).map { quoted(it) to "null" }
         val changed = after.filter { (key, value) -> before[key] != value }
@@ -43,7 +44,11 @@ object DataObjectManifests {
         if (kind.sensitive) Base64.getEncoder().encodeToString(value.toByteArray()) else value
 
     private fun objectOf(members: List<Pair<String, String>>): String =
-        members.joinToString(prefix = "{", postfix = "}", separator = ",") { (key, value) -> "$key:$value" }
+        members.joinToString(
+            prefix = "{",
+            postfix = "}",
+            separator = ","
+        ) { (key, value) -> "$key:$value" }
 
     internal fun quoted(value: String): String = buildString {
         append('"')

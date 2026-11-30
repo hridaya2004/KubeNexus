@@ -33,7 +33,8 @@ class NamespaceFilterRepositoryImplTest {
             scope = testScope,
             produceFile = { File(tmpFolder.root, "test_app_prefs.preferences_pb") },
         )
-        repository = NamespaceFilterRepositoryImpl(dataStore, TestDispatcherProvider(testDispatcher))
+        repository =
+            NamespaceFilterRepositoryImpl(dataStore, TestDispatcherProvider(testDispatcher))
     }
 
     @Test

@@ -66,7 +66,9 @@ class NamespaceFilterRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun pinnedKey(clusterId: String) = stringSetPreferencesKey("namespace_pinned_$clusterId")
+    private fun pinnedKey(clusterId: String) =
+        stringSetPreferencesKey("namespace_pinned_$clusterId")
 
-    private fun showSystemKey(clusterId: String) = booleanPreferencesKey("namespace_show_system_$clusterId")
+    private fun showSystemKey(clusterId: String) =
+        booleanPreferencesKey("namespace_show_system_$clusterId")
 }

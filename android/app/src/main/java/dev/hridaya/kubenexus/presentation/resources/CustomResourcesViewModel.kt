@@ -31,7 +31,9 @@ class CustomResourcesViewModel @Inject constructor(
     init {
         viewModelScope.launch(dispatcherProvider.main) {
             clusterId
-                .flatMapLatest { id -> apiResources.getStream(id).map(::customResourcePresentations) }
+                .flatMapLatest { id ->
+                    apiResources.getStream(id).map(::customResourcePresentations)
+                }
                 .collect(CustomResourceCatalog::update)
         }
         viewModelScope.launch(dispatcherProvider.main) {

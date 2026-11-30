@@ -46,7 +46,8 @@ class GenericDetailViewModel @AssistedInject constructor(
         ): GenericDetailViewModel
     }
 
-    private val _uiState = MutableStateFlow(GenericDetailUiState(name = name, namespace = namespace))
+    private val _uiState =
+        MutableStateFlow(GenericDetailUiState(name = name, namespace = namespace))
     val uiState: StateFlow<GenericDetailUiState> = _uiState.asStateFlow()
 
     private var loadJob: Job? = null
@@ -59,7 +60,11 @@ class GenericDetailViewModel @AssistedInject constructor(
 
     private fun load() {
         _uiState.update {
-            it.copy(isRefreshing = it.details != null, isLoading = it.details == null, errorMessage = null)
+            it.copy(
+                isRefreshing = it.details != null,
+                isLoading = it.details == null,
+                errorMessage = null
+            )
         }
         loadJob?.cancel()
         loadJob = viewModelScope.launch(dispatcherProvider.main) {

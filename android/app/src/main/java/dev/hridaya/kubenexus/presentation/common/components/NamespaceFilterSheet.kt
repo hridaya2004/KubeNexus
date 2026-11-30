@@ -20,9 +20,9 @@ import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
@@ -87,7 +87,8 @@ fun NamespaceFilterSheet(
     val listed = remember(namespaces, showSystem, openSelected, openPinned) {
         namespaces.filter { showSystem || !isSystemNamespace(it) || it in openSelected || it in openPinned }
     }
-    val matches = remember(listed, needle) { listed.filter { it.contains(needle, ignoreCase = true) } }
+    val matches =
+        remember(listed, needle) { listed.filter { it.contains(needle, ignoreCase = true) } }
     val selectedRows = openSelected.filter { it.contains(needle, ignoreCase = true) }
     val pinnedRows = openPinned.filter { it !in openSelected && it in matches }
     val otherRows = matches.filter { it !in openSelected && it !in openPinned }
@@ -96,7 +97,7 @@ fun NamespaceFilterSheet(
     }
     val typedName = needle.takeIf {
         it.isNotEmpty() && NamespaceNameValidator.errorFor(it) == null &&
-            it !in namespaces && it !in openSelected
+                it !in namespaces && it !in openSelected
     }
 
     fun commit() {
@@ -200,9 +201,15 @@ fun NamespaceFilterSheet(
                         ) { Text("Use \"$typedName\"") }
                     }
                 }
-                section("Selected", selectedRows, draft, pinned, onTogglePinned) { draft = draft.toggled(it) }
-                section("Pinned", pinnedRows, draft, pinned, onTogglePinned) { draft = draft.toggled(it) }
-                section("All (A–Z)", otherRows, draft, pinned, onTogglePinned) { draft = draft.toggled(it) }
+                section("Selected", selectedRows, draft, pinned, onTogglePinned) {
+                    draft = draft.toggled(it)
+                }
+                section("Pinned", pinnedRows, draft, pinned, onTogglePinned) {
+                    draft = draft.toggled(it)
+                }
+                section("All (A–Z)", otherRows, draft, pinned, onTogglePinned) {
+                    draft = draft.toggled(it)
+                }
 
                 if (selectedRows.isEmpty() && pinnedRows.isEmpty() && otherRows.isEmpty() && typedName == null) {
                     item(key = "_empty", contentType = "empty") {
@@ -273,7 +280,10 @@ private fun LazyListScope.section(
                 .semantics { heading() },
         )
     }
-    itemsIndexed(names, key = { _, name -> name }, contentType = { _, _ -> "namespace" }) { index, name ->
+    itemsIndexed(
+        names,
+        key = { _, name -> name },
+        contentType = { _, _ -> "namespace" }) { index, name ->
         NamespaceRow(
             name = name,
             checked = name in draft,

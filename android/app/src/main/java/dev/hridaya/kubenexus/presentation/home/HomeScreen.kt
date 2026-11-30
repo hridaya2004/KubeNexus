@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.SettingsEthernet
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -91,7 +89,13 @@ fun HomeRoute(
                 lastRefreshedAt = uiState.lastRefreshedAt,
                 onOpenResources = onOpenResources,
                 onAddFavourite = { favouritesViewModel.onAction(FavouritesUiAction.AddFavourite(it)) },
-                onRemoveFavourite = { favouritesViewModel.onAction(FavouritesUiAction.RemoveFavourite(it)) },
+                onRemoveFavourite = {
+                    favouritesViewModel.onAction(
+                        FavouritesUiAction.RemoveFavourite(
+                            it
+                        )
+                    )
+                },
             )
         }
     }
@@ -204,7 +208,10 @@ fun HomeScreen(
                 subtitle = subtitle?.let { { Text(text = it) } },
                 actions = {
                     if (activePortForwardCount > 0) {
-                        IconButton(onClick = onOpenPortForwardSessions, shapes = IconButtonDefaults.shapes()) {
+                        IconButton(
+                            onClick = onOpenPortForwardSessions,
+                            shapes = IconButtonDefaults.shapes()
+                        ) {
                             BadgedBox(
                                 badge = {
                                     Badge {

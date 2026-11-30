@@ -22,7 +22,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -183,7 +182,10 @@ fun ExploreSearchScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                items(uiState.availableCategories, key = { it }, contentType = { "category" }) { cat ->
+                items(
+                    uiState.availableCategories,
+                    key = { it },
+                    contentType = { "category" }) { cat ->
                     val isSelected = cat == uiState.selectedCategory
                     FilterChip(
                         selected = isSelected,

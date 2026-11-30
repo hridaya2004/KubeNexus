@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -121,7 +121,8 @@ fun HomeWorkloadsList(
                         subtitle = if (resources.size == 1) "1 resource" else "${resources.size} resources",
                         expanded = expanded,
                         onClick = {
-                            expandedGroups = if (expanded) expandedGroups - apiGroup else expandedGroups + apiGroup
+                            expandedGroups =
+                                if (expanded) expandedGroups - apiGroup else expandedGroups + apiGroup
                         },
                         shapes = ListItemDefaults.segmentedShapes(index = 0, count = count),
                         modifier = Modifier
@@ -144,7 +145,10 @@ fun HomeWorkloadsList(
                             subtitle = presentation.description,
                             icon = null,
                             onClick = { onOpenResources(presentation) },
-                            shapes = ListItemDefaults.segmentedShapes(index = index + 1, count = count),
+                            shapes = ListItemDefaults.segmentedShapes(
+                                index = index + 1,
+                                count = count
+                            ),
                             modifier = Modifier.animateItem(
                                 fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                                 placementSpec = MaterialTheme.motionScheme.fastSpatialSpec(),

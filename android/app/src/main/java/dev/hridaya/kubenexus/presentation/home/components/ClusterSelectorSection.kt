@@ -103,9 +103,11 @@ private fun TileGrid(
 ) {
     Layout(content = content, modifier = modifier) { measurables, constraints ->
         val gapPx = gap.roundToPx()
-        val columns = ((constraints.maxWidth + gapPx) / (minTileWidth.roundToPx() + gapPx)).coerceAtLeast(2)
+        val columns =
+            ((constraints.maxWidth + gapPx) / (minTileWidth.roundToPx() + gapPx)).coerceAtLeast(2)
         val tileWidth = (constraints.maxWidth - gapPx * (columns - 1)) / columns
-        val rows = measurables.map { it.measure(Constraints.fixedWidth(tileWidth)) }.chunked(columns)
+        val rows =
+            measurables.map { it.measure(Constraints.fixedWidth(tileWidth)) }.chunked(columns)
         val rowHeights = rows.map { row -> row.maxOf { it.height } }
         val height = rowHeights.sum() + gapPx * (rows.size - 1).coerceAtLeast(0)
         layout(constraints.maxWidth, height) {

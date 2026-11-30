@@ -52,7 +52,11 @@ class DataObjectManifestsTest {
         )
 
         assertEquals(
-            """{"apiVersion":"v1","kind":"Secret","metadata":{"name":"app","namespace":"prod"},"type":"Opaque","data":{"password":"${b64("hunter2")}"}}""",
+            """{"apiVersion":"v1","kind":"Secret","metadata":{"name":"app","namespace":"prod"},"type":"Opaque","data":{"password":"${
+                b64(
+                    "hunter2"
+                )
+            }"}}""",
             json,
         )
     }
@@ -61,7 +65,8 @@ class DataObjectManifestsTest {
     fun `values with quotes, newlines and document separators stay one json line`() {
         val value = "a \"quoted\" \\ value\nsecond: line\n---\nthird\ttab\u0001"
 
-        val json = DataObjectManifests.create(ResourceKinds.ConfigMaps, draft("config.yaml" to value))
+        val json =
+            DataObjectManifests.create(ResourceKinds.ConfigMaps, draft("config.yaml" to value))
 
         assertFalse('\n' in json)
         assertTrue("""\"quoted\"""" in json)
@@ -100,7 +105,8 @@ class DataObjectManifestsTest {
             DataEntry("cert", value = null, sizeBytes = 1200),
         )
 
-        val patch = DataObjectManifests.patch(ResourceKinds.ConfigMaps, original, draft("text" to "new"))
+        val patch =
+            DataObjectManifests.patch(ResourceKinds.ConfigMaps, original, draft("text" to "new"))
 
         assertEquals("""{"data":{"text":"new"}}""", patch)
         assertFalse("cert" in patch.orEmpty())
@@ -110,7 +116,8 @@ class DataObjectManifestsTest {
     fun `a secret patch carries base64 values`() {
         val original = details(DataEntry("password", "old", 3))
 
-        val patch = DataObjectManifests.patch(ResourceKinds.Secrets, original, draft("password" to "new"))
+        val patch =
+            DataObjectManifests.patch(ResourceKinds.Secrets, original, draft("password" to "new"))
 
         assertEquals("""{"data":{"password":"${b64("new")}"}}""", patch)
     }

@@ -142,16 +142,29 @@ internal fun ResourceDetailDestination(
         }
 
         else -> {
-            val presentation = rememberPresentation(screen.typeKey) as? GenericPresentation ?: return
+            val presentation =
+                rememberPresentation(screen.typeKey) as? GenericPresentation ?: return
             val viewModel: GenericDetailViewModel = hiltViewModel(
                 creationCallback = { factory: GenericDetailViewModel.Factory ->
-                    factory.create(presentation.kind, namespace = screen.namespace, name = screen.name)
+                    factory.create(
+                        presentation.kind,
+                        namespace = screen.namespace,
+                        name = screen.name
+                    )
                 },
             )
             GenericDetailRoute(
                 viewModel = viewModel,
                 onNavigateBack = onNavigateBack,
-                onEdit = { onOpen(Screen.EditResource(screen.typeKey, screen.namespace, screen.name)) },
+                onEdit = {
+                    onOpen(
+                        Screen.EditResource(
+                            screen.typeKey,
+                            screen.namespace,
+                            screen.name
+                        )
+                    )
+                },
                 modifier = modifier
             )
         }
@@ -234,7 +247,8 @@ private fun DataObjectEditorDestination(
             factory.create(
                 kind = kind,
                 clusterId = homeUiState.activeCluster?.id,
-                namespace = editNamespace ?: namespaceOrNull(homeUiState.selectedNamespace) ?: "default",
+                namespace = editNamespace ?: namespaceOrNull(homeUiState.selectedNamespace)
+                ?: "default",
                 availableNamespaces = homeUiState.availableNamespaces,
                 name = editName,
             )

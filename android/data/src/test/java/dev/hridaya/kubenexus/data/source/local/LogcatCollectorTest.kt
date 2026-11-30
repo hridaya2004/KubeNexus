@@ -6,8 +6,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -58,15 +58,16 @@ class LogcatCollectorTest {
     }
 
     @Test
-    fun `lines logged after start are kept without any screen collecting`() = runTest(UnconfinedTestDispatcher()) {
-        val source = FakeLogcatDataSource()
-        val collector = collector(source)
+    fun `lines logged after start are kept without any screen collecting`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val source = FakeLogcatDataSource()
+            val collector = collector(source)
 
-        collector.start()
-        source.current.send(listOf(entry(1), entry(2)))
+            collector.start()
+            source.current.send(listOf(entry(1), entry(2)))
 
-        assertEquals(listOf(1L, 2L), collector.logs.value.map { it.id })
-    }
+            assertEquals(listOf(1L, 2L), collector.logs.value.map { it.id })
+        }
 
     @Test
     fun `starting twice collects once`() = runTest(UnconfinedTestDispatcher()) {

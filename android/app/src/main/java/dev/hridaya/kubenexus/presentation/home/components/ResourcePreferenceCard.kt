@@ -1,8 +1,8 @@
 package dev.hridaya.kubenexus.presentation.home.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.presentation.common.components.segmentedListItemColors
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
@@ -46,12 +45,19 @@ fun ResourcePreferenceCard(
         verticalAlignment = Alignment.CenterVertically,
         leadingContent = {
             // Keeps the text of a child row under its parent's title.
-            if (icon != null) Icon(imageVector = icon, contentDescription = null) else Spacer(Modifier.size(24.dp))
+            if (icon != null) Icon(imageVector = icon, contentDescription = null) else Spacer(
+                Modifier.size(24.dp)
+            )
         },
         supportingContent = subtitle.takeIf { it.isNotBlank() }?.let { text ->
             { Text(text = text, style = MaterialTheme.typography.bodyMedium) }
         },
-        trailingContent = trailing ?: { Icon(imageVector = trailingIcon, contentDescription = null) },
+        trailingContent = trailing ?: {
+            Icon(
+                imageVector = trailingIcon,
+                contentDescription = null
+            )
+        },
         onLongClick = onLongClick,
         onLongClickLabel = onLongClickLabel,
     ) {

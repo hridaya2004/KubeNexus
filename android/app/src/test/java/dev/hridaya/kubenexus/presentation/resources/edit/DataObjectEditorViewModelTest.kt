@@ -56,17 +56,18 @@ class DataObjectEditorViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(kind: GenericKind, editName: String? = null) = DataObjectEditorViewModel(
-        kind = kind,
-        clusterId = "c-1",
-        initialNamespace = "prod",
-        availableNamespaces = listOf("default", "prod", "All Namespaces"),
-        editName = editName,
-        describeResource = DescribeResourceUseCase(resources),
-        createDataObject = CreateDataObjectUseCase(resources),
-        updateDataObject = UpdateDataObjectUseCase(resources),
-        dispatcherProvider = TestDispatcherProvider(testDispatcher),
-    )
+    private fun createViewModel(kind: GenericKind, editName: String? = null) =
+        DataObjectEditorViewModel(
+            kind = kind,
+            clusterId = "c-1",
+            initialNamespace = "prod",
+            availableNamespaces = listOf("default", "prod", "All Namespaces"),
+            editName = editName,
+            describeResource = DescribeResourceUseCase(resources),
+            createDataObject = CreateDataObjectUseCase(resources),
+            updateDataObject = UpdateDataObjectUseCase(resources),
+            dispatcherProvider = TestDispatcherProvider(testDispatcher),
+        )
 
     @Test
     fun `a new object starts with one empty row in the chosen namespace`() {
@@ -131,37 +132,39 @@ class DataObjectEditorViewModelTest {
     }
 
     @Test
-    fun `editing loads the object and keeps binary entries out of the form`() = runTest(testDispatcher) {
-        resources.givenDescribe(ResourceKinds.ConfigMaps, Result.Success(existing))
+    fun `editing loads the object and keeps binary entries out of the form`() =
+        runTest(testDispatcher) {
+            resources.givenDescribe(ResourceKinds.ConfigMaps, Result.Success(existing))
 
-        val viewModel = createViewModel(ResourceKinds.ConfigMaps, editName = "app")
-        advanceUntilIdle()
+            val viewModel = createViewModel(ResourceKinds.ConfigMaps, editName = "app")
+            advanceUntilIdle()
 
-        val state = viewModel.uiState.value
-        assertTrue(state.isEdit)
-        assertFalse(state.isLoading)
-        assertEquals(listOf("level" to "debug"), state.entries.map { it.key to it.value })
-        assertEquals(listOf("cert"), state.binaryEntries.map { it.key })
-    }
+            val state = viewModel.uiState.value
+            assertTrue(state.isEdit)
+            assertFalse(state.isLoading)
+            assertEquals(listOf("level" to "debug"), state.entries.map { it.key to it.value })
+            assertEquals(listOf("cert"), state.binaryEntries.map { it.key })
+        }
 
     @Test
-    fun `saving an edit patches only what changed, leaves binary data alone and stays quiet`() = runTest(testDispatcher) {
-        resources.givenDescribe(ResourceKinds.ConfigMaps, Result.Success(existing))
-        val viewModel = createViewModel(ResourceKinds.ConfigMaps, editName = "app")
-        advanceUntilIdle()
-        val id = viewModel.uiState.value.entries.single().id
-        viewModel.onAction(DataObjectEditorUiAction.ValueChanged(id, "info"))
+    fun `saving an edit patches only what changed, leaves binary data alone and stays quiet`() =
+        runTest(testDispatcher) {
+            resources.givenDescribe(ResourceKinds.ConfigMaps, Result.Success(existing))
+            val viewModel = createViewModel(ResourceKinds.ConfigMaps, editName = "app")
+            advanceUntilIdle()
+            val id = viewModel.uiState.value.entries.single().id
+            viewModel.onAction(DataObjectEditorUiAction.ValueChanged(id, "info"))
 
-        viewModel.onAction(DataObjectEditorUiAction.Save)
-        advanceUntilIdle()
+            viewModel.onAction(DataObjectEditorUiAction.Save)
+            advanceUntilIdle()
 
-        val call = resources.patchCalls.single()
-        assertEquals("prod", call.namespace)
-        assertEquals("app", call.name)
-        assertEquals("""{"data":{"level":"info"}}""", call.mergePatch)
-        assertTrue(resources.createCalls.isEmpty())
-        assertEquals(DataObjectEditorUiEffect.Saved(null), viewModel.effects.first())
-    }
+            val call = resources.patchCalls.single()
+            assertEquals("prod", call.namespace)
+            assertEquals("app", call.name)
+            assertEquals("""{"data":{"level":"info"}}""", call.mergePatch)
+            assertTrue(resources.createCalls.isEmpty())
+            assertEquals(DataObjectEditorUiEffect.Saved(null), viewModel.effects.first())
+        }
 
     @Test
     fun `a failed load offers a retry and blocks saving`() = runTest(testDispatcher) {

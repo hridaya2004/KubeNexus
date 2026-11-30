@@ -113,6 +113,7 @@ class ResourceListViewModel @AssistedInject constructor(
                     if (action.namespace in it) it - action.namespace else it + action.namespace
                 },
             )
+
             is ResourceListUiAction.SetNamespaces -> selectNamespaces(clusterId, action.namespaces)
             is ResourceListUiAction.TogglePinned -> viewModelScope.launch(dispatcherProvider.main) {
                 setNamespacePinned(
@@ -121,6 +122,7 @@ class ResourceListViewModel @AssistedInject constructor(
                     action.namespace !in _uiState.value.pinnedNamespaces,
                 )
             }
+
             is ResourceListUiAction.SetShowSystemNamespaces ->
                 viewModelScope.launch(dispatcherProvider.main) {
                     setShowSystemNamespaces(clusterId, action.show)
@@ -207,8 +209,10 @@ class ResourceListViewModel @AssistedInject constructor(
         syncJob = viewModelScope.launch(dispatcherProvider.main) {
             _uiState.update { it.copy(isSyncing = true, syncFailed = false) }
             val selected = selection.first()
-            val scopes = selected.sorted().map(NamespaceScope::Only).ifEmpty { listOf(NamespaceScope.All) }
-            val failures = scopes.count { syncResources(clusterId, presentation.kind, it) is Result.Error }
+            val scopes =
+                selected.sorted().map(NamespaceScope::Only).ifEmpty { listOf(NamespaceScope.All) }
+            val failures =
+                scopes.count { syncResources(clusterId, presentation.kind, it) is Result.Error }
             if (failures == 0) syncedAt[selected] = System.currentTimeMillis()
             _uiState.update {
                 it.copy(
@@ -229,7 +233,9 @@ class ResourceListViewModel @AssistedInject constructor(
         if (selected.isEmpty()) {
             rowsIn(presentation, NamespaceScope.All)
         } else {
-            combine(selected.map { rowsIn(presentation, NamespaceScope.Only(it)) }) { it.toList().flatten() }
+            combine(selected.map { rowsIn(presentation, NamespaceScope.Only(it)) }) {
+                it.toList().flatten()
+            }
         }
 
     private fun <S : KubeObjectSummary> rowsIn(

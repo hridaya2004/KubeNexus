@@ -7,8 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.flow.drop
 
 /**
@@ -26,7 +26,9 @@ fun rememberSyncedTextFieldState(value: String, onValueChange: (String) -> Unit)
             if (text != currentValue) {
                 currentOnValueChange(text)
                 withFrameNanos { }
-                if (state.text.toString() != currentValue) state.setTextAndPlaceCursorAtEnd(currentValue)
+                if (state.text.toString() != currentValue) state.setTextAndPlaceCursorAtEnd(
+                    currentValue
+                )
             }
         }
     }

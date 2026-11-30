@@ -39,7 +39,8 @@ class DataObjectDraftTest {
 
     @Test
     fun `keys are checked per row`() {
-        val errors = draft("ok" to "1", "" to "2", "bad key" to "3", ".." to "4", "ok" to "5").validate()
+        val errors =
+            draft("ok" to "1", "" to "2", "bad key" to "3", ".." to "4", "ok" to "5").validate()
 
         assertEquals(setOf("entry:1", "entry:2", "entry:3", "entry:4"), errors.keys)
         assertEquals("Duplicate key", errors["entry:4"])

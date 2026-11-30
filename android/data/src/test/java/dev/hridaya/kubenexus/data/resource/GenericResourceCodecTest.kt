@@ -45,7 +45,13 @@ class GenericResourceCodecTest {
         val payloads = secrets.decodeForCache(list).map { it.payload }
 
         assertEquals(1, payloads.size)
-        for (leaked in listOf("hunter2", b64("hunter2"), "s3cr3t-token", "stringData", "\"data\"")) {
+        for (leaked in listOf(
+            "hunter2",
+            b64("hunter2"),
+            "s3cr3t-token",
+            "stringData",
+            "\"data\""
+        )) {
             assertFalse("$leaked was cached", payloads.any { leaked in it })
         }
         assertFalse(lastApplied in payloads.single())

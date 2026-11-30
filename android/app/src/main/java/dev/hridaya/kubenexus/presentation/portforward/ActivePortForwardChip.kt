@@ -102,7 +102,10 @@ fun ActivePortForwardChipsRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.defaultMinSize(minHeight = 32.dp),
     ) {
-        items(forwards.size, key = { forwards[it].handleId }, contentType = { "forward" }) { index ->
+        items(
+            forwards.size,
+            key = { forwards[it].handleId },
+            contentType = { "forward" }) { index ->
             val forward = forwards[index]
             ActivePortForwardChip(
                 forward = forward,

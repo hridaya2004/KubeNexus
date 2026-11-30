@@ -24,7 +24,6 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -93,7 +92,10 @@ fun DataObjectEditorScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
                     }
                 },
                 actions = {
@@ -121,7 +123,10 @@ fun DataObjectEditorScreen(
                 .padding(innerPadding),
         ) {
             when {
-                uiState.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                uiState.isLoading -> Box(
+                    Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
                     AppLoadingIndicator()
                 }
 
@@ -165,7 +170,9 @@ private fun EditorForm(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         uiState.errorMessage?.let {
-            ErrorBanner(message = it, onDismiss = { onAction(DataObjectEditorUiAction.DismissError) })
+            ErrorBanner(
+                message = it,
+                onDismiss = { onAction(DataObjectEditorUiAction.DismissError) })
         }
 
         val nameError = uiState.fieldErrors["name"]
@@ -216,7 +223,11 @@ private fun EditorForm(
             color = MaterialTheme.colorScheme.onSurface,
         )
         uiState.fieldErrors["entries"]?.let {
-            Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
         }
 
         uiState.entries.forEachIndexed { index, entry ->
@@ -285,9 +296,13 @@ private fun EntryCard(
             val valueState = rememberSyncedTextFieldState(entry.value) {
                 onAction(DataObjectEditorUiAction.ValueChanged(entry.id, it))
             }
-            val valueStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
+            val valueStyle =
+                MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
             val revealToggle: @Composable () -> Unit = {
-                IconButton(onClick = { revealed = !revealed }, shapes = IconButtonDefaults.shapes()) {
+                IconButton(
+                    onClick = { revealed = !revealed },
+                    shapes = IconButtonDefaults.shapes()
+                ) {
                     Icon(
                         imageVector = if (revealed) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                         contentDescription = if (revealed) "Hide value" else "Reveal value",
@@ -309,7 +324,10 @@ private fun EntryCard(
                     textStyle = valueStyle,
                     lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2),
                     keyboardOptions = if (sensitive) {
-                        KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password)
+                        KeyboardOptions(
+                            autoCorrectEnabled = false,
+                            keyboardType = KeyboardType.Password
+                        )
                     } else {
                         KeyboardOptions.Default
                     },

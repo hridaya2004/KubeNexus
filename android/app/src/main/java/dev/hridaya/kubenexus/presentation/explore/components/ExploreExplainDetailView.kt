@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -139,7 +138,11 @@ fun ExploreExplainDetailView(
                                 SearchField(
                                     query = uiState.fieldSearchQuery,
                                     onQueryChange = { newFieldQuery ->
-                                        onAction(ExploreUiAction.UpdateFieldSearchQuery(newFieldQuery))
+                                        onAction(
+                                            ExploreUiAction.UpdateFieldSearchQuery(
+                                                newFieldQuery
+                                            )
+                                        )
                                     },
                                     placeholder = "Filter fields",
                                 )
@@ -161,7 +164,10 @@ fun ExploreExplainDetailView(
                                     }
                                 }
                             } else {
-                                items(uiState.filteredFields, key = { it.name }, contentType = { "field" }) { field ->
+                                items(
+                                    uiState.filteredFields,
+                                    key = { it.name },
+                                    contentType = { "field" }) { field ->
                                     ResourceFieldCard(
                                         field = field,
                                         resourceKind = resource.kind,

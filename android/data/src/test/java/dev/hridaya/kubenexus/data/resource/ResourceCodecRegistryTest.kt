@@ -35,7 +35,12 @@ class ResourceCodecRegistryTest {
     @Test
     fun `a generic kind nobody registered, such as a custom resource, gets its own codec`() {
         val widgets = ResourceKinds.generic(
-            ResourceType(group = "example.com", version = "v1", plural = "widgets", kind = "Widget"),
+            ResourceType(
+                group = "example.com",
+                version = "v1",
+                plural = "widgets",
+                kind = "Widget"
+            ),
         )
 
         val codec = registry.codecFor(widgets)

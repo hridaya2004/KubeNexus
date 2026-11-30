@@ -25,7 +25,8 @@ data class DataObjectDraft(
         when {
             name.isBlank() -> errors["name"] = "Name is required"
             !K8sNames.isValidDnsSubdomain(name) ->
-                errors["name"] = "Use lowercase letters, numbers, '-' and '.' (up to 253 characters)"
+                errors["name"] =
+                    "Use lowercase letters, numbers, '-' and '.' (up to 253 characters)"
         }
 
         when {

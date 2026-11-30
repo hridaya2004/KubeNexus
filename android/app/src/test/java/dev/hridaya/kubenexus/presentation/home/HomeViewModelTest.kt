@@ -62,7 +62,8 @@ class HomeViewModelTest {
 
     private lateinit var fakeClusterRepository: FakeClusterRepository
     private val resources = FakeResourceRepository()
-    private val namespaces = FakeNamespaceRepository(names = listOf("default", "kube-system", "monitoring"))
+    private val namespaces =
+        FakeNamespaceRepository(names = listOf("default", "kube-system", "monitoring"))
     private val onlineFlow = MutableStateFlow(true)
     private val fakeNetworkMonitor =
         object : NetworkMonitor {
@@ -417,7 +418,13 @@ class HomeViewModelTest {
     @Test
     fun `switching clusters resets the namespace filter`() = runTest(testDispatcher) {
         fakeClusterRepository.clustersFlow.value = listOf(
-            Cluster(id = "a", name = "a", serverUrl = "https://a:6443", contextName = "a", isActive = true),
+            Cluster(
+                id = "a",
+                name = "a",
+                serverUrl = "https://a:6443",
+                contextName = "a",
+                isActive = true
+            ),
             Cluster(id = "b", name = "b", serverUrl = "https://b:6443", contextName = "b"),
         )
         advanceUntilIdle()
@@ -430,41 +437,56 @@ class HomeViewModelTest {
 
         assertEquals("b", viewModel.uiState.value.activeCluster?.id)
         assertEquals("All Namespaces", viewModel.uiState.value.selectedNamespace)
-        val lastSyncOfB = resources.syncCalls.last { it.clusterId == "b" && it.kind == ResourceKinds.Pods }
+        val lastSyncOfB =
+            resources.syncCalls.last { it.clusterId == "b" && it.kind == ResourceKinds.Pods }
         assertEquals(NamespaceScope.All, lastSyncOfB.scope)
-        assertTrue(resources.syncCalls.none { it.clusterId == "b" && it.scope == NamespaceScope.Only("kube-system") })
+        assertTrue(resources.syncCalls.none {
+            it.clusterId == "b" && it.scope == NamespaceScope.Only(
+                "kube-system"
+            )
+        })
     }
 
     // Switch from an unreachable cluster to a healthy one: the old cluster's slow failure must
     // not mark the new one disconnected or raise a toast about it.
     @Test
-    fun `a slow refresh of the previous cluster does not overwrite the new one`() = runTest(testDispatcher) {
-        val toasts = mutableListOf<String>()
-        val job = launch {
-            viewModel.effects.collect { if (it is HomeUiEffect.ShowMessage) toasts += it.message }
-        }
-        resources.onSync = { call ->
-            if (call.clusterId == "a") {
-                delay(10_000L)
-                Result.Error(AppError.Network("timeout"))
-            } else {
-                Result.Success(Unit)
+    fun `a slow refresh of the previous cluster does not overwrite the new one`() =
+        runTest(testDispatcher) {
+            val toasts = mutableListOf<String>()
+            val job = launch {
+                viewModel.effects.collect { if (it is HomeUiEffect.ShowMessage) toasts += it.message }
             }
+            resources.onSync = { call ->
+                if (call.clusterId == "a") {
+                    delay(10_000L)
+                    Result.Error(AppError.Network("timeout"))
+                } else {
+                    Result.Success(Unit)
+                }
+            }
+            fakeClusterRepository.clustersFlow.value = listOf(
+                Cluster(
+                    id = "a",
+                    name = "a",
+                    serverUrl = "https://a:6443",
+                    contextName = "a",
+                    isActive = true
+                ),
+                Cluster(id = "b", name = "b", serverUrl = "https://b:6443", contextName = "b"),
+            )
+            runCurrent()
+
+            fakeClusterRepository.setActiveCluster("b")
+            advanceUntilIdle()
+
+            assertEquals("b", viewModel.uiState.value.activeCluster?.id)
+            assertEquals(
+                ClusterConnectionStatus.CONNECTED,
+                viewModel.uiState.value.clusterConnectionStatus
+            )
+            assertTrue(toasts.none { it.startsWith("Couldn't refresh the cluster") })
+            job.cancel()
         }
-        fakeClusterRepository.clustersFlow.value = listOf(
-            Cluster(id = "a", name = "a", serverUrl = "https://a:6443", contextName = "a", isActive = true),
-            Cluster(id = "b", name = "b", serverUrl = "https://b:6443", contextName = "b"),
-        )
-        runCurrent()
-
-        fakeClusterRepository.setActiveCluster("b")
-        advanceUntilIdle()
-
-        assertEquals("b", viewModel.uiState.value.activeCluster?.id)
-        assertEquals(ClusterConnectionStatus.CONNECTED, viewModel.uiState.value.clusterConnectionStatus)
-        assertTrue(toasts.none { it.startsWith("Couldn't refresh the cluster") })
-        job.cancel()
-    }
 
     private class FakeClusterRepository : ClusterRepository {
         val clustersFlow = MutableStateFlow<List<Cluster>>(emptyList())

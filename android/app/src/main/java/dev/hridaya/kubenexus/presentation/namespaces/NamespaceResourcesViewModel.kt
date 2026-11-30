@@ -85,7 +85,15 @@ class NamespaceResourcesViewModel @AssistedInject constructor(
         syncJob = viewModelScope.launch(dispatcherProvider.main) {
             _uiState.update { it.copy(isSyncing = true) }
             val failed = presentations
-                .map { presentation -> async { syncResources(clusterId, presentation.kind, scope) } }
+                .map { presentation ->
+                    async {
+                        syncResources(
+                            clusterId,
+                            presentation.kind,
+                            scope
+                        )
+                    }
+                }
                 .awaitAll()
                 .count { it is Result.Error }
             _uiState.update { it.copy(isSyncing = false, failedKinds = failed) }

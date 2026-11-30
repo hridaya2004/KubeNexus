@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Terminal
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -72,7 +71,10 @@ fun PodDetailRoute(
                         "Pastebin URL",
                         sensitive = false
                     )
-                    messenger.show("Logs uploaded. URL copied to clipboard: ${effect.url}", long = true)
+                    messenger.show(
+                        "Logs uploaded. URL copied to clipboard: ${effect.url}",
+                        long = true
+                    )
                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_SUBJECT, uiState.podName)

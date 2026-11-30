@@ -298,34 +298,35 @@ class ResourceListViewModelTest {
     }
 
     @Test
-    fun `a cluster-scoped kind ignores the cluster's namespace selection`() = runTest(testDispatcher) {
-        filter.select(CLUSTER, setOf("team-a", "team-b"))
-        val viewModel = ResourceListViewModel(
-            presentation = ResourceCatalog.of(ResourceKinds.Namespaces.type.key),
-            clusterId = CLUSTER,
-            initialNamespace = "team-a",
-            observeResources = ObserveResourcesUseCase(resources),
-            syncResources = SyncResourcesUseCase(resources),
-            observeLastSynced = ObserveLastSyncedUseCase(resources),
-            getNamespaces = GetNamespacesUseCase(namespaces),
-            observeNamespaceFilter = ObserveNamespaceFilterUseCase(filter),
-            selectNamespaces = SelectNamespacesUseCase(filter),
-            setNamespacePinned = SetNamespacePinnedUseCase(filter),
-            setShowSystemNamespaces = SetShowSystemNamespacesUseCase(filter),
-            networkMonitor = network,
-            dispatcherProvider = TestDispatcherProvider(testDispatcher),
-        )
-        try {
-            advanceUntilIdle()
-            viewModel.onAction(ResourceListUiAction.Refresh)
-            advanceUntilIdle()
+    fun `a cluster-scoped kind ignores the cluster's namespace selection`() =
+        runTest(testDispatcher) {
+            filter.select(CLUSTER, setOf("team-a", "team-b"))
+            val viewModel = ResourceListViewModel(
+                presentation = ResourceCatalog.of(ResourceKinds.Namespaces.type.key),
+                clusterId = CLUSTER,
+                initialNamespace = "team-a",
+                observeResources = ObserveResourcesUseCase(resources),
+                syncResources = SyncResourcesUseCase(resources),
+                observeLastSynced = ObserveLastSyncedUseCase(resources),
+                getNamespaces = GetNamespacesUseCase(namespaces),
+                observeNamespaceFilter = ObserveNamespaceFilterUseCase(filter),
+                selectNamespaces = SelectNamespacesUseCase(filter),
+                setNamespacePinned = SetNamespacePinnedUseCase(filter),
+                setShowSystemNamespaces = SetShowSystemNamespacesUseCase(filter),
+                networkMonitor = network,
+                dispatcherProvider = TestDispatcherProvider(testDispatcher),
+            )
+            try {
+                advanceUntilIdle()
+                viewModel.onAction(ResourceListUiAction.Refresh)
+                advanceUntilIdle()
 
-            assertTrue(viewModel.uiState.value.selectedNamespaces.isEmpty())
-            assertEquals(NamespaceScope.All, resources.syncCalls.single().scope)
-        } finally {
-            viewModel.viewModelScope.cancel()
+                assertTrue(viewModel.uiState.value.selectedNamespaces.isEmpty())
+                assertEquals(NamespaceScope.All, resources.syncCalls.single().scope)
+            } finally {
+                viewModel.viewModelScope.cancel()
+            }
         }
-    }
 
     private companion object {
         const val CLUSTER = "c-1"

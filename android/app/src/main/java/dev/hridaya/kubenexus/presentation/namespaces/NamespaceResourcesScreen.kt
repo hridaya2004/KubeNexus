@@ -58,7 +58,13 @@ fun NamespaceResourcesDestination(
         onAction = viewModel::onAction,
         onNavigateBack = onNavigateBack,
         onOpenObject = { section, row ->
-            onOpen(Screen.ResourceDetail(section.presentation.kind.type.key, row.namespace, row.name))
+            onOpen(
+                Screen.ResourceDetail(
+                    section.presentation.kind.type.key,
+                    row.namespace,
+                    row.name
+                )
+            )
         },
         onOpenDetails = { onOpen(Screen.ResourceDetail(NAMESPACES, "", screen.name)) },
         modifier = modifier,
@@ -134,7 +140,12 @@ fun NamespaceResourcesScreen(
                 }
 
                 else -> LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 8.dp,
+                        bottom = 32.dp
+                    ),
                     verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                     modifier = Modifier.fillMaxSize(),
                 ) {
@@ -147,7 +158,9 @@ fun NamespaceResourcesScreen(
                                 title = section.presentation.title,
                                 subtitle = if (section.rows.size == 1) "1 object" else "${section.rows.size} objects",
                                 expanded = isOpen,
-                                onClick = { expanded = if (isOpen) expanded - key else expanded + key },
+                                onClick = {
+                                    expanded = if (isOpen) expanded - key else expanded + key
+                                },
                                 shapes = ListItemDefaults.segmentedShapes(index = 0, count = count),
                                 icon = section.presentation.icon,
                                 modifier = Modifier.padding(top = 6.dp),
@@ -164,7 +177,10 @@ fun NamespaceResourcesScreen(
                                     subtitle = row.summaryLine(),
                                     icon = null,
                                     onClick = { onOpenObject(section, row) },
-                                    shapes = ListItemDefaults.segmentedShapes(index = index + 1, count = count),
+                                    shapes = ListItemDefaults.segmentedShapes(
+                                        index = index + 1,
+                                        count = count
+                                    ),
                                 )
                             }
                         }
@@ -176,5 +192,6 @@ fun NamespaceResourcesScreen(
 }
 
 private fun ResourceRow.summaryLine(): String =
-    details.firstOrNull()?.let { detail -> detail.label?.let { "$it ${detail.text}" } ?: detail.text }
+    details.firstOrNull()
+        ?.let { detail -> detail.label?.let { "$it ${detail.text}" } ?: detail.text }
         ?: badge.orEmpty()

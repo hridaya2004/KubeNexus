@@ -18,7 +18,8 @@ class DataObjectManifestParseTest {
             entries = listOf(DataEntryDraft("config.yaml", "a: 1\n---\nb: 2\n")),
         )
 
-        val parsed = ManifestParser.parse(DataObjectManifests.create(ResourceKinds.ConfigMaps, draft))
+        val parsed =
+            ManifestParser.parse(DataObjectManifests.create(ResourceKinds.ConfigMaps, draft))
 
         val documents = (parsed as Result.Success).data
         assertEquals(1, documents.size)

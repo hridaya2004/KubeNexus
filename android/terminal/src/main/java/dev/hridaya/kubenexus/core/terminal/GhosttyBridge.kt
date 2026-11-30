@@ -83,7 +83,12 @@ class GhosttyBridge {
     external fun nativeDrainPtyWrites(handle: Long): ByteArray
     external fun nativeSnapshotImages(handle: Long): ByteBuffer
     external fun nativeIsImageLoading(handle: Long): Boolean
-    private external fun nativeFormatSelectionRangeBytes(handle: Long, startCell: Int, endCell: Int): ByteArray?
+    private external fun nativeFormatSelectionRangeBytes(
+        handle: Long,
+        startCell: Int,
+        endCell: Int
+    ): ByteArray?
+
     private external fun nativeFormatSelectionScreenRangeBytes(
         handle: Long,
         startScreenCell: Int,
@@ -97,7 +102,11 @@ class GhosttyBridge {
     fun nativeFormatSelectionRange(handle: Long, startCell: Int, endCell: Int): String? =
         nativeFormatSelectionRangeBytes(handle, startCell, endCell)?.decodeUtf8()
 
-    fun nativeFormatSelectionScreenRange(handle: Long, startScreenCell: Int, endScreenCell: Int): String? =
+    fun nativeFormatSelectionScreenRange(
+        handle: Long,
+        startScreenCell: Int,
+        endScreenCell: Int
+    ): String? =
         nativeFormatSelectionScreenRangeBytes(handle, startScreenCell, endScreenCell)?.decodeUtf8()
 
     fun nativeSelectWordAt(handle: Long, cellX: Int, cellY: Int): String? =

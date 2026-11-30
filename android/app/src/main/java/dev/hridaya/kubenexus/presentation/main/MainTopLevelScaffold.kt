@@ -56,7 +56,12 @@ internal fun MainTopLevelScaffold(
                         homeViewModel.onAction(HomeUiAction.DismissFabMenu)
                         onSelectDestination(destination)
                     },
-                    icon = { AnimatedNavigationIcon(destination = destination, selected = selected) },
+                    icon = {
+                        AnimatedNavigationIcon(
+                            destination = destination,
+                            selected = selected
+                        )
+                    },
                     label = { Text(text = destination.title) },
                     badge = destination.badgeCount?.let { count -> { Badge { Text(text = "$count") } } },
                 )

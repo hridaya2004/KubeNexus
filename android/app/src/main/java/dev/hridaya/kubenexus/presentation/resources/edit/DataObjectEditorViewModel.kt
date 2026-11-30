@@ -65,7 +65,8 @@ class DataObjectEditorViewModel @AssistedInject constructor(
             isEdit = isEdit,
             name = editName.orEmpty(),
             namespace = initialNamespace.ifBlank { DEFAULT_NAMESPACE },
-            availableNamespaces = availableNamespaces.filter { it.isNotBlank() && it != ALL_NAMESPACES }.distinct(),
+            availableNamespaces = availableNamespaces.filter { it.isNotBlank() && it != ALL_NAMESPACES }
+                .distinct(),
             type = if (kind.sensitive) DEFAULT_SECRET_TYPE else "",
             entries = if (isEdit) emptyList() else listOf(EntryField(nextId++, "", "")),
             isLoading = isEdit,
@@ -123,14 +124,24 @@ class DataObjectEditorViewModel @AssistedInject constructor(
                             type = details.type.orEmpty(),
                             entries = details.entries
                                 .filter { entry -> entry.value != null }
-                                .map { entry -> EntryField(nextId++, entry.key, entry.value.orEmpty()) },
+                                .map { entry ->
+                                    EntryField(
+                                        nextId++,
+                                        entry.key,
+                                        entry.value.orEmpty()
+                                    )
+                                },
                             binaryEntries = details.entries.filter { entry -> entry.value == null },
                         )
                     }
                 }
 
                 is Result.Error -> _uiState.update {
-                    it.copy(isLoading = false, loadFailed = true, errorMessage = result.error.message)
+                    it.copy(
+                        isLoading = false,
+                        loadFailed = true,
+                        errorMessage = result.error.message
+                    )
                 }
 
                 is Result.Loading -> Unit

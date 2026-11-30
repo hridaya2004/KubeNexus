@@ -38,7 +38,13 @@ object ResourceKinds {
     )
 
     val Namespaces = generic(
-        ResourceType(group = "", version = "v1", plural = "namespaces", kind = "Namespace", namespaced = false),
+        ResourceType(
+            group = "",
+            version = "v1",
+            plural = "namespaces",
+            kind = "Namespace",
+            namespaced = false
+        ),
     )
 
     val ReplicaSets = generic(
@@ -62,10 +68,20 @@ object ResourceKinds {
     )
 
     val Ingresses = generic(
-        ResourceType(group = "networking.k8s.io", version = "v1", plural = "ingresses", kind = "Ingress"),
+        ResourceType(
+            group = "networking.k8s.io",
+            version = "v1",
+            plural = "ingresses",
+            kind = "Ingress"
+        ),
     )
 
     val PersistentVolumeClaims = generic(
-        ResourceType(group = "", version = "v1", plural = "persistentvolumeclaims", kind = "PersistentVolumeClaim"),
+        ResourceType(
+            group = "",
+            version = "v1",
+            plural = "persistentvolumeclaims",
+            kind = "PersistentVolumeClaim"
+        ),
     )
 }

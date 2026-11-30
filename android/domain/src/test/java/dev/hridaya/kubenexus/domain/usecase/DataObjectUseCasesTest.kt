@@ -76,7 +76,8 @@ class DataObjectUseCasesTest {
 
     @Test
     fun `an edit may not reuse a binary key`() = runTest {
-        val result = update("c1", ResourceKinds.ConfigMaps, original, draft("text" to "old", "cert" to "x"))
+        val result =
+            update("c1", ResourceKinds.ConfigMaps, original, draft("text" to "old", "cert" to "x"))
 
         assertTrue((result as Result.Error).error is AppError.Validation)
         assertTrue(repository.patchCalls.isEmpty())
