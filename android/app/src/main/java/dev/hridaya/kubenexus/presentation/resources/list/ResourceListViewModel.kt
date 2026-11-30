@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -73,8 +74,15 @@ class ResourceListViewModel @AssistedInject constructor(
         ): ResourceListViewModel
     }
 
+    private val namespaced = presentation.kind.type.namespaced
+
+    /** A cluster-scoped kind has no namespaces, so the cluster's selection never applies to it. */
     private val selection: Flow<Set<String>> =
-        observeNamespaceFilter(clusterId).map { it.selected }.distinctUntilChanged()
+        if (namespaced) {
+            observeNamespaceFilter(clusterId).map { it.selected }.distinctUntilChanged()
+        } else {
+            flowOf(emptySet())
+        }
 
     private val _uiState = MutableStateFlow(ResourceListUiState())
     val uiState: StateFlow<ResourceListUiState> = _uiState.asStateFlow()
@@ -87,7 +95,8 @@ class ResourceListViewModel @AssistedInject constructor(
     private var openedSelection: Set<String>? = null
 
     init {
-        initialNamespace?.takeIf { it.isNotBlank() }?.let { selectNamespaces(clusterId, setOf(it)) }
+        initialNamespace?.takeIf { namespaced && it.isNotBlank() }
+            ?.let { selectNamespaces(clusterId, setOf(it)) }
         observeFilter()
         observeCachedRows()
         observeNamespaces()
@@ -122,13 +131,14 @@ class ResourceListViewModel @AssistedInject constructor(
     private fun observeFilter() {
         viewModelScope.launch(dispatcherProvider.main) {
             observeNamespaceFilter(clusterId).collect { filter ->
-                if (openedSelection == null) openedSelection = filter.selected
+                val selected = if (namespaced) filter.selected else emptySet()
+                if (openedSelection == null) openedSelection = selected
                 _uiState.update {
                     it.copy(
-                        selectedNamespaces = filter.selected,
+                        selectedNamespaces = selected,
                         pinnedNamespaces = filter.pinned,
                         showSystemNamespaces = filter.showSystem,
-                        lastSyncedAt = displayedSyncedAt(filter.selected),
+                        lastSyncedAt = displayedSyncedAt(selected),
                     )
                 }
             }

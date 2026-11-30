@@ -36,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
@@ -162,18 +163,19 @@ private val ACCORDION_SPACING = 6.dp
 
 /** A collapsible group of custom resources: tapping it shows or hides the group's kinds. */
 @Composable
-private fun AccordionHeader(
+internal fun AccordionHeader(
     title: String,
     subtitle: String,
     expanded: Boolean,
     onClick: () -> Unit,
     shapes: ListItemShapes,
     modifier: Modifier = Modifier,
+    icon: ImageVector = Icons.Outlined.Folder,
 ) {
     ResourcePreferenceCard(
         title = title,
         subtitle = subtitle,
-        icon = Icons.Outlined.Folder,
+        icon = icon,
         onClick = onClick,
         shapes = shapes,
         modifier = modifier.semantics {

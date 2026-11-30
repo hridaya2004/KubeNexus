@@ -1,10 +1,18 @@
 package dev.hridaya.kubenexus.presentation.resources
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.hridaya.kubenexus.domain.model.resource.GenericKind
 import dev.hridaya.kubenexus.domain.model.resource.ResourceKinds
 import dev.hridaya.kubenexus.domain.model.resource.ResourceType
 import dev.hridaya.kubenexus.presentation.resources.kinds.DeploymentsPresentation
@@ -32,18 +40,22 @@ object ResourceCatalog {
     val groups: List<ResourceGroup> = listOf(
         ResourceGroup(
             title = "Workloads",
-            resources = listOf(PodsPresentation, DeploymentsPresentation),
-            upcoming = listOf(
-                UpcomingResource(
-                    title = "ReplicaSets",
-                    description = "Maintain stable set of replica Pods",
-                    icon = Icons.Outlined.Widgets,
-                ),
+            resources = listOf(
+                PodsPresentation,
+                DeploymentsPresentation,
+                readOnly(ResourceKinds.ReplicaSets, "ReplicaSets", "Maintain a stable set of replica Pods", Icons.Outlined.Widgets),
+                readOnly(ResourceKinds.StatefulSets, "StatefulSets", "Pods with stable identity and storage", Icons.Outlined.Dns),
+                readOnly(ResourceKinds.DaemonSets, "DaemonSets", "One Pod on every node", Icons.Outlined.Hub),
+                readOnly(ResourceKinds.Jobs, "Jobs", "Run Pods to completion", Icons.Outlined.Work),
+                readOnly(ResourceKinds.CronJobs, "CronJobs", "Jobs on a schedule", Icons.Outlined.Schedule),
             ),
         ),
         ResourceGroup(
             title = "Networking",
-            resources = listOf(ServicesPresentation),
+            resources = listOf(
+                ServicesPresentation,
+                readOnly(ResourceKinds.Ingresses, "Ingresses", "HTTP routes into Services", Icons.Outlined.Language),
+            ),
         ),
         ResourceGroup(
             title = "Configuration",
@@ -62,7 +74,23 @@ object ResourceCatalog {
                 ),
             ),
         ),
+        ResourceGroup(
+            title = "Storage",
+            resources = listOf(
+                readOnly(ResourceKinds.PersistentVolumeClaims, "PersistentVolumeClaims", "Storage requested by Pods", Icons.Outlined.Storage),
+            ),
+        ),
+        ResourceGroup(
+            title = "Cluster",
+            resources = listOf(
+                readOnly(ResourceKinds.Namespaces, "Namespaces", "Open one to see everything inside it", Icons.Outlined.Folder),
+            ),
+        ),
     )
+
+    /** A kind listed and described through the generic screens but not created from the app. */
+    private fun readOnly(kind: GenericKind, title: String, description: String, icon: ImageVector) =
+        GenericPresentation(kind = kind, title = title, description = description, icon = icon, creatable = false)
 
     val all: List<ResourcePresentation<*>> = groups.flatMap { it.resources }
 

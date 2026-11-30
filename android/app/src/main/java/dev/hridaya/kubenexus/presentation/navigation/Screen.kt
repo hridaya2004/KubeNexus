@@ -28,6 +28,10 @@ sealed interface Screen : NavKey {
     @Serializable
     data class EditResource(val typeKey: String, val namespace: String, val name: String) : Screen
 
+    /** Everything inside one namespace, grouped by kind. */
+    @Serializable
+    data class NamespaceResources(val name: String) : Screen
+
     @Serializable
     data object ManageClusters : Screen
 
@@ -42,6 +46,7 @@ sealed interface Screen : NavKey {
 val Screen.isClusterBound: Boolean
     get() = when (this) {
         is Screen.ResourceList,
+        is Screen.NamespaceResources,
         is Screen.ResourceDetail,
         is Screen.CreateResource,
         is Screen.EditResource -> true

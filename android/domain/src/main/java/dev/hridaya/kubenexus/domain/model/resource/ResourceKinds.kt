@@ -36,4 +36,36 @@ object ResourceKinds {
         ResourceType(group = "", version = "v1", plural = "secrets", kind = "Secret"),
         sensitive = true,
     )
+
+    val Namespaces = generic(
+        ResourceType(group = "", version = "v1", plural = "namespaces", kind = "Namespace", namespaced = false),
+    )
+
+    val ReplicaSets = generic(
+        ResourceType(group = "apps", version = "v1", plural = "replicasets", kind = "ReplicaSet"),
+    )
+
+    val StatefulSets = generic(
+        ResourceType(group = "apps", version = "v1", plural = "statefulsets", kind = "StatefulSet"),
+    )
+
+    val DaemonSets = generic(
+        ResourceType(group = "apps", version = "v1", plural = "daemonsets", kind = "DaemonSet"),
+    )
+
+    val Jobs = generic(
+        ResourceType(group = "batch", version = "v1", plural = "jobs", kind = "Job"),
+    )
+
+    val CronJobs = generic(
+        ResourceType(group = "batch", version = "v1", plural = "cronjobs", kind = "CronJob"),
+    )
+
+    val Ingresses = generic(
+        ResourceType(group = "networking.k8s.io", version = "v1", plural = "ingresses", kind = "Ingress"),
+    )
+
+    val PersistentVolumeClaims = generic(
+        ResourceType(group = "", version = "v1", plural = "persistentvolumeclaims", kind = "PersistentVolumeClaim"),
+    )
 }

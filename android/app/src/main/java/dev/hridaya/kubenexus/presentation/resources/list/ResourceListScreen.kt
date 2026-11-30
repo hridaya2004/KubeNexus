@@ -116,6 +116,7 @@ fun ResourceListScreen(
         )
     }
 
+    val namespaced = presentation.kind.type.namespaced
     val showsList = !uiState.isLoading && !uiState.showsSyncError &&
         uiState.rows.isNotEmpty() && visibleRows.isNotEmpty()
     val subtitle = buildString {
@@ -190,13 +191,15 @@ fun ResourceListScreen(
                         placeholder = presentation.searchHint,
                         modifier = Modifier.weight(1f),
                     )
-                    NamespaceFilterButton(
-                        selected = uiState.selectedNamespaces,
-                        onOpenPicker = { showNamespaceSheet = true },
-                    )
+                    if (namespaced) {
+                        NamespaceFilterButton(
+                            selected = uiState.selectedNamespaces,
+                            onOpenPicker = { showNamespaceSheet = true },
+                        )
+                    }
                 }
 
-                if (!showsList) {
+                if (!showsList && namespaced) {
                     NamespaceChipRow(
                         selected = uiState.selectedNamespaces,
                         pinned = uiState.pinnedNamespaces,
@@ -241,7 +244,7 @@ fun ResourceListScreen(
                         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                         modifier = Modifier.fillMaxSize(),
                     ) {
-                        item(key = "namespace-chips", contentType = "chips") {
+                        if (namespaced) item(key = "namespace-chips", contentType = "chips") {
                             NamespaceChipRow(
                                 selected = uiState.selectedNamespaces,
                                 pinned = uiState.pinnedNamespaces,

@@ -15,6 +15,7 @@ import dev.hridaya.kubenexus.domain.usecase.SelectNamespacesUseCase
 import dev.hridaya.kubenexus.domain.usecase.SetNamespacePinnedUseCase
 import dev.hridaya.kubenexus.domain.usecase.SetShowSystemNamespacesUseCase
 import dev.hridaya.kubenexus.domain.usecase.SyncResourcesUseCase
+import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.kinds.ServicesPresentation
 import dev.hridaya.kubenexus.presentation.testing.FakeNamespaceFilterRepository
 import dev.hridaya.kubenexus.presentation.testing.FakeNamespaceRepository
@@ -294,6 +295,36 @@ class ResourceListViewModelTest {
         advanceUntilIdle()
 
         assertEquals(1, resources.syncCalls.size)
+    }
+
+    @Test
+    fun `a cluster-scoped kind ignores the cluster's namespace selection`() = runTest(testDispatcher) {
+        filter.select(CLUSTER, setOf("team-a", "team-b"))
+        val viewModel = ResourceListViewModel(
+            presentation = ResourceCatalog.of(ResourceKinds.Namespaces.type.key),
+            clusterId = CLUSTER,
+            initialNamespace = "team-a",
+            observeResources = ObserveResourcesUseCase(resources),
+            syncResources = SyncResourcesUseCase(resources),
+            observeLastSynced = ObserveLastSyncedUseCase(resources),
+            getNamespaces = GetNamespacesUseCase(namespaces),
+            observeNamespaceFilter = ObserveNamespaceFilterUseCase(filter),
+            selectNamespaces = SelectNamespacesUseCase(filter),
+            setNamespacePinned = SetNamespacePinnedUseCase(filter),
+            setShowSystemNamespaces = SetShowSystemNamespacesUseCase(filter),
+            networkMonitor = network,
+            dispatcherProvider = TestDispatcherProvider(testDispatcher),
+        )
+        try {
+            advanceUntilIdle()
+            viewModel.onAction(ResourceListUiAction.Refresh)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.selectedNamespaces.isEmpty())
+            assertEquals(NamespaceScope.All, resources.syncCalls.single().scope)
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
     }
 
     private companion object {

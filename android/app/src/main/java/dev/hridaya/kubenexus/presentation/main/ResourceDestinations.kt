@@ -39,6 +39,7 @@ import dev.hridaya.kubenexus.presentation.services.detail.ServiceDetailViewModel
  */
 
 private val PODS = ResourceKinds.Pods.type.key
+internal val NAMESPACES = ResourceKinds.Namespaces.type.key
 private val DEPLOYMENTS = ResourceKinds.Deployments.type.key
 private val SERVICES = ResourceKinds.Services.type.key
 
@@ -74,11 +75,11 @@ internal fun ResourceListDestination(
         onNavigateBack = onNavigateBack,
         onOpenResource = { row ->
             onOpen(
-                Screen.ResourceDetail(
-                    screen.typeKey,
-                    row.namespace,
-                    row.name
-                )
+                if (screen.typeKey == NAMESPACES) {
+                    Screen.NamespaceResources(row.name)
+                } else {
+                    Screen.ResourceDetail(screen.typeKey, row.namespace, row.name)
+                },
             )
         },
         onCreateResource = if (presentation.creatable) {

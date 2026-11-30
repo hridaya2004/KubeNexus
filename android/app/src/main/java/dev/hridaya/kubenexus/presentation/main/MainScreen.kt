@@ -49,6 +49,7 @@ import dev.hridaya.kubenexus.presentation.licenses.OpenSourceLicensesScreen
 import dev.hridaya.kubenexus.presentation.logcat.LogcatRoute
 import dev.hridaya.kubenexus.presentation.logcat.LogcatViewModel
 import dev.hridaya.kubenexus.presentation.navigation.Destination
+import dev.hridaya.kubenexus.presentation.namespaces.NamespaceResourcesDestination
 import dev.hridaya.kubenexus.presentation.navigation.Screen
 import dev.hridaya.kubenexus.presentation.resources.CustomResourcesViewModel
 import dev.hridaya.kubenexus.presentation.navigation.isClusterBound
@@ -173,6 +174,19 @@ fun MainScreen(
                         ClustersLoadedGate(clustersLoaded) {
                             ResourceDetailDestination(
                                 screen = screen,
+                                onNavigateBack = goBack,
+                                onOpen = openScreen,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                    }
+
+                    entry<Screen.NamespaceResources>(metadata = ListDetailSceneStrategy.detailPane()) { screen ->
+                        ClustersLoadedGate(clustersLoaded) {
+                            val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
+                            NamespaceResourcesDestination(
+                                screen = screen,
+                                clusterId = homeUiState.activeCluster?.id,
                                 onNavigateBack = goBack,
                                 onOpen = openScreen,
                                 modifier = Modifier.fillMaxSize(),

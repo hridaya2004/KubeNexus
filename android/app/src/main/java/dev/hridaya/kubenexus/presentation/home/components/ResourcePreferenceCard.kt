@@ -48,11 +48,8 @@ fun ResourcePreferenceCard(
             // Keeps the text of a child row under its parent's title.
             if (icon != null) Icon(imageVector = icon, contentDescription = null) else Spacer(Modifier.size(24.dp))
         },
-        supportingContent = {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+        supportingContent = subtitle.takeIf { it.isNotBlank() }?.let { text ->
+            { Text(text = text, style = MaterialTheme.typography.bodyMedium) }
         },
         trailingContent = trailing ?: { Icon(imageVector = trailingIcon, contentDescription = null) },
         onLongClick = onLongClick,
