@@ -49,7 +49,10 @@ fun NamespaceFilterButton(
 
     FilledTonalIconButton(
         onClick = onOpenPicker,
-        shapes = IconButtonDefaults.shapes(),
+        shapes = IconButtonDefaults.shapes(
+            shape = IconButtonDefaults.mediumRoundShape,
+            pressedShape = IconButtonDefaults.mediumPressedShape,
+        ),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = if (active) {
                 MaterialTheme.colorScheme.primaryContainer

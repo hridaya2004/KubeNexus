@@ -19,6 +19,8 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -32,6 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.presentation.common.ALL_NAMESPACES_FILTER
+
+/** The menu is a plain column, so a cluster with thousands of namespaces shows the first few and asks for more typing. */
+private const val MAX_SHOWN = 50
 
 /**
  * Typeahead namespace picker shared by the create flows. Typing narrows the list; the chosen
@@ -58,9 +63,10 @@ fun NamespacePicker(
     var expanded by remember { mutableStateOf(false) }
     var query by remember(selectedNamespace) { mutableStateOf(selectedNamespace) }
     var edited by remember(selectedNamespace) { mutableStateOf(false) }
-    val shown = remember(options, query, edited) {
+    val matching = remember(options, query, edited) {
         if (edited) options.filter { it.contains(query.trim(), ignoreCase = true) } else options
     }
+    val shown = remember(matching) { matching.take(MAX_SHOWN) }
 
     ExposedDropdownMenuBox(
         expanded = expanded,
@@ -96,6 +102,8 @@ fun NamespacePicker(
                 query = selectedNamespace
                 edited = false
             },
+            containerColor = MenuDefaults.groupStandardContainerColor,
+            shape = MenuDefaults.standaloneGroupShape,
             modifier = Modifier.heightIn(max = 280.dp),
         ) {
             if (onCreateNamespaceClick != null) {
@@ -123,13 +131,17 @@ fun NamespacePicker(
                     contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                 )
             }
-            shown.forEach { namespace ->
-                DropdownMenuItem(
-                    text = { Text(namespace) },
-                    trailingIcon = if (namespace == selectedNamespace) {
-                        { Icon(Icons.Filled.Check, contentDescription = "Selected") }
-                    } else {
-                        null
+            shown.forEachIndexed { index, namespace ->
+                SelectableDropdownMenuItem(
+                    shapes = MenuDefaults.itemShape(index, shown.size),
+                    text = { Text(namespace, style = MaterialTheme.typography.bodyLarge) },
+                    selected = namespace == selectedNamespace,
+                    selectedLeadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            contentDescription = null,
+                            modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                        )
                     },
                     onClick = {
                         onSelectNamespace(namespace)
@@ -137,6 +149,14 @@ fun NamespacePicker(
                         edited = false
                         expanded = false
                     },
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                )
+            }
+            if (matching.size > shown.size) {
+                DropdownMenuItem(
+                    text = { Text("Keep typing to narrow ${matching.size} namespaces") },
+                    onClick = {},
+                    enabled = false,
                     contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                 )
             }

@@ -127,7 +127,9 @@ fun NamespaceFilterSheet(
                     text = "Namespaces",
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { heading() },
                 )
                 FilterChip(
                     selected = showSystem,
@@ -184,7 +186,7 @@ fun NamespaceFilterSheet(
                     .heightIn(min = 120.dp),
             ) {
                 if (typedName != null) {
-                    item(key = "use-typed") {
+                    item(key = "_use-typed", contentType = "typed") {
                         SegmentedListItem(
                             onClick = {
                                 openSelected = openSelected + typedName
@@ -203,7 +205,7 @@ fun NamespaceFilterSheet(
                 section("All (A–Z)", otherRows, draft, pinned, onTogglePinned) { draft = draft.toggled(it) }
 
                 if (selectedRows.isEmpty() && pinnedRows.isEmpty() && otherRows.isEmpty() && typedName == null) {
-                    item(key = "empty") {
+                    item(key = "_empty", contentType = "empty") {
                         Text(
                             text = if (needle.isEmpty()) "No namespaces found" else "No namespaces match \"$needle\"",
                             style = MaterialTheme.typography.bodyMedium,
@@ -216,7 +218,7 @@ fun NamespaceFilterSheet(
                     }
                 }
                 if (hiddenSystem > 0 && !showSystem) {
-                    item(key = "hidden-system") {
+                    item(key = "_hidden-system", contentType = "hint") {
                         TextButton(
                             onClick = { onShowSystemChange(true) },
                             shapes = ButtonDefaults.shapes(),
@@ -230,7 +232,7 @@ fun NamespaceFilterSheet(
 
             Button(
                 onClick = ::commit,
-                shapes = ButtonDefaults.shapes(),
+                shapes = ButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight),
                 contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -242,7 +244,7 @@ fun NamespaceFilterSheet(
                         1 -> "Show 1 namespace"
                         else -> "Show ${draft.size} namespaces"
                     },
-                    style = MaterialTheme.typography.labelLarge,
+                    style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
                 )
             }
         }
@@ -261,7 +263,7 @@ private fun LazyListScope.section(
     onToggle: (String) -> Unit,
 ) {
     if (names.isEmpty()) return
-    item(key = "header-$title") {
+    item(key = "_header-$title", contentType = "header") {
         Text(
             text = title,
             style = MaterialTheme.typography.labelLarge,
@@ -271,7 +273,7 @@ private fun LazyListScope.section(
                 .semantics { heading() },
         )
     }
-    itemsIndexed(names, key = { _, name -> name }) { index, name ->
+    itemsIndexed(names, key = { _, name -> name }, contentType = { _, _ -> "namespace" }) { index, name ->
         NamespaceRow(
             name = name,
             checked = name in draft,
@@ -305,11 +307,14 @@ private fun LazyItemScope.NamespaceRow(
                 checked = pinned,
                 onCheckedChange = { onTogglePinned() },
                 shapes = IconButtonDefaults.toggleableShapes(),
+                colors = IconButtonDefaults.iconToggleButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    checkedContentColor = MaterialTheme.colorScheme.primary,
+                ),
             ) {
                 Icon(
                     imageVector = if (pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
                     contentDescription = "Pin $name",
-                    tint = if (pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },

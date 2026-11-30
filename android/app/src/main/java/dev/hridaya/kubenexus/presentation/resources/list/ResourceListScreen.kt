@@ -19,7 +19,6 @@ import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
@@ -37,9 +36,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
@@ -122,7 +118,7 @@ fun ResourceListScreen(
 
     val showsList = !uiState.isLoading && !uiState.showsSyncError &&
         uiState.rows.isNotEmpty() && visibleRows.isNotEmpty()
-    val subtitle = uiState.syncIssue ?: buildString {
+    val subtitle = buildString {
         if (uiState.isOffline) append("Offline \u00b7 ")
         append("${visibleRows.size} ${presentation.title.lowercase()} \u00b7 ")
         append(TimeFormatter.formatLastRefreshed(uiState.lastSyncedAt))
@@ -139,14 +135,9 @@ fun ResourceListScreen(
                 subtitle = {
                     Text(
                         text = subtitle,
-                        color = if (uiState.syncIssue != null) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 },
                 navigationIcon = {
@@ -188,14 +179,6 @@ fun ResourceListScreen(
                 .padding(innerPadding),
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
-                if (uiState.isLoading) {
-                    LinearWavyProgressIndicator(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 2.dp),
-                    )
-                }
-
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -219,7 +202,7 @@ fun ResourceListScreen(
                         pinned = uiState.pinnedNamespaces,
                         onToggleNamespace = { onAction(ResourceListUiAction.ToggleNamespace(it)) },
                         onClearSelection = { onAction(ResourceListUiAction.SetNamespaces(emptySet())) },
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp),
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                     )
                 }
 
@@ -264,6 +247,7 @@ fun ResourceListScreen(
                                 pinned = uiState.pinnedNamespaces,
                                 onToggleNamespace = { onAction(ResourceListUiAction.ToggleNamespace(it)) },
                                 onClearSelection = { onAction(ResourceListUiAction.SetNamespaces(emptySet())) },
+                                modifier = Modifier.padding(bottom = 8.dp),
                             )
                         }
                         uiState.syncIssue?.let { issue ->
@@ -271,6 +255,7 @@ fun ResourceListScreen(
                                 ResourceListSyncIssue(
                                     message = issue,
                                     onRetry = { onAction(ResourceListUiAction.Refresh) },
+                                    modifier = Modifier.padding(bottom = 8.dp),
                                 )
                             }
                         }
