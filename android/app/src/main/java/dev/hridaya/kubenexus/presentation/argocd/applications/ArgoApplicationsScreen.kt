@@ -1,0 +1,297 @@
+package dev.hridaya.kubenexus.presentation.argocd.applications
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MediumFlexibleTopAppBar
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.domain.argocd.ApplicationSource
+import dev.hridaya.kubenexus.domain.argocd.ArgoApplication
+import dev.hridaya.kubenexus.domain.argocd.ArgoApplicationId
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdServer
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdSession
+import dev.hridaya.kubenexus.domain.argocd.HealthStatus
+import dev.hridaya.kubenexus.domain.argocd.SyncStatus
+import dev.hridaya.kubenexus.presentation.argocd.label
+import dev.hridaya.kubenexus.presentation.argocd.login.ArgoCdLoginRoute
+import dev.hridaya.kubenexus.presentation.argocd.title
+import dev.hridaya.kubenexus.presentation.argocd.tone
+import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
+import dev.hridaya.kubenexus.presentation.common.components.ChoiceToggleButton
+import dev.hridaya.kubenexus.presentation.common.components.LoadingContent
+import dev.hridaya.kubenexus.presentation.common.components.SearchField
+import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
+import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
+import dev.hridaya.kubenexus.presentation.common.components.itemMotion
+import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
+import dev.hridaya.kubenexus.presentation.resources.ResourceRow
+import dev.hridaya.kubenexus.presentation.resources.RowDetail
+import dev.hridaya.kubenexus.presentation.resources.detail.DetailContent
+import dev.hridaya.kubenexus.presentation.resources.detail.DetailState
+import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceCard
+import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListNoMatch
+import dev.hridaya.kubenexus.ui.icons.AppIcons
+import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
+import dev.hridaya.kubenexus.ui.theme.appBarColors
+
+/** The applications of an Argo CD server, or the way to sign in to one. */
+@Composable
+fun ArgoApplicationsRoute(
+    viewModel: ArgoApplicationsViewModel,
+    onNavigateBack: () -> Unit,
+    onOpenApplication: (ArgoApplicationId) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val messenger = LocalAppMessenger.current
+    LaunchedEffect(viewModel.effects) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                is ArgoApplicationsUiEffect.ShowSnackbar -> messenger.show(effect.message)
+            }
+        }
+    }
+
+    when {
+        !uiState.isSessionLoaded -> LoadingContent(modifier = modifier)
+        uiState.session?.isSignedIn == true -> ArgoApplicationsScreen(
+            uiState = uiState,
+            onAction = viewModel::onAction,
+            onNavigateBack = onNavigateBack,
+            onOpenApplication = onOpenApplication,
+            modifier = modifier,
+        )
+
+        else -> ArgoCdLoginRoute(
+            viewModel = hiltViewModel(),
+            onNavigateBack = onNavigateBack,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+fun ArgoApplicationsScreen(
+    uiState: ArgoApplicationsUiState,
+    onAction: (ArgoApplicationsUiAction) -> Unit,
+    onNavigateBack: () -> Unit,
+    onOpenApplication: (ArgoApplicationId) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scrollBehavior = collapsedAppBarScrollBehavior(
+        TopAppBarDefaults.MediumFlexibleAppBarWithSubtitleExpandedHeight,
+    )
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            MediumFlexibleTopAppBar(
+                title = { Text(text = "Argo CD") },
+                subtitle = {
+                    uiState.session?.let { Text(text = "${it.username} \u00b7 ${it.server.address}") }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
+                        Icon(
+                            imageVector = AppIcons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(
+                        onClick = { onAction(ArgoApplicationsUiAction.OpenLogoutDialog) },
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
+                        Icon(AppIcons.Outlined.PowerSettingsNew, contentDescription = "Sign out")
+                    }
+                },
+                colors = appBarColors(),
+                scrollBehavior = scrollBehavior,
+            )
+        },
+    ) { innerPadding ->
+        DetailContent(
+            state = uiState.applications,
+            onRefresh = { onAction(ArgoApplicationsUiAction.Refresh) },
+            modifier = Modifier
+                .padding(innerPadding.excludingBottom())
+                .consumeWindowInsets(innerPadding),
+            appBarScrollConnection = scrollBehavior.nestedScrollConnection,
+        ) { applications ->
+            ApplicationList(
+                applications = applications,
+                filter = uiState.filter,
+                onSelectFilter = { onAction(ArgoApplicationsUiAction.SelectFilter(it)) },
+                onOpenApplication = onOpenApplication,
+                bottomInset = innerPadding.calculateBottomPadding(),
+            )
+        }
+    }
+
+    if (uiState.showLogoutDialog) {
+        LogoutDialog(
+            onConfirm = { onAction(ArgoApplicationsUiAction.ConfirmLogout) },
+            onDismiss = { onAction(ArgoApplicationsUiAction.DismissLogoutDialog) },
+        )
+    }
+}
+
+@Composable
+private fun ApplicationList(
+    applications: List<ArgoApplication>,
+    filter: ApplicationFilter,
+    onSelectFilter: (ApplicationFilter) -> Unit,
+    onOpenApplication: (ArgoApplicationId) -> Unit,
+    bottomInset: Dp,
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val visible = remember(applications, filter, query) {
+        applications.filter(filter.matches).map { it to it.toRow() }
+            .filter { (_, row) -> row.matches(query) }
+    }
+    Column(modifier = Modifier.fillMaxSize()) {
+        SearchField(
+            query = query,
+            onQueryChange = { query = it },
+            placeholder = "Search applications",
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+        )
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            items(ApplicationFilter.entries, key = { it }) { option ->
+                ChoiceToggleButton(
+                    selected = option == filter,
+                    onClick = { onSelectFilter(option) },
+                    label = { Text("${option.label} (${applications.count(option.matches)})") },
+                )
+            }
+        }
+        if (visible.isEmpty()) {
+            ResourceListNoMatch(
+                title = "Applications",
+                onClearSearch = {
+                    query = ""
+                    onSelectFilter(ApplicationFilter.All)
+                },
+            )
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 8.dp,
+                    bottom = 24.dp + bottomInset,
+                ),
+                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                itemsIndexed(visible, key = { _, (_, row) -> row.id }) { index, (application, row) ->
+                    ResourceCard(
+                        row = row,
+                        // Argo CD's own namespace, which says nothing about where it deploys.
+                        showNamespace = false,
+                        onClick = { onOpenApplication(application.id) },
+                        shape = segmentedShape(index, visible.size),
+                        modifier = Modifier.itemMotion(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+internal fun ArgoApplication.toRow(): ResourceRow = ResourceRow(
+    id = "${id.namespace}/${id.name}",
+    name = id.name,
+    namespace = id.namespace,
+    status = health.tone,
+    statusLabel = health.name,
+    badge = if (isSyncing) "Syncing" else sync.label,
+    details = listOf(RowDetail(health.name)) + sources.map { source ->
+        RowDetail(source.title, monospace = true, spokenText = source.repoUrl)
+    },
+    createdAtMillis = createdAtMillis,
+    searchTerms = sources.map { it.repoUrl } + listOf(project, health.name, sync.label),
+)
+
+@Composable
+private fun LogoutDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(AppIcons.Outlined.PowerSettingsNew, contentDescription = null) },
+        title = { Text("Sign out of Argo CD?") },
+        confirmButton = {
+            TextButton(onClick = onConfirm, shapes = ButtonDefaults.shapes()) { Text("Sign out") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text("Cancel") }
+        },
+    )
+}
+
+@PreviewScreenSizes
+@Composable
+private fun ArgoApplicationsScreenPreview() {
+    fun application(name: String, health: HealthStatus, sync: SyncStatus) = ArgoApplication(
+        id = ArgoApplicationId("argocd", name),
+        project = "default",
+        health = health,
+        sync = sync,
+        isSyncing = false,
+        sources = listOf(
+            ApplicationSource("https://github.com/argoproj/argocd-example-apps.git", name, null, "HEAD"),
+        ),
+        createdAtMillis = null,
+    )
+    KubeNexusTheme {
+        ArgoApplicationsScreen(
+            uiState = ArgoApplicationsUiState(
+                session = ArgoCdSession(ArgoCdServer("argocd.example.com"), "admin", isSignedIn = true),
+                isSessionLoaded = true,
+                applications = DetailState(
+                    details = listOf(
+                        application("guestbook", HealthStatus.Healthy, SyncStatus.Synced),
+                        application("helm-guestbook", HealthStatus.Degraded, SyncStatus.OutOfSync),
+                    ),
+                    isLoading = false,
+                ),
+            ),
+            onAction = {},
+            onNavigateBack = {},
+            onOpenApplication = {},
+        )
+    }
+}

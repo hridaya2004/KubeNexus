@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -107,9 +108,10 @@ fun EventsAccordion(
         else -> counted(items.size, "event") +
                 if (warnings > 0) ", ${counted(warnings, "warning")}" else ""
     }
-    Section(
+    AccordionSection(
         title = "Events",
         subtitle = subtitle,
+        icon = AppIcons.Outlined.Event,
         expanded = expanded,
         onToggle = { expanded = !expanded },
         count = items.size,
@@ -138,9 +140,10 @@ fun PodsAccordion(
         items.isEmpty() -> "No pods found"
         else -> counted(items.size, "pod")
     }
-    Section(
+    AccordionSection(
         title = "Pods",
         subtitle = subtitle,
+        icon = AppIcons.Outlined.Layers,
         expanded = expanded,
         onToggle = { expanded = !expanded },
         count = items.size,
@@ -159,17 +162,19 @@ fun PodsAccordion(
     }
 }
 
+/** A group of rows folded under a header, with room for why they could not be loaded. */
 @Composable
-private fun Section(
+internal fun AccordionSection(
     title: String,
     subtitle: String,
+    icon: ImageVector,
     expanded: Boolean,
     onToggle: () -> Unit,
     count: Int,
     loadedEmpty: Boolean,
-    error: String?,
-    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    error: String? = null,
+    onRetry: () -> Unit = {},
     item: @Composable (index: Int, shape: Shape) -> Unit,
 ) {
     Column(
@@ -187,7 +192,7 @@ private fun Section(
             onClick = onToggle,
             expandable = expandable,
             shapes = ListItemDefaults.segmentedShapes(index = 0, count = total),
-            icon = if (title == "Pods") AppIcons.Outlined.Layers else AppIcons.Outlined.Event,
+            icon = icon,
         )
         if (open) {
             if (error != null) {
@@ -199,4 +204,4 @@ private fun Section(
     }
 }
 
-private fun counted(count: Int, noun: String) = if (count == 1) "1 $noun" else "$count ${noun}s"
+internal fun counted(count: Int, noun: String) = if (count == 1) "1 $noun" else "$count ${noun}s"

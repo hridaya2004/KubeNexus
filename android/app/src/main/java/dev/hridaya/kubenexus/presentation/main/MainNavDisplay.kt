@@ -28,10 +28,17 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import dev.hridaya.kubenexus.domain.argocd.ArgoApplicationId
+import dev.hridaya.kubenexus.presentation.argocd.applications.ArgoApplicationsRoute
+import dev.hridaya.kubenexus.presentation.argocd.applications.ArgoApplicationsViewModel
+import dev.hridaya.kubenexus.presentation.argocd.detail.ArgoApplicationRoute
+import dev.hridaya.kubenexus.presentation.argocd.detail.ArgoApplicationViewModel
 import dev.hridaya.kubenexus.presentation.clusters.ClustersViewModel
 import dev.hridaya.kubenexus.presentation.clusters.ManageClustersScreen
 import dev.hridaya.kubenexus.presentation.common.components.LoadingContent
 import dev.hridaya.kubenexus.presentation.common.components.roundedWhileMoving
+import dev.hridaya.kubenexus.presentation.explore.ExploreRoute
+import dev.hridaya.kubenexus.presentation.explore.ExploreViewModel
 import dev.hridaya.kubenexus.presentation.home.HomeViewModel
 import dev.hridaya.kubenexus.presentation.licenses.OpenSourceLicensesScreen
 import dev.hridaya.kubenexus.presentation.logcat.LogcatRoute
@@ -147,6 +154,46 @@ internal fun MainNavDisplay(
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
+            }
+
+            entry<Screen.ApiResources> {
+                ClustersLoadedGate(clustersLoaded) {
+                    val exploreViewModel: ExploreViewModel = hiltViewModel()
+                    ExploreRoute(
+                        viewModel = exploreViewModel,
+                        onNavigateBack = navigation::back,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+
+            entry<Screen.ArgoApplications>(
+                metadata = ListDetailSceneStrategy.listPane(
+                    detailPlaceholder = { DetailPlaceholder() },
+                ),
+            ) {
+                val applicationsViewModel: ArgoApplicationsViewModel = hiltViewModel()
+                ArgoApplicationsRoute(
+                    viewModel = applicationsViewModel,
+                    onNavigateBack = navigation::back,
+                    onOpenApplication = {
+                        navigation.openFromList(Screen.ArgoApplication(it.namespace, it.name))
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            entry<Screen.ArgoApplication>(metadata = ListDetailSceneStrategy.detailPane()) { screen ->
+                val applicationViewModel: ArgoApplicationViewModel = hiltViewModel(
+                    creationCallback = { factory: ArgoApplicationViewModel.Factory ->
+                        factory.create(ArgoApplicationId(screen.namespace, screen.name))
+                    },
+                )
+                ArgoApplicationRoute(
+                    viewModel = applicationViewModel,
+                    onNavigateBack = navigation::back,
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
 
             entry<Screen.Logcat> {

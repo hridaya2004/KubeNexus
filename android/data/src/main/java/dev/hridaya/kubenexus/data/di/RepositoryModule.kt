@@ -6,6 +6,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dev.hridaya.kubenexus.core.common.network.NetworkMonitor
 import dev.hridaya.kubenexus.core.security.KubeconfigEncryptor
+import dev.hridaya.kubenexus.data.argocd.ArgoCdRepositoryImpl
 import dev.hridaya.kubenexus.data.clusters.ClusterRepositoryImpl
 import dev.hridaya.kubenexus.data.deployments.DeploymentRepositoryImpl
 import dev.hridaya.kubenexus.data.explore.ExploreRepositoryImpl
@@ -16,6 +17,8 @@ import dev.hridaya.kubenexus.data.logcat.LogcatRepositoryImpl
 import dev.hridaya.kubenexus.data.logs.LogPasteRepositoryImpl
 import dev.hridaya.kubenexus.data.namespaces.NamespaceFilterRepositoryImpl
 import dev.hridaya.kubenexus.data.namespaces.NamespaceRepositoryImpl
+import dev.hridaya.kubenexus.data.nativebridge.ArgoCdBridge
+import dev.hridaya.kubenexus.data.nativebridge.ArgoCdBridgeImpl
 import dev.hridaya.kubenexus.data.nativebridge.KubeNexusNativeBridge
 import dev.hridaya.kubenexus.data.nativebridge.KubeNexusNativeBridgeImpl
 import dev.hridaya.kubenexus.data.network.ConnectivityNetworkMonitor
@@ -28,6 +31,7 @@ import dev.hridaya.kubenexus.data.security.AndroidKeystoreKubeconfigEncryptor
 import dev.hridaya.kubenexus.data.settings.DataStoreThemePreferencesDataSource
 import dev.hridaya.kubenexus.data.settings.ThemePreferencesLocalDataSource
 import dev.hridaya.kubenexus.data.settings.ThemePreferencesRepositoryImpl
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdRepository
 import dev.hridaya.kubenexus.domain.clusters.ClusterRepository
 import dev.hridaya.kubenexus.domain.deployments.DeploymentRepository
 import dev.hridaya.kubenexus.domain.explore.ExploreRepository
@@ -124,6 +128,12 @@ internal abstract class RepositoryModule {
 
     @Binds
     @Singleton
+    abstract fun bindArgoCdRepository(
+        impl: ArgoCdRepositoryImpl
+    ): ArgoCdRepository
+
+    @Binds
+    @Singleton
     abstract fun bindThemePreferencesLocalDataSource(
         impl: DataStoreThemePreferencesDataSource
     ): ThemePreferencesLocalDataSource
@@ -144,6 +154,12 @@ internal abstract class RepositoryModule {
     abstract fun bindNativeBridge(
         impl: KubeNexusNativeBridgeImpl
     ): KubeNexusNativeBridge
+
+    @Binds
+    @Singleton
+    abstract fun bindArgoCdBridge(
+        impl: ArgoCdBridgeImpl
+    ): ArgoCdBridge
 
     @Binds
     @Singleton

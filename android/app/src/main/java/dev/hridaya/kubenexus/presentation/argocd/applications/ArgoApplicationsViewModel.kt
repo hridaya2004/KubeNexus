@@ -1,0 +1,93 @@
+package dev.hridaya.kubenexus.presentation.argocd.applications
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
+import dev.hridaya.kubenexus.core.common.result.Result
+import dev.hridaya.kubenexus.domain.argocd.GetArgoApplicationsUseCase
+import dev.hridaya.kubenexus.domain.argocd.LogoutOfArgoCdUseCase
+import dev.hridaya.kubenexus.domain.argocd.ObserveArgoCdSessionUseCase
+import dev.hridaya.kubenexus.presentation.common.whileSubscribed
+import dev.hridaya.kubenexus.presentation.resources.detail.DetailState
+import dev.hridaya.kubenexus.presentation.resources.detail.after
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/** The applications of the Argo CD server the user is signed in to, read each time they are shown. */
+@HiltViewModel
+class ArgoApplicationsViewModel @Inject constructor(
+    private val observeSession: ObserveArgoCdSessionUseCase,
+    private val getApplications: GetArgoApplicationsUseCase,
+    private val logoutOfArgoCd: LogoutOfArgoCdUseCase,
+    private val dispatcherProvider: DispatcherProvider,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ArgoApplicationsUiState())
+    val uiState: StateFlow<ArgoApplicationsUiState> = _uiState.asStateFlow()
+
+    private val _effects = Channel<ArgoApplicationsUiEffect>(Channel.BUFFERED)
+    val effects: Flow<ArgoApplicationsUiEffect> = _effects.receiveAsFlow()
+
+    private var loadJob: Job? = null
+
+    init {
+        viewModelScope.launch(dispatcherProvider.main) {
+            _uiState.whileSubscribed {
+                observeSession().collect { session ->
+                    _uiState.update {
+                        // Another account may not see the same applications.
+                        val kept = if (it.session == session) it.applications else DetailState()
+                        it.copy(session = session, isSessionLoaded = true, applications = kept)
+                    }
+                    if (session?.isSignedIn == true) load() else loadJob?.cancel()
+                }
+            }
+        }
+    }
+
+    fun onAction(action: ArgoApplicationsUiAction) {
+        when (action) {
+            ArgoApplicationsUiAction.Refresh -> load()
+            is ArgoApplicationsUiAction.SelectFilter ->
+                _uiState.update { it.copy(filter = action.filter) }
+
+            ArgoApplicationsUiAction.OpenLogoutDialog ->
+                _uiState.update { it.copy(showLogoutDialog = true) }
+
+            ArgoApplicationsUiAction.DismissLogoutDialog ->
+                _uiState.update { it.copy(showLogoutDialog = false) }
+
+            ArgoApplicationsUiAction.ConfirmLogout -> logout()
+        }
+    }
+
+    private fun load() {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch(dispatcherProvider.main) {
+            _uiState.update { it.copy(applications = it.applications.copy(isLoading = true)) }
+            val result = getApplications()
+            _uiState.update { it.copy(applications = it.applications.after(result)) }
+        }
+    }
+
+    private fun logout() {
+        _uiState.update { it.copy(showLogoutDialog = false) }
+        viewModelScope.launch(dispatcherProvider.main) {
+            val message = when (val result = logoutOfArgoCd()) {
+                is Result.Success -> "Signed out of Argo CD"
+                is Result.Error ->
+                    "Signed out here, but the server was not told: ${result.error.message}"
+            }
+            _effects.send(ArgoApplicationsUiEffect.ShowSnackbar(message))
+        }
+    }
+}

@@ -124,20 +124,11 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
         }
     }
 
-    private inline fun <T> nativeCatching(errorMsg: String, block: () -> T): Result<T> {
-        return try {
+    private inline fun <T> nativeCatching(errorMsg: String, block: () -> T): Result<T> =
+        nativeResult(TAG, errorMsg, { Client.errorReason(it) }) {
             ensureInitialized()
-            Result.Success(block())
-        } catch (t: Throwable) {
-            val message = LogSanitizer.sanitize(t.message)
-            Log.e(TAG, LogSanitizer.withStackTrace("$errorMsg: $message", t))
-            Result.Error(nativeError(reasonOf(t), message.ifEmpty { errorMsg }, t))
+            block()
         }
-    }
-
-    /** Asks only about errors Go made: any other may mean that the library did not load. */
-    private fun reasonOf(t: Throwable): String =
-        if (t is Exception && t is Seq.Proxy) Client.errorReason(t) else ""
 
     /**
      * Returns a cached Go client for this kubeconfig, creating one if needed.

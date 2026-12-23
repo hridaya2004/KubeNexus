@@ -33,7 +33,6 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.domain.explore.APIResource
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
-import dev.hridaya.kubenexus.presentation.common.OnTabReselect
 import dev.hridaya.kubenexus.presentation.common.components.rememberSyncedTextFieldState
 import dev.hridaya.kubenexus.presentation.common.components.roundedWhileMoving
 import dev.hridaya.kubenexus.presentation.explore.components.ExploreExplainDetailView
@@ -46,6 +45,7 @@ import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 @Composable
 fun ExploreRoute(
     viewModel: ExploreViewModel,
+    onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -62,6 +62,7 @@ fun ExploreRoute(
     ExploreScreen(
         uiState = uiState,
         onAction = viewModel::onAction,
+        onNavigateBack = onNavigateBack,
         modifier = modifier,
     )
 }
@@ -70,6 +71,7 @@ fun ExploreRoute(
 fun ExploreScreen(
     uiState: ExploreUiState,
     onAction: (ExploreUiAction) -> Unit,
+    onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val detail = rememberHeld(uiState, hold = uiState.selectedResource != null)
@@ -85,9 +87,6 @@ fun ExploreScreen(
 
     val page = if (uiState.selectedResource != null) ExplorePage.Detail else ExplorePage.List
 
-    OnTabReselect {
-        if (page == ExplorePage.Detail) onAction(ExploreUiAction.DismissExplain)
-    }
     val backState = rememberNavigationEventState(NavigationEventInfo.None)
     NavigationBackHandler(
         state = backState,
@@ -143,6 +142,7 @@ fun ExploreScreen(
                     ExplorePage.List -> ExploreListView(
                         uiState = uiState,
                         onAction = onAction,
+                        onNavigateBack = onNavigateBack,
                         searchBar = {
                             SearchBar(
                                 state = searchBarState,
@@ -238,6 +238,7 @@ private fun ExploreScreenPreview() {
                 ),
             ),
             onAction = {},
+            onNavigateBack = {},
         )
     }
 }

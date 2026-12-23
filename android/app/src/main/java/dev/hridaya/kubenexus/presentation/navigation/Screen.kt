@@ -47,6 +47,17 @@ sealed interface Screen : NavKey {
     @Serializable
     data object ManageClusters : Screen
 
+    /** The API resources of the active cluster, which it follows when that changes. */
+    @Serializable
+    data object ApiResources : Screen
+
+    /** The applications of the Argo CD server the user signed in to, whatever cluster is active. */
+    @Serializable
+    data object ArgoApplications : Screen
+
+    @Serializable
+    data class ArgoApplication(val namespace: String, val name: String) : Screen
+
     @Serializable
     data object Logcat : Screen
 
@@ -65,6 +76,9 @@ val Screen.isClusterBound: Boolean
 
         Screen.TopLevel,
         Screen.ManageClusters,
+        Screen.ApiResources,
+        Screen.ArgoApplications,
+        is Screen.ArgoApplication,
         Screen.Logcat,
         Screen.OpenSourceLicenses -> false
     }

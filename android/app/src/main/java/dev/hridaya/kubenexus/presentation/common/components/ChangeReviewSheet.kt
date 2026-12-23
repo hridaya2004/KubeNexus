@@ -99,8 +99,9 @@ fun ChangeReviewSheet(
     }
 }
 
+/** The [changes] that sit under one [group], each with its value before and after. */
 @Composable
-private fun ChangeCard(group: String, changes: List<FieldChange>, maskValues: Boolean) {
+internal fun ChangeCard(group: String, changes: List<FieldChange>, maskValues: Boolean) {
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),

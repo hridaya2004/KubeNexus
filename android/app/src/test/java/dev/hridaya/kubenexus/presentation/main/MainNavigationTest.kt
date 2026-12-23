@@ -33,6 +33,17 @@ class MainNavigationTest {
     }
 
     @Test
+    fun `an Argo CD application chosen from the list replaces the open one`() {
+        val web = Screen.ArgoApplication("argocd", "web")
+        val navigation = navigationAt(Screen.ArgoApplications)
+
+        navigation.openFromList(Screen.ArgoApplication("argocd", "api"))
+        navigation.openFromList(web)
+
+        assertEquals(listOf(Screen.TopLevel, Screen.ArgoApplications, web), navigation.backStack)
+    }
+
+    @Test
     fun `an item opened from another item stacks over it`() {
         val navigation = navigationAt(pods, web)
 

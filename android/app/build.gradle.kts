@@ -139,6 +139,7 @@ androidComponents {
             "GO_CORE_COMMIT_SHA" to git("log", "-1", "--format=%h", "--", "k8s-engine"),
             "LIBGHOSTTY_COMMIT_SHA" to pinned("libghostty/build.zig.zon", "ghostty-org/ghostty.*#([a-f0-9]{7})"),
             "CLIENT_GO_VERSION" to pinned("k8s-engine/go.mod", """k8s\.io/client-go v(\S+)"""),
+            "ARGOCD_VERSION" to pinned("k8s-engine/go.mod", """argoproj/argo-cd/v3 v(\S+)"""),
         ).forEach { (name, value) ->
             variant.buildConfigFields?.put(name, value.map { BuildConfigField("String", "\"$it\"", null) })
         }

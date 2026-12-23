@@ -1,0 +1,35 @@
+{
+  "metadata": {
+    "name": "cert-manager",
+    "namespace": "argocd",
+    "creationTimestamp": "2026-11-11T12:42:49Z"
+  },
+  "spec": {
+    "project": "default",
+    "destination": { "server": "https://kubernetes.default.svc", "namespace": "cert-manager" },
+    "sources": [
+      { "repoURL": "https://charts.jetstack.io", "chart": "cert-manager", "targetRevision": "v1.22.0", "helm": { "values": "crds:\n  enabled: true\n" } },
+      { "repoURL": "https://github.com/example/gitops.git", "path": "add-ons/cert-manager", "targetRevision": "main" }
+    ],
+    "syncPolicy": { "automated": { "prune": true, "selfHeal": true }, "syncOptions": ["ServerSideApply=true"] }
+  },
+  "status": {
+    "sync": { "status": "OutOfSync", "revisions": ["v1.22.0", "41847a3fefff0a8686b088cb749e45dbdaa53f5c"] },
+    "health": { "status": "Healthy", "lastTransitionTime": "2026-12-19T03:15:01Z" },
+    "operationState": {
+      "phase": "Succeeded",
+      "message": "successfully synced (all tasks run)",
+      "startedAt": "2026-12-19T03:13:32Z",
+      "finishedAt": "2026-12-19T03:14:09Z",
+      "operation": { "initiatedBy": { "automated": true }, "sync": { "prune": true } }
+    },
+    "resources": [
+      { "version": "v1", "kind": "ConfigMap", "namespace": "cert-manager", "name": "old", "status": "OutOfSync", "requiresPruning": true },
+      { "group": "apps", "version": "v1", "kind": "Deployment", "namespace": "cert-manager", "name": "cert-manager", "status": "Synced", "health": { "status": "Healthy" } }
+    ],
+    "history": [
+      { "id": 14, "revisions": ["v1.21.0", "87c85df708e22c051ce40ca49c1ec702c3f4de08"], "deployedAt": "2026-12-12T03:14:09Z", "initiatedBy": { "username": "admin" }, "source": { "repoURL": "" } },
+      { "id": 15, "revisions": ["v1.22.0", "87c85df708e22c051ce40ca49c1ec702c3f4de08"], "deployedAt": "2026-12-19T03:14:09Z", "initiatedBy": { "automated": true }, "source": { "repoURL": "" } }
+    ]
+  }
+}

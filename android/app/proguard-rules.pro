@@ -3,6 +3,7 @@
 # Go Mobile JNI Bridge
 -keep class go.** { *; }
 -keep class client.** { *; }
+-keep class argocd.** { *; }
 -keepclasseswithmembernames class * {
     native <methods>;
 }

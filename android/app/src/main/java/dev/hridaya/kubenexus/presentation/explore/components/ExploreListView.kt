@@ -20,9 +20,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -41,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.core.common.util.TimeFormatter
 import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.domain.explore.APIResource
-import dev.hridaya.kubenexus.presentation.common.OnTabReselect
 import dev.hridaya.kubenexus.presentation.common.components.ChoiceToggleButton
 import dev.hridaya.kubenexus.presentation.common.components.LoadingContent
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
@@ -60,16 +61,14 @@ import dev.hridaya.kubenexus.ui.theme.appBarColors
 fun ExploreListView(
     uiState: ExploreUiState,
     onAction: (ExploreUiAction) -> Unit,
+    onNavigateBack: () -> Unit,
     searchBar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
     val scrollBehavior = collapsedAppBarScrollBehavior(
-        TopAppBarDefaults.LargeFlexibleAppBarWithSubtitleExpandedHeight,
+        TopAppBarDefaults.MediumFlexibleAppBarWithSubtitleExpandedHeight,
     )
-    OnTabReselect {
-        listState.animateScrollToItem(0)
-    }
     // Scrolls in the same composition that brings the new rows. Saved, so that coming back
     // from a resource keeps the position.
     var shownCategory by rememberSaveable { mutableStateOf(uiState.selectedCategory) }
@@ -82,9 +81,17 @@ fun ExploreListView(
         modifier = modifier.fillMaxSize(),
         containerColor = Color.Transparent,
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(text = "API Resources") },
+            MediumFlexibleTopAppBar(
+                title = { Text(text = "API resources") },
                 subtitle = { Text(text = uiState.activeCluster?.name ?: "No active cluster") },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
+                        Icon(
+                            imageVector = AppIcons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                        )
+                    }
+                },
                 colors = appBarColors(),
                 scrollBehavior = scrollBehavior,
             )
@@ -271,6 +278,7 @@ private fun ExploreListViewPreview() {
                 filteredResources = listOf(sampleResource),
             ),
             onAction = {},
+            onNavigateBack = {},
             searchBar = {},
         )
     }

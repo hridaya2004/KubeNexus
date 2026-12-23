@@ -34,6 +34,12 @@ data class DetailState<D : Any>(
     val isRefreshing: Boolean get() = isLoading && details != null
 }
 
+/** The state once a load ended with [result]. One that failed keeps the last good details. */
+fun <D : Any> DetailState<D>.after(result: Result<D>): DetailState<D> = when (result) {
+    is Result.Success -> copy(details = result.data, isLoading = false, error = null)
+    is Result.Error -> copy(isLoading = false, error = result.error.message)
+}
+
 /** Makes the [DetailLoader] of an object of any kind. */
 class DetailLoaders @Inject constructor(
     private val activeCluster: ActiveCluster,
@@ -109,16 +115,9 @@ class DetailLoader<D : Any> internal constructor(
         loadJob?.cancel()
         loadJob = scope.launch(dispatcherProvider.main) {
             val clusterId = activeCluster.id()
-            when (val result = describeResource(clusterId, kind, namespace, name)) {
-                is Result.Success -> {
-                    _state.update { it.copy(details = result.data, isLoading = false, error = null) }
-                    onLoaded(clusterId, result.data)
-                }
-
-                is Result.Error -> _state.update {
-                    it.copy(isLoading = false, error = result.error.message)
-                }
-            }
+            val result = describeResource(clusterId, kind, namespace, name)
+            _state.update { it.after(result) }
+            if (result is Result.Success) onLoaded(clusterId, result.data)
         }
     }
 

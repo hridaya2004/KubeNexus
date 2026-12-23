@@ -13,6 +13,7 @@ class NativeErrorTest {
         assertEquals(AppError.NotFound("m"), nativeError("NotFound", "m", cause))
         assertEquals(AppError.Conflict("m"), nativeError("Conflict", "m", cause))
         assertEquals(AppError.Forbidden("m"), nativeError("Forbidden", "m", cause))
+        assertEquals(AppError.Unauthorized("m"), nativeError("Unauthorized", "m", cause))
     }
 
     @Test

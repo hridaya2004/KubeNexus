@@ -21,6 +21,9 @@ sealed interface AppError {
     /** The cluster answered, but does not let this user do it. */
     data class Forbidden(override val message: String) : AppError
 
+    /** The server does not accept the sign-in, or no longer does. */
+    data class Unauthorized(override val message: String) : AppError
+
     data class Unknown(
         override val message: String = "An unexpected error occurred.",
         val throwable: Throwable? = null

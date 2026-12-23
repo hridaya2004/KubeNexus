@@ -19,6 +19,9 @@ class ScreenTest {
         Screen.CreateResource(typeKey = "v1/services"),
         Screen.EditResource(typeKey = "v1/secrets", namespace = "prod", name = "db"),
         Screen.ManageClusters,
+        Screen.ApiResources,
+        Screen.ArgoApplications,
+        Screen.ArgoApplication(namespace = "argocd", name = "guestbook"),
         Screen.Logcat,
         Screen.OpenSourceLicenses,
     )

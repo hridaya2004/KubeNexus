@@ -229,8 +229,14 @@ fun SettingsScreen(
                         icon = AppIcons.Outlined.Hub,
                     ),
                     ModuleInfo(
+                        title = "argoproj/argo-cd",
+                        subtitle = "Argo CD Go client library",
+                        version = BuildConfig.ARGOCD_VERSION,
+                        icon = AppIcons.Outlined.Hub,
+                    ),
+                    ModuleInfo(
                         title = "k8s-engine",
-                        subtitle = "Go wrapper around client-go",
+                        subtitle = "Go wrapper around client-go and Argo CD",
                         version = BuildConfig.GO_CORE_COMMIT_SHA,
                         icon = AppIcons.Outlined.DataObject,
                     ),

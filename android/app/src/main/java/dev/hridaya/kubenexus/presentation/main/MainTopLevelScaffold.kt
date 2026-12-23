@@ -39,8 +39,7 @@ import dev.hridaya.kubenexus.presentation.clusters.ClustersUiAction
 import dev.hridaya.kubenexus.presentation.clusters.ClustersViewModel
 import dev.hridaya.kubenexus.presentation.common.HandleBack
 import dev.hridaya.kubenexus.presentation.common.LocalTabReselect
-import dev.hridaya.kubenexus.presentation.explore.ExploreRoute
-import dev.hridaya.kubenexus.presentation.explore.ExploreViewModel
+import dev.hridaya.kubenexus.presentation.explore.ExploreHubScreen
 import dev.hridaya.kubenexus.presentation.favourites.FavouritesViewModel
 import dev.hridaya.kubenexus.presentation.home.HomeRoute
 import dev.hridaya.kubenexus.presentation.home.HomeUiAction
@@ -181,9 +180,9 @@ internal fun MainTopLevelScaffold(
                         }
 
                         Destination.Explore -> {
-                            val exploreViewModel: ExploreViewModel = hiltViewModel()
-                            ExploreRoute(
-                                viewModel = exploreViewModel,
+                            ExploreHubScreen(
+                                onOpenApiResources = { navigation.open(Screen.ApiResources) },
+                                onOpenArgoCd = { navigation.open(Screen.ArgoApplications) },
                             )
                         }
 

@@ -33,7 +33,10 @@ internal class MainNavigation(
      * choosing another row replaces the item instead of stacking a second one over it.
      */
     fun openFromList(screen: Screen) {
-        if (screen is Screen.ResourceDetail && backStack.lastOrNull() is Screen.ResourceDetail) {
+        val opened = backStack.lastOrNull()
+        if ((screen is Screen.ResourceDetail && opened is Screen.ResourceDetail) ||
+            (screen is Screen.ArgoApplication && opened is Screen.ArgoApplication)
+        ) {
             backStack.removeLastOrNull()
         }
         backStack.add(screen)
