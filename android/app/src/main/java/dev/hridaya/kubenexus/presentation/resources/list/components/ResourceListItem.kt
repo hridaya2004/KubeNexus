@@ -1,10 +1,6 @@
 package dev.hridaya.kubenexus.presentation.resources.list.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,9 +9,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
+import dev.hridaya.kubenexus.presentation.common.components.OverflowItem
+import dev.hridaya.kubenexus.presentation.common.components.OverflowMenu
 import dev.hridaya.kubenexus.presentation.common.share.ClipboardHelper
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
+import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 /** One object's card, with a long-press menu of what its kind can do from the list. */
 @Composable
@@ -39,32 +38,20 @@ fun ResourceListItem(
             onLongClick = { menuOpen = true },
             shape = shape,
         )
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-            DropdownMenuItem(
-                text = { Text("Copy name") },
-                onClick = {
-                    menuOpen = false
-                    ClipboardHelper.copy(context, "Name", row.name, sensitive = false)
-                },
-            )
-            if (presentation.hasLogs) {
-                DropdownMenuItem(
-                    text = { Text("Logs") },
-                    onClick = {
-                        menuOpen = false
-                        onOpenLogs()
-                    },
-                )
-            }
-            if (presentation.deletable) {
-                DropdownMenuItem(
-                    text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
-                    onClick = {
-                        menuOpen = false
-                        onDelete()
-                    },
-                )
-            }
-        }
+        OverflowMenu(
+            expanded = menuOpen,
+            onDismiss = { menuOpen = false },
+            items = listOfNotNull(
+                OverflowItem(
+                    label = "Copy name",
+                    icon = AppIcons.Outlined.ContentCopy,
+                    onClick = { ClipboardHelper.copy(context, "Name", row.name, sensitive = false) },
+                ),
+                OverflowItem("Logs", AppIcons.Outlined.Description, onOpenLogs)
+                    .takeIf { presentation.hasLogs },
+                OverflowItem("Delete", AppIcons.Outlined.Delete, onDelete, isDestructive = true)
+                    .takeIf { presentation.deletable },
+            ),
+        )
     }
 }

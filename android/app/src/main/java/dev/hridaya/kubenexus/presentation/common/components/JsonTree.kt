@@ -28,8 +28,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -280,26 +278,27 @@ private fun Section(node: Node, actions: TreeActions) {
                             modifier = Modifier.size(20.dp),
                         )
                     }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text(if (node.value is JsonObject) "Add field" else "Add item") },
-                            onClick = {
-                                menuOpen = false
-                                expanded = true
-                                actions.add(node)
-                            },
-                        )
-                        // The server puts metadata back, so offering to remove it would mislead.
-                        if (node.path != listOf("metadata")) {
-                            DropdownMenuItem(
-                                text = { Text("Remove") },
+                    OverflowMenu(
+                        expanded = menuOpen,
+                        onDismiss = { menuOpen = false },
+                        items = listOfNotNull(
+                            OverflowItem(
+                                label = if (node.value is JsonObject) "Add field" else "Add item",
+                                icon = AppIcons.Outlined.Add,
                                 onClick = {
-                                    menuOpen = false
-                                    actions.set(node.path, null)
+                                    expanded = true
+                                    actions.add(node)
                                 },
-                            )
-                        }
-                    }
+                            ),
+                            // The server puts metadata back, so offering to remove it would mislead.
+                            OverflowItem(
+                                label = "Remove",
+                                icon = AppIcons.Outlined.Delete,
+                                onClick = { actions.set(node.path, null) },
+                                isDestructive = true,
+                            ).takeIf { node.path != listOf("metadata") },
+                        ),
+                    )
                 }
             }
         }
