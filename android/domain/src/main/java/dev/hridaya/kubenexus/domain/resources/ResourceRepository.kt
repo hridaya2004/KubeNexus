@@ -143,8 +143,9 @@ interface ResourceRepository {
     ): Result<List<K8sEventSummary>>
 
     /**
-     * The pods an object runs: those its selector picks for a Service, and otherwise those it
-     * owns, directly or through the workloads it owns.
+     * The pods an object runs: those its selector picks for a Service, those of the Services it
+     * sends traffic to for a Gateway API route, and otherwise those it owns, directly or through
+     * the workloads it owns.
      */
     suspend fun relatedPods(
         clusterId: String?,

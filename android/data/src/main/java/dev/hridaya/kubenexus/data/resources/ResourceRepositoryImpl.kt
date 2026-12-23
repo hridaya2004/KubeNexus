@@ -16,6 +16,7 @@ import dev.hridaya.kubenexus.data.nativebridge.WatchListener
 import dev.hridaya.kubenexus.data.resources.codec.toEventSummary
 import dev.hridaya.kubenexus.data.source.remote.dto.EventDto
 import dev.hridaya.kubenexus.data.source.remote.dto.EventListDto
+import dev.hridaya.kubenexus.data.source.remote.dto.GatewayRouteDto
 import dev.hridaya.kubenexus.data.source.remote.dto.K8sJson
 import dev.hridaya.kubenexus.data.source.remote.dto.K8sListDto
 import dev.hridaya.kubenexus.data.source.remote.dto.MetadataOnlyDto
@@ -30,6 +31,7 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceType
+import dev.hridaya.kubenexus.domain.resources.isGatewayRoute
 import dev.hridaya.kubenexus.domain.resources.podIntermediates
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -229,10 +231,12 @@ internal class ResourceRepositoryImpl @Inject constructor(
     ): Result<List<Pod>> =
         clusterCalls.run(clusterId, "Failed to find the pods of ${type.kind} '$name'") { cluster ->
             nativeBridge.getResource(cluster.kubeconfig, type, namespace, name).flatMap { target ->
-                if (type == ResourceKinds.Services.type) {
-                    selectedPods(cluster.kubeconfig, namespace, target)
-                } else {
-                    ownedPods(cluster.kubeconfig, type, namespace, target)
+                when {
+                    type == ResourceKinds.Services.type ->
+                        selectedPods(cluster.kubeconfig, namespace, target)
+
+                    type.isGatewayRoute -> routedPods(cluster.kubeconfig, namespace, target)
+                    else -> ownedPods(cluster.kubeconfig, type, namespace, target)
                 }
             }
         }
@@ -250,6 +254,29 @@ internal class ResourceRepositoryImpl @Inject constructor(
         return nativeBridge
             .listResources(kubeconfig, ResourceKinds.Pods.type, namespace, labelSelector(labels))
             .map { codecs.codecFor(ResourceKinds.Pods).decodeSummaries(it) }
+    }
+
+    /**
+     * The pods behind a route, which owns none and only names the Services it sends traffic to.
+     * One of those may not exist, but any other failure fails the whole, as in [ownedPods].
+     */
+    private fun routedPods(kubeconfig: String, namespace: String, route: String): Result<List<Pod>> {
+        val services = K8sJson.decodeFromString(GatewayRouteDto.serializer(), route).spec.rules
+            .flatMap { it.backendRefs }
+            .filter { it.kind == ResourceKinds.Services.type.kind && it.group.isEmpty() }
+            .map { it.namespace.ifEmpty { namespace } to it.name }
+            .distinct()
+        val pods = services.flatMap { (serviceNamespace, name) ->
+            val selected = nativeBridge
+                .getResource(kubeconfig, ResourceKinds.Services.type, serviceNamespace, name)
+                .flatMap { selectedPods(kubeconfig, serviceNamespace, it) }
+            when {
+                selected is Result.Success -> selected.data
+                selected.exceptionOrNull() is AppError.NotFound -> emptyList()
+                else -> return selected
+            }
+        }
+        return Result.Success(pods.distinctBy { it.id })
     }
 
     /** Any list that fails fails the whole, since a partial answer would look complete. */

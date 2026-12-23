@@ -93,6 +93,31 @@ class ResourceRepositoryImplTest {
             assertTrue(repository.relatedPods(CLUSTER, cronJobs, "web", "nightly").isError)
         }
 
+    @Test
+    fun `a route's pods are those of its services, wherever they are`() = runTest(testDispatcher) {
+        givenCluster()
+        val routes = ResourceType("gateway.networking.k8s.io", "v1", "httproutes", "HTTPRoute")
+        bridge.getResults["site"] = Result.Success(
+            """{"spec":{"rules":[
+                {"backendRefs":[{"name":"proxy","namespace":"auth"},{"name":"gone"}]},
+                {"backendRefs":[{"kind":"Service","group":"","name":"proxy","namespace":"auth"}]},
+                {"filters":[]}]}}""",
+        )
+        bridge.getResults["proxy"] = Result.Success("""{"spec":{"selector":{"app":"proxy"}}}""")
+        bridge.getResults["gone"] = Result.Error(AppError.NotFound("not found"))
+        bridge.listResults["pods"] =
+            Result.Success("""{"items":[{"metadata":{"name":"proxy-x","namespace":"auth"}}]}""")
+
+        val pods = repository.relatedPods(CLUSTER, routes, "web", "site")
+
+        assertEquals(listOf("proxy-x"), pods.getOrThrow().map { it.name })
+        val list = bridge.calls.single { it.operation == "list" }
+        assertEquals("auth" to "app=proxy", list.namespace to list.labelSelector)
+
+        bridge.getResults["gone"] = Result.Error(AppError.Forbidden("forbidden"))
+        assertTrue(repository.relatedPods(CLUSTER, routes, "web", "site").isError)
+    }
+
     // endregion
 
     // region sync and observe

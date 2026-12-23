@@ -37,3 +37,7 @@ val ResourceType.podIntermediates: List<ResourceType>?
 
         else -> null
     }
+
+/** An HTTPRoute or one of its siblings, which leads to pods through Services instead of owning them. */
+val ResourceType.isGatewayRoute: Boolean
+    get() = group == "gateway.networking.k8s.io" && kind.endsWith("Route")

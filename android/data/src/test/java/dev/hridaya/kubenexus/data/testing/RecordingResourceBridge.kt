@@ -37,6 +37,9 @@ internal class RecordingResourceBridge : FakeKubeNexusNativeBridge() {
     /** Answers for particular plurals, ahead of [listResult]. */
     val listResults = mutableMapOf<String, Result<String>>()
     var getResult: Result<String> = Result.Success("{}")
+
+    /** Answers for particular object names, ahead of [getResult]. */
+    val getResults = mutableMapOf<String, Result<String>>()
     var eventsResult: Result<String> = Result.Success(EMPTY_LIST_JSON)
     var deleteResult: Result<Unit> = Result.Success(Unit)
 
@@ -83,7 +86,7 @@ internal class RecordingResourceBridge : FakeKubeNexusNativeBridge() {
         namespace: String,
         name: String
     ): Result<String> =
-        record(Call("get", rawKubeconfig, type, namespace, name)) { getResult }
+        record(Call("get", rawKubeconfig, type, namespace, name)) { getResults[name] ?: getResult }
 
     override fun createResource(
         rawKubeconfig: String,
