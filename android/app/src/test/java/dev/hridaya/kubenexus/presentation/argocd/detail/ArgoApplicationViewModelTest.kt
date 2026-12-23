@@ -118,7 +118,7 @@ class ArgoApplicationViewModelTest {
         val viewModel = shownViewModel()
 
         viewModel.onAction(ArgoApplicationUiAction.StopSync)
-        advanceUntilIdle()
+        runCurrent()
 
         assertEquals(
             ArgoApplicationUiEffect.ShowSnackbar("permission denied: applications, sync"),
