@@ -12,7 +12,7 @@ import dev.hridaya.kubenexus.domain.explore.ExplainResourceUseCase
 import dev.hridaya.kubenexus.domain.resources.GenericObjectDetails
 import dev.hridaya.kubenexus.domain.resources.GenericObjectSummary
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
-import dev.hridaya.kubenexus.domain.resources.podIntermediates
+import dev.hridaya.kubenexus.domain.resources.leadsToPods
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,7 +44,7 @@ class GenericDetailViewModel @AssistedInject constructor(
             GenericDetailUiState(
                 name = name,
                 namespace = namespace,
-                offersPods = kind.type.podIntermediates != null,
+                offersPods = kind.type.leadsToPods,
             ),
         )
     val uiState: StateFlow<GenericDetailUiState> = _uiState.asStateFlow()

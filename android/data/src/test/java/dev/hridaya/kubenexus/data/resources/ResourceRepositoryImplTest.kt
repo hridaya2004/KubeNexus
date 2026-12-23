@@ -98,7 +98,7 @@ class ResourceRepositoryImplTest {
         givenCluster()
         val routes = ResourceType("gateway.networking.k8s.io", "v1", "httproutes", "HTTPRoute")
         bridge.getResults["site"] = Result.Success(
-            """{"spec":{"rules":[
+            """{"metadata":{"uid":"route"},"spec":{"rules":[
                 {"backendRefs":[{"name":"proxy","namespace":"auth"},{"name":"gone"}]},
                 {"backendRefs":[{"kind":"Service","group":"","name":"proxy","namespace":"auth"}]},
                 {"filters":[]}]}}""",
@@ -111,8 +111,7 @@ class ResourceRepositoryImplTest {
         val pods = repository.relatedPods(CLUSTER, routes, "web", "site")
 
         assertEquals(listOf("proxy-x"), pods.getOrThrow().map { it.name })
-        val list = bridge.calls.single { it.operation == "list" }
-        assertEquals("auth" to "app=proxy", list.namespace to list.labelSelector)
+        assertTrue(bridge.calls.any { it.namespace == "auth" && it.labelSelector == "app=proxy" })
 
         bridge.getResults["gone"] = Result.Error(AppError.Forbidden("forbidden"))
         assertTrue(repository.relatedPods(CLUSTER, routes, "web", "site").isError)

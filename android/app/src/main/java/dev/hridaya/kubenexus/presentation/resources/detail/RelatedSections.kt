@@ -122,7 +122,7 @@ fun EventsAccordion(
     ) { index, shape -> EventCard(items[index], shape = shape) }
 }
 
-/** The pods an object runs, asked for with [onLoad] when the group is opened or to retry. */
+/** The pods an object leads to, asked for with [onLoad] when the group is opened or to retry. */
 @Composable
 fun PodsAccordion(
     pods: Result<List<Pod>>?,
@@ -135,9 +135,9 @@ fun PodsAccordion(
     LaunchedEffect(expanded) { if (expanded) onLoad() }
     val items = pods?.getOrNull().orEmpty()
     val subtitle = when {
-        pods == null -> if (expanded) "Looking\u2026" else "Show the pods it runs"
+        pods == null -> if (expanded) "Looking\u2026" else "Show the pods it leads to"
         pods is Result.Error -> "Couldn't load"
-        items.isEmpty() -> "No pods found"
+        items.isEmpty() -> "No linked pods found"
         else -> counted(items.size, "pod")
     }
     AccordionSection(

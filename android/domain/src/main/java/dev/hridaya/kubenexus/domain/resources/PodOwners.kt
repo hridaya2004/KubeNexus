@@ -18,6 +18,9 @@ private val DAEMON_SETS = ResourceType("apps", "v1", "daemonsets", "DaemonSet")
 private val JOBS = ResourceType("batch", "v1", "jobs", "Job")
 private val CRON_JOBS = ResourceType("batch", "v1", "cronjobs", "CronJob")
 
+/** The kinds of Kubernetes itself that create pods. */
+val WORKLOAD_TYPES = listOf(DEPLOYMENTS, REPLICA_SETS, STATEFUL_SETS, DAEMON_SETS, JOBS, CRON_JOBS)
+
 /**
  * The kinds that may sit between an object of this type and its pods, empty when it owns pods
  * itself, or null when it is not something that owns pods.
@@ -28,16 +31,16 @@ val ResourceType.podIntermediates: List<ResourceType>?
         group == "apps" || group == "batch" -> when (kind) {
             REPLICA_SETS.kind, STATEFUL_SETS.kind, DAEMON_SETS.kind, JOBS.kind -> emptyList()
             CRON_JOBS.kind -> listOf(JOBS)
+            DEPLOYMENTS.kind -> listOf(REPLICA_SETS)
             else -> null
         }
 
         // A custom resource's operator may create any workload on its behalf.
-        group !in BUILT_IN_API_GROUPS ->
-            listOf(DEPLOYMENTS, REPLICA_SETS, STATEFUL_SETS, DAEMON_SETS, JOBS, CRON_JOBS)
+        group !in BUILT_IN_API_GROUPS -> WORKLOAD_TYPES
 
         else -> null
     }
 
-/** An HTTPRoute or one of its siblings, which leads to pods through Services instead of owning them. */
-val ResourceType.isGatewayRoute: Boolean
-    get() = group == "gateway.networking.k8s.io" && kind.endsWith("Route")
+/** Whether to offer the pods of an object of this type: it owns some, or may refer to some. */
+val ResourceType.leadsToPods: Boolean
+    get() = podIntermediates != null || this == ResourceKinds.Ingresses.type

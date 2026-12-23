@@ -16,7 +16,6 @@ import dev.hridaya.kubenexus.data.nativebridge.WatchListener
 import dev.hridaya.kubenexus.data.resources.codec.toEventSummary
 import dev.hridaya.kubenexus.data.source.remote.dto.EventDto
 import dev.hridaya.kubenexus.data.source.remote.dto.EventListDto
-import dev.hridaya.kubenexus.data.source.remote.dto.GatewayRouteDto
 import dev.hridaya.kubenexus.data.source.remote.dto.K8sJson
 import dev.hridaya.kubenexus.data.source.remote.dto.K8sListDto
 import dev.hridaya.kubenexus.data.source.remote.dto.MetadataOnlyDto
@@ -31,7 +30,6 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceType
-import dev.hridaya.kubenexus.domain.resources.isGatewayRoute
 import dev.hridaya.kubenexus.domain.resources.podIntermediates
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -231,12 +229,9 @@ internal class ResourceRepositoryImpl @Inject constructor(
     ): Result<List<Pod>> =
         clusterCalls.run(clusterId, "Failed to find the pods of ${type.kind} '$name'") { cluster ->
             nativeBridge.getResource(cluster.kubeconfig, type, namespace, name).flatMap { target ->
-                when {
-                    type == ResourceKinds.Services.type ->
-                        selectedPods(cluster.kubeconfig, namespace, target)
-
-                    type.isGatewayRoute -> routedPods(cluster.kubeconfig, namespace, target)
-                    else -> ownedPods(cluster.kubeconfig, type, namespace, target)
+                podsOf(cluster.kubeconfig, type, namespace, target).flatMap { own ->
+                    referencedPods(cluster.kubeconfig, namespace, target)
+                        .map { referenced -> (own + referenced).distinctBy { it.id } }
                 }
             }
         }
@@ -256,27 +251,37 @@ internal class ResourceRepositoryImpl @Inject constructor(
             .map { codecs.codecFor(ResourceKinds.Pods).decodeSummaries(it) }
     }
 
+    private fun podsOf(
+        kubeconfig: String,
+        type: ResourceType,
+        namespace: String,
+        target: String,
+    ): Result<List<Pod>> = if (type == ResourceKinds.Services.type) {
+        selectedPods(kubeconfig, namespace, target)
+    } else {
+        ownedPods(kubeconfig, type, namespace, target)
+    }
+
     /**
-     * The pods behind a route, which owns none and only names the Services it sends traffic to.
-     * One of those may not exist, but any other failure fails the whole, as in [ownedPods].
+     * The pods of what [target] refers to, for an object such as a route that owns none itself. What
+     * it refers to may not exist, but any other failure fails the whole, as in [ownedPods].
      */
-    private fun routedPods(kubeconfig: String, namespace: String, route: String): Result<List<Pod>> {
-        val services = K8sJson.decodeFromString(GatewayRouteDto.serializer(), route).spec.rules
-            .flatMap { it.backendRefs }
-            .filter { it.kind == ResourceKinds.Services.type.kind && it.group.isEmpty() }
-            .map { it.namespace.ifEmpty { namespace } to it.name }
-            .distinct()
-        val pods = services.flatMap { (serviceNamespace, name) ->
-            val selected = nativeBridge
-                .getResource(kubeconfig, ResourceKinds.Services.type, serviceNamespace, name)
-                .flatMap { selectedPods(kubeconfig, serviceNamespace, it) }
+    private fun referencedPods(
+        kubeconfig: String,
+        namespace: String,
+        target: String,
+    ): Result<List<Pod>> {
+        val pods = podReferences(target, namespace).flatMap { reference ->
+            val found = nativeBridge
+                .getResource(kubeconfig, reference.type, reference.namespace, reference.name)
+                .flatMap { podsOf(kubeconfig, reference.type, reference.namespace, it) }
             when {
-                selected is Result.Success -> selected.data
-                selected.exceptionOrNull() is AppError.NotFound -> emptyList()
-                else -> return selected
+                found is Result.Success -> found.data
+                found.exceptionOrNull() is AppError.NotFound -> emptyList()
+                else -> return found
             }
         }
-        return Result.Success(pods.distinctBy { it.id })
+        return Result.Success(pods)
     }
 
     /** Any list that fails fails the whole, since a partial answer would look complete. */
