@@ -65,17 +65,17 @@ client libraries.
 
 | Module | Version |
 |---|---|
-| `k8s.io/api` | v0.36.3 |
-| `k8s.io/apimachinery` | v0.36.3 |
-| `k8s.io/client-go` | v0.36.3 |
-| `k8s.io/streaming` | v0.36.3 |
+| `k8s.io/api` | v0.37.4 |
+| `k8s.io/apimachinery` | v0.37.4 |
+| `k8s.io/client-go` | v0.37.4 |
+| `k8s.io/streaming` | v0.37.4 |
 | `k8s.io/klog/v2` | v2.140.0 (indirect) |
-| `k8s.io/kube-openapi` | v0.0.0-20260317180543-43fb72c5454a (indirect) |
-| `k8s.io/utils` | v0.0.0-20260210185600-b8788abfbbc2 (indirect) |
+| `k8s.io/kube-openapi` | v0.0.0-20260721132016-d427ff9ee9ad (indirect) |
+| `k8s.io/utils` | v0.0.0-20261209134722-0fdc4ec4e9cd (indirect) |
 | `sigs.k8s.io/yaml` | v1.6.0 |
-| `sigs.k8s.io/json` | v0.0.0-20250730193827-2d320260d730 (indirect) |
+| `sigs.k8s.io/json` | v0.0.0-20260909141634-11ed52e25bc5 (indirect) |
 | `sigs.k8s.io/randfill` | v1.0.0 (indirect) |
-| `sigs.k8s.io/structured-merge-diff/v6` | v6.3.3 (indirect) |
+| `sigs.k8s.io/structured-merge-diff/v6` | v6.4.2 (indirect) |
 
 The full Apache License, Version 2.0 text is reproduced in
 [LICENSE-Apache-2.0.txt](LICENSE-Apache-2.0.txt), and must ship in your
@@ -102,15 +102,13 @@ the release APK builds.
 
 ### 2.2 Patch currency
 
-KubeNexus pins the `v0.36.3` **release tag**, which is immutable, so there is no silent drift.
+KubeNexus pins the `v0.37.4` **release tag**, which is immutable, so there is no silent drift.
 Patch level does not advance on its own, though — track
 [k8s.io/client-go releases](https://github.com/kubernetes/client-go/releases) and bump
-deliberately.
+deliberately. The minor version has to be the one Argo CD is built with (§2.4).
 
-One upstream merge shortly after this pin referenced `fix-cve-2026-78662`, which bumps
-`golang.org/x/crypto` to v0.56.0. **This does not affect KubeNexus:**
-`golang.org/x/crypto` does not appear in `k8s-engine/go.mod` or `go.sum`, so it is not in the
-verified build graph. Re-check if you later add a dependency that pulls it in.
+`fix-cve-2026-78662` bumps `golang.org/x/crypto` to v0.56.0. Argo CD's client pulls that module in
+at v0.61.0, which has the fix.
 
 ### 2.3 Trademark note
 
@@ -126,6 +124,25 @@ is a **registered trademark of LF Projects, LLC**, governed by a separate
 trademark policy. See [TRADEMARK-NOTICE.md](TRADEMARK-NOTICE.md) §1 — this is the
 single highest-risk item in this document.
 
+### 2.4 Argo CD client library
+
+`k8s-engine/pkg/argocd` uses Argo CD's own API client, unmodified.
+
+- **Upstream:** <https://github.com/argoproj/argo-cd>
+- **License:** Apache License, Version 2.0
+- **Copyright:** Copyright The Argo Authors
+- **Modules:** `github.com/argoproj/argo-cd/v3` v3.6.7 and its `gitops-engine/v3`
+
+The `replace` block in `go.mod` only gives versions to the sibling modules `k8s.io/kubernetes`
+names without one. Every target is the upstream module itself, so §2.1 still holds.
+
+The client brings in four modules under the **Mozilla Public License 2.0**: `filepath-securejoin`,
+`go-cleanhttp`, `go-retryablehttp` and `r3labs/diff`. They are used unmodified, and the in-app notice
+says where their source is, as §3.2 of that licence asks.
+
+"Argo" is a trademark of The Linux Foundation. KubeNexus names Argo CD only to say what it connects
+to, and does not use its logo.
+
 ## 3. What the native libraries actually contain
 
 Checked against the built libraries (`llvm-nm` on `libghostty_jni.so`, `go list -deps` for the
@@ -138,7 +155,7 @@ Go engine):
 | | Parts of the Zig standard library | Zig standard library, MIT |
 | `libkubenexus_client.so` (gomobile AAR) | Go runtime and standard library, gomobile's Java/Go glue (`golang.org/x/mobile`, which also ships as the `go.*` classes) | Go runtime, standard library and gomobile bindings, BSD-3-Clause |
 | | `k8s.io/*`, `sigs.k8s.io/*` | Kubernetes Go client libraries, Apache-2.0 |
-| | 27 other Go modules under Apache-2.0, MIT, BSD-2, BSD-3 and ISC | Go modules in the Kubernetes engine, with each module's own licence and NOTICE text |
+| | Argo CD's client and the other Go modules, under Apache-2.0, MIT, BSD-2, BSD-3, ISC and MPL-2.0 | Go modules in the Kubernetes engine, with each module's own licence and NOTICE text |
 
 `libghostty/zig-pkg/` (fetched by Zig from `build.zig.zon`, not committed) also contains
 `aro`, `translate_c` and `uucode` (build tools), zlib's C sources, `afl++`, fonts and colour
@@ -178,7 +195,7 @@ Wuffs are kept current by `scripts/generate_notices.py` (CMake target `notices`)
 
 - `lib_native_go_runtime.json` and `lib_native_go_modules.json`, with their licence texts
   `lic_go-bsd-3-clause.json` and `lic_go-module-notices.json`, are generated in full. The script
-  lists the modules the Go client package links, reads each one's `LICENSE` and `NOTICE` files
+  lists the modules the Go packages link, reads each one's `LICENSE` and `NOTICE` files
   from the module cache, and reproduces every licence that is not plain Apache-2.0, plus every
   NOTICE file.
 - `lib_native_kubernetes_go_client.json` gets its version and module list from `go.mod`, and
@@ -292,7 +309,7 @@ ls libghostty/zig-pkg/ | grep -i ghostty
 grep -A2 'ghostty' libghostty/build.zig.zon
 
 # Confirm client-go is consumed straight from upstream, with no fork redirect
-grep -n 'replace' k8s-engine/go.mod || echo "no replace directives"
+grep '=>' k8s-engine/go.mod | grep -v 'k8s.io/.* => k8s.io/' || echo "no forks"
 go -C k8s-engine list -m k8s.io/client-go
 
 # Confirm no ad/analytics SDK crept in

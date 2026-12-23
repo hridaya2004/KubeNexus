@@ -44,8 +44,9 @@ def is_pure_apache(text: str) -> bool:
 def linked_modules() -> list[tuple[str, str]]:
     out = run(
         "go", "list", "-deps",
-        "-f", "{{if not .Standard}}{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}}{{end}}{{end}}{{end}}",
-        "./pkg/client",
+        "-f", "{{if not .Standard}}{{with .Module}}{{if not .Main}}{{$m := .}}{{with .Replace}}{{$m = .}}{{end}}"
+        "{{$m.Path}} {{$m.Version}}{{end}}{{end}}{{end}}",
+        "./pkg/client", "./pkg/argocd",
     )
     return sorted({tuple(line.split()) for line in out.splitlines() if line.strip()})
 
@@ -94,10 +95,12 @@ def main() -> None:
             sections.append(f"{path} {version}\n\n" + "\n\n".join(body))
 
     content = (
-        "Go modules compiled into the Kubernetes engine (libkubenexus_client.so).\n\n"
+        "Go modules compiled into the Go engine (libkubenexus_client.so).\n\n"
         "Licensed under the Apache License, Version 2.0, with the full text shown under that "
         "licence:\n\n" + "\n".join(f"  {m}" for m in apache_only) + "\n\n"
-        "The licences and notices below are reproduced from the modules themselves.\n\n"
+        "The licences and notices below are reproduced from the modules themselves. The unmodified "
+        "source of each, including those under the Mozilla Public License, is at "
+        "https://pkg.go.dev/ followed by its name and version, as in <name>@<version>.\n\n"
         + "\n\n\n".join("=" * 72 + "\n" + s for s in sections) + "\n"
     )
     write_json(CONFIG / "licenses" / "lic_go-module-notices.json", {
@@ -109,7 +112,7 @@ def main() -> None:
     write_json(CONFIG / "libraries" / "lib_native_go_modules.json", {
         "uniqueId": "dev.hridaya.kubenexus:native-go-modules",
         "name": "Go modules in the Kubernetes engine",
-        "description": "Third-party Go modules compiled into the Go engine alongside client-go: "
+        "description": "Third-party Go modules compiled into the Go engine alongside client-go and Argo CD's client: "
         + ", ".join(p for p, _ in modules if not p.startswith(KUBERNETES))
         + ".",
         "website": "https://pkg.go.dev",

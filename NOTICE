@@ -39,7 +39,19 @@ legal/LICENSE-Apache-2.0.txt and is displayed in the application's "Open source
 licenses" screen.
 
 No source file from these modules has been modified. The k8s.io/client-go
-dependency resolves to the upstream release tag v0.36.3 unmodified.
+dependency resolves to the upstream release tag v0.37.4 unmodified.
+
+--------------------------------------------------------------------------------
+Argo CD client library
+--------------------------------------------------------------------------------
+Upstream: https://github.com/argoproj/argo-cd
+License: Apache License, Version 2.0
+Copyright The Argo Authors
+
+Modules: github.com/argoproj/argo-cd/v3, github.com/argoproj/argo-cd/gitops-engine/v3
+
+No source file from these modules has been modified. KubeNexus is not affiliated
+with or endorsed by the Argo project.
 
 --------------------------------------------------------------------------------
 Other components compiled into the native libraries
@@ -54,8 +66,8 @@ libkubenexus_client.so (built with gomobile from k8s-engine/):
 
   Go runtime, standard library and gomobile bindings (golang.org/x/mobile)
                         BSD-3-Clause, Copyright 2009 The Go Authors
-  Third-party Go modules under Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause
-  and ISC; their licence texts and NOTICE files are reproduced in the
+  Third-party Go modules under Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause,
+  ISC and MPL-2.0; their licence texts and NOTICE files are reproduced in the
   application's "Open source licenses" screen, generated from the modules by
   k8s-engine/scripts/generate_go_notices.py.
 
