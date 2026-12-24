@@ -21,10 +21,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.create.CreateDraft
 import dev.hridaya.kubenexus.domain.create.DeploymentDraft
 import dev.hridaya.kubenexus.domain.create.PodDraft
@@ -36,6 +38,7 @@ import dev.hridaya.kubenexus.presentation.common.components.LargeActionButton
 import dev.hridaya.kubenexus.presentation.common.components.NamespacePicker
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
 import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
+import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.create.components.CreateNamespaceDialog
 import dev.hridaya.kubenexus.presentation.create.components.DeploymentFields
 import dev.hridaya.kubenexus.presentation.create.components.PodFields
@@ -89,16 +92,19 @@ private fun CreateResourceScreen(
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             MediumFlexibleTopAppBar(
-                title = { Text(text = "Create ${uiState.draft.kind}") },
+                title = { Text(text = stringResource(R.string.create_create_named, uiState.draft.kind)) },
                 // Always visible, so the cluster the object lands on is never a guess.
                 subtitle = {
-                    Text(text = uiState.clusterName?.let { "on $it" } ?: "No active cluster")
+                    Text(
+                        text = uiState.clusterName?.let { stringResource(R.string.create_on_named, it) }
+                            ?: stringResource(R.string.common_no_active_cluster),
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = AppIcons.Filled.Close,
-                            contentDescription = "Close",
+                            contentDescription = stringResource(R.string.common_close),
                         )
                     }
                 },
@@ -109,7 +115,7 @@ private fun CreateResourceScreen(
         bottomBar = {
             if (uiState.step == CreateStep.FORM) {
                 LargeActionButton(
-                    text = "Preview manifest",
+                    text = stringResource(R.string.create_preview_manifest),
                     onClick = { onAction(CreateResourceUiAction.PreviewSubmitted) },
                     enabled = uiState.fieldErrors.isEmpty(),
                     modifier = Modifier
@@ -132,12 +138,12 @@ private fun CreateResourceScreen(
             StepHeader(
                 step = uiState.step.ordinal + 1,
                 description = when {
-                    uiState.step == CreateStep.REVIEW -> "Review the manifest"
-                    uiState.draft is ServiceDraft -> "Configure the service"
-                    else -> "Configure the workload"
+                    uiState.step == CreateStep.REVIEW -> stringResource(R.string.create_review_the_manifest)
+                    uiState.draft is ServiceDraft -> stringResource(R.string.create_configure_the_service)
+                    else -> stringResource(R.string.create_configure_the_workload)
                 },
             )
-            AnimatedPresence(uiState.errorMessage) { message ->
+            AnimatedPresence(uiState.errorMessage?.text()) { message ->
                 ErrorBanner(
                     message = message,
                     onDismiss = { onAction(CreateResourceUiAction.DismissError) },

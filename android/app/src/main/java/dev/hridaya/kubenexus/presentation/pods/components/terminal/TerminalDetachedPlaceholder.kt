@@ -13,9 +13,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 @Composable
@@ -40,7 +42,7 @@ internal fun TerminalDetachedPlaceholder(
             )
             Spacer(modifier = Modifier.height(10.dp))
             Text(
-                text = "Terminal Detached",
+                text = stringResource(R.string.pods_terminal_detached),
                 style = MaterialTheme.typography.labelMediumEmphasized.copy(
                     fontFamily = FontFamily.Monospace,
                 ),
@@ -49,9 +51,9 @@ internal fun TerminalDetachedPlaceholder(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = if (isOnline) {
-                    "Tap play to attach"
+                    stringResource(R.string.pods_tap_play_to_attach)
                 } else {
-                    "You're offline"
+                    stringResource(R.string.pods_youre_offline)
                 },
                 style = MaterialTheme.typography.bodySmall.copy(
                     fontFamily = FontFamily.Monospace,

@@ -6,6 +6,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -20,7 +21,9 @@ import dev.hridaya.kubenexus.domain.argocd.SyncArgoApplicationUseCase
 import dev.hridaya.kubenexus.domain.argocd.SyncOptions
 import dev.hridaya.kubenexus.domain.argocd.TerminateArgoSyncUseCase
 import dev.hridaya.kubenexus.presentation.argocd.shortRevisions
+import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.diffJson
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.common.whileSubscribed
 import dev.hridaya.kubenexus.presentation.resources.detail.after
 import kotlinx.coroutines.Job
@@ -89,7 +92,7 @@ class ArgoApplicationViewModel @AssistedInject constructor(
                 _uiState.update { it.copy(syncOptions = null) }
 
             ArgoApplicationUiAction.ConfirmSync -> performSync()
-            ArgoApplicationUiAction.StopSync -> mutate("Stopping the sync of \"${id.name}\"") {
+            ArgoApplicationUiAction.StopSync -> mutate(uiText(R.string.argocd_stopping_the_sync_of, id.name)) {
                 terminateSync(id)
             }
 
@@ -137,26 +140,31 @@ class ArgoApplicationViewModel @AssistedInject constructor(
     private fun performSync() {
         val options = _uiState.value.syncOptions ?: return
         _uiState.update { it.copy(syncOptions = null) }
-        val message = if (options.dryRun) "Trying a sync of" else "Syncing"
-        mutate("$message \"${id.name}\"") { syncApplication(id, options) }
+        val message =
+            if (options.dryRun) {
+                uiText(R.string.argocd_trying_a_sync_of, id.name)
+            } else {
+                uiText(R.string.argocd_syncing_application, id.name)
+            }
+        mutate(message) { syncApplication(id, options) }
     }
 
     private fun performRollback() {
         val deployment = _uiState.value.rollbackTo ?: return
         _uiState.update { it.copy(rollbackTo = null) }
-        mutate("Rolling back to ${shortRevisions(deployment.revisions)}") {
+        mutate(uiText(R.string.argocd_rolling_back_to, shortRevisions(deployment.revisions))) {
             rollbackApplication(id, deployment.historyId)
         }
     }
 
     /** Runs one change, says how it went and, on success, shows where it left the application. */
-    private fun mutate(successMessage: String, call: suspend () -> Result<Unit>) {
+    private fun mutate(successMessage: UiText, call: suspend () -> Result<Unit>) {
         if (_uiState.value.isMutating) return
         _uiState.update { it.copy(isMutating = true) }
         viewModelScope.launch(dispatcherProvider.main) {
             val result = call()
             _uiState.update { it.copy(isMutating = false) }
-            val message = (result as? Result.Error)?.error?.message ?: successMessage
+            val message = (result as? Result.Error)?.error?.message?.let(::uiText) ?: successMessage
             _effects.send(ArgoApplicationUiEffect.ShowSnackbar(message))
             if (result is Result.Success) load() else leaveIfSignedOut(result)
         }
@@ -180,7 +188,7 @@ class ArgoApplicationViewModel @AssistedInject constructor(
                 }
 
                 is Result.Error ->
-                    ResourceComparison(resource, isLoading = false, note = result.error.message)
+                    ResourceComparison(resource, isLoading = false, note = uiText(result.error.message))
             }
             _uiState.update { it.copy(comparison = comparison) }
         }
@@ -196,15 +204,18 @@ internal fun comparisonOf(resource: ManagedResource, diff: ArgoResourceDiff): Re
     val live = diff.live
     val desired = diff.desired
     return when {
-        live == null -> shown.copy(note = "Not in the cluster yet. A sync creates it.")
+        live == null -> shown.copy(note = uiText(R.string.argocd_not_in_the_cluster_yet))
         desired == null ->
-            shown.copy(note = "No longer declared in the source. A sync with Prune deletes it.")
+            shown.copy(note = uiText(R.string.argocd_no_longer_declared_in_the))
 
         else -> try {
             val changes = diffJson(Json.parseToJsonElement(live), Json.parseToJsonElement(desired))
-            shown.copy(changes = changes, note = "Matches its source".takeIf { changes.isEmpty() })
+            shown.copy(
+                changes = changes,
+                note = uiText(R.string.argocd_matches_its_source).takeIf { changes.isEmpty() },
+            )
         } catch (_: SerializationException) {
-            shown.copy(note = "Couldn't read the comparison")
+            shown.copy(note = uiText(R.string.argocd_couldnt_read_the_comparison))
         }
     }
 }

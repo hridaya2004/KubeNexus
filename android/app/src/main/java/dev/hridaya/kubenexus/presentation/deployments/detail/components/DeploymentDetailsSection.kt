@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.DeploymentDetails
 import dev.hridaya.kubenexus.presentation.common.components.ConditionRow
 import dev.hridaya.kubenexus.presentation.common.components.Fact
@@ -24,11 +26,13 @@ internal fun DeploymentDetailsSection(
         modifier = modifier,
     ) {
         if (details.selectorMatchLabels.isNotEmpty()) {
-            SegmentedListSection(title = "Selector") { MetadataEntriesCard(details.selectorMatchLabels) }
+            SegmentedListSection(title = stringResource(R.string.common_selector)) {
+                MetadataEntriesCard(details.selectorMatchLabels)
+            }
         }
 
         if (details.conditions.isNotEmpty()) {
-            SegmentedListSection(title = "Conditions") {
+            SegmentedListSection(title = stringResource(R.string.common_conditions)) {
                 SegmentedColumn(items = details.conditions) {
                     ConditionRow(it.type, it.status, it.reason, it.lastUpdateMillis)
                 }
@@ -36,21 +40,23 @@ internal fun DeploymentDetailsSection(
         }
 
         val strategy = listOfNotNull(
-            details.strategyType?.let { Fact("Type", it) },
-            details.minReadySeconds?.let { Fact("Min ready seconds", "$it") },
+            details.strategyType?.let { Fact(stringResource(R.string.common_type), it) },
+            details.minReadySeconds?.let { Fact(stringResource(R.string.deployments_min_ready_seconds), "$it") },
         )
         if (strategy.isNotEmpty()) {
-            SegmentedListSection(title = "Strategy") {
+            SegmentedListSection(title = stringResource(R.string.deployments_strategy)) {
                 SegmentedColumn(items = listOf(strategy)) { FactGrid(it) }
             }
         }
 
         if (details.labels.isNotEmpty()) {
-            SegmentedListSection(title = "Labels") { MetadataEntriesCard(details.labels) }
+            SegmentedListSection(title = stringResource(R.string.common_labels)) { MetadataEntriesCard(details.labels) }
         }
 
         if (details.annotations.isNotEmpty()) {
-            SegmentedListSection(title = "Annotations") { MetadataEntriesCard(details.annotations) }
+            SegmentedListSection(title = stringResource(R.string.common_annotations)) {
+                MetadataEntriesCard(details.annotations)
+            }
         }
 
         if (details.events.isNotEmpty()) {

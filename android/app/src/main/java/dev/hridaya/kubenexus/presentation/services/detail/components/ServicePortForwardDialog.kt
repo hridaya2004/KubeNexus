@@ -26,12 +26,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.ServiceDetails
 import dev.hridaya.kubenexus.domain.resources.ServicePortDetail
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
+import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.portforward.CloseWhenStarted
 import dev.hridaya.kubenexus.presentation.portforward.LocalPortField
 import dev.hridaya.kubenexus.presentation.portforward.PortForwardUiState
@@ -73,7 +76,7 @@ fun ServicePortForwardDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Port Forward",
+                text = stringResource(R.string.services_port_forward),
                 color = MaterialTheme.colorScheme.onSurface,
             )
         },
@@ -91,7 +94,7 @@ fun ServicePortForwardDialog(
                 Spacer(modifier = Modifier.height(12.dp))
                 LocalPortField(
                     input = localPortInput,
-                    errorMessage = localPortError,
+                    errorMessage = localPortError?.text(),
                     onChange = {
                         localPortInput = it
                         onDismissError()
@@ -125,12 +128,12 @@ fun ServicePortForwardDialog(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                 }
-                Text(if (uiState.isStarting) "Starting" else "Start")
+                Text(stringResource(if (uiState.isStarting) R.string.services_starting else R.string.services_start))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-                Text("Close")
+                Text(stringResource(R.string.common_close))
             }
         },
         shape = MaterialTheme.shapes.extraLarge,
@@ -147,13 +150,13 @@ private fun ServicePortsSection(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "Service ports",
+            text = stringResource(R.string.services_service_ports),
             style = MaterialTheme.typography.titleSmall,
         )
 
         if (ports.isEmpty()) {
             Text(
-                text = "This service declares no ports.",
+                text = stringResource(R.string.services_this_service_declares_no_ports),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
@@ -166,7 +169,7 @@ private fun ServicePortsSection(
             ports.forEachIndexed { index, port ->
                 val selected = port.port == selectedPort
                 val targetText = if (port.targetPort > 0 && port.targetPort != port.port) {
-                    "${port.port} to ${port.targetPort}/${port.protocol}"
+                    stringResource(R.string.services_port_to_target, port.port, port.targetPort, port.protocol)
                 } else {
                     "${port.port}/${port.protocol}"
                 }

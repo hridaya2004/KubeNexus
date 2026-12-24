@@ -1,6 +1,7 @@
 package dev.hridaya.kubenexus.presentation.create
 
 import dev.hridaya.kubenexus.domain.create.CreateDraft
+import dev.hridaya.kubenexus.presentation.common.UiText
 
 /** The two steps of the flow: fill in the form, then review the manifest. */
 enum class CreateStep {
@@ -11,7 +12,7 @@ enum class CreateStep {
 /** The dialog that adds a namespace without leaving the form. */
 data class NewNamespaceUiState(
     val name: String = "",
-    val error: String? = null,
+    val error: UiText? = null,
     val isCreating: Boolean = false,
 )
 
@@ -27,7 +28,7 @@ data class CreateResourceUiState(
     /** Exactly what the editor shows; it is applied as it is. */
     val reviewedYaml: String = "",
     val isSubmitting: Boolean = false,
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
     val newNamespace: NewNamespaceUiState? = null,
 )
 
@@ -45,9 +46,9 @@ sealed interface CreateResourceUiAction {
 }
 
 sealed interface CreateResourceUiEffect {
-    val message: String
+    val message: UiText
 
     /** The object exists, so there is nothing left to do here. */
-    data class Created(override val message: String) : CreateResourceUiEffect
-    data class NamespaceCreated(override val message: String) : CreateResourceUiEffect
+    data class Created(override val message: UiText) : CreateResourceUiEffect
+    data class NamespaceCreated(override val message: UiText) : CreateResourceUiEffect
 }

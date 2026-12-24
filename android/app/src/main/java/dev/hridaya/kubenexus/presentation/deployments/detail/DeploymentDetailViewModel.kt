@@ -6,6 +6,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
@@ -15,6 +16,8 @@ import dev.hridaya.kubenexus.domain.resources.DeleteResourceUseCase
 import dev.hridaya.kubenexus.domain.resources.ListResourcesUseCase
 import dev.hridaya.kubenexus.domain.resources.NamespaceScope
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
+import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailLoaders
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -140,7 +143,7 @@ class DeploymentDetailViewModel @AssistedInject constructor(
         val targetReplicas = _uiState.value.scaleInput
         mutate(
             closeDialog = { it.copy(showScaleDialog = false) },
-            successMessage = "Scaled \"$deploymentName\" to $targetReplicas replicas",
+            successMessage = uiText(R.string.deployments_scaled_to_replicas, deploymentName, targetReplicas),
             afterSuccess = deployment::load,
         ) { clusterId ->
             scaleDeploymentUseCase(clusterId, namespace, deploymentName, targetReplicas)
@@ -150,7 +153,7 @@ class DeploymentDetailViewModel @AssistedInject constructor(
     private fun performRestart() {
         mutate(
             closeDialog = { it.copy(showRestartDialog = false) },
-            successMessage = "Restarting \"$deploymentName\"",
+            successMessage = uiText(R.string.deployments_restarting, deploymentName),
             afterSuccess = deployment::load,
         ) { clusterId ->
             restartDeploymentUseCase(clusterId, namespace, deploymentName)
@@ -160,7 +163,7 @@ class DeploymentDetailViewModel @AssistedInject constructor(
     private fun performDelete() {
         mutate(
             closeDialog = { it.copy(showDeleteDialog = false) },
-            successMessage = "Deleted deployment \"$deploymentName\"",
+            successMessage = uiText(R.string.deployments_deleted_deployment, deploymentName),
             afterSuccess = { _effects.send(DeploymentDetailUiEffect.NavigateBack) },
         ) { clusterId ->
             deleteResource(clusterId, ResourceKinds.Deployments, namespace, deploymentName)
@@ -170,7 +173,7 @@ class DeploymentDetailViewModel @AssistedInject constructor(
     /** Runs one change to the deployment, says how it went and, on success, runs [afterSuccess]. */
     private fun mutate(
         closeDialog: (DeploymentDetailUiState) -> DeploymentDetailUiState,
-        successMessage: String,
+        successMessage: UiText,
         afterSuccess: suspend () -> Unit,
         call: suspend (clusterId: String?) -> Result<*>,
     ) {
@@ -186,7 +189,7 @@ class DeploymentDetailViewModel @AssistedInject constructor(
                 }
 
                 is Result.Error ->
-                    _effects.send(DeploymentDetailUiEffect.ShowSnackbar(result.error.message))
+                    _effects.send(DeploymentDetailUiEffect.ShowSnackbar(uiText(result.error.message)))
             }
         }
     }

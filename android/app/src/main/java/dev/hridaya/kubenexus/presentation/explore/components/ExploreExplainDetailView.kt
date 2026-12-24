@@ -18,8 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.explore.APIResource
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.domain.explore.ResourceField
@@ -29,6 +31,7 @@ import dev.hridaya.kubenexus.presentation.common.components.SectionTitle
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
 import dev.hridaya.kubenexus.presentation.common.components.itemMotion
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
+import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.explore.ExploreUiAction
 import dev.hridaya.kubenexus.presentation.explore.ExploreUiState
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
@@ -76,7 +79,7 @@ fun ExploreExplainDetailView(
 
                     uiState.explainError != null && uiState.explainDetails == null -> {
                         ExploreExplainErrorState(
-                            errorMessage = uiState.explainError,
+                            errorMessage = uiState.explainError.text(),
                             onRetry = { onAction(ExploreUiAction.RetryExplain(resource)) },
                         )
                     }
@@ -103,7 +106,12 @@ fun ExploreExplainDetailView(
                             // Fields Header and Search
                             item(key = "static/2") {
                                 Box(Modifier.itemMotion().padding(bottom = 10.dp)) {
-                                    SectionTitle(text = "Fields (${explainDetails.fields.size})")
+                                    SectionTitle(
+                                        text = stringResource(
+                                            R.string.explore_fields_with_count,
+                                            explainDetails.fields.size,
+                                        ),
+                                    )
                                 }
                             }
 
@@ -119,7 +127,7 @@ fun ExploreExplainDetailView(
                                                 )
                                             )
                                         },
-                                        placeholder = "Filter fields",
+                                        placeholder = stringResource(R.string.explore_filter_fields),
                                     )
                                 }
                             }
@@ -134,7 +142,10 @@ fun ExploreExplainDetailView(
                                             contentAlignment = Alignment.Center,
                                         ) {
                                             Text(
-                                                text = "No fields match '${uiState.fieldSearchQuery}'",
+                                                text = stringResource(
+                                                    R.string.explore_no_fields_match,
+                                                    uiState.fieldSearchQuery,
+                                                ),
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )

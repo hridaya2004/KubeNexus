@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -24,9 +25,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.IconTile
 import dev.hridaya.kubenexus.presentation.common.components.StatusShape
 import dev.hridaya.kubenexus.presentation.common.components.Tag
+import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 /** What is known about the selected object without asking the cluster again. */
@@ -73,7 +76,10 @@ internal fun MapSelectionCard(
                     )
                 }
                 IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
-                    Icon(AppIcons.Outlined.Close, contentDescription = "Clear selection")
+                    Icon(
+                        AppIcons.Outlined.Close,
+                        contentDescription = stringResource(R.string.namespaces_clear_selection),
+                    )
                 }
             }
             row.status?.let { tone ->
@@ -82,27 +88,27 @@ internal fun MapSelectionCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     StatusShape(tone = tone, label = null, size = 24.dp)
-                    Text(row.statusLabel.orEmpty(), style = MaterialTheme.typography.titleSmall)
+                    Text(row.statusLabel?.text().orEmpty(), style = MaterialTheme.typography.titleSmall)
                 }
             }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                row.badge?.let { MapFact(it) }
+                row.badge?.let { MapFact(it.text()) }
                 row.details.forEach { detail ->
                     MapFact(
-                        text = listOfNotNull(detail.label, detail.text).joinToString(" "),
+                        text = listOfNotNull(detail.label?.text(), detail.text.text()).joinToString(" "),
                         monospace = detail.monospace,
                     )
                 }
-                node.containers.forEach { MapFact("Container: $it") }
+                node.containers.forEach { MapFact(stringResource(R.string.namespaces_container_named, it)) }
             }
             Button(
                 onClick = onOpen,
                 shapes = ButtonDefaults.shapes(),
                 modifier = Modifier.align(Alignment.End),
-            ) { Text("Open") }
+            ) { Text(stringResource(R.string.common_open)) }
         }
     }
 }

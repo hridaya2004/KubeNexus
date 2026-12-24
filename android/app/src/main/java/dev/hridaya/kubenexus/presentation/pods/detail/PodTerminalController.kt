@@ -1,11 +1,15 @@
 package dev.hridaya.kubenexus.presentation.pods.detail
 
+import android.content.res.Resources
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.pods.ContainerRef
 import dev.hridaya.kubenexus.domain.pods.StartExecSessionUseCase
 import dev.hridaya.kubenexus.domain.pods.TerminalListener
 import dev.hridaya.kubenexus.domain.pods.TerminalSession
+import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.pods.components.terminal.GhosttyTerminalEngine
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -27,6 +31,7 @@ internal class PodTerminalController(
     private val state: MutableStateFlow<PodDetailUiState>,
     private val namespace: String,
     private val podName: String,
+    private val resources: Resources,
 ) {
     private var terminalJob: Job? = null
 
@@ -43,7 +48,7 @@ internal class PodTerminalController(
         val container =
             state.value.run { selectedContainer ?: podDetails?.containers?.firstOrNull()?.name }
         if (container == null) {
-            showNotice("The pod's containers haven't loaded yet.")
+            showNotice(uiText(R.string.pods_the_pods_containers_havent_loaded))
             return
         }
 
@@ -53,22 +58,22 @@ internal class PodTerminalController(
                 activeShellCommand = preferredShell ?: "bash"
             )
         }
-        showNotice("Attaching to container '$container'...")
+        showNotice(uiText(R.string.pods_attaching_to_container, container))
 
         terminalJob = scope.launch(dispatcherProvider.main) {
             val shells = (listOfNotNull(preferredShell) + DEFAULT_SHELLS).distinct()
             for ((index, shell) in shells.withIndex()) {
                 if (runShell(cid, container, shell)) return@launch
                 shells.getOrNull(index + 1)?.let { next ->
-                    showNotice("$shell is not available, trying $next...")
+                    showNotice(uiText(R.string.pods_is_not_available_trying, shell, next))
                 }
             }
             state.update { it.copy(isTerminalActive = false) }
-            showNotice("No shell found in container '$container' (tried ${shells.joinToString()}).")
+            showNotice(uiText(R.string.pods_no_shell_found_in_container, container, shells.joinToString()))
         }
     }
 
-    fun stop(notice: String? = "Terminal disconnected") {
+    fun stop(notice: UiText? = uiText(R.string.pods_terminal_disconnected)) {
         val wasActive = state.value.isTerminalActive
         terminalJob?.cancel()
         terminalJob = null
@@ -89,7 +94,7 @@ internal class PodTerminalController(
     ): Boolean {
         val attempt = ++terminalAttempt
         // Why the shell ended, or null if it does not exist. Completed from native callback threads.
-        val ended = CompletableDeferred<String?>()
+        val ended = CompletableDeferred<UiText?>()
         // Held until the probe passes, so a failed shell's error never reaches the grid.
         val probeOutput = StringBuilder()
         var live = false
@@ -111,11 +116,11 @@ internal class PodTerminalController(
                 }
 
                 override fun onError(message: String) {
-                    ended.complete("Shell error: $message")
+                    ended.complete(uiText(R.string.pods_shell_error_named, message))
                 }
 
                 override fun onDone() {
-                    ended.complete("Session closed")
+                    ended.complete(uiText(R.string.pods_session_closed))
                 }
             },
         )
@@ -123,7 +128,7 @@ internal class PodTerminalController(
         val session = when (sessionResult) {
             is Result.Success -> sessionResult.data
             is Result.Error -> {
-                showNotice("Failed to start $command: ${sessionResult.error.message}")
+                showNotice(uiText(R.string.pods_failed_to_start, command, sessionResult.error.message))
                 return false
             }
         }
@@ -157,8 +162,8 @@ internal class PodTerminalController(
      * Shows a status line in the terminal itself, dimmed like a shell's own notices, and
      * keeps it in the UI state for the header.
      */
-    private fun showNotice(message: String) {
-        engine.feedRemoteOutput("\r\n\u001B[2m[$message]\u001B[0m\r\n")
+    private fun showNotice(message: UiText) {
+        engine.feedRemoteOutput("\r\n\u001B[2m[${message.resolve(resources)}]\u001B[0m\r\n")
         state.update { it.copy(terminalNotice = message) }
     }
 

@@ -1,10 +1,12 @@
 package dev.hridaya.kubenexus.presentation.resources.kinds
 
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ServicePortDetail
 import dev.hridaya.kubenexus.domain.resources.ServiceSummary
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.presentation.resources.RowDetail
@@ -14,17 +16,20 @@ object ServicesPresentation : ResourcePresentation<ServiceSummary> {
 
     override val kind: ResourceKind<ServiceSummary, *> = ResourceKinds.Services
     override val title = "Services"
-    override val description = "Stable network endpoints for Pods"
+    override val description = uiText(R.string.resources_stable_network_endpoints_for_pods)
     override val icon: ImageVector = AppIcons.Outlined.Dns
-    override val searchHint = "Search"
 
     override fun row(item: ServiceSummary) = ResourceRow(
         id = item.id,
         name = item.name,
         namespace = item.namespace,
-        badge = item.type,
+        badge = uiText(item.type),
         details = listOfNotNull(
-            RowDetail(item.clusterIP.ifBlank { "None" }, label = "IP:", monospace = true),
+            RowDetail(
+                text = if (item.clusterIP.isBlank()) uiText(R.string.common_none) else uiText(item.clusterIP),
+                label = uiText(R.string.resources_ip_label),
+                monospace = true,
+            ),
             item.ports.takeIf { it.isNotEmpty() }?.let { RowDetail(portsSummary(it)) },
         ),
         createdAtMillis = item.creationTimestampMillis,

@@ -15,6 +15,7 @@ import dev.hridaya.kubenexus.domain.testing.FakeNamespaceRepository
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
 import dev.hridaya.kubenexus.presentation.common.FieldChange
+import dev.hridaya.kubenexus.presentation.testing.english
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -120,7 +121,7 @@ class DataObjectEditorViewModelTest {
         assertEquals(1, resources.createCalls.size)
         assertTrue("\"level\":\"debug\"" in resources.createCalls.single().manifest)
         val effect = viewModel.effects.first()
-        assertEquals(DataObjectEditorUiEffect.Saved("ConfigMap 'app' created"), effect)
+        assertEquals("ConfigMap 'app' created", (effect as DataObjectEditorUiEffect.Saved).message?.english)
     }
 
     @Test

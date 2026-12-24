@@ -37,8 +37,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.HandleBack
 import dev.hridaya.kubenexus.presentation.common.share.ClipboardHelper
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailUiAction
@@ -52,6 +54,7 @@ fun GhosttyTerminalView(
     onAction: (PodDetailUiAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val resources = LocalResources.current
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
@@ -132,7 +135,7 @@ fun GhosttyTerminalView(
                 if (!copiedText.isNullOrBlank()) {
                     ClipboardHelper.copy(
                         context,
-                        "Terminal Output",
+                        resources.getString(R.string.pods_terminal_output),
                         copiedText,
                         sensitive = true
                     )

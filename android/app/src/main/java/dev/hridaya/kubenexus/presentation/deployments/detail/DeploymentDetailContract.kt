@@ -2,6 +2,7 @@ package dev.hridaya.kubenexus.presentation.deployments.detail
 
 import dev.hridaya.kubenexus.domain.resources.DeploymentDetails
 import dev.hridaya.kubenexus.domain.resources.Pod
+import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailState
 
 data class DeploymentDetailUiState(
@@ -34,5 +35,5 @@ sealed interface DeploymentDetailUiAction {
 
 sealed interface DeploymentDetailUiEffect {
     data object NavigateBack : DeploymentDetailUiEffect
-    data class ShowSnackbar(val message: String) : DeploymentDetailUiEffect
+    data class ShowSnackbar(val message: UiText) : DeploymentDetailUiEffect
 }

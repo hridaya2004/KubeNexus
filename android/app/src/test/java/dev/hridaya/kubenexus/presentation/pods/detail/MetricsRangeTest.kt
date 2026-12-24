@@ -57,7 +57,7 @@ class MetricsRangeTest {
     fun `every range spans at least two metrics-server samples`() {
         MetricsRange.entries.forEach { range ->
             assertTrue(
-                "${range.label} is shorter than two 15 s samples",
+                "${range.name} is shorter than two 15 s samples",
                 range.durationMs >= 30_000L
             )
         }

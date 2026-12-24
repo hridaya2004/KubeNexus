@@ -16,15 +16,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.StatusShape
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
 import dev.hridaya.kubenexus.presentation.common.components.Tag
+import dev.hridaya.kubenexus.presentation.common.text
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.presentation.resources.RowDetail
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
@@ -59,14 +63,14 @@ fun ResourceCard(
                         Modifier.combinedClickable(
                             onClick = onClick,
                             onLongClick = onLongClick,
-                            onLongClickLabel = onLongClick?.let { "Show actions" },
+                            onLongClickLabel = onLongClick?.let { stringResource(R.string.resources_show_actions) },
                         )
                     },
                 )
                 .padding(16.dp),
         ) {
             row.status?.let { tone ->
-                StatusShape(tone = tone, label = row.statusLabel)
+                StatusShape(tone = tone, label = row.statusLabel?.text())
             }
             Column(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -97,7 +101,7 @@ private fun FooterLine(row: ResourceRow, showNamespace: Boolean) {
     ) {
         row.badge?.let { badge ->
             Tag(
-                text = badge,
+                text = badge.text(),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -124,13 +128,13 @@ private fun DetailLine(detail: RowDetail) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         detail.label?.let { label ->
             Text(
-                text = label,
+                text = label.text(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Text(
-            text = detail.text,
+            text = detail.text.text(),
             style = when {
                 !detail.monospace -> MaterialTheme.typography.bodyMedium
                 // Image names are long, and a line break inside a version is hard to read.
@@ -161,9 +165,9 @@ private fun ResourceCardPreview() {
                 name = "web-frontend",
                 namespace = "default",
                 status = StatusTone.Healthy,
-                badge = "ClusterIP",
+                badge = uiText("ClusterIP"),
                 details = listOf(
-                    RowDetail("10.96.0.42", label = "IP:", monospace = true),
+                    RowDetail("10.96.0.42", label = uiText("IP:"), monospace = true),
                     RowDetail("80:8080/TCP"),
                 ),
                 createdAtMillis = System.currentTimeMillis(),

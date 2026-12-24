@@ -32,10 +32,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.aboveSnackbar
 import dev.hridaya.kubenexus.presentation.common.components.RefreshIssue
@@ -45,6 +47,8 @@ import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
 import dev.hridaya.kubenexus.presentation.common.components.itemMotion
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
 import dev.hridaya.kubenexus.presentation.common.rememberFabVisible
+import dev.hridaya.kubenexus.presentation.common.text
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.DeleteResourceDialog
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
@@ -204,7 +208,7 @@ fun ResourceListScreen(
                             item(key = "sync-issue", contentType = "issue") {
                                 Box(Modifier.itemMotion()) {
                                     RefreshIssue(
-                                        message = issue,
+                                        message = issue.text(),
                                         onRetry = refresh,
                                         modifier = Modifier.padding(bottom = 8.dp),
                                     )
@@ -247,7 +251,7 @@ private fun ResourceListTopBar(
         title = { Text(text = title) },
         subtitle = {
             Text(
-                text = if (isOffline) "Offline \u00b7 $listed" else listed,
+                text = if (isOffline) stringResource(R.string.resources_offline_named, listed) else listed,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -257,7 +261,7 @@ private fun ResourceListTopBar(
             IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     imageVector = AppIcons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.common_back),
                 )
             }
         },
@@ -276,7 +280,7 @@ private fun AddResourceButton(kindTitle: String, visible: Boolean, onClick: () -
     ) {
         Icon(
             imageVector = AppIcons.Filled.Add,
-            contentDescription = "Add $kindTitle",
+            contentDescription = stringResource(R.string.common_add_named, kindTitle),
             modifier = Modifier.size(FloatingActionButtonDefaults.MediumIconSize),
         )
     }
@@ -295,11 +299,11 @@ private fun ResourceListScreenPreview() {
                         id = "default_web",
                         name = "web-frontend",
                         namespace = "default",
-                        badge = "ClusterIP",
+                        badge = uiText("ClusterIP"),
                         details = listOf(
                             RowDetail(
                                 "10.96.0.42",
-                                label = "IP:",
+                                label = uiText("IP:"),
                                 monospace = true
                             )
                         ),

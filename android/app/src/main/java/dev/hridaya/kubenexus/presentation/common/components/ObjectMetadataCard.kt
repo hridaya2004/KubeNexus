@@ -16,7 +16,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 
 /** Labels and annotations as key/value rows with collapsible JSON. */
 @Composable
@@ -26,9 +28,9 @@ internal fun ObjectMetadataCard(
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
-        SectionTitle(text = "Labels")
+        SectionTitle(text = stringResource(R.string.common_labels))
         if (labels.isEmpty()) NoneText() else MetadataEntriesCard(labels)
-        SectionTitle(text = "Annotations")
+        SectionTitle(text = stringResource(R.string.common_annotations))
         if (annotations.isEmpty()) NoneText() else MetadataEntriesCard(annotations)
     }
 }
@@ -36,7 +38,7 @@ internal fun ObjectMetadataCard(
 @Composable
 private fun NoneText() {
     Text(
-        text = "None",
+        text = stringResource(R.string.common_none),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 4.dp),
@@ -64,7 +66,7 @@ internal fun MetadataEntriesCard(entries: Map<String, String>, modifier: Modifie
             }
             if (rows.size > MAX_VISIBLE_ENTRIES) {
                 TextButton(onClick = { showAll = !showAll }, shapes = ButtonDefaults.shapes()) {
-                    Text(if (showAll) "Show less" else "Show all")
+                    Text(stringResource(if (showAll) R.string.common_show_less else R.string.common_show_all))
                 }
             }
         }

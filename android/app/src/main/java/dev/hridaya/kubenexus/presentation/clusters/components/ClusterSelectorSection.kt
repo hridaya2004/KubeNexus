@@ -42,6 +42,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.domain.clusters.ClusterConnectionStatus
 import dev.hridaya.kubenexus.presentation.clusters.ClustersUiAction
@@ -149,7 +151,10 @@ fun ClusterSelectorSection(
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     modifier = moving,
                 ) {
-                    TileContent(label = "Manage clusters", icon = AppIcons.Outlined.Tune)
+                    TileContent(
+                        label = stringResource(R.string.clusters_manage_clusters_action),
+                        icon = AppIcons.Outlined.Tune,
+                    )
                 }
             }
         }
@@ -203,12 +208,15 @@ private fun SharedTransitionScope.ClusterCard(
             .clip(shape)
             .combinedClickable(
                 onClick = onClick,
-                onClickLabel = if (active) "Show cluster information" else "Switch to this cluster",
+                onClickLabel = stringResource(
+                    if (active) R.string.clusters_show_cluster_information
+                    else R.string.clusters_switch_to_this_cluster,
+                ),
                 onLongClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     onLongClick()
                 },
-                onLongClickLabel = "Show cluster options",
+                onLongClickLabel = stringResource(R.string.clusters_show_cluster_options),
                 role = Role.Button,
             ),
     ) {
@@ -364,10 +372,10 @@ private fun ConnectionPill(status: ClusterConnectionStatus) {
             )
             Text(
                 text = when (status) {
-                    ClusterConnectionStatus.CONNECTED -> "Connected"
-                    ClusterConnectionStatus.CONNECTING -> "Connecting"
-                    ClusterConnectionStatus.DISCONNECTED -> "Disconnected"
-                    ClusterConnectionStatus.OFFLINE -> "Offline"
+                    ClusterConnectionStatus.CONNECTED -> stringResource(R.string.clusters_connected)
+                    ClusterConnectionStatus.CONNECTING -> stringResource(R.string.clusters_connecting)
+                    ClusterConnectionStatus.DISCONNECTED -> stringResource(R.string.clusters_disconnected)
+                    ClusterConnectionStatus.OFFLINE -> stringResource(R.string.clusters_offline)
                 },
                 style = MaterialTheme.typography.labelMedium,
             )
@@ -395,7 +403,7 @@ private fun UsageRow(stats: List<UsageStat>, modifier: Modifier = Modifier) {
                     .semantics(mergeDescendants = true) {},
             ) {
                 Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp)) {
-                    Text(text = stat.label, style = MaterialTheme.typography.labelMedium)
+                    Text(text = stringResource(stat.label), style = MaterialTheme.typography.labelMedium)
                     Text(
                         text = stat.percent,
                         style = MaterialTheme.typography.headlineMediumEmphasized,
@@ -479,9 +487,9 @@ private fun ClusterSelectorSectionPreview() {
                     activeCluster = production,
                     connectionStatus = ClusterConnectionStatus.CONNECTED,
                     usage = listOf(
-                        UsageStat("CPU", 0.38f, "4.56 core", "12.00 core"),
-                        UsageStat("Memory", 0.61f, "29.3 GiB", "48.0 GiB"),
-                        UsageStat("Pods", 0.27f, "89", "330"),
+                        UsageStat(R.string.common_cpu, 0.38f, "4.56 core", "12.00 core"),
+                        UsageStat(R.string.common_memory, 0.61f, "29.3 GiB", "48.0 GiB"),
+                        UsageStat(R.string.common_pods, 0.27f, "89", "330"),
                     ),
                 ),
                 onAction = {},

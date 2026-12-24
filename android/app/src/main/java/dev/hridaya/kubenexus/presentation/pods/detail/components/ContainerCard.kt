@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.presentation.pods.detail.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,8 +26,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.ContainerDetail
 import dev.hridaya.kubenexus.presentation.common.components.Fact
 import dev.hridaya.kubenexus.presentation.common.components.FactGrid
@@ -37,11 +40,11 @@ import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import dev.hridaya.kubenexus.ui.theme.statusColors
 
-internal enum class ContainerBadge(val label: String) {
-    Ready("Ready"),
-    NotReady("Not Ready"),
-    Completed("Completed"),
-    Failed("Failed"),
+internal enum class ContainerBadge(@param:StringRes val label: Int) {
+    Ready(R.string.common_ready),
+    NotReady(R.string.pods_not_ready),
+    Completed(R.string.pods_completed),
+    Failed(R.string.common_failed),
 }
 
 /**
@@ -97,7 +100,7 @@ fun ContainerCard(
             ) {
                 if (isInitContainer) {
                     Tag(
-                        text = "Init",
+                        text = stringResource(R.string.pods_init),
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
@@ -110,14 +113,14 @@ fun ContainerCard(
                         ContainerBadge.NotReady, ContainerBadge.Failed ->
                             scheme.errorContainer to scheme.onErrorContainer
                     }
-                    Tag(text = badge.label, containerColor = background, contentColor = content)
+                    Tag(text = stringResource(badge.label), containerColor = background, contentColor = content)
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
             FactGrid(
                 facts = listOf(
-                    Fact("State", container.state),
-                    Fact("Restarts", "${container.restartCount}"),
+                    Fact(stringResource(R.string.pods_state), container.state),
+                    Fact(stringResource(R.string.pods_restarts), "${container.restartCount}"),
                 ),
                 minColumnWidth = 80.dp,
             )
@@ -144,12 +147,12 @@ fun ContainerCard(
                                 modifier = Modifier.size(ButtonDefaults.IconSize),
                             )
                             Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
-                            Text("Logs")
+                            Text(stringResource(R.string.common_logs))
                         }
                     },
                     menuContent = { state ->
                         DropdownMenuItem(
-                            text = { Text("Logs") },
+                            text = { Text(stringResource(R.string.common_logs)) },
                             onClick = {
                                 state.dismiss()
                                 onViewLogsClick()
@@ -175,12 +178,12 @@ fun ContainerCard(
                                 modifier = Modifier.size(ButtonDefaults.IconSize),
                             )
                             Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
-                            Text(if (isAttachable) "Terminal" else "Detached")
+                            Text(stringResource(if (isAttachable) R.string.pods_terminal else R.string.pods_detached))
                         }
                     },
                     menuContent = { state ->
                         DropdownMenuItem(
-                            text = { Text("Terminal") },
+                            text = { Text(stringResource(R.string.pods_terminal)) },
                             enabled = isAttachable,
                             onClick = {
                                 state.dismiss()

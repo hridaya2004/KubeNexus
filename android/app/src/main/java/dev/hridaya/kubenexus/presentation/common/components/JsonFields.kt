@@ -36,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -43,6 +45,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.OutlineRow
 import dev.hridaya.kubenexus.presentation.common.displayText
 import dev.hridaya.kubenexus.presentation.common.friendlyName
@@ -198,7 +201,7 @@ private fun OutlineRows(rows: List<OutlineRow>) {
     }
     if (blocks.size < all.size) {
         TextButton(onClick = { showAll = true }, shapes = ButtonDefaults.shapes()) {
-            Text("Show all")
+            Text(stringResource(R.string.common_show_all))
         }
     }
 }
@@ -231,7 +234,7 @@ private fun Fold(block: Block, position: Int, count: Int, openAtFirst: Boolean) 
         openAtFirst = openAtFirst,
         mark = {
             if (conditions.isNotEmpty() && conditions.all { it.status == "True" }) {
-                StatusMark(isTrue = true, description = "All conditions true")
+                StatusMark(isTrue = true, description = stringResource(R.string.common_all_conditions_true))
             }
         },
     ) {
@@ -325,6 +328,7 @@ private fun Accordion(
     keepChevronSpace: Boolean = true,
     content: @Composable () -> Unit,
 ) {
+    val resources = LocalResources.current
     var expanded by rememberSaveable(path) { mutableStateOf(openAtFirst) }
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
@@ -354,7 +358,9 @@ private fun Accordion(
                             Modifier
                                 .clickable(role = Role.Button) { expanded = !expanded }
                                 .semantics {
-                                    stateDescription = if (expanded) "Expanded" else "Collapsed"
+                                    stateDescription = resources.getString(
+                                        if (expanded) R.string.common_expanded else R.string.common_collapsed,
+                                    )
                                 }
                         } else {
                             Modifier

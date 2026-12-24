@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -59,6 +60,7 @@ import dev.hridaya.kubenexus.presentation.common.components.SectionTitle
 import dev.hridaya.kubenexus.presentation.common.components.SingleChoiceButtonGroup
 import dev.hridaya.kubenexus.presentation.common.openUrl
 import dev.hridaya.kubenexus.presentation.common.rememberLocalNetworkPermissionRequest
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import kotlinx.coroutines.launch
@@ -91,7 +93,7 @@ fun ArgoCdLoginRoute(
                     context.startActivity(Intent(Intent.ACTION_VIEW, effect.url.toUri()))
                 } catch (_: ActivityNotFoundException) {
                     viewModel.onAction(ArgoCdLoginUiAction.Cancel)
-                    messenger.show("No browser to sign in with")
+                    messenger.show(uiText(R.string.argocd_no_browser_to_sign_in))
                 }
             }
         }
@@ -128,7 +130,11 @@ fun ArgoCdLoginScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            DetailTopBar(title = "Argo CD", subtitle = "Sign in", onNavigateBack = onNavigateBack)
+            DetailTopBar(
+                title = stringResource(R.string.argocd_argo_cd),
+                subtitle = stringResource(R.string.argocd_sign_in),
+                onNavigateBack = onNavigateBack,
+            )
         },
     ) { innerPadding ->
         Column(
@@ -152,8 +158,8 @@ fun ArgoCdLoginScreen(
             AppTextField(
                 value = uiState.address,
                 onValueChange = { onAction(ArgoCdLoginUiAction.AddressChanged(it)) },
-                label = { Text("Server") },
-                placeholder = { Text("argocd.example.com") },
+                label = { Text(stringResource(R.string.argocd_server)) },
+                placeholder = { Text(stringResource(R.string.argocd_argocd_example_com)) },
                 keyboardOptions = PLAIN_TEXT.copy(keyboardType = KeyboardType.Uri),
                 singleLine = true,
                 enabled = editable,
@@ -161,11 +167,11 @@ fun ArgoCdLoginScreen(
             )
 
             if (uiState.options != null) {
-                SectionTitle(text = "Sign in with")
+                SectionTitle(text = stringResource(R.string.argocd_sign_in_with))
                 SingleChoiceButtonGroup(
                     options = uiState.methods,
                     selected = uiState.method,
-                    label = { it.label },
+                    label = { stringResource(it.label) },
                     onSelect = { if (editable) onAction(ArgoCdLoginUiAction.SelectMethod(it)) },
                     buttonSize = ToggleButtonSize.Medium,
                 )
@@ -176,14 +182,16 @@ fun ArgoCdLoginScreen(
             LargeActionButton(
                 text = when {
                     uiState.options == null ->
-                        if (uiState.isConnecting) "Checking the server" else "Continue"
+                        stringResource(
+                            if (uiState.isConnecting) R.string.argocd_checking_the_server else R.string.argocd_continue,
+                        )
 
                     uiState.method == LoginMethod.Sso ->
-                        if (uiState.isConnecting) "Waiting for the browser"
-                        else uiState.options.ssoLabel ?: "Sign in"
+                        if (uiState.isConnecting) stringResource(R.string.argocd_waiting_for_the_browser)
+                        else uiState.options.ssoLabel ?: stringResource(R.string.argocd_sign_in)
 
-                    !uiState.isConnecting -> "Sign in"
-                    else -> "Signing in"
+                    !uiState.isConnecting -> stringResource(R.string.argocd_sign_in)
+                    else -> stringResource(R.string.argocd_signing_in)
                 },
                 onClick = { onAction(ArgoCdLoginUiAction.Submit) },
                 icon = AppIcons.Outlined.Lock,
@@ -195,7 +203,7 @@ fun ArgoCdLoginScreen(
                     onClick = { onAction(ArgoCdLoginUiAction.Cancel) },
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Cancel") }
+                ) { Text(stringResource(R.string.common_cancel)) }
             }
         }
     }
@@ -221,7 +229,12 @@ private fun CertificateDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(AppIcons.Outlined.WarningAmber, contentDescription = null) },
         title = {
-            Text(if (hasChanged) "This server's certificate has changed" else "Do you trust this server?")
+            Text(
+                stringResource(
+                    if (hasChanged) R.string.argocd_this_servers_certificate_has_changed
+                    else R.string.argocd_do_you_trust_this_server_question,
+                ),
+            )
         },
         text = {
             Column(
@@ -230,23 +243,28 @@ private fun CertificateDialog(
             ) {
                 Text(
                     if (hasChanged) {
-                        "It may have been renewed, or something else may be answering in its place. " +
-                                "Trust it only if you know why it changed."
+                        stringResource(R.string.argocd_it_may_have_been_renewed)
                     } else {
-                        "Its certificate can't be verified, which is usual for a self-signed one. " +
-                                "KubeNexus will remember it and refuse any other."
+                        stringResource(R.string.argocd_its_certificate_cant_be_verified)
                     },
                 )
-                Text(text = "SHA-256 fingerprint", style = MaterialTheme.typography.titleSmallEmphasized)
+                Text(
+                    text = stringResource(R.string.argocd_sha_256_fingerprint),
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                )
                 Text(text = fingerprint, fontFamily = FontFamily.Monospace)
-                Text("Compare it with the certificate your browser shows on a network you trust.")
+                Text(stringResource(R.string.argocd_compare_it_with_the_certificate))
             }
         },
         confirmButton = {
-            TextButton(onClick = onTrust, shapes = ButtonDefaults.shapes()) { Text("Trust") }
+            TextButton(onClick = onTrust, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.argocd_trust))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text("Cancel") }
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.common_cancel))
+            }
         },
     )
 }
@@ -261,22 +279,22 @@ private fun LoginHero(onOpenProjectPage: () -> Unit) {
             // The logo may be shown as a link to its project, see legal/TRADEMARK-NOTICE.md.
             Image(
                 painter = painterResource(R.drawable.argocd),
-                contentDescription = "Argo CD",
+                contentDescription = stringResource(R.string.argocd_argo_cd),
                 modifier = Modifier
                     .size(64.dp)
                     .clickable(
-                        onClickLabel = "Open the project's page",
+                        onClickLabel = stringResource(R.string.argocd_open_the_projects_page),
                         role = Role.Button,
                         onClick = onOpenProjectPage,
                     ),
             )
             Column {
                 Text(
-                    text = "Connect Argo CD",
+                    text = stringResource(R.string.argocd_connect_argo_cd),
                     style = MaterialTheme.typography.headlineSmallEmphasized,
                 )
                 Text(
-                    text = "The sign-in is encrypted and stays on this device",
+                    text = stringResource(R.string.argocd_the_sign_in_is_encrypted),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -294,16 +312,12 @@ private fun Credentials(
         LoginMethod.Sso -> {
             if (uiState.options?.ssoForWebOnly == true) {
                 Callout(
-                    title = "SSO may not work in this app yet",
-                    text = "This server only has SSO set up for its web page, and your identity " +
-                            "provider may refuse an app that uses it. If so, an administrator can " +
-                            "add a public client that allows http://localhost:8085/auth/callback " +
-                            "and set it as cliClientID in Argo CD's oidc.config.",
+                    title = stringResource(R.string.argocd_sso_may_not_work_in),
+                    text = stringResource(R.string.argocd_this_server_only_has_sso),
                 )
             }
             Hint(
-                "Opens your identity provider in the browser, where passkeys work too. Come back " +
-                        "here afterwards to finish, even if the page is still loading.",
+                stringResource(R.string.argocd_opens_your_identity_provider_in),
             )
         }
 
@@ -311,8 +325,8 @@ private fun Credentials(
             AppTextField(
                 value = uiState.username,
                 onValueChange = { onAction(ArgoCdLoginUiAction.UsernameChanged(it)) },
-                label = { Text("Username") },
-                placeholder = { Text("admin") },
+                label = { Text(stringResource(R.string.argocd_username)) },
+                placeholder = { Text(stringResource(R.string.argocd_admin)) },
                 keyboardOptions = PLAIN_TEXT,
                 singleLine = true,
                 enabled = enabled,
@@ -321,22 +335,22 @@ private fun Credentials(
             AppSecureTextField(
                 value = uiState.password,
                 onValueChange = { onAction(ArgoCdLoginUiAction.PasswordChanged(it)) },
-                label = "Password",
+                label = stringResource(R.string.argocd_password),
                 enabled = enabled,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Hint("Your password is not stored, only the session it opens.")
+            Hint(stringResource(R.string.argocd_your_password_is_not_stored))
         }
 
         LoginMethod.Token -> {
             AppSecureTextField(
                 value = uiState.token,
                 onValueChange = { onAction(ArgoCdLoginUiAction.TokenChanged(it)) },
-                label = "Token",
+                label = stringResource(R.string.argocd_token),
                 enabled = enabled,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Hint("Made with argocd account generate-token. Signing out does not revoke it.")
+            Hint(stringResource(R.string.argocd_made_with_argocd_account_generate))
         }
     }
 }

@@ -10,7 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 
 @Composable
 internal fun TerminalKeysBar(
@@ -37,27 +39,27 @@ internal fun TerminalKeysBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onCopy != null) {
-            TerminalKeyButton(label = "COPY", onClick = onCopy)
+            TerminalKeyButton(label = stringResource(R.string.pods_copy_caps), onClick = onCopy)
         }
         if (onPaste != null) {
-            TerminalKeyButton(label = "PASTE", onClick = onPaste)
+            TerminalKeyButton(label = stringResource(R.string.pods_paste_caps), onClick = onPaste)
         }
         TerminalKeyButton(
-            label = "ESC",
+            label = stringResource(R.string.pods_esc),
             onClick = {
                 sendModifiedKey(KeyEvent.KEYCODE_ESCAPE)
                 focusRequester.requestFocus()
             },
         )
         TerminalKeyButton(
-            label = "TAB",
+            label = stringResource(R.string.pods_tab),
             onClick = {
                 sendModifiedKey(KeyEvent.KEYCODE_TAB)
                 focusRequester.requestFocus()
             },
         )
         TerminalModifierKey(
-            label = "CTRL",
+            label = stringResource(R.string.pods_ctrl),
             checked = modifiers.ctrl,
             onCheckedChange = {
                 onModifiersChange(modifiers.copy(ctrl = it))
@@ -65,7 +67,7 @@ internal fun TerminalKeysBar(
             },
         )
         TerminalModifierKey(
-            label = "ALT",
+            label = stringResource(R.string.pods_alt),
             checked = modifiers.alt,
             onCheckedChange = {
                 onModifiersChange(modifiers.copy(alt = it))

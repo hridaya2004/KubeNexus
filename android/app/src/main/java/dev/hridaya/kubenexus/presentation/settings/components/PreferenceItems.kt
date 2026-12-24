@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -116,7 +117,7 @@ fun AboutHero(versionName: String, modifier: Modifier = Modifier) {
                 // Registered mark of LF Projects, LLC: adjectival use only, never in the product
                 // name. See legal/TRADEMARK-NOTICE.md.
                 Text(
-                    text = "Client for Kubernetes® clusters\nv$versionName",
+                    text = stringResource(R.string.settings_client_for_kubernetes_clusters_v, versionName),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

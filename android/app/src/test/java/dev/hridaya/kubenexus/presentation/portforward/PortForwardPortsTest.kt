@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.presentation.portforward
 
+import dev.hridaya.kubenexus.presentation.testing.english
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -25,11 +26,11 @@ class PortForwardPortsTest {
 
     @Test
     fun `local port validation covers empty, text, range and taken`() {
-        assertEquals("Enter a local port", validateLocalPort(" ", emptySet()))
-        assertEquals("Port must be a whole number", validateLocalPort("80a", emptySet()))
-        assertEquals("Port must be between 1024 and 65535", validateLocalPort("1023", emptySet()))
-        assertEquals("Port must be between 1024 and 65535", validateLocalPort("65536", emptySet()))
-        assertEquals("Port 8080 is already forwarded", validateLocalPort("8080", setOf(8080)))
+        assertEquals("Enter a local port", validateLocalPort(" ", emptySet())?.english)
+        assertEquals("Port must be a whole number", validateLocalPort("80a", emptySet())?.english)
+        assertEquals("Port must be between 1024 and 65535", validateLocalPort("1023", emptySet())?.english)
+        assertEquals("Port must be between 1024 and 65535", validateLocalPort("65536", emptySet())?.english)
+        assertEquals("Port 8080 is already forwarded", validateLocalPort("8080", setOf(8080))?.english)
         assertNull(validateLocalPort("8080", setOf(9090)))
     }
 }

@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.core.common.result.AppError
@@ -12,6 +13,8 @@ import dev.hridaya.kubenexus.core.security.LogSanitizer
 import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
 import dev.hridaya.kubenexus.domain.resources.ObserveLastSyncedUseCase
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
+import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.CustomResourceCatalog
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -43,7 +46,7 @@ class HomeViewModel @Inject constructor(
     val customResources = customResourceCatalog.presentations
     val allKinds = customResourceCatalog.allKinds
 
-    private val _messages = Channel<String>(Channel.BUFFERED)
+    private val _messages = Channel<UiText>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
     private var refreshJob: Job? = null
@@ -91,13 +94,18 @@ class HomeViewModel @Inject constructor(
             if (activeCluster.state.value.cluster?.id != clusterId) return@launch
             _uiState.update { it.copy(isRefreshing = false) }
             result.onError { error ->
-                _messages.send(if (error is AppError.Forbidden) error.message else UNREACHABLE_MESSAGE)
+                _messages.send(
+                    if (error is AppError.Forbidden) {
+                        uiText(error.message)
+                    } else {
+                        uiText(R.string.home_couldnt_refresh_the_cluster_check)
+                    },
+                )
             }
         }
     }
 
     private companion object {
         const val TAG = "$APP_LOG_TAG_PREFIX/HomeViewModel"
-        const val UNREACHABLE_MESSAGE = "Couldn't refresh the cluster. Check that it is reachable."
     }
 }

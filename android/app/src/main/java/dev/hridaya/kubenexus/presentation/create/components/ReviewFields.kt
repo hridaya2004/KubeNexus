@@ -16,8 +16,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.AppTextField
 
@@ -59,7 +61,7 @@ internal fun ReviewFields(
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Text(
-                    text = "Edit",
+                    text = stringResource(R.string.common_edit),
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -78,12 +80,12 @@ internal fun ReviewFields(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Applying",
+                        text = stringResource(R.string.create_applying),
                         style = MaterialTheme.typography.labelLarge,
                     )
                 } else {
                     Text(
-                        text = "Apply",
+                        text = stringResource(R.string.create_apply),
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }

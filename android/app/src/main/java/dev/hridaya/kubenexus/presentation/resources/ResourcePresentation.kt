@@ -1,8 +1,10 @@
 package dev.hridaya.kubenexus.presentation.resources
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.hridaya.kubenexus.domain.resources.KubeObjectSummary
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
+import dev.hridaya.kubenexus.presentation.common.UiText
 
 /**
  * How one resource kind appears in the shared screens: its names, its icon and
@@ -31,13 +33,9 @@ interface ResourcePresentation<Summary : KubeObjectSummary> : Favourite {
         get() = kind.type.kind
 
     /** One line on what the kind is for, shown on Home. */
-    override val description: String
+    override val description: UiText
 
     val icon: ImageVector
-
-    /** Placeholder for the list's search box. */
-    val searchHint: String
-        get() = "Search"
 
     /**
      * Whether the app can create this kind. The shared screens offer "add" only when it can;
@@ -55,7 +53,8 @@ interface ResourcePresentation<Summary : KubeObjectSummary> : Favourite {
         get() = false
 
     /** What goes with a deleted object, for the question asked first: "with all its pods". */
-    val deletedWith: String?
+    @get:StringRes
+    val deletedWith: Int?
         get() = null
 
     fun row(item: Summary): ResourceRow

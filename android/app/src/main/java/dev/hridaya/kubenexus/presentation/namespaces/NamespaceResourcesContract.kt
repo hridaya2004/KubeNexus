@@ -1,5 +1,7 @@
 package dev.hridaya.kubenexus.presentation.namespaces
 
+import androidx.annotation.StringRes
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.resources.K8sEventSummary
 import dev.hridaya.kubenexus.domain.resources.KubeObjectSummary
@@ -40,7 +42,11 @@ data class NamespaceResourcesUiState(
         get() = sections.sumOf { it.rows.size }
 }
 
-enum class NamespaceView { Resources, Map, Events }
+enum class NamespaceView(@param:StringRes val label: Int) {
+    Resources(R.string.common_resources),
+    Map(R.string.namespaces_map),
+    Events(R.string.common_events),
+}
 
 sealed interface NamespaceResourcesUiAction {
     data object Refresh : NamespaceResourcesUiAction

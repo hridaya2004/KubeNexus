@@ -19,8 +19,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import kotlinx.coroutines.launch
 
 /**
@@ -63,7 +65,7 @@ fun DetachedBottomSheet(
                 BottomSheetDefaults.DragHandle(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
-                        .clickable(onClickLabel = "Close", role = Role.Button) {
+                        .clickable(onClickLabel = stringResource(R.string.common_close), role = Role.Button) {
                             scope.launch { sheetState.hide() }
                                 .invokeOnCompletion { if (!sheetState.isVisible) onDismissRequest() }
                         },

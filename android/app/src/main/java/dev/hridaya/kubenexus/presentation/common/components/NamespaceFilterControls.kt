@@ -18,6 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -25,6 +27,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
@@ -38,11 +41,12 @@ fun NamespaceFilterButton(
     onOpenPicker: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val resources = LocalResources.current
     val first = selected.minOrNull()
     val description = when {
-        first == null -> "Namespace filter, all namespaces"
-        selected.size == 1 -> "Namespace filter, $first"
-        else -> "Namespace filter, $first and ${selected.size - 1} more"
+        first == null -> stringResource(R.string.common_namespace_filter_all_namespaces)
+        selected.size == 1 -> stringResource(R.string.common_namespace_filter_named, first)
+        else -> stringResource(R.string.common_namespace_filter_and_more, first, selected.size - 1)
     }
     val active = selected.isNotEmpty()
 
@@ -69,7 +73,7 @@ fun NamespaceFilterButton(
             .clearAndSetSemantics {
                 contentDescription = description
                 role = Role.Button
-                onClick(label = "Change namespaces") {
+                onClick(label = resources.getString(R.string.common_change_namespaces)) {
                     onOpenPicker()
                     true
                 }
@@ -116,7 +120,7 @@ fun NamespaceChipRow(
         item(key = ALL_CHIP_KEY, contentType = "all") {
             Box(Modifier.itemMotion()) {
                 NamespaceChip(
-                    label = "All",
+                    label = stringResource(R.string.common_all),
                     isSelected = selected.isEmpty(),
                     onClick = onClearSelection
                 )

@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -17,6 +18,8 @@ import dev.hridaya.kubenexus.domain.clusters.DeleteClusterUseCase
 import dev.hridaya.kubenexus.domain.clusters.GetClusterInfoUseCase
 import dev.hridaya.kubenexus.domain.clusters.GetClustersUseCase
 import dev.hridaya.kubenexus.domain.clusters.UpdateClusterNameUseCase
+import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.common.uiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -60,7 +63,7 @@ class ClustersViewModel @Inject constructor(
         .map { !it.isLoading }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    private val _messages = Channel<String>(Channel.BUFFERED)
+    private val _messages = Channel<UiText>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
     private var infoJob: Job? = null
@@ -146,8 +149,8 @@ class ClustersViewModel @Inject constructor(
         viewModelScope.launch(dispatcherProvider.main) {
             activeCluster.switchTo(clusterId).onError { error ->
                 showError(
-                    title = "Failed to Activate Cluster",
-                    message = "Could not establish connection to the selected cluster.",
+                    title = uiText(R.string.clusters_failed_to_activate_cluster),
+                    message = uiText(R.string.clusters_could_not_establish_connection_to),
                     trace = error.message,
                 )
             }
@@ -165,8 +168,8 @@ class ClustersViewModel @Inject constructor(
                 is Result.Error -> {
                     show(ClusterTestStatus.UNHEALTHY)
                     showError(
-                        title = "Connection Check Failed",
-                        message = "Failed to connect to cluster.",
+                        title = uiText(R.string.clusters_connection_check_failed),
+                        message = uiText(R.string.clusters_failed_to_connect_to_cluster),
                         trace = result.error.message,
                     )
                 }
@@ -176,14 +179,14 @@ class ClustersViewModel @Inject constructor(
         }
     }
 
-    private fun showError(title: String, message: String, trace: String) =
+    private fun showError(title: UiText, message: UiText, trace: String) =
         _uiState.update { it.copy(error = ErrorDialogData(title, message, trace)) }
 
     private fun rename(clusterId: String, newName: String) {
         viewModelScope.launch(dispatcherProvider.main) {
             when (updateClusterName(clusterId, newName)) {
                 is Result.Success -> _uiState.update { it.copy(renaming = null) }
-                is Result.Error -> _messages.send("Couldn't rename the cluster.")
+                is Result.Error -> _messages.send(uiText(R.string.clusters_couldnt_rename_the_cluster))
             }
         }
     }
@@ -193,8 +196,8 @@ class ClustersViewModel @Inject constructor(
         viewModelScope.launch(dispatcherProvider.main) {
             _messages.send(
                 when (deleteCluster(clusterId)) {
-                    is Result.Success -> "Cluster removed"
-                    is Result.Error -> "Couldn't remove the cluster. Check your connection."
+                    is Result.Success -> uiText(R.string.clusters_cluster_removed)
+                    is Result.Error -> uiText(R.string.clusters_couldnt_remove_the_cluster_check)
                 },
             )
         }
@@ -222,8 +225,8 @@ class ClustersViewModel @Inject constructor(
         viewModelScope.launch(dispatcherProvider.main) {
             _messages.send(
                 when (clearCachedClusterData()) {
-                    is Result.Success -> "Cached cluster data cleared"
-                    is Result.Error -> "Couldn't clear cached data."
+                    is Result.Success -> uiText(R.string.clusters_cached_cluster_data_cleared)
+                    is Result.Error -> uiText(R.string.clusters_couldnt_clear_cached_data)
                 },
             )
         }

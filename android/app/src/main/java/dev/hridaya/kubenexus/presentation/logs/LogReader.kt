@@ -3,6 +3,7 @@ package dev.hridaya.kubenexus.presentation.logs
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.network.NetworkMonitor
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -15,6 +16,8 @@ import dev.hridaya.kubenexus.domain.logs.UploadLogsUseCase
 import dev.hridaya.kubenexus.domain.pods.ContainerRef
 import dev.hridaya.kubenexus.domain.pods.GetPodLogsUseCase
 import dev.hridaya.kubenexus.domain.pods.StreamPodLogsUseCase
+import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.common.uiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -129,7 +132,7 @@ class LogReader @AssistedInject constructor(
         val current = _state.value
         if (!online && current.isStreaming) {
             stopStreaming()
-            addNotice("Network disconnected - log stream stopped")
+            addNotice(uiText(R.string.logs_network_disconnected_log_stream_stopped))
         }
         val isInUse = current.isLoading || current.lines.isNotEmpty() || current.notices.isNotEmpty()
         if (returned && isInUse) fetch()
@@ -146,7 +149,7 @@ class LogReader @AssistedInject constructor(
                 .map { async { getPodLogs(clusterId, it.container, tail) } }
                 .awaitAll()
             val lines = found.zip(logs).flatMap { (source, log) ->
-                log.onError { addNotice("${source.tag}Error reading logs: ${it.message}") }
+                log.onError { addNotice(uiText(R.string.logs_error_reading_logs_untagged, source.tag, it.message)) }
                     .getOrNull().orEmpty()
                     .lines()
                     .dropLastWhile { it.isEmpty() }
@@ -187,13 +190,13 @@ class LogReader @AssistedInject constructor(
     private fun follow(clusterId: String?, source: LogSource, tail: Long): Flow<String> =
         streamPodLogs(clusterId, source.container, tail)
             .map { source.tag + it }
-            .onCompletion { cause -> if (cause == null) addNotice("${source.tag}Log stream ended") }
-            .catch { addNotice("${source.tag}Log stream closed: ${it.message}") }
+            .onCompletion { cause -> if (cause == null) addNotice(uiText(R.string.logs_log_stream_ended, source.tag)) }
+            .catch { addNotice(uiText(R.string.logs_log_stream_closed, source.tag, it.message.orEmpty())) }
 
     private suspend fun findSources(clusterId: String?): List<LogSource> =
         sources.find(clusterId)
-            .onSuccess { if (it.isEmpty()) addNotice("There are no pods to read logs from") }
-            .onError { addNotice("Error reading logs: ${it.message}") }
+            .onSuccess { if (it.isEmpty()) addNotice(uiText(R.string.logs_there_are_no_pods_to)) }
+            .onError { addNotice(uiText(R.string.logs_error_reading_logs, it.message)) }
             .getOrNull().orEmpty()
 
     /** Lines to ask of each container, so that together they fit the view and none is pushed out. */
@@ -208,7 +211,7 @@ class LogReader @AssistedInject constructor(
         it.copy(lines = kept, firstLineNumber = it.firstLineNumber + dropped)
     }
 
-    private fun addNotice(text: String) = _state.update { it.copy(notices = it.notices + text) }
+    private fun addNotice(text: UiText) = _state.update { it.copy(notices = it.notices + text) }
 
     /** Empties the view. A live stream goes on; a fetch still running is dropped. */
     private fun clear() {

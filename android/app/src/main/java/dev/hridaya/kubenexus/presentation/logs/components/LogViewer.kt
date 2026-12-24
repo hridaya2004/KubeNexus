@@ -37,13 +37,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.components.LogUploadConfirmDialog
 import dev.hridaya.kubenexus.presentation.common.share.LogExportHelper
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.logs.LogReader
 import dev.hridaya.kubenexus.presentation.logs.LogsUiAction
 import dev.hridaya.kubenexus.presentation.logs.LogsUiState
@@ -69,6 +73,7 @@ private fun LogViewerContent(
     onAction: (LogsUiAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val resources = LocalResources.current
     val display = remember { LogDisplay() }
     var searchQuery by remember { mutableStateOf("") }
     // What is being confirmed, frozen so that later lines are not sent unseen.
@@ -140,9 +145,9 @@ private fun LogViewerContent(
                 if (rows.size == 0) {
                     Text(
                         text = when {
-                            state.isStreaming -> "Waiting for container logs"
-                            state.isLoading -> "Loading logs"
-                            else -> "No log output available"
+                            state.isStreaming -> stringResource(R.string.logs_waiting_for_container_logs)
+                            state.isLoading -> stringResource(R.string.logs_loading_logs)
+                            else -> stringResource(R.string.logs_no_log_output_available)
                         },
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontFamily = FontFamily.Monospace,
@@ -167,14 +172,18 @@ private fun LogViewerContent(
                     onAction = onAction,
                     onExport = { target ->
                         if (lines.isEmpty()) {
-                            messenger.show("No logs to export")
+                            messenger.show(resources.getString(R.string.common_no_logs_to_export))
                             return@LogToolbar
                         }
                         scope.launch {
                             val text = withContext(Dispatchers.Default) { lines.joinToString("\n") }
                             when (target) {
                                 LogExport.COPY ->
-                                    LogExportHelper.copyToClipboard(context, text, "Pod Logs")
+                                    LogExportHelper.copyToClipboard(
+                                        context,
+                                        text,
+                                        resources.getString(R.string.logs_pod_logs),
+                                    )
 
                                 LogExport.FILE ->
                                     LogExportHelper.shareAsFile(context, messenger, text, "$title.log")
@@ -285,7 +294,7 @@ private fun BoxScope.ScrollToBottomFab(
         ) {
             Icon(
                 imageVector = AppIcons.Outlined.ArrowDownward,
-                contentDescription = "Go to latest log",
+                contentDescription = stringResource(R.string.logs_go_to_latest_log),
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -303,7 +312,7 @@ private fun LogViewerPreview() {
                     "2026-08-19T10:00:01.234567Z [debug] Loaded configuration module",
                     "2026-08-19T10:00:02.345678Z [info] Ready to accept incoming connections",
                 ),
-                notices = listOf("Log stream ended"),
+                notices = listOf(uiText("Log stream ended")),
             ),
             title = "nginx-app",
             onAction = {},

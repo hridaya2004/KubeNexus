@@ -3,9 +3,11 @@ package dev.hridaya.kubenexus.presentation.clusters
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.clusters.AddClusterUseCase
+import dev.hridaya.kubenexus.presentation.common.uiText
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -70,7 +72,7 @@ class AddClusterViewModel @Inject constructor(
     private fun submit() {
         val input = _uiState.value.kubeconfigInput.trim()
         if (input.isBlank()) {
-            _uiState.update { it.copy(kubeconfigError = "Paste or import a valid kubeconfig") }
+            _uiState.update { it.copy(kubeconfigError = uiText(R.string.clusters_paste_or_import_a_valid)) }
             return
         }
 
@@ -93,8 +95,8 @@ class AddClusterViewModel @Inject constructor(
                     it.copy(
                         isConnecting = false,
                         errorDialogData = ErrorDialogData(
-                            title = "Cluster Connection Failed",
-                            errorMessage = "Couldn't connect. Check the kubeconfig and your network.",
+                            title = uiText(R.string.clusters_cluster_connection_failed),
+                            errorMessage = uiText(R.string.clusters_couldnt_connect_check_the_kubeconfig),
                             rawErrorTrace = result.error.message,
                         ),
                     )

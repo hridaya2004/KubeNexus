@@ -7,6 +7,7 @@ import android.os.IBinder
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import dagger.hilt.android.AndroidEntryPoint
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.core.security.LogSanitizer
 import dev.hridaya.kubenexus.domain.portforward.ObserveIsForwardingUseCase
@@ -79,7 +80,7 @@ class PortForwardService : Service() {
 
     override fun onTimeout(startId: Int, fgsType: Int) {
         Log.w(TAG, "Port forwarding reached Android's daily limit for background data sync")
-        stopAllPortForwards("Closed by Android's daily limit for background work")
+        stopAllPortForwards(getString(R.string.portforward_closed_by_androids_daily_limit))
         notificationManager.showTimeLimitReached()
         stop()
     }

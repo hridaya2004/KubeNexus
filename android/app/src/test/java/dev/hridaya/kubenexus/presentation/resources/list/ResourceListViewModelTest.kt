@@ -25,6 +25,7 @@ import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.kinds.ServicesPresentation
 import dev.hridaya.kubenexus.presentation.testing.FakeNamespaceFilterRepository
+import dev.hridaya.kubenexus.presentation.testing.english
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -112,14 +113,14 @@ class ResourceListViewModelTest {
         advanceUntilIdle()
 
         assertEquals("web", resources.deleteCalls.single().name)
-        assertEquals("Deleted web", viewModel.uiState.value.message)
+        assertEquals("Deleted web", viewModel.uiState.value.message?.english)
 
         viewModel.onAction(ResourceListUiAction.MessageShown)
         resources.deleteResult = Result.Error(AppError.Network("refused"))
         viewModel.onAction(ResourceListUiAction.Delete("team-a", "web"))
         advanceUntilIdle()
 
-        assertEquals("Couldn't delete web: refused", viewModel.uiState.value.message)
+        assertEquals("Couldn't delete web: refused", viewModel.uiState.value.message?.english)
     }
 
     private fun service(name: String, namespace: String = "team-a") = ServiceSummary(
@@ -148,7 +149,7 @@ class ResourceListViewModelTest {
 
             val state = viewModel.uiState.value
             assertEquals(listOf("web", "api"), state.rows.map { it.name })
-            assertEquals("ClusterIP", state.rows.first().badge)
+            assertEquals("ClusterIP", state.rows.first().badge?.english)
             assertFalse(state.isLoading)
         }
 
@@ -277,7 +278,7 @@ class ResourceListViewModelTest {
         viewModel.onAction(ResourceListUiAction.Refresh)
         advanceUntilIdle()
 
-        assertEquals("2 of 2 namespaces didn't refresh", viewModel.uiState.value.syncIssue)
+        assertEquals("2 of 2 namespaces didn't refresh", viewModel.uiState.value.syncIssue?.english)
     }
 
     @Test
@@ -333,7 +334,7 @@ class ResourceListViewModelTest {
         assertNull(it.uiState.value.banner)
 
         advanceTimeBy(3_000)
-        assertEquals("Live updates paused \u00b7 connection reset", it.uiState.value.banner)
+        assertEquals("Live updates paused \u00b7 connection reset", it.uiState.value.banner?.english)
 
         resources.liveIssue.value = null
         advanceUntilIdle()

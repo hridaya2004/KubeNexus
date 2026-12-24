@@ -1,22 +1,26 @@
 package dev.hridaya.kubenexus.presentation.resources
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceType
+import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.kinds.DeploymentsPresentation
 import dev.hridaya.kubenexus.presentation.resources.kinds.GenericPresentation
 import dev.hridaya.kubenexus.presentation.resources.kinds.PodsPresentation
 import dev.hridaya.kubenexus.presentation.resources.kinds.ServicesPresentation
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
-internal const val WORKLOADS = "Workloads"
-internal const val NETWORKING = "Networking"
-internal const val CONFIGURATION = "Configuration"
+internal val WORKLOADS = R.string.resources_workloads
+internal val NETWORKING = R.string.common_networking
+internal val CONFIGURATION = R.string.resources_configuration
 
 /** A titled group of kinds, as Home lists them. */
 data class ResourceGroup(
-    val title: String,
+    @param:StringRes val title: Int,
     val resources: List<ResourcePresentation<*>>,
     /** Kinds announced in the group but not supported yet. */
     val upcoming: List<UpcomingResource> = emptyList(),
@@ -24,7 +28,7 @@ data class ResourceGroup(
 
 data class UpcomingResource(
     val title: String,
-    val description: String,
+    val description: UiText,
     val icon: ImageVector,
 )
 
@@ -40,31 +44,31 @@ object ResourceCatalog {
                 readOnly(
                     ResourceKinds.ReplicaSets,
                     "ReplicaSets",
-                    "Maintain a stable set of replica Pods",
+                    uiText(R.string.resources_maintain_a_stable_set_of),
                     AppIcons.Outlined.Widgets
                 ),
                 readOnly(
                     ResourceKinds.StatefulSets,
                     "StatefulSets",
-                    "Pods with stable identity and storage",
+                    uiText(R.string.resources_pods_with_stable_identity_and),
                     AppIcons.Outlined.Dns
                 ),
                 readOnly(
                     ResourceKinds.DaemonSets,
                     "DaemonSets",
-                    "One Pod on every node",
+                    uiText(R.string.resources_one_pod_on_every_node),
                     AppIcons.Outlined.Hub
                 ),
                 readOnly(
                     ResourceKinds.Jobs,
                     "Jobs",
-                    "Run Pods to completion",
+                    uiText(R.string.resources_run_pods_to_completion),
                     AppIcons.Outlined.Work
                 ),
                 readOnly(
                     ResourceKinds.CronJobs,
                     "CronJobs",
-                    "Jobs on a schedule",
+                    uiText(R.string.resources_jobs_on_a_schedule),
                     AppIcons.Outlined.Schedule
                 ),
             ),
@@ -76,7 +80,7 @@ object ResourceCatalog {
                 readOnly(
                     ResourceKinds.Ingresses,
                     "Ingresses",
-                    "HTTP routes into Services",
+                    uiText(R.string.resources_http_routes_into_services),
                     AppIcons.Outlined.Language
                 ),
             ),
@@ -87,35 +91,35 @@ object ResourceCatalog {
                 GenericPresentation(
                     kind = ResourceKinds.ConfigMaps,
                     title = "ConfigMaps",
-                    description = "Configuration data for Pods",
+                    description = uiText(R.string.resources_configuration_data_for_pods),
                     icon = AppIcons.Outlined.Tune,
                 ),
                 GenericPresentation(
                     kind = ResourceKinds.Secrets,
                     title = "Secrets",
-                    description = "Credentials and keys, hidden until revealed",
+                    description = uiText(R.string.resources_credentials_and_keys_hidden_until),
                     icon = AppIcons.Outlined.Lock,
                 ),
             ),
         ),
         ResourceGroup(
-            title = "Storage",
+            title = R.string.resources_storage,
             resources = listOf(
                 readOnly(
                     ResourceKinds.PersistentVolumeClaims,
                     "PersistentVolumeClaims",
-                    "Storage requested by Pods",
+                    uiText(R.string.resources_storage_requested_by_pods),
                     AppIcons.Outlined.Storage
                 ),
             ),
         ),
         ResourceGroup(
-            title = "Cluster",
+            title = R.string.common_cluster,
             resources = listOf(
                 readOnly(
                     ResourceKinds.Namespaces,
                     "Namespaces",
-                    "Open one to see everything inside it",
+                    uiText(R.string.resources_open_one_to_see_everything),
                     AppIcons.Outlined.Folder
                 ),
             ),
@@ -123,7 +127,7 @@ object ResourceCatalog {
     )
 
     /** A kind listed and described through the generic screens but not created from the app. */
-    private fun readOnly(kind: GenericKind, title: String, description: String, icon: ImageVector) =
+    private fun readOnly(kind: GenericKind, title: String, description: UiText, icon: ImageVector) =
         GenericPresentation(
             kind = kind,
             title = title,

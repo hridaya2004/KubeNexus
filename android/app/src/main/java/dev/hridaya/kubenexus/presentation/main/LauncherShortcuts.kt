@@ -27,6 +27,6 @@ fun publishLauncherShortcuts(context: Context, clusters: List<Pair<String, Strin
 
     val shortcuts = clusters.take(MAX_CLUSTER_SHORTCUTS).map { (id, name) ->
         shortcut(clusterShortcut(id), name, Intent(ACTION_OPEN_CLUSTER).putExtra(EXTRA_CLUSTER_ID, id))
-    } + shortcut(APP_LOGS_SHORTCUT, "App logs", Intent(ACTION_OPEN_APP_LOGS))
+    } + shortcut(APP_LOGS_SHORTCUT, context.getString(R.string.main_app_logs), Intent(ACTION_OPEN_APP_LOGS))
     ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
 }

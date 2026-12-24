@@ -1,6 +1,8 @@
 package dev.hridaya.kubenexus.presentation.common
 
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.util.K8sNames
+import dev.hridaya.kubenexus.presentation.common.uiText
 
 /**
  * Single source of truth for new-namespace-name validation. Returns the UX error message
@@ -8,15 +10,15 @@ import dev.hridaya.kubenexus.core.common.util.K8sNames
  */
 object NamespaceNameValidator {
 
-    fun errorFor(value: String): String? {
+    fun errorFor(value: String): UiText? {
         val trimmed = value.trim()
         return when {
-            trimmed.isEmpty() -> "Enter a namespace name"
+            trimmed.isEmpty() -> uiText(R.string.common_enter_a_namespace_name)
             trimmed.length > K8sNames.MAX_LABEL_LENGTH ->
-                "Must be ${K8sNames.MAX_LABEL_LENGTH} characters or fewer"
+                uiText(R.string.common_must_be_characters_or_fewer, K8sNames.MAX_LABEL_LENGTH)
 
             !K8sNames.isValidDnsLabel(trimmed) ->
-                "Use lowercase letters, numbers, and hyphens. It must start and end with a letter or number."
+                uiText(R.string.common_use_lowercase_letters_numbers_and)
 
             else -> null
         }

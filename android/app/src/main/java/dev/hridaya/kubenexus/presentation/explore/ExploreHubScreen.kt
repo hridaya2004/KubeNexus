@@ -15,8 +15,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.argocd.install.ArgoCdEntry
 import dev.hridaya.kubenexus.presentation.common.components.ResourcePreferenceCard
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedListSection
@@ -42,7 +44,7 @@ fun ExploreHubScreen(
         containerColor = Color.Transparent,
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text(text = "Explore") },
+                title = { Text(text = stringResource(R.string.common_explore)) },
                 colors = appBarColors(),
                 scrollBehavior = scrollBehavior,
             )
@@ -56,16 +58,16 @@ fun ExploreHubScreen(
                 .padding(innerPadding)
                 .padding(16.dp),
         ) {
-            SegmentedListSection(title = "Cluster") {
+            SegmentedListSection(title = stringResource(R.string.common_cluster)) {
                 ResourcePreferenceCard(
-                    title = "API resources",
-                    subtitle = "Every kind the cluster serves, explained",
+                    title = stringResource(R.string.explore_api_resources),
+                    subtitle = stringResource(R.string.explore_every_kind_the_cluster_serves),
                     icon = AppIcons.Outlined.Schema,
                     onClick = onOpenApiResources,
                     shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                 )
             }
-            SegmentedListSection(title = "Integration") {
+            SegmentedListSection(title = stringResource(R.string.common_integration)) {
                 ArgoCdEntry(onOpen = onOpenArgoCd)
             }
         }

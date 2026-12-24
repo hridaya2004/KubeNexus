@@ -1,10 +1,13 @@
 package dev.hridaya.kubenexus.presentation.resources.kinds
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.DeploymentSummary
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.presentation.resources.RowDetail
@@ -15,12 +18,11 @@ object DeploymentsPresentation : ResourcePresentation<DeploymentSummary> {
 
     override val kind: ResourceKind<DeploymentSummary, *> = ResourceKinds.Deployments
     override val title = "Deployments"
-    override val description = "Declarative updates for Pods and ReplicaSets"
+    override val description = uiText(R.string.resources_declarative_updates_for_pods_and)
     override val icon: ImageVector = AppIcons.Outlined.Apps
-    override val searchHint = "Search"
     override val hasLogs = true
     override val deletable = true
-    override val deletedWith = "with all its pods"
+    override val deletedWith = R.string.resources_with_all_its_pods
 
     override fun row(item: DeploymentSummary): ResourceRow {
         val readiness = "${item.readyReplicas}/${item.desiredReplicas}"
@@ -31,8 +33,8 @@ object DeploymentsPresentation : ResourcePresentation<DeploymentSummary> {
             name = item.name,
             namespace = item.namespace,
             status = health.tone,
-            statusLabel = health.label,
-            details = listOf(RowDetail("$readiness ready")) + item.images.map { image ->
+            statusLabel = uiText(health.label),
+            details = listOf(RowDetail(uiText(R.string.resources_ready, readiness))) + item.images.map { image ->
                 RowDetail(shortImageName(image), monospace = true, spokenText = image)
             },
             createdAtMillis = item.creationTimestampMillis,
@@ -41,11 +43,11 @@ object DeploymentsPresentation : ResourcePresentation<DeploymentSummary> {
     }
 }
 
-enum class DeploymentHealth(val label: String, val tone: StatusTone) {
-    Healthy("Healthy", StatusTone.Healthy),
-    Degraded("Degraded", StatusTone.Warning),
-    Unhealthy("Unhealthy", StatusTone.Failed),
-    ScaledDown("Scaled to zero", StatusTone.Unknown);
+enum class DeploymentHealth(@param:StringRes val label: Int, val tone: StatusTone) {
+    Healthy(R.string.resources_healthy, StatusTone.Healthy),
+    Degraded(R.string.resources_degraded, StatusTone.Warning),
+    Unhealthy(R.string.common_unhealthy, StatusTone.Failed),
+    ScaledDown(R.string.resources_scaled_to_zero, StatusTone.Unknown);
 
     companion object {
         fun of(desired: Int, ready: Int, available: Int): DeploymentHealth = when {

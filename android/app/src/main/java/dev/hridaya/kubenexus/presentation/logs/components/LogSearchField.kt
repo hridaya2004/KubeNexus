@@ -9,8 +9,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.rememberSyncedTextFieldState
 
 @Composable
@@ -23,7 +25,7 @@ internal fun LogSearchField(
         state = rememberSyncedTextFieldState(query, onQueryChange),
         placeholder = {
             Text(
-                "Filter logs",
+                stringResource(R.string.common_filter_logs),
                 style = MaterialTheme.typography.bodySmall.copy(
                     fontFamily = FontFamily.Monospace,
                 ),

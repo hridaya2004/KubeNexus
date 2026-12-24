@@ -20,7 +20,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 /** The menu is a plain column, so a cluster with thousands of namespaces shows the first few and asks for more typing. */
@@ -65,7 +67,7 @@ fun NamespacePicker(
                 edited = true
                 expanded = true
             },
-            label = { Text("Namespace") },
+            label = { Text(stringResource(R.string.common_namespace)) },
             singleLine = true,
             isError = namespaceError != null,
             supportingText = namespaceError?.let { error -> { Text(error) } },
@@ -97,7 +99,7 @@ fun NamespacePicker(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            "Create new namespace",
+                            stringResource(R.string.common_create_new_namespace),
                             color = MaterialTheme.colorScheme.primary
                         )
                     },
@@ -118,7 +120,7 @@ fun NamespacePicker(
             }
             if (shown.isEmpty()) {
                 DropdownMenuItem(
-                    text = { Text("No namespaces match \"${query.trim()}\"") },
+                    text = { Text(stringResource(R.string.common_no_namespaces_match, query.trim())) },
                     onClick = {},
                     enabled = false,
                     shape = MenuDefaults.itemShape(createCount, count).shape,
@@ -148,7 +150,7 @@ fun NamespacePicker(
             }
             if (matching.size > shown.size) {
                 DropdownMenuItem(
-                    text = { Text("Keep typing to narrow ${matching.size} namespaces") },
+                    text = { Text(stringResource(R.string.common_keep_typing_to_narrow_namespaces, matching.size)) },
                     onClick = {},
                     enabled = false,
                     shape = MenuDefaults.itemShape(count - 1, count).shape,

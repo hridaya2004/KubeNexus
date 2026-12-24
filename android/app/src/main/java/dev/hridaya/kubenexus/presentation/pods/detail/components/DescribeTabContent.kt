@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.ContainerDetail
 import dev.hridaya.kubenexus.domain.resources.PodConditionDetail
 import dev.hridaya.kubenexus.domain.resources.PodDetails
@@ -68,7 +70,7 @@ fun DescribeTabContent(
         if (details.initContainers.isNotEmpty()) {
             item(key = "init-containers") {
                 ContainersSection(
-                    title = "Init Containers (${details.initContainers.size})",
+                    title = stringResource(R.string.pods_init_containers_with_count, details.initContainers.size),
                     containers = details.initContainers,
                     isInit = true,
                     isConnected = uiState.isConnected,
@@ -81,7 +83,7 @@ fun DescribeTabContent(
 
         item(key = "containers") {
             ContainersSection(
-                title = "Containers (${details.containers.size})",
+                title = stringResource(R.string.pods_containers_with_count, details.containers.size),
                 containers = details.containers,
                 isInit = false,
                 isConnected = uiState.isConnected,
@@ -93,7 +95,10 @@ fun DescribeTabContent(
 
         if (details.conditions.isNotEmpty()) {
             item(key = "conditions") {
-                SegmentedListSection(title = "Conditions", modifier = Modifier.itemMotion()) {
+                SegmentedListSection(
+                    title = stringResource(R.string.common_conditions),
+                    modifier = Modifier.itemMotion(),
+                ) {
                     SegmentedColumn(items = details.conditions) {
                         ConditionRow(it.type, it.status, it.reason, it.lastTransitionMillis)
                     }
@@ -103,7 +108,7 @@ fun DescribeTabContent(
 
         if (details.events.isNotEmpty()) {
             item(key = "events") {
-                SegmentedListSection(title = "Events", modifier = Modifier.itemMotion()) {
+                SegmentedListSection(title = stringResource(R.string.common_events), modifier = Modifier.itemMotion()) {
                     details.events.forEachIndexed { index, event ->
                         EventCard(event, shape = segmentedShape(index, details.events.size))
                     }
@@ -114,7 +119,7 @@ fun DescribeTabContent(
         if (details.volumes.isNotEmpty()) {
             item(key = "volumes") {
                 SegmentedListSection(
-                    title = "Volumes (${details.volumes.size})",
+                    title = stringResource(R.string.pods_volumes_with_count, details.volumes.size),
                     modifier = Modifier.itemMotion(),
                 ) {
                     VolumesCard(volumes = details.volumes)
@@ -124,7 +129,7 @@ fun DescribeTabContent(
 
         if (details.labels.isNotEmpty()) {
             item(key = "labels") {
-                SegmentedListSection(title = "Labels", modifier = Modifier.itemMotion()) {
+                SegmentedListSection(title = stringResource(R.string.common_labels), modifier = Modifier.itemMotion()) {
                     MetadataEntriesCard(details.labels)
                 }
             }
@@ -132,7 +137,10 @@ fun DescribeTabContent(
 
         if (details.annotations.isNotEmpty()) {
             item(key = "annotations") {
-                SegmentedListSection(title = "Annotations", modifier = Modifier.itemMotion()) {
+                SegmentedListSection(
+                    title = stringResource(R.string.common_annotations),
+                    modifier = Modifier.itemMotion(),
+                ) {
                     MetadataEntriesCard(details.annotations)
                 }
             }
@@ -141,7 +149,7 @@ fun DescribeTabContent(
         item(key = "delete") {
             Box(Modifier.itemMotion()) {
                 DeleteResourceButton(
-                    text = "Delete Pod",
+                    text = stringResource(R.string.pods_delete_pod),
                     onClick = { onAction(PodDetailUiAction.ShowDeleteDialog(true)) },
                     modifier = Modifier.padding(top = 8.dp),
                 )

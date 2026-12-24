@@ -30,11 +30,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.presentation.common.components.AccordionHeader
@@ -47,6 +50,7 @@ import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrol
 import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
 import dev.hridaya.kubenexus.presentation.common.components.itemMotion
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
+import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.namespaces.map.NamespaceMap
 import dev.hridaya.kubenexus.presentation.navigation.Screen
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
@@ -105,21 +109,35 @@ fun NamespaceResourcesScreen(
                 subtitle = {
                     Text(
                         text = when {
-                            uiState.isLoading -> "Loading…"
-                            uiState.failedKinds > 0 -> "${uiState.objectCount} objects · ${uiState.failedKinds} kinds didn't refresh"
-                            else -> "${uiState.objectCount} objects in ${uiState.sections.size} kinds"
+                            uiState.isLoading -> stringResource(R.string.common_loading_ellipsis)
+                            uiState.failedKinds > 0 -> stringResource(
+                                R.string.namespaces_objects_kinds_didnt_refresh,
+                                uiState.objectCount,
+                                uiState.failedKinds,
+                            )
+                            else -> stringResource(
+                                R.string.namespaces_objects_in_kinds,
+                                uiState.objectCount,
+                                uiState.sections.size,
+                            )
                         },
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                        Icon(AppIcons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            AppIcons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.common_back),
+                        )
                     }
                 },
                 actions = {
                     IconButton(onClick = onOpenDetails, shapes = IconButtonDefaults.shapes()) {
-                        Icon(AppIcons.Outlined.Info, contentDescription = "Namespace details")
+                        Icon(
+                            AppIcons.Outlined.Info,
+                            contentDescription = stringResource(R.string.namespaces_namespace_details),
+                        )
                     }
                 },
                 colors = appBarColors(),
@@ -144,7 +162,7 @@ fun NamespaceResourcesScreen(
                 SingleChoiceButtonGroup(
                     options = NamespaceView.entries,
                     selected = uiState.view,
-                    label = NamespaceView::name,
+                    label = { stringResource(it.label) },
                     onSelect = { onAction(NamespaceResourcesUiAction.ShowView(it)) },
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
@@ -166,7 +184,7 @@ fun NamespaceResourcesScreen(
                             .padding(32.dp),
                     ) {
                         Text(
-                            text = "Nothing in '${uiState.namespace}' yet.",
+                            text = stringResource(R.string.namespaces_nothing_in_yet, uiState.namespace),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -203,7 +221,11 @@ fun NamespaceResourcesScreen(
                                 Box(Modifier.itemMotion()) {
                                     AccordionHeader(
                                         title = section.presentation.title,
-                                        subtitle = if (section.rows.size == 1) "1 object" else "${section.rows.size} objects",
+                                        subtitle = pluralStringResource(
+                                            R.plurals.namespaces_objects_count,
+                                            section.rows.size,
+                                            section.rows.size,
+                                        ),
                                         expanded = isOpen,
                                         onClick = {
                                             expanded =
@@ -262,7 +284,7 @@ private fun NamespaceEvents(
             SingleChoiceButtonGroup(
                 options = listOf(false, true),
                 selected = uiState.warningsOnly,
-                label = { if (it) "Warnings" else "All" },
+                label = { stringResource(if (it) R.string.common_warnings else R.string.common_all) },
                 onSelect = { onAction(NamespaceResourcesUiAction.ShowWarningsOnly(it)) },
                 buttonSize = ToggleButtonSize.ExtraSmall,
                 modifier = Modifier.padding(bottom = 8.dp),
@@ -282,13 +304,20 @@ private fun NamespaceEvents(
                         onClick = { onAction(NamespaceResourcesUiAction.Refresh) },
                         shapes = ButtonDefaults.shapes(),
                     ) {
-                        Text("Retry")
+                        Text(stringResource(R.string.common_retry))
                     }
                 }
             }
 
             is Result.Success -> if (shown.isEmpty()) {
-                item { Text(if (uiState.warningsOnly) "No recent warnings" else "No recent events") }
+                item {
+                    Text(
+                        stringResource(
+                            if (uiState.warningsOnly) R.string.namespaces_no_recent_warnings
+                            else R.string.common_no_recent_events,
+                        ),
+                    )
+                }
             }
         }
         itemsIndexed(shown) { index, event ->
@@ -297,7 +326,8 @@ private fun NamespaceEvents(
     }
 }
 
+@Composable
 private fun ResourceRow.summaryLine(): String =
     details.firstOrNull()
-        ?.let { detail -> detail.label?.let { "$it ${detail.text}" } ?: detail.text }
-        ?: badge.orEmpty()
+        ?.let { detail -> detail.label?.let { "${it.text()} ${detail.text.text()}" } ?: detail.text.text() }
+        ?: badge?.text().orEmpty()

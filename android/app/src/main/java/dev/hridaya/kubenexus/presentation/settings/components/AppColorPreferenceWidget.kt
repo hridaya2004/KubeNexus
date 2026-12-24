@@ -25,9 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.StatusShape
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
@@ -55,7 +57,10 @@ fun AppColorPreferenceWidget(
             .fillMaxWidth()
             .selectableGroup(),
     ) {
-        listOf(false to "Default", true to "Dynamic").forEach { (dynamic, label) ->
+        listOf(
+            false to stringResource(R.string.settings_default),
+            true to stringResource(R.string.settings_dynamic),
+        ).forEach { (dynamic, label) ->
             val scheme = remember(context, isDark, amoledDark, dynamic) {
                 appColorScheme(context, isDark, amoledDark, dynamic)
             }

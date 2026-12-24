@@ -16,7 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.logcat.LogcatUiAction
 import dev.hridaya.kubenexus.presentation.logcat.LogcatUiState
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -39,12 +41,12 @@ fun LogcatTopBar(
             .background(MaterialTheme.colorScheme.surface),
     ) {
         TopAppBar(
-            title = { Text(text = "Logcat") },
+            title = { Text(text = stringResource(R.string.common_logcat)) },
             navigationIcon = {
                 IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                     Icon(
                         imageVector = AppIcons.AutoMirrored.Outlined.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.common_back),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -58,7 +60,7 @@ fun LogcatTopBar(
                 ) {
                     Icon(
                         imageVector = if (uiState.isSearchExpanded) AppIcons.Outlined.Close else AppIcons.Outlined.Search,
-                        contentDescription = "Search",
+                        contentDescription = stringResource(R.string.common_search),
                     )
                 }
                 IconToggleButton(
@@ -69,7 +71,7 @@ fun LogcatTopBar(
                 ) {
                     Icon(
                         imageVector = AppIcons.AutoMirrored.Outlined.WrapText,
-                        contentDescription = "Wrap lines",
+                        contentDescription = stringResource(R.string.common_wrap_lines),
                     )
                 }
                 IconToggleButton(
@@ -86,7 +88,9 @@ fun LogcatTopBar(
                 ) {
                     Icon(
                         imageVector = if (uiState.isPaused) AppIcons.Outlined.PlayArrow else AppIcons.Outlined.Pause,
-                        contentDescription = if (uiState.isPaused) "Resume" else "Pause",
+                        contentDescription = stringResource(
+                            if (uiState.isPaused) R.string.logcat_resume else R.string.logcat_pause,
+                        ),
                     )
                 }
                 LogcatOverflowMenu(

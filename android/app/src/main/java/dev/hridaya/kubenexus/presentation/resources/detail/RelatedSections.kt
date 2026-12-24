@@ -21,8 +21,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.resources.K8sEventSummary
 import dev.hridaya.kubenexus.domain.resources.Pod
@@ -78,7 +81,7 @@ fun EventCard(
                 event.lastTimestampMillis?.let {
                     DateUtils.getRelativeTimeSpanString(it).toString()
                 },
-                "${event.count} times".takeIf { event.count > 1 },
+                stringResource(R.string.resources_times, event.count).takeIf { event.count > 1 },
             )
             if (seen.isNotEmpty()) {
                 Text(
@@ -102,14 +105,18 @@ fun EventsAccordion(
     val items = events?.getOrNull().orEmpty()
     val warnings = items.count { it.isWarning }
     val subtitle = when {
-        events == null -> "Loading\u2026"
-        events is Result.Error -> "Couldn't load"
-        items.isEmpty() -> "No recent events"
-        else -> counted(items.size, "event") +
-                if (warnings > 0) ", ${counted(warnings, "warning")}" else ""
+        events == null -> stringResource(R.string.common_loading_ellipsis)
+        events is Result.Error -> stringResource(R.string.resources_couldnt_load)
+        items.isEmpty() -> stringResource(R.string.common_no_recent_events)
+        else -> pluralStringResource(R.plurals.common_events_count, items.size, items.size) +
+                if (warnings > 0) {
+                    ", ${pluralStringResource(R.plurals.common_warnings_count, warnings, warnings)}"
+                } else {
+                    ""
+                }
     }
     AccordionSection(
-        title = "Events",
+        title = stringResource(R.string.common_events),
         subtitle = subtitle,
         icon = AppIcons.Outlined.Event,
         expanded = expanded,
@@ -135,13 +142,15 @@ fun PodsAccordion(
     LaunchedEffect(expanded) { if (expanded) onLoad() }
     val items = pods?.getOrNull().orEmpty()
     val subtitle = when {
-        pods == null -> if (expanded) "Looking\u2026" else "Show the pods it leads to"
-        pods is Result.Error -> "Couldn't load"
-        items.isEmpty() -> "No linked pods found"
-        else -> counted(items.size, "pod")
+        pods == null -> stringResource(
+            if (expanded) R.string.resources_looking else R.string.resources_show_the_pods_it_leads,
+        )
+        pods is Result.Error -> stringResource(R.string.resources_couldnt_load)
+        items.isEmpty() -> stringResource(R.string.resources_no_linked_pods_found)
+        else -> pluralStringResource(R.plurals.common_pods_count, items.size, items.size)
     }
     AccordionSection(
-        title = "Pods",
+        title = stringResource(R.string.common_pods),
         subtitle = subtitle,
         icon = AppIcons.Outlined.Layers,
         expanded = expanded,
@@ -197,11 +206,11 @@ internal fun AccordionSection(
         if (open) {
             if (error != null) {
                 Text(text = error, style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text("Retry") }
+                TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(R.string.common_retry))
+                }
             }
             repeat(count) { index -> item(index, segmentedShape(index + 1, total)) }
         }
     }
 }
-
-internal fun counted(count: Int, noun: String) = if (count == 1) "1 $noun" else "$count ${noun}s"

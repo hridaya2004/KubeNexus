@@ -12,6 +12,7 @@ import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
 import dev.hridaya.kubenexus.presentation.logs.LogsUiState
 import dev.hridaya.kubenexus.presentation.testing.FakePodRepository
+import dev.hridaya.kubenexus.presentation.testing.english
 import dev.hridaya.kubenexus.presentation.testing.logReadersOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -74,7 +75,7 @@ class DeploymentLogsViewModelTest {
     fun `an empty selector reads no pods instead of the whole namespace`() {
         givenDeployment(selector = emptyMap())
 
-        assertEquals(listOf("There are no pods to read logs from"), openedLogs().notices)
+        assertEquals(listOf("There are no pods to read logs from"), openedLogs().notices.map { it.english })
         assertTrue(resources.listCalls.isEmpty())
     }
 
@@ -87,7 +88,7 @@ class DeploymentLogsViewModelTest {
 
         assertEquals(
             listOf("Error reading logs: deployments is forbidden"),
-            openedLogs().notices,
+            openedLogs().notices.map { it.english },
         )
     }
 

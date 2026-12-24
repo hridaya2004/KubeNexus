@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
@@ -80,8 +81,8 @@ fun SettingsScreen(
     if (confirmClearCache) {
         AlertDialog(
             onDismissRequest = { confirmClearCache = false },
-            title = { Text("Clear cached cluster data?") },
-            text = { Text("Your clusters and credentials are kept.") },
+            title = { Text(stringResource(R.string.settings_clear_cached_cluster_data_question)) },
+            text = { Text(stringResource(R.string.settings_your_clusters_and_credentials_are)) },
             confirmButton = {
                 TextButton(
                     onClick = withConfirmHaptic {
@@ -89,13 +90,13 @@ fun SettingsScreen(
                         onClearCachedData()
                     },
                     shapes = ButtonDefaults.shapes(),
-                ) { Text("Clear") }
+                ) { Text(stringResource(R.string.common_clear)) }
             },
             dismissButton = {
                 TextButton(
                     onClick = { confirmClearCache = false },
                     shapes = ButtonDefaults.shapes()
-                ) { Text("Cancel") }
+                ) { Text(stringResource(R.string.common_cancel)) }
             },
         )
     }
@@ -134,7 +135,7 @@ fun SettingsScreen(
             LargeFlexibleTopAppBar(
                 title = {
                     Text(
-                        text = "Settings",
+                        text = stringResource(R.string.common_settings),
                     )
                 },
                 colors = appBarColors(),
@@ -151,7 +152,7 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             item {
-                SegmentedListSection(title = "Theme") {
+                SegmentedListSection(title = stringResource(R.string.settings_theme)) {
                     AppThemeModePreferenceWidget(
                         value = currentThemeMode,
                         onItemClick = onThemeModeChange,
@@ -164,8 +165,8 @@ fun SettingsScreen(
                     )
                     PreferenceSwitchItem(
                         icon = AppIcons.Outlined.Contrast,
-                        title = "Pure black",
-                        subtitle = "Saves battery on OLED screens",
+                        title = stringResource(R.string.settings_pure_black),
+                        subtitle = stringResource(R.string.settings_saves_battery_on_oled_screens),
                         checked = amoledDark && isDark,
                         enabled = isDark,
                         onCheckedChange = onAmoledDarkChange,
@@ -175,16 +176,16 @@ fun SettingsScreen(
             }
 
             item {
-                SegmentedListSection(title = "Diagnostics") {
+                SegmentedListSection(title = stringResource(R.string.settings_diagnostics)) {
                     PreferenceNavigationItem(
                         icon = AppIcons.Outlined.BugReport,
-                        title = "Logcat",
+                        title = stringResource(R.string.common_logcat),
                         onClick = onNavigateToLogcat,
                         shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
                     )
                     PreferenceNavigationItem(
                         icon = AppIcons.Outlined.CloudUpload,
-                        title = "Log upload service",
+                        title = stringResource(R.string.settings_log_upload_service),
                         subtitle = logPasteSettings.selected.host,
                         onClick = { chooseProvider = true },
                         shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
@@ -193,11 +194,11 @@ fun SettingsScreen(
             }
 
             item {
-                SegmentedListSection(title = "Data") {
+                SegmentedListSection(title = stringResource(R.string.common_data)) {
                     PreferenceNavigationItem(
                         icon = AppIcons.Outlined.DeleteSweep,
                         iconColors = TileColors(colors.errorContainer, colors.onErrorContainer),
-                        title = "Clear cached cluster data",
+                        title = stringResource(R.string.settings_clear_cached_cluster_data),
                         onClick = { confirmClearCache = true },
                         shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                     )
@@ -207,37 +208,37 @@ fun SettingsScreen(
             item {
                 val modules = listOf(
                     ModuleInfo(
-                        title = "Android App",
+                        title = stringResource(R.string.settings_android_app),
                         subtitle = "dev.hridaya.kubenexus",
                         version = BuildConfig.APP_COMMIT_SHA,
                         icon = AppIcons.Outlined.Android,
                     ),
                     ModuleInfo(
                         title = "libghostty",
-                        subtitle = "ghostty-org/ghostty VT engine",
+                        subtitle = stringResource(R.string.settings_ghostty_vt_engine),
                         version = BuildConfig.LIBGHOSTTY_COMMIT_SHA,
                         icon = AppIcons.Outlined.Terminal,
                     ),
                     ModuleInfo(
                         title = "kubernetes/client-go",
-                        subtitle = "Kubernetes Go client library",
+                        subtitle = stringResource(R.string.settings_kubernetes_go_client_library),
                         version = BuildConfig.CLIENT_GO_VERSION,
                         icon = AppIcons.Outlined.Hub,
                     ),
                     ModuleInfo(
                         title = "argoproj/argo-cd",
-                        subtitle = "Argo CD Go client library",
+                        subtitle = stringResource(R.string.settings_argo_cd_go_client_library),
                         version = BuildConfig.ARGOCD_VERSION,
                         icon = AppIcons.Outlined.Hub,
                     ),
                     ModuleInfo(
                         title = "k8s-engine",
-                        subtitle = "Go wrapper around client-go and Argo CD",
+                        subtitle = stringResource(R.string.settings_go_wrapper_around_client_go),
                         version = BuildConfig.GO_CORE_COMMIT_SHA,
                         icon = AppIcons.Outlined.DataObject,
                     ),
                 )
-                SegmentedListSection(title = "Modules & Versions") {
+                SegmentedListSection(title = stringResource(R.string.settings_modules_versions)) {
                     modules.forEachIndexed { index, module ->
                         ModuleItem(
                             module = module,
@@ -251,26 +252,26 @@ fun SettingsScreen(
             }
 
             item {
-                SegmentedListSection(title = "About") {
+                SegmentedListSection(title = stringResource(R.string.settings_about)) {
                     AboutHero(
                         versionName = BuildConfig.VERSION_NAME,
                         modifier = Modifier.padding(bottom = 8.dp),
                     )
                     PreferenceNavigationItem(
                         icon = AppIcons.Outlined.Gavel,
-                        title = "Open source licenses",
+                        title = stringResource(R.string.common_open_source_licenses),
                         onClick = onNavigateToOpenSourceLicenses,
                         shapes = ListItemDefaults.segmentedShapes(index = 0, count = 3),
                     )
                     PreferenceNavigationItem(
                         icon = AppIcons.Outlined.PrivacyTip,
-                        title = "Privacy policy",
+                        title = stringResource(R.string.settings_privacy_policy),
                         onClick = { context.openUrl(PRIVACY_POLICY_URL, messenger) },
                         shapes = ListItemDefaults.segmentedShapes(index = 1, count = 3),
                     )
                     PreferenceNavigationItem(
                         icon = ImageVector.vectorResource(R.drawable.github),
-                        title = "GitHub",
+                        title = stringResource(R.string.settings_github),
                         onClick = { context.openUrl(SOURCE_CODE_URL, messenger) },
                         shapes = ListItemDefaults.segmentedShapes(index = 2, count = 3),
                     )
@@ -280,10 +281,7 @@ fun SettingsScreen(
             item {
                 // Both marks belong to others; KubeNexus is independent. See legal/TRADEMARK-NOTICE.md.
                 Text(
-                    text = "KubeNexus is an independent app and is not affiliated with, endorsed " +
-                            "by, or sponsored by The Linux Foundation, the Kubernetes® project or the " +
-                            "Argo® project. Kubernetes® is a registered trademark of LF Projects, " +
-                            "LLC. Argo® is a registered trademark of The Linux Foundation.",
+                    text = stringResource(R.string.settings_kubenexus_is_an_independent_app),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),

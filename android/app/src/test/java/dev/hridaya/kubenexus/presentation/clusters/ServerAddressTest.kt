@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.presentation.clusters
 
+import dev.hridaya.kubenexus.presentation.testing.english
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -16,9 +17,9 @@ class ServerAddressTest {
 
     @Test
     fun `only an address is called an IP`() {
-        assertEquals("IP", serverAddress("https://192.168.2.5:6443").label)
-        assertEquals("IP", serverAddress("https://[fd00::1]:6443").label)
-        assertEquals("Host", serverAddress("https://k8s.example.com:6443").label)
+        assertEquals("IP", english(serverAddress("https://192.168.2.5:6443").label))
+        assertEquals("IP", english(serverAddress("https://[fd00::1]:6443").label))
+        assertEquals("Host", english(serverAddress("https://k8s.example.com:6443").label))
     }
 
     @Test

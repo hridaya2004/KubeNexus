@@ -3,6 +3,7 @@ package dev.hridaya.kubenexus.presentation.explore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
@@ -10,6 +11,7 @@ import dev.hridaya.kubenexus.domain.explore.APIResource
 import dev.hridaya.kubenexus.domain.explore.ExplainResourceUseCase
 import dev.hridaya.kubenexus.domain.explore.GetAPIResourcesUseCase
 import dev.hridaya.kubenexus.domain.explore.ResourceField
+import dev.hridaya.kubenexus.presentation.common.uiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -188,15 +190,15 @@ class ExploreViewModel @Inject constructor(
                         state.copy(
                             isRefreshing = false,
                             isLoading = false,
-                            errorMessage = result.error.message,
+                            errorMessage = uiText(result.error.message),
                         )
                     }
                     _events.send(
                         ExploreUiEvent.ShowMessage(
                             if (clusterId == null) {
-                                "Connect to a cluster first."
+                                uiText(R.string.explore_connect_to_a_cluster_first)
                             } else {
-                                "Couldn't refresh your resources. Check your connection."
+                                uiText(R.string.explore_couldnt_refresh_your_resources_check)
                             }
                         )
                     )
@@ -269,7 +271,7 @@ class ExploreViewModel @Inject constructor(
                         if (state.explainDetails == null) {
                             state.copy(
                                 isLoadingExplain = false,
-                                explainError = result.error.message,
+                                explainError = uiText(result.error.message),
                             )
                         } else {
                             state.copy(isLoadingExplain = false)
@@ -278,7 +280,7 @@ class ExploreViewModel @Inject constructor(
                     // With nothing on screen the error page already says why.
                     if (_uiState.value.explainDetails != null) _events.send(
                         ExploreUiEvent.ShowMessage(
-                            "Couldn't load details for ${resource.kind}.",
+                            uiText(R.string.explore_couldnt_load_details_for, resource.kind),
                         ),
                     )
                 }

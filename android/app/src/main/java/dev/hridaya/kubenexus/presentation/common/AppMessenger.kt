@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 
 @Immutable
-data class AppMessage(val text: String, val long: Boolean)
+data class AppMessage(val text: UiText, val long: Boolean)
 
 /**
  * Sends a message to the one snackbar host at the root of the app, so a message shown just
@@ -33,7 +33,9 @@ class AppMessenger {
     /** Height in pixels of the snackbar on screen, or 0 without one. The host sets it. */
     var snackbarHeight by mutableIntStateOf(0)
 
-    fun show(text: String, long: Boolean = false) {
+    fun show(text: String, long: Boolean = false) = show(uiText(text), long)
+
+    fun show(text: UiText, long: Boolean = false) {
         channel.trySend(AppMessage(text, long))
     }
 }

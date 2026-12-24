@@ -21,11 +21,13 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
@@ -72,7 +74,9 @@ fun SpoilerText(
 
     Box(
         modifier = modifier
-            .clickable(onClickLabel = if (revealed) "Hide" else "Show") { revealed = !revealed }
+            .clickable(onClickLabel = stringResource(if (revealed) R.string.common_hide else R.string.common_show)) {
+                revealed = !revealed
+            }
             .drawBehind {
                 if (reveal >= 1f) return@drawBehind
                 val now = time?.value ?: 0f

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.security.LogSanitizer
 import dev.hridaya.kubenexus.presentation.common.AppMessenger
 import dev.hridaya.kubenexus.presentation.common.share.LogExportHelper.EXPORT_MAX_AGE_MS
@@ -37,7 +38,7 @@ object LogExportHelper {
         ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     ) {
         if (content.isBlank()) {
-            messenger.show("No logs to export")
+            messenger.show(context.getString(R.string.common_no_logs_to_export))
             return
         }
 
@@ -69,14 +70,17 @@ object LogExportHelper {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
 
-            val chooser = Intent.createChooser(sendIntent, "Export Logs ($safeName)").apply {
+            val chooser = Intent.createChooser(
+                sendIntent,
+                context.getString(R.string.common_export_logs_with_count, safeName),
+            ).apply {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             context.startActivity(chooser)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             messenger.show(
-                "Failed to export log file: ${e.localizedMessage ?: e.message}",
+                context.getString(R.string.common_failed_to_export_log_file, e.localizedMessage ?: e.message),
                 long = true,
             )
         }
@@ -84,14 +88,14 @@ object LogExportHelper {
 
     /** Copies the link of an upload and offers to share it. */
     fun shareLink(context: Context, messenger: AppMessenger, url: String, subject: String) {
-        copyToClipboard(context, url, "Pastebin URL", sensitive = false)
-        messenger.show("Uploaded. Link copied: $url", long = true)
+        copyToClipboard(context, url, context.getString(R.string.common_pastebin_url), sensitive = false)
+        messenger.show(context.getString(R.string.common_uploaded_link_copied, url), long = true)
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, subject)
             putExtra(Intent.EXTRA_TEXT, url)
         }
-        context.startActivity(Intent.createChooser(shareIntent, "Share Log Link"))
+        context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.common_share_log_link)))
     }
 
     /**
@@ -119,7 +123,7 @@ object LogExportHelper {
     fun copyToClipboard(
         context: Context,
         text: String,
-        label: String = "Logs",
+        label: String = context.getString(R.string.common_logs),
         sensitive: Boolean = true
     ) {
         ClipboardHelper.copy(context, label, text, sensitive)

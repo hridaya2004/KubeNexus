@@ -14,9 +14,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 
 @Composable
 internal fun LogViewerHeaderBar(
@@ -44,7 +46,7 @@ internal fun LogViewerHeaderBar(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = if (isStreaming) "LIVE LOGS" else "LOGS",
+                text = stringResource(if (isStreaming) R.string.logs_live_logs else R.string.logs_logs_caps),
                 style = MaterialTheme.typography.bodySmallEmphasized.copy(
                     fontFamily = FontFamily.Monospace,
                 ),
@@ -54,7 +56,7 @@ internal fun LogViewerHeaderBar(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = if (isConnected) "($visibleCount)" else "($visibleCount) · offline",
+                text = if (isConnected) "($visibleCount)" else stringResource(R.string.logs_offline, visibleCount),
                 maxLines = 1,
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = FontFamily.Monospace,

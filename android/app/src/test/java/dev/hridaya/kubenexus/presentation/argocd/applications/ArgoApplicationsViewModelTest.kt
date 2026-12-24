@@ -14,6 +14,7 @@ import dev.hridaya.kubenexus.domain.argocd.ObserveArgoCdSessionUseCase
 import dev.hridaya.kubenexus.domain.argocd.SyncStatus
 import dev.hridaya.kubenexus.domain.testing.FakeArgoCdRepository
 import dev.hridaya.kubenexus.presentation.argocd.argoApplication
+import dev.hridaya.kubenexus.presentation.testing.english
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -100,7 +101,7 @@ class ArgoApplicationsViewModelTest {
         assertNull(viewModel.uiState.value.session)
         assertNull(viewModel.uiState.value.applications.details)
         val shown = viewModel.effects.first() as ArgoApplicationsUiEffect.ShowSnackbar
-        assertTrue(shown.message, "unreachable" in shown.message)
+        assertTrue(shown.message.english, "unreachable" in shown.message.english)
         viewModel.viewModelScope.cancel()
     }
 
@@ -130,7 +131,7 @@ class ArgoApplicationsViewModelTest {
             ApplicationFilter.entries.filter { it.matches(broken) },
         )
         assertTrue(ApplicationFilter.InProgress.matches(busy))
-        assertEquals("Syncing", busy.toRow().badge)
+        assertEquals("Syncing", busy.toRow().badge?.english)
         assertTrue(broken.toRow().matches("degraded"))
         assertTrue(broken.toRow().matches("argocd-example-apps"))
     }

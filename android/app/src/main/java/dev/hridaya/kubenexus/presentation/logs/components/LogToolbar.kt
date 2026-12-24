@@ -15,7 +15,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.OverflowItem
 import dev.hridaya.kubenexus.presentation.common.components.ToolbarOverflowMenu
@@ -51,7 +53,9 @@ internal fun LogToolbar(
         ) {
             Icon(
                 imageVector = if (state.isStreaming) AppIcons.Outlined.Stop else AppIcons.Outlined.PlayArrow,
-                contentDescription = if (state.isStreaming) "Stop stream" else "Stream logs",
+                contentDescription = stringResource(
+                    if (state.isStreaming) R.string.logs_stop_stream else R.string.logs_stream_logs,
+                ),
             )
         }
         IconButton(
@@ -65,7 +69,7 @@ internal fun LogToolbar(
                     color = LocalContentColor.current
                 )
             } else {
-                Icon(AppIcons.Outlined.Description, contentDescription = "Fetch logs")
+                Icon(AppIcons.Outlined.Description, contentDescription = stringResource(R.string.logs_fetch_logs))
             }
         }
         IconToggleButton(
@@ -73,28 +77,47 @@ internal fun LogToolbar(
             onCheckedChange = { display.showSearch = it },
             shapes = IconButtonDefaults.toggleableShapes(),
         ) {
-            Icon(AppIcons.Outlined.Search, contentDescription = "Search")
+            Icon(AppIcons.Outlined.Search, contentDescription = stringResource(R.string.common_search))
         }
         IconToggleButton(
             checked = display.wrapLines,
             onCheckedChange = { display.wrapLines = it },
             shapes = IconButtonDefaults.toggleableShapes(),
         ) {
-            Icon(AppIcons.AutoMirrored.Outlined.WrapText, contentDescription = "Wrap lines")
+            Icon(
+                AppIcons.AutoMirrored.Outlined.WrapText,
+                contentDescription = stringResource(R.string.common_wrap_lines),
+            )
         }
         ToolbarOverflowMenu(
-            contentDescription = "More log options",
+            contentDescription = stringResource(R.string.logs_more_log_options),
             items = listOf(
                 OverflowItem(
-                    label = "Fetch all logs",
+                    label = stringResource(R.string.logs_fetch_all_logs),
                     icon = AppIcons.Outlined.Description,
                     onClick = { onAction(LogsUiAction.Fetch(all = true)) },
                     enabled = canFetch,
                 ),
-                OverflowItem("Copy all", AppIcons.Outlined.ContentCopy, { onExport(LogExport.COPY) }),
-                OverflowItem("Export as file", AppIcons.Outlined.FileDownload, { onExport(LogExport.FILE) }),
-                OverflowItem("Share as link", AppIcons.Outlined.CloudUpload, { onExport(LogExport.LINK) }),
-                OverflowItem("Clear", AppIcons.Outlined.Clear, { onAction(LogsUiAction.Clear) }),
+                OverflowItem(
+                    stringResource(R.string.logs_copy_all),
+                    AppIcons.Outlined.ContentCopy,
+                    { onExport(LogExport.COPY) },
+                ),
+                OverflowItem(
+                    stringResource(R.string.logs_export_as_file),
+                    AppIcons.Outlined.FileDownload,
+                    { onExport(LogExport.FILE) },
+                ),
+                OverflowItem(
+                    stringResource(R.string.common_share_as_link),
+                    AppIcons.Outlined.CloudUpload,
+                    { onExport(LogExport.LINK) },
+                ),
+                OverflowItem(
+                    stringResource(R.string.common_clear),
+                    AppIcons.Outlined.Clear,
+                    { onAction(LogsUiAction.Clear) },
+                ),
             ),
         )
     }

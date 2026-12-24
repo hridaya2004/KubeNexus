@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -127,7 +128,7 @@ internal fun MainTopLevelScaffold(
                             contentDescription = null,
                         )
                     },
-                    label = { Text(text = destination.title) },
+                    label = { Text(text = stringResource(destination.title)) },
                     badge = destination.badgeCount?.let { count -> { Badge { Text(text = "$count") } } },
                 )
             }

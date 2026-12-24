@@ -1,18 +1,21 @@
 package dev.hridaya.kubenexus.presentation.argocd.applications
 
+import androidx.annotation.StringRes
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.argocd.ArgoApplication
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdAccountInfo
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdSession
 import dev.hridaya.kubenexus.domain.argocd.HealthStatus
 import dev.hridaya.kubenexus.domain.argocd.SyncStatus
+import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailState
 
 /** The filter buttons above the list. */
-enum class ApplicationFilter(val label: String, val matches: (ArgoApplication) -> Boolean) {
-    All("All", { true }),
-    OutOfSync("Out of sync", { it.sync == SyncStatus.OutOfSync }),
-    Unhealthy("Unhealthy", { it.health == HealthStatus.Degraded || it.health == HealthStatus.Missing }),
-    InProgress("In progress", { it.isSyncing || it.health == HealthStatus.Progressing }),
+enum class ApplicationFilter(@param:StringRes val label: Int, val matches: (ArgoApplication) -> Boolean) {
+    All(R.string.common_all, { true }),
+    OutOfSync(R.string.argocd_out_of_sync, { it.sync == SyncStatus.OutOfSync }),
+    Unhealthy(R.string.common_unhealthy, { it.health == HealthStatus.Degraded || it.health == HealthStatus.Missing }),
+    InProgress(R.string.argocd_in_progress, { it.isSyncing || it.health == HealthStatus.Progressing }),
 }
 
 data class ArgoApplicationsUiState(
@@ -37,5 +40,5 @@ sealed interface ArgoApplicationsUiAction {
 }
 
 sealed interface ArgoApplicationsUiEffect {
-    data class ShowSnackbar(val message: String) : ArgoApplicationsUiEffect
+    data class ShowSnackbar(val message: UiText) : ArgoApplicationsUiEffect
 }

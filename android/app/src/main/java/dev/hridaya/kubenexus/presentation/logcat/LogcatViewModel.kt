@@ -3,6 +3,7 @@ package dev.hridaya.kubenexus.presentation.logcat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.security.LogSanitizer
@@ -13,6 +14,8 @@ import dev.hridaya.kubenexus.domain.logcat.LogLevel
 import dev.hridaya.kubenexus.domain.logcat.LogcatEntry
 import dev.hridaya.kubenexus.domain.logs.ObserveLogPasteSettingsUseCase
 import dev.hridaya.kubenexus.domain.logs.UploadLogsUseCase
+import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.common.uiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -69,12 +72,18 @@ class LogcatViewModel @Inject constructor(
             is LogcatUiAction.TogglePause -> togglePause()
             is LogcatUiAction.ClearLogs -> clearLogs()
             is LogcatUiAction.RefreshLogs -> refreshLogs()
-            is LogcatUiAction.ShareLogs -> withShownLogs("share") { _events.send(LogcatUiEvent.ShareText(it)) }
-            is LogcatUiAction.CopyLogs -> withShownLogs("copy") { copy(it, "KubeNexus Logcat") }
+            is LogcatUiAction.ShareLogs -> withShownLogs(orElse = uiText(R.string.logcat_no_logs_to_share)) {
+                _events.send(LogcatUiEvent.ShareText(it))
+            }
+            is LogcatUiAction.CopyLogs -> withShownLogs(orElse = uiText(R.string.logcat_no_logs_to_copy)) {
+                copy(it, uiText(R.string.logcat_kubenexus_logcat))
+            }
             is LogcatUiAction.CopyLogEntry ->
-                viewModelScope.launch { copy(action.entry.raw, "Log Entry") }
+                viewModelScope.launch { copy(action.entry.raw, uiText(R.string.logcat_log_entry)) }
 
-            is LogcatUiAction.PrepareUpload -> withShownLogs("upload") { text ->
+            is LogcatUiAction.PrepareUpload -> withShownLogs(
+                orElse = uiText(R.string.logcat_no_logs_to_upload),
+            ) { text ->
                 _uiState.update { it.copy(pendingUpload = text) }
             }
 
@@ -108,10 +117,10 @@ class LogcatViewModel @Inject constructor(
                             levelCounts = emptyMap(),
                         )
                     }
-                    "Logs cleared"
+                    uiText(R.string.logcat_logs_cleared)
                 }
 
-                is Result.Error -> "Couldn't clear the logs."
+                is Result.Error -> uiText(R.string.logcat_couldnt_clear_the_logs)
             }
             if (!_uiState.value.isPaused) startLogStream()
             showMessage(message)
@@ -125,21 +134,21 @@ class LogcatViewModel @Inject constructor(
                 is Result.Success -> updateLogsInternal(result.data)
                 is Result.Error -> {
                     _uiState.update { it.copy(isLoading = false) }
-                    showMessage("Couldn't refresh your logs.")
+                    showMessage(uiText(R.string.logcat_couldnt_refresh_your_logs))
                 }
             }
         }
     }
 
-    /** Gives the lines on screen to [export] as one text, or says there are none to [verb]. */
-    private fun withShownLogs(verb: String, export: suspend (String) -> Unit) {
+    /** Gives the lines on screen to [export] as one text, or shows [orElse] when there are none. */
+    private fun withShownLogs(orElse: UiText, export: suspend (String) -> Unit) {
         viewModelScope.launch {
             val logs = _uiState.value.filteredLogs
-            if (logs.isEmpty()) showMessage("No logs to $verb") else export(buildFormattedLogText(logs))
+            if (logs.isEmpty()) showMessage(orElse) else export(buildFormattedLogText(logs))
         }
     }
 
-    private suspend fun copy(text: String, label: String) {
+    private suspend fun copy(text: String, label: UiText) {
         val sanitized = withContext(dispatcherProvider.default) { LogSanitizer.sanitize(text) }
         _events.send(LogcatUiEvent.CopyToClipboard(sanitized, label))
     }
@@ -151,16 +160,16 @@ class LogcatViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = uploadLogs(state.pasteProvider, text)) {
                 is Result.Success -> {
-                    _events.send(LogcatUiEvent.CopyToClipboard(result.data, "Log link"))
-                    showMessage("Uploaded. Link copied: ${result.data}")
+                    _events.send(LogcatUiEvent.CopyToClipboard(result.data, uiText(R.string.logcat_log_link)))
+                    showMessage(uiText(R.string.common_uploaded_link_copied, result.data))
                 }
 
-                is Result.Error -> showMessage("Upload failed: ${result.error.message}")
+                is Result.Error -> showMessage(uiText(R.string.logcat_upload_failed_named, result.error.message))
             }
         }
     }
 
-    private suspend fun showMessage(message: String) =
+    private suspend fun showMessage(message: UiText) =
         _events.send(LogcatUiEvent.ShowMessage(message))
 
     private fun startLogStream() {

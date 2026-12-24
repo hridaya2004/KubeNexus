@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.presentation.namespaces.map
 
+import android.content.res.Resources
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,12 +19,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.IconTile
 import dev.hridaya.kubenexus.presentation.common.components.StatusShape
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -38,6 +41,7 @@ internal fun MapNodeCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val resources = LocalResources.current
     Surface(
         selected = selected,
         onClick = onClick,
@@ -48,7 +52,7 @@ internal fun MapNodeCard(
             MaterialTheme.colorScheme.surfaceContainerHigh
         },
         border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
-        modifier = modifier.semantics { contentDescription = node.spokenName },
+        modifier = modifier.semantics { contentDescription = node.spokenName(resources) },
     ) {
         MapCardContent(node, statusOf = node)
     }
@@ -57,6 +61,7 @@ internal fun MapNodeCard(
 /** A group as a stack of cards named after its main workload; the badge counts what is in it. */
 @Composable
 internal fun CollapsedGroupCard(group: MapGroup, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val resources = LocalResources.current
     Box(modifier) {
         listOf(8.dp, 4.dp).forEach { depth ->
             Surface(
@@ -77,8 +82,15 @@ internal fun CollapsedGroupCard(group: MapGroup, onClick: () -> Unit, modifier: 
             modifier = Modifier
                 .matchParentSize()
                 .semantics {
-                    contentDescription = "${group.main.kindAndName}, ${group.nodes.size} connected objects"
-                    stateDescription = listOfNotNull("Collapsed", group.worst?.row?.statusLabel)
+                    contentDescription = resources.getString(
+                        R.string.namespaces_connected_objects,
+                        group.main.kindAndName,
+                        group.nodes.size,
+                    )
+                    stateDescription = listOfNotNull(
+                        resources.getString(R.string.common_collapsed),
+                        group.worst?.row?.statusLabel?.resolve(resources),
+                    )
                         .joinToString()
                 },
         ) {
@@ -98,6 +110,7 @@ internal fun CollapsedGroupCard(group: MapGroup, onClick: () -> Unit, modifier: 
 /** The frame around an expanded group; tapping its heading collapses it. */
 @Composable
 internal fun ExpandedGroupFrame(group: MapGroup, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val resources = LocalResources.current
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -111,8 +124,12 @@ internal fun ExpandedGroupFrame(group: MapGroup, onClick: () -> Unit, modifier: 
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics {
-                        contentDescription = "Group ${group.main.row.name}, ${group.nodes.size} connected objects"
-                        stateDescription = "Expanded"
+                        contentDescription = resources.getString(
+                            R.string.namespaces_group_connected_objects,
+                            group.main.row.name,
+                            group.nodes.size,
+                        )
+                        stateDescription = resources.getString(R.string.common_expanded)
                     },
             ) {
                 Row(
@@ -182,5 +199,5 @@ private fun MapCardContent(node: MapNode, statusOf: MapNode?) {
 private val MapNode.kindAndName: String
     get() = "${presentation.singularTitle} ${row.name}"
 
-private val MapNode.spokenName: String
-    get() = listOfNotNull(kindAndName, row.statusLabel).joinToString()
+private fun MapNode.spokenName(resources: Resources): String =
+    listOfNotNull(kindAndName, row.statusLabel?.resolve(resources)).joinToString()

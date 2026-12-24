@@ -37,12 +37,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.HandleBack
 import dev.hridaya.kubenexus.presentation.common.components.AnimatedPresence
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
@@ -50,6 +52,7 @@ import dev.hridaya.kubenexus.presentation.common.components.ChangeReviewSheet
 import dev.hridaya.kubenexus.presentation.common.components.ErrorBanner
 import dev.hridaya.kubenexus.presentation.common.components.JsonTree
 import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
+import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.common.withConfirmHaptic
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.appBarColors
@@ -84,17 +87,17 @@ fun ManifestEditorScreen(
     if (confirmDiscard) {
         AlertDialog(
             onDismissRequest = { confirmDiscard = false },
-            title = { Text("Discard changes?") },
-            text = { Text("Your edits have not been saved.") },
+            title = { Text(stringResource(R.string.resources_discard_changes_question)) },
+            text = { Text(stringResource(R.string.resources_your_edits_have_not_been)) },
             confirmButton = {
                 TextButton(
                     onClick = withConfirmHaptic(onNavigateBack),
                     shapes = ButtonDefaults.shapes()
-                ) { Text("Discard") }
+                ) { Text(stringResource(R.string.resources_discard)) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmDiscard = false }, shapes = ButtonDefaults.shapes()) {
-                    Text("Keep editing")
+                    Text(stringResource(R.string.resources_keep_editing))
                 }
             },
         )
@@ -114,7 +117,7 @@ fun ManifestEditorScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Edit ${uiState.kindName}",
+                        text = stringResource(R.string.resources_edit_named, uiState.kindName),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -123,7 +126,7 @@ fun ManifestEditorScreen(
                     IconButton(onClick = close, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = AppIcons.Filled.Close,
-                            contentDescription = "Close",
+                            contentDescription = stringResource(R.string.common_close),
                         )
                     }
                 },
@@ -140,7 +143,7 @@ fun ManifestEditorScreen(
                             enabled = uiState.canUndo && !uiState.isSaving,
                             shapes = IconButtonShapes(leading.shape, leading.pressedShape),
                             modifier = Modifier.size(width = 48.dp, height = 40.dp),
-                        ) { Icon(AppIcons.Outlined.Undo, contentDescription = "Undo") }
+                        ) { Icon(AppIcons.Outlined.Undo, contentDescription = stringResource(R.string.common_undo)) }
                         Button(
                             onClick = { onAction(ManifestEditorUiAction.Save) },
                             enabled = !uiState.isSaving && !uiState.isLoading &&
@@ -153,7 +156,13 @@ fun ManifestEditorScreen(
                                     color = LocalContentColor.current,
                                 )
                             } else {
-                                Text(if (uiState.changeCount > 0) "Review ${uiState.changeCount}" else "Save")
+                                Text(
+                                    if (uiState.changeCount > 0) {
+                                        stringResource(R.string.resources_review_named, uiState.changeCount)
+                                    } else {
+                                        stringResource(R.string.common_save)
+                                    },
+                                )
                             }
                         }
                     }
@@ -183,7 +192,7 @@ fun ManifestEditorScreen(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        text = uiState.errorMessage.orEmpty(),
+                        text = uiState.errorMessage?.text().orEmpty(),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -192,12 +201,12 @@ fun ManifestEditorScreen(
                     OutlinedButton(
                         onClick = { onAction(ManifestEditorUiAction.Retry) },
                         shapes = ButtonDefaults.shapes(),
-                    ) { Text("Retry") }
+                    ) { Text(stringResource(R.string.common_retry)) }
                 }
 
                 else -> Column(modifier = Modifier.fillMaxSize()) {
                     // Outside the scrolling part, so a failed save is seen wherever one is.
-                    AnimatedPresence(uiState.errorMessage) {
+                    AnimatedPresence(uiState.errorMessage?.text()) {
                         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                             ErrorBanner(
                                 message = it,
@@ -207,7 +216,7 @@ fun ManifestEditorScreen(
                                 TextButton(
                                     onClick = { onAction(ManifestEditorUiAction.Retry) },
                                     shapes = ButtonDefaults.shapes(),
-                                ) { Text("Discard and reload") }
+                                ) { Text(stringResource(R.string.resources_discard_and_reload)) }
                             }
                         }
                     }
@@ -249,8 +258,8 @@ private fun Identity(root: JsonObject) {
             color = MaterialTheme.colorScheme.onSurface,
         )
         listOfNotNull(
-            text(metadata, "namespace")?.let { "Namespace: $it" },
-            text(root, "apiVersion")?.let { "API version: $it" },
+            text(metadata, "namespace")?.let { stringResource(R.string.resources_namespace_named, it) },
+            text(root, "apiVersion")?.let { stringResource(R.string.resources_api_version_named, it) },
         ).forEach {
             Text(
                 text = it,

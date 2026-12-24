@@ -26,7 +26,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.explore.APIResource
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -44,7 +46,7 @@ fun ExploreSearchInput(
         textFieldState = textState,
         searchBarState = searchBarState,
         onSearch = { focusManager.clearFocus() },
-        placeholder = { Text("Search resources") },
+        placeholder = { Text(stringResource(R.string.explore_search_resources)) },
         leadingIcon = {
             if (searchBarState.targetValue == SearchBarValue.Expanded) {
                 IconButton(
@@ -53,7 +55,7 @@ fun ExploreSearchInput(
                 ) {
                     Icon(
                         AppIcons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Close search"
+                        contentDescription = stringResource(R.string.explore_close_search)
                     )
                 }
             } else {
@@ -66,7 +68,7 @@ fun ExploreSearchInput(
                     onClick = { textState.clearText() },
                     shapes = IconButtonDefaults.shapes()
                 ) {
-                    Icon(AppIcons.Outlined.Clear, contentDescription = "Clear search")
+                    Icon(AppIcons.Outlined.Clear, contentDescription = stringResource(R.string.common_clear_search))
                 }
             }
         },
@@ -97,7 +99,7 @@ fun ExploreSearchView(
         }
         if (results.isEmpty()) {
             Text(
-                text = "No resources match '$query'",
+                text = stringResource(R.string.explore_no_resources_match, query),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier

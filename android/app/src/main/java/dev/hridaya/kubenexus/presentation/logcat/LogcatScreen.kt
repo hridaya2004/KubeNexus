@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,6 +49,7 @@ fun LogcatRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val messenger = LocalAppMessenger.current
 
     LaunchedEffect(Unit) {
@@ -67,7 +69,7 @@ fun LogcatRoute(
                 }
 
                 is LogcatUiEvent.CopyToClipboard -> {
-                    ClipboardHelper.copy(context, event.label, event.text, sensitive = true)
+                    ClipboardHelper.copy(context, event.label.resolve(resources), event.text, sensitive = true)
                 }
             }
         }

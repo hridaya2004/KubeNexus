@@ -10,6 +10,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 @Composable
@@ -33,7 +35,7 @@ fun LogcatScrollToLatestButton(
         ) {
             Icon(
                 imageVector = AppIcons.Outlined.ArrowDownward,
-                contentDescription = "Scroll to latest log",
+                contentDescription = stringResource(R.string.logcat_scroll_to_latest_log),
             )
         }
     }

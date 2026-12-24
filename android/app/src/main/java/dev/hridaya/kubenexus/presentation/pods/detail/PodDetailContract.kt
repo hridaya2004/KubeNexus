@@ -1,23 +1,26 @@
 package dev.hridaya.kubenexus.presentation.pods.detail
 
+import androidx.annotation.StringRes
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.pods.PodMetricSample
 import dev.hridaya.kubenexus.domain.resources.PodDetails
+import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailState
 
-enum class PodDetailTab(val title: String) {
-    DESCRIBE("Describe"),
-    LOGS("Logs"),
-    TERMINAL("Terminal"),
+enum class PodDetailTab(@param:StringRes val title: Int) {
+    DESCRIBE(R.string.pods_describe),
+    LOGS(R.string.common_logs),
+    TERMINAL(R.string.pods_terminal),
 }
 
 /**
  * How much usage history the chart shows. metrics-server refreshes a pod's usage about every
  * 15 seconds, so no range is shorter than two of its samples.
  */
-enum class MetricsRange(val label: String, val durationMs: Long) {
-    SECONDS_30("30s", 30_000L),
-    MINUTES_1("1 min", 60_000L),
-    MINUTES_5("5 min", 300_000L),
+enum class MetricsRange(@param:StringRes val label: Int, val durationMs: Long) {
+    SECONDS_30(R.string.pods_30s, 30_000L),
+    MINUTES_1(R.string.pods_1_min, 60_000L),
+    MINUTES_5(R.string.pods_5_min, 300_000L),
     ;
 
     /**
@@ -42,7 +45,7 @@ data class PodDetailUiState(
     val selectedContainer: String? = null,
     val isTerminalActive: Boolean = false,
     /** Latest terminal status notice, e.g. "Session closed"; also shown in the terminal. */
-    val terminalNotice: String? = null,
+    val terminalNotice: UiText? = null,
     val activeShellCommand: String = "/bin/sh",
     val showDeleteConfirmDialog: Boolean = false,
     val isDeletingPod: Boolean = false,
@@ -84,6 +87,6 @@ sealed interface PodDetailUiAction {
 }
 
 sealed interface PodDetailUiEffect {
-    data class ShowMessage(val message: String) : PodDetailUiEffect
+    data class ShowMessage(val message: UiText) : PodDetailUiEffect
     data object NavigateBack : PodDetailUiEffect
 }

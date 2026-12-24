@@ -24,7 +24,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 /** A replica count with minus and plus around a wheel to scroll. */
@@ -47,7 +49,7 @@ internal fun ReplicaStepper(
             shapes = IconButtonDefaults.shapes(),
             modifier = Modifier.size(48.dp),
         ) {
-            Icon(AppIcons.Filled.Remove, contentDescription = "Decrease replicas")
+            Icon(AppIcons.Filled.Remove, contentDescription = stringResource(R.string.common_decrease_replicas))
         }
         ReplicaWheel(
             count = (count ?: range.first).coerceIn(range),
@@ -64,7 +66,7 @@ internal fun ReplicaStepper(
             shapes = IconButtonDefaults.shapes(),
             modifier = Modifier.size(48.dp),
         ) {
-            Icon(AppIcons.Filled.Add, contentDescription = "Increase replicas")
+            Icon(AppIcons.Filled.Add, contentDescription = stringResource(R.string.common_increase_replicas))
         }
     }
 }
@@ -95,7 +97,7 @@ private fun ReplicaWheel(
     }
     ScrollField(
         state = state,
-        contentDescription = "Replicas, from ${range.first} to ${range.last}",
+        contentDescription = stringResource(R.string.common_replicas_from_to, range.first, range.last),
         fieldAccessibilityDescription = { "${range.first + it}" },
         modifier = modifier,
     ) { index, selected, enabled ->

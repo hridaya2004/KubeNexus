@@ -22,12 +22,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
 import dev.hridaya.kubenexus.domain.portforward.PortForwardSessionStatus
 import dev.hridaya.kubenexus.presentation.common.components.DetachedBottomSheet
@@ -107,7 +110,7 @@ internal fun PortForwardSessionsSheetContent(
         if (uiState.canStopAll) {
             Spacer(modifier = Modifier.height(16.dp))
             LargeActionButton(
-                text = "Stop all (${uiState.activeCount})",
+                text = stringResource(R.string.portforward_stop_all_with_count, uiState.activeCount),
                 onClick = { onAction(PortForwardSessionsUiAction.StopAllActive) },
                 icon = AppIcons.Outlined.Stop,
                 colors = ButtonDefaults.filledTonalButtonColors(),
@@ -136,15 +139,14 @@ private fun SheetHeader(activeCount: Int, modifier: Modifier = Modifier) {
         }
         Column {
             Text(
-                text = "Port forwards",
+                text = stringResource(R.string.portforward_port_forwards),
                 style = MaterialTheme.typography.headlineSmallEmphasized,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = when (activeCount) {
-                    0 -> "Nothing forwarded"
-                    1 -> "1 tunnel open"
-                    else -> "$activeCount tunnels open"
+                    0 -> stringResource(R.string.portforward_nothing_forwarded)
+                    else -> pluralStringResource(R.plurals.portforward_tunnels_open_count, activeCount, activeCount)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -165,13 +167,13 @@ private fun EmptySessionsView(modifier: Modifier = Modifier) {
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "No active port forwards",
+                text = stringResource(R.string.portforward_no_active_port_forwards),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Start one from a service",
+                text = stringResource(R.string.portforward_start_one_from_a_service),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

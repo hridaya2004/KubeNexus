@@ -10,8 +10,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.util.TimeFormatter
 import dev.hridaya.kubenexus.domain.resources.PodDetails
 import dev.hridaya.kubenexus.presentation.common.components.Fact
@@ -37,7 +39,7 @@ internal fun PodStatusCard(details: PodDetails, modifier: Modifier = Modifier) {
                 prominent = true,
             )
             Column {
-                Text(text = "Status", style = MaterialTheme.typography.labelLarge)
+                Text(text = stringResource(R.string.pods_status), style = MaterialTheme.typography.labelLarge)
                 Text(
                     text = details.status.label,
                     style = MaterialTheme.typography.headlineLargeEmphasized,
@@ -47,11 +49,19 @@ internal fun PodStatusCard(details: PodDetails, modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(20.dp))
         FactGrid(
             facts = listOf(
-                Fact("Node", details.node ?: "Not assigned"),
-                Fact("Start Time", TimeFormatter.formatIsoToLocal(details.startTime)),
-                Fact("Pod IP", details.ip ?: "Pending", monospace = true),
-                Fact("Host IP", details.hostIp ?: "Pending", monospace = true),
-                Fact("Restart Policy", details.restartPolicy ?: "Always"),
+                Fact(stringResource(R.string.pods_node), details.node ?: stringResource(R.string.pods_not_assigned)),
+                Fact(stringResource(R.string.pods_start_time), TimeFormatter.formatIsoToLocal(details.startTime)),
+                Fact(
+                    stringResource(R.string.pods_pod_ip),
+                    details.ip ?: stringResource(R.string.pods_pending),
+                    monospace = true,
+                ),
+                Fact(
+                    stringResource(R.string.pods_host_ip),
+                    details.hostIp ?: stringResource(R.string.pods_pending),
+                    monospace = true,
+                ),
+                Fact(stringResource(R.string.pods_restart_policy), details.restartPolicy ?: "Always"),
             ),
         )
     }

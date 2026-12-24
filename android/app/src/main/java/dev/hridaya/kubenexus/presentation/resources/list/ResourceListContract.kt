@@ -1,5 +1,8 @@
 package dev.hridaya.kubenexus.presentation.resources.list
 
+import dev.hridaya.kubenexus.R
+import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 
 data class ResourceListUiState(
@@ -18,7 +21,7 @@ data class ResourceListUiState(
     /** Why the list has stopped following the cluster live, while it is still showing what it had. */
     val liveIssue: String? = null,
     /** The outcome of an action, to show once. */
-    val message: String? = null,
+    val message: UiText? = null,
 ) {
     /** Nothing to show yet: the first list is still loading, or empty while a sync runs. */
     val isLoading: Boolean
@@ -33,16 +36,20 @@ data class ResourceListUiState(
         get() = syncFailed && rows.isEmpty() && !isSyncing
 
     /** Some namespaces failed to refresh while rows already listed are still shown. */
-    val syncIssue: String?
+    val syncIssue: UiText?
         get() = when {
             failedSyncCount == 0 || showsSyncError -> null
-            selectedNamespaces.size > 1 -> "$failedSyncCount of ${selectedNamespaces.size} namespaces didn't refresh"
-            else -> "Couldn't refresh \u00b7 showing saved data"
+            selectedNamespaces.size > 1 -> uiText(
+                R.string.resources_of_namespaces_didnt_refresh,
+                failedSyncCount,
+                selectedNamespaces.size,
+            )
+            else -> uiText(R.string.resources_couldnt_refresh_showing_saved_data)
         }
 
     /** The banner above the rows: a failed refresh, else a watch that has stopped. */
-    val banner: String?
-        get() = syncIssue ?: liveIssue?.let { "Live updates paused \u00b7 $it" }
+    val banner: UiText?
+        get() = syncIssue ?: liveIssue?.let { uiText(R.string.resources_live_updates_paused, it) }
 
     /** Rows then come from several namespaces, so each shows its own. */
     val showsNamespaces: Boolean

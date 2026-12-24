@@ -9,6 +9,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.OverflowItem
 import dev.hridaya.kubenexus.presentation.common.components.OverflowMenu
 import dev.hridaya.kubenexus.presentation.common.share.ClipboardHelper
@@ -28,6 +31,7 @@ fun ResourceListItem(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val resources = LocalResources.current
     val context = LocalContext.current
     var menuOpen by remember { mutableStateOf(false) }
     Box(modifier) {
@@ -43,13 +47,25 @@ fun ResourceListItem(
             onDismiss = { menuOpen = false },
             items = listOfNotNull(
                 OverflowItem(
-                    label = "Copy name",
+                    label = stringResource(R.string.resources_copy_name),
                     icon = AppIcons.Outlined.ContentCopy,
-                    onClick = { ClipboardHelper.copy(context, "Name", row.name, sensitive = false) },
+                    onClick = {
+                        ClipboardHelper.copy(
+                            context,
+                            resources.getString(R.string.common_name),
+                            row.name,
+                            sensitive = false,
+                        )
+                    },
                 ),
-                OverflowItem("Logs", AppIcons.Outlined.Description, onOpenLogs)
+                OverflowItem(stringResource(R.string.common_logs), AppIcons.Outlined.Description, onOpenLogs)
                     .takeIf { presentation.hasLogs },
-                OverflowItem("Delete", AppIcons.Outlined.Delete, onDelete, isDestructive = true)
+                OverflowItem(
+                    stringResource(R.string.common_delete),
+                    AppIcons.Outlined.Delete,
+                    onDelete,
+                    isDestructive = true,
+                )
                     .takeIf { presentation.deletable },
             ),
         )

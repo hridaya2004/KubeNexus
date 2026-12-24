@@ -14,8 +14,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.presentation.common.components.AppTextField
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
@@ -33,7 +35,7 @@ fun EditClusterDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Edit Cluster Alias",
+                text = stringResource(R.string.clusters_edit_cluster_alias),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -43,7 +45,7 @@ fun EditClusterDialog(
                 AppTextField(
                     value = nameInput,
                     onValueChange = { nameInput = it },
-                    label = { Text("Cluster Alias") },
+                    label = { Text(stringResource(R.string.clusters_cluster_alias)) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -60,12 +62,12 @@ fun EditClusterDialog(
                 enabled = nameInput.isNotBlank(),
                 shapes = ButtonDefaults.shapes(),
             ) {
-                Text("Save")
+                Text(stringResource(R.string.common_save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-                Text("Cancel")
+                Text(stringResource(R.string.common_cancel))
             }
         },
         shape = MaterialTheme.shapes.extraLarge,

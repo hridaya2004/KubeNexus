@@ -15,8 +15,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.logcat.LogLevel
 import dev.hridaya.kubenexus.presentation.common.components.ChoiceToggleButton
 import dev.hridaya.kubenexus.ui.theme.logColors
@@ -44,7 +46,7 @@ fun LogLevelFilterChipsRow(
             },
             label = {
                 Text(
-                    "All ($logCount)",
+                    stringResource(R.string.logcat_all_with_count, logCount),
                     style = (if (selectedLogLevel == null) {
                         MaterialTheme.typography.labelMediumEmphasized
                     } else {

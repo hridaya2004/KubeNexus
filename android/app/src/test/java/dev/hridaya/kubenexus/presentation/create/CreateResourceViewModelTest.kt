@@ -14,6 +14,8 @@ import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.domain.testing.FakeNamespaceRepository
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
+import dev.hridaya.kubenexus.presentation.common.uiText
+import dev.hridaya.kubenexus.presentation.testing.english
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -90,7 +92,7 @@ class CreateResourceViewModelTest {
         viewModel.onAction(CreateResourceUiAction.PreviewSubmitted)
 
         assertEquals(setOf("name", "image"), viewModel.uiState.value.fieldErrors.keys)
-        assertEquals("Fix the highlighted fields to continue", viewModel.uiState.value.errorMessage)
+        assertEquals("Fix the highlighted fields to continue", viewModel.uiState.value.errorMessage?.english)
         assertEquals(CreateStep.FORM, viewModel.uiState.value.step)
 
         viewModel.onAction(CreateResourceUiAction.DraftChanged(PodDraft(name = "web-app")))
@@ -132,8 +134,8 @@ class CreateResourceViewModelTest {
             resources.createCalls,
         )
         assertEquals(
-            CreateResourceUiEffect.Created("Pod 'web-app' created"),
-            viewModel.effects.first(),
+            "Pod 'web-app' created",
+            (viewModel.effects.first() as CreateResourceUiEffect.Created).message.english,
         )
     }
 
@@ -171,7 +173,7 @@ class CreateResourceViewModelTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        assertEquals("pods is forbidden", state.errorMessage)
+        assertEquals("pods is forbidden", state.errorMessage?.english)
         assertEquals(CreateStep.REVIEW, state.step)
         assertEquals(edited, state.reviewedYaml)
         assertEquals(filledIn, state.draft)
@@ -186,7 +188,7 @@ class CreateResourceViewModelTest {
     fun `a new namespace's name is checked while it is typed`() = flowTest { viewModel ->
         fun errorOf(name: String): String? {
             viewModel.onAction(CreateResourceUiAction.NewNamespaceNameChanged(name))
-            return viewModel.uiState.value.newNamespace?.error
+            return viewModel.uiState.value.newNamespace?.error?.english
         }
         viewModel.onAction(CreateResourceUiAction.CreateNamespaceClicked)
 
@@ -209,8 +211,8 @@ class CreateResourceViewModelTest {
         assertEquals(listOf("default", "team-a", "team-b"), state.namespaces)
         assertEquals(filledIn.copy(namespace = "team-b"), state.draft)
         assertEquals(
-            CreateResourceUiEffect.NamespaceCreated("Namespace created"),
-            viewModel.effects.first(),
+            "Namespace created",
+            (viewModel.effects.first() as CreateResourceUiEffect.NamespaceCreated).message.english,
         )
         assertEquals(listOf(cluster.id to "team-b"), namespaces.created)
     }
@@ -224,7 +226,7 @@ class CreateResourceViewModelTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        assertEquals(NewNamespaceUiState("team-b", error = "already exists"), state.newNamespace)
+        assertEquals(NewNamespaceUiState("team-b", error = uiText("already exists")), state.newNamespace)
         assertEquals(filledIn, state.draft)
 
         viewModel.onAction(CreateResourceUiAction.DismissCreateNamespaceClicked)

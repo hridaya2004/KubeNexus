@@ -24,12 +24,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.HandleBack
 import dev.hridaya.kubenexus.presentation.common.components.DetachedBottomSheet
 import dev.hridaya.kubenexus.presentation.common.components.segmentedListItemColors
@@ -46,15 +49,16 @@ fun CreateFabMenu(
     onAddClusterClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val resources = LocalResources.current
     HandleBack(enabled = expanded) { onExpandedChange(false) }
 
     val items = creatableResources.filter { it.creatable }.map { presentation ->
-        MenuEntry("Add ${presentation.singularTitle}", presentation.icon) {
+        MenuEntry(stringResource(R.string.common_add_named, presentation.singularTitle), presentation.icon) {
             onAddResourceClick(
                 presentation
             )
         }
-    } + MenuEntry("Add Cluster", AppIcons.Outlined.CloudQueue, onAddClusterClick)
+    } + MenuEntry(stringResource(R.string.common_add_cluster), AppIcons.Outlined.CloudQueue, onAddClusterClick)
 
     val windowHeight =
         with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
@@ -82,8 +86,10 @@ fun CreateFabMenu(
                 modifier = Modifier
                     .semantics {
                         traversalIndex = -1f
-                        contentDescription = "Toggle menu"
-                        stateDescription = if (expanded) "Expanded" else "Collapsed"
+                        contentDescription = resources.getString(R.string.home_toggle_menu)
+                        stateDescription = resources.getString(
+                            if (expanded) R.string.common_expanded else R.string.common_collapsed,
+                        )
                     }
                     .animateFloatingActionButton(
                         visible = visible || expanded,
@@ -139,7 +145,7 @@ private fun CreateFabSheet(
                 alignment = Alignment.BottomEnd,
             ),
     ) {
-        Icon(imageVector = AppIcons.Filled.Add, contentDescription = "Create")
+        Icon(imageVector = AppIcons.Filled.Add, contentDescription = stringResource(R.string.common_create))
     }
 
     if (expanded) {

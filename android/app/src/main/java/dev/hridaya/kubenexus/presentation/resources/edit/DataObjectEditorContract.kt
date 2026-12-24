@@ -2,6 +2,7 @@ package dev.hridaya.kubenexus.presentation.resources.edit
 
 import dev.hridaya.kubenexus.domain.resources.DataEntry
 import dev.hridaya.kubenexus.presentation.common.FieldChange
+import dev.hridaya.kubenexus.presentation.common.UiText
 
 data class EntryField(val id: Int, val key: String, val value: String)
 
@@ -42,5 +43,5 @@ sealed interface DataObjectEditorUiAction {
 }
 
 sealed interface DataObjectEditorUiEffect {
-    data class Saved(val message: String?) : DataObjectEditorUiEffect
+    data class Saved(val message: UiText?) : DataObjectEditorUiEffect
 }

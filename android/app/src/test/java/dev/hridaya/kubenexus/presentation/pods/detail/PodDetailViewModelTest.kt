@@ -1,6 +1,7 @@
 package dev.hridaya.kubenexus.presentation.pods.detail
 
 import androidx.lifecycle.viewModelScope
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.testing.FakeNetworkMonitor
@@ -18,9 +19,12 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.logs.LogsUiAction
+import dev.hridaya.kubenexus.presentation.testing.EnglishContext
 import dev.hridaya.kubenexus.presentation.testing.FakePodRepository
 import dev.hridaya.kubenexus.presentation.testing.detailLoadersOf
+import dev.hridaya.kubenexus.presentation.testing.english
 import dev.hridaya.kubenexus.presentation.testing.logReadersOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -88,6 +92,7 @@ class PodDetailViewModelTest {
             logReaders = logReadersOf(testDispatcher, activeCluster, fakePodRepository, network = network),
             networkMonitor = network,
             dispatcherProvider = testDispatcherProvider,
+            context = EnglishContext,
         )
     }
 
@@ -184,7 +189,7 @@ class PodDetailViewModelTest {
         viewModel.onAction(PodDetailUiAction.StopInteractiveTerminal)
         idleNow()
         assertFalse(viewModel.uiState.value.isTerminalActive)
-        assertEquals("Terminal disconnected", viewModel.uiState.value.terminalNotice)
+        assertEquals("Terminal disconnected", viewModel.uiState.value.terminalNotice?.english)
         assertTrue(fakePodRepository.sessions.single().closed)
     }
 
@@ -232,7 +237,7 @@ class PodDetailViewModelTest {
         idleNow()
 
         assertFalse(viewModel.uiState.value.isTerminalActive)
-        assertEquals("Shell error: pods/exec is forbidden", viewModel.uiState.value.terminalNotice)
+        assertEquals("Shell error: pods/exec is forbidden", viewModel.uiState.value.terminalNotice?.english)
         assertEquals(listOf("/bin/bash"), fakePodRepository.execCommands)
     }
 
@@ -246,7 +251,7 @@ class PodDetailViewModelTest {
 
         val state = viewModel.uiState.value
         assertFalse(state.isTerminalActive)
-        assertTrue(state.terminalNotice.orEmpty().startsWith("No shell found"))
+        assertTrue(state.terminalNotice?.english.orEmpty().startsWith("No shell found"))
         assertTrue(fakePodRepository.sessions.all { it.closed })
     }
 
@@ -274,7 +279,7 @@ class PodDetailViewModelTest {
         idleNow()
 
         assertFalse(viewModel.uiState.value.isTerminalActive)
-        assertEquals("Session closed", viewModel.uiState.value.terminalNotice)
+        assertEquals("Session closed", viewModel.uiState.value.terminalNotice?.english)
     }
 
     // "View logs" on a container card selects it while the Describe tab is still open.
@@ -325,7 +330,7 @@ class PodDetailViewModelTest {
             assertFalse(state.isOnline)
             assertFalse(state.isContainerAttachable)
             assertFalse(state.isTerminalActive)
-            assertTrue(state.terminalNotice.orEmpty().contains("Network disconnected"))
+            assertTrue(state.terminalNotice?.english.orEmpty().contains("Network disconnected"))
         }
 
     @Test
@@ -360,7 +365,7 @@ class PodDetailViewModelTest {
         assertFalse(state.showDeleteConfirmDialog)
         assertEquals(
             listOf(
-                PodDetailUiEffect.ShowMessage("Pod 'test-pod-1' deleted"),
+                PodDetailUiEffect.ShowMessage(uiText(R.string.pods_pod_deleted, "test-pod-1")),
                 PodDetailUiEffect.NavigateBack,
             ),
             viewModel.effects.take(2).toList(),

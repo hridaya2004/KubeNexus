@@ -8,6 +8,7 @@ import dev.hridaya.kubenexus.domain.pods.ContainerRef
 import dev.hridaya.kubenexus.domain.testing.FakeLogPasteRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
 import dev.hridaya.kubenexus.presentation.testing.FakePodRepository
+import dev.hridaya.kubenexus.presentation.testing.english
 import dev.hridaya.kubenexus.presentation.testing.logReadersOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -54,7 +55,7 @@ class LogReaderTest {
             assertEquals(listOf("[app] one", "[app] two"), logs.state.value.lines)
             assertEquals(
                 listOf("[proxy] Error reading logs: waiting to start"),
-                logs.state.value.notices,
+                logs.state.value.notices.map { it.english },
             )
             assertFalse(logs.state.value.isLoading)
         }
@@ -69,7 +70,7 @@ class LogReaderTest {
         pods.onFetch = { Result.Success("") }
         logs.fetch()
         assertEquals(emptyList<String>(), logs.state.value.lines)
-        assertEquals(emptyList<String>(), logs.state.value.notices)
+        assertEquals(emptyList<String>(), logs.state.value.notices.map { it.english })
     }
 
     @Test
@@ -86,11 +87,11 @@ class LogReaderTest {
     fun `nothing to read is said, and so is why it could not be found out`() = readerTest { logs ->
         found = Result.Success(emptyList())
         logs.fetch()
-        assertEquals(listOf("There are no pods to read logs from"), logs.state.value.notices)
+        assertEquals(listOf("There are no pods to read logs from"), logs.state.value.notices.map { it.english })
 
         found = Result.Error(AppError.Forbidden("pods is forbidden"))
         logs.toggleStream()
-        assertEquals(listOf("Error reading logs: pods is forbidden"), logs.state.value.notices)
+        assertEquals(listOf("Error reading logs: pods is forbidden"), logs.state.value.notices.map { it.english })
         assertFalse(logs.state.value.isStreaming)
     }
 
@@ -105,7 +106,7 @@ class LogReaderTest {
         logs.open()
         settle()
         assertEquals(listOf("[app] recovered", "[proxy] recovered"), logs.state.value.lines)
-        assertEquals(emptyList<String>(), logs.state.value.notices)
+        assertEquals(emptyList<String>(), logs.state.value.notices.map { it.english })
 
         logs.open()
         settle()
@@ -123,7 +124,7 @@ class LogReaderTest {
 
             val state = logs.state.value
             assertEquals(setOf("[app] hi", "[proxy] bye"), state.lines.toSet())
-            assertEquals(listOf("[proxy] Log stream ended"), state.notices)
+            assertEquals(listOf("[proxy] Log stream ended"), state.notices.map { it.english })
             assertTrue(state.isStreaming)
             assertEquals(1, pods.openStreams)
 
@@ -144,7 +145,7 @@ class LogReaderTest {
         logs.toggleStream()
 
         assertEquals(listOf("GET /healthz 200"), logs.state.value.lines)
-        assertEquals(listOf("Log stream closed: unexpected EOF"), logs.state.value.notices)
+        assertEquals(listOf("Log stream closed: unexpected EOF"), logs.state.value.notices.map { it.english })
         assertFalse(logs.state.value.isStreaming)
     }
 
@@ -191,13 +192,13 @@ class LogReaderTest {
             assertEquals(2, logs.state.value.lines.size)
             assertEquals(
                 listOf("Network disconnected - log stream stopped"),
-                logs.state.value.notices,
+                logs.state.value.notices.map { it.english },
             )
 
             network.isOnline.value = true
             settle()
             assertEquals(4, logs.state.value.lines.size)
-            assertEquals(emptyList<String>(), logs.state.value.notices)
+            assertEquals(emptyList<String>(), logs.state.value.notices.map { it.english })
             assertTrue(logs.state.value.isConnected)
         }
 

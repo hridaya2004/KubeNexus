@@ -62,7 +62,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onLongClick
@@ -78,6 +80,7 @@ import dev.hridaya.kubenexus.presentation.common.components.ResourcePreferenceCa
 import dev.hridaya.kubenexus.presentation.common.components.defaultTileColors
 import dev.hridaya.kubenexus.presentation.common.components.iconShape
 import dev.hridaya.kubenexus.presentation.common.components.segmentedListItemColors
+import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.resources.Favourite
 import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
@@ -122,7 +125,7 @@ fun FavouritesSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ResourceGroupHeader(title = "Favourite", lastRefreshedAt = lastRefreshedAt)
+        ResourceGroupHeader(title = stringResource(R.string.favourites_favourite), lastRefreshedAt = lastRefreshedAt)
         if (favourites.isEmpty()) {
             EmptyFavouritesView(onAdd = { showEditSheet = true })
         } else {
@@ -310,6 +313,7 @@ private fun FavouriteTile(
     onMoveRight: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val resources = LocalResources.current
     val tile = defaultTileColors()
     val interactionSource = remember { MutableInteractionSource() }
     Box(modifier = modifier) {
@@ -319,13 +323,19 @@ private fun FavouriteTile(
                 .fillMaxWidth()
                 .clickable(interactionSource, indication = null, onClick = onOpen)
                 .semantics {
-                    onLongClick(label = "Show options") {
+                    onLongClick(label = resources.getString(R.string.favourites_show_options)) {
                         onShowMenu()
                         true
                     }
                     customActions = listOfNotNull(
-                        onMoveLeft?.let { CustomAccessibilityAction("Move left") { it(); true } },
-                        onMoveRight?.let { CustomAccessibilityAction("Move right") { it(); true } },
+                        onMoveLeft?.let {
+                            CustomAccessibilityAction(resources.getString(R.string.favourites_move_left)) { it(); true }
+                        },
+                        onMoveRight?.let {
+                            CustomAccessibilityAction(resources.getString(R.string.favourites_move_right)) {
+                                it(); true
+                            }
+                        },
                     )
                 }
                 .padding(vertical = 4.dp),
@@ -365,7 +375,7 @@ private fun FavouriteTile(
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
                 DropdownMenuItem(
                     shape = MenuDefaults.itemShape(0, 1).shape,
-                    text = { Text("Remove from favourites") },
+                    text = { Text(stringResource(R.string.favourites_remove_from_favourites)) },
                     leadingIcon = {
                         Icon(
                             AppIcons.Outlined.DeleteOutline,
@@ -409,13 +419,13 @@ private fun EditTile(
             ) {
                 Icon(
                     imageVector = AppIcons.Outlined.Edit,
-                    contentDescription = "Edit favourites",
+                    contentDescription = stringResource(R.string.favourites_edit_favourites),
                     modifier = Modifier.size(26.dp),
                 )
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Edit",
+                text = stringResource(R.string.common_edit),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -458,14 +468,14 @@ private fun EditFavouritesSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "Edit favourites",
+                text = stringResource(R.string.favourites_edit_favourites),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
-            SheetMessage("${favourites.size} selected")
-            val groups = ResourceCatalog.groupsWith(customResources).map { it.title to it.resources } +
-                    ("Integration" to listOf(ArgoCdFavourite))
+            SheetMessage(stringResource(R.string.favourites_selected, favourites.size))
+            val groups = ResourceCatalog.groupsWith(customResources).map { stringResource(it.title) to it.resources } +
+                    (stringResource(R.string.common_integration) to listOf(ArgoCdFavourite))
             groups.forEach { (title, items) ->
                 EditableGroup(
                     title = title,
@@ -496,7 +506,7 @@ private fun EditableGroup(
             val isFavourite = presentation.key in favouriteKeys
             ResourcePreferenceCard(
                 title = presentation.title,
-                subtitle = presentation.description,
+                subtitle = presentation.description.text(),
                 icon = (presentation as? ResourcePresentation<*>)?.icon,
                 leading = if (presentation is ResourcePresentation<*>) null else ({ ArgoCdLogo() }),
                 colors = segmentedListItemColors(MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -566,7 +576,7 @@ private fun EmptyFavouritesView(onAdd: () -> Unit, modifier: Modifier = Modifier
             Spacer(modifier = Modifier.height(20.dp))
 
             Text(
-                text = "No favourites yet",
+                text = stringResource(R.string.favourites_no_favourites_yet),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -582,7 +592,7 @@ private fun EmptyFavouritesView(onAdd: () -> Unit, modifier: Modifier = Modifier
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Add")
+                Text(text = stringResource(R.string.common_add))
             }
         }
     }

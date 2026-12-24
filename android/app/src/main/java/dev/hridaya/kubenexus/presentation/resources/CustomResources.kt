@@ -8,6 +8,7 @@ import dev.hridaya.kubenexus.domain.explore.RefreshStaleAPIResourcesUseCase
 import dev.hridaya.kubenexus.domain.resources.BUILT_IN_API_GROUPS
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceType
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.kinds.GenericPresentation
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import kotlinx.coroutines.CoroutineScope
@@ -61,7 +62,7 @@ fun genericPresentations(apiResources: List<APIResource>): List<GenericPresentat
                     ),
                 ),
                 title = gateway?.title ?: resource.kind,
-                description = gateway?.description ?: resource.name,
+                description = gateway?.description ?: uiText(resource.name),
                 icon = gateway?.icon ?: AppIcons.Outlined.Extension,
                 creatable = false,
             )

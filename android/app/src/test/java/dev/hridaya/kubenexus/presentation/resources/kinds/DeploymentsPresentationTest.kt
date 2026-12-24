@@ -2,6 +2,7 @@ package dev.hridaya.kubenexus.presentation.resources.kinds
 
 import dev.hridaya.kubenexus.domain.resources.DeploymentSummary
 import dev.hridaya.kubenexus.presentation.resources.shortImageName
+import dev.hridaya.kubenexus.presentation.testing.english
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,8 +31,8 @@ class DeploymentsPresentationTest {
             ),
         )
 
-        assertEquals("Healthy", row.statusLabel)
-        assertEquals("1000/1000 ready", row.details.first().text)
+        assertEquals("Healthy", row.statusLabel?.english)
+        assertEquals("1000/1000 ready", row.details.first().text.english)
         assertEquals("registry.example.com/team/api:1", row.details.last().spokenText)
         assertTrue(row.matches("registry.example"))
     }

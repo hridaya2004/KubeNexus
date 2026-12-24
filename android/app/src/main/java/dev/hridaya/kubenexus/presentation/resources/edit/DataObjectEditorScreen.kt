@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.AnimatedPresence
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.AppTextField
@@ -95,7 +97,11 @@ fun DataObjectEditorScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (uiState.isEdit) "Edit ${uiState.kindName}" else "New ${uiState.kindName}",
+                        text = if (uiState.isEdit) {
+                            stringResource(R.string.resources_edit_named, uiState.kindName)
+                        } else {
+                            stringResource(R.string.resources_new_named, uiState.kindName)
+                        },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -104,7 +110,7 @@ fun DataObjectEditorScreen(
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = AppIcons.Filled.Close,
-                            contentDescription = "Close"
+                            contentDescription = stringResource(R.string.common_close)
                         )
                     }
                 },
@@ -119,7 +125,7 @@ fun DataObjectEditorScreen(
                             onClick = { onAction(DataObjectEditorUiAction.Save) },
                             enabled = !uiState.isLoading && !uiState.loadFailed && uiState.hasChanges,
                             shapes = ButtonDefaults.shapes(),
-                        ) { Text("Save") }
+                        ) { Text(stringResource(R.string.common_save)) }
                     }
                     Spacer(modifier = Modifier.padding(end = 8.dp))
                 },
@@ -157,7 +163,7 @@ fun DataObjectEditorScreen(
                     OutlinedButton(
                         onClick = { onAction(DataObjectEditorUiAction.Retry) },
                         shapes = ButtonDefaults.shapes(),
-                    ) { Text("Retry") }
+                    ) { Text(stringResource(R.string.common_retry)) }
                 }
 
                 else -> EditorForm(uiState, onAction, innerPadding.calculateBottomPadding())
@@ -190,7 +196,7 @@ private fun EditorForm(
         AppTextField(
             value = uiState.name,
             onValueChange = { onAction(DataObjectEditorUiAction.NameChanged(it)) },
-            label = { Text("Name") },
+            label = { Text(stringResource(R.string.common_name)) },
             isError = nameError != null,
             supportingText = nameError?.let { { Text(it) } },
             enabled = !uiState.isEdit,
@@ -202,7 +208,7 @@ private fun EditorForm(
             AppTextField(
                 value = uiState.namespace,
                 onValueChange = {},
-                label = { Text("Namespace") },
+                label = { Text(stringResource(R.string.common_namespace)) },
                 enabled = false,
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -221,7 +227,7 @@ private fun EditorForm(
             AppTextField(
                 value = uiState.type,
                 onValueChange = { onAction(DataObjectEditorUiAction.TypeChanged(it)) },
-                label = { Text("Type") },
+                label = { Text(stringResource(R.string.common_type)) },
                 enabled = !uiState.isEdit,
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -229,7 +235,7 @@ private fun EditorForm(
         }
 
         Text(
-            text = "Data",
+            text = stringResource(R.string.common_data),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -257,12 +263,12 @@ private fun EditorForm(
         ) {
             Icon(AppIcons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.padding(start = 8.dp))
-            Text("Add entry")
+            Text(stringResource(R.string.resources_add_entry))
         }
 
         uiState.binaryEntries.forEach { entry ->
             Text(
-                text = "${entry.key}: ${entry.sizeBytes} bytes of binary data",
+                text = stringResource(R.string.resources_entry_bytes_of_binary_data, entry.key, entry.sizeBytes),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -294,14 +300,14 @@ private fun EntryCard(
                 ) {
                     Icon(
                         AppIcons.Outlined.DeleteOutline,
-                        contentDescription = "Remove ${entry.key}"
+                        contentDescription = stringResource(R.string.resources_remove_named, entry.key)
                     )
                 }
             }
             AppTextField(
                 value = entry.key,
                 onValueChange = { onAction(DataObjectEditorUiAction.KeyChanged(entry.id, it)) },
-                label = { Text("Key") },
+                label = { Text(stringResource(R.string.resources_key)) },
                 isError = keyError != null,
                 supportingText = keyError?.let { { Text(it) } },
                 singleLine = true,
@@ -319,7 +325,9 @@ private fun EntryCard(
                 ) {
                     Icon(
                         imageVector = if (revealed) AppIcons.Outlined.VisibilityOff else AppIcons.Outlined.Visibility,
-                        contentDescription = if (revealed) "Hide value" else "Reveal value",
+                        contentDescription = stringResource(
+                            if (revealed) R.string.resources_hide_value else R.string.resources_reveal_value,
+                        ),
                     )
                 }
             }
@@ -329,7 +337,7 @@ private fun EntryCard(
                     labelPosition = TextFieldLabelPosition.Inside(),
                     shape = OutlinedTextFieldDefaults.roundedShape,
                     colors = OutlinedTextFieldDefaults.tonalColors(),
-                    label = { Text("Value") },
+                    label = { Text(stringResource(R.string.common_value)) },
                     textStyle = valueStyle,
                     trailingIcon = revealToggle,
                     modifier = Modifier.fillMaxWidth(),
@@ -340,7 +348,7 @@ private fun EntryCard(
                     labelPosition = TextFieldLabelPosition.Inside(),
                     shape = OutlinedTextFieldDefaults.roundedShape,
                     colors = OutlinedTextFieldDefaults.tonalColors(),
-                    label = { Text("Value") },
+                    label = { Text(stringResource(R.string.common_value)) },
                     textStyle = valueStyle,
                     lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2),
                     keyboardOptions = if (sensitive) {

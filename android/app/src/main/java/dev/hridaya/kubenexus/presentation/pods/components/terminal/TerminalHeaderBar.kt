@@ -13,9 +13,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailUiState
 
 @Composable
@@ -36,14 +38,17 @@ internal fun TerminalHeaderBar(
             else -> GhosttyGutter
         }
         val statusTitle = when {
-            !uiState.isOnline -> "OFFLINE"
-            uiState.isTerminalActive -> "ATTACHED"
-            else -> "DETACHED"
+            !uiState.isOnline -> stringResource(R.string.pods_offline_caps)
+            uiState.isTerminalActive -> stringResource(R.string.pods_attached)
+            else -> stringResource(R.string.pods_detached_caps)
         }
         val statusSubtitle = when {
-            !uiState.isOnline -> "(disconnected)"
-            uiState.isTerminalActive -> "(${uiState.activeShellCommand} · ${uiState.selectedContainer ?: "default"})"
-            else -> "(inactive)"
+            !uiState.isOnline -> stringResource(R.string.pods_disconnected)
+            uiState.isTerminalActive -> {
+                val container = uiState.selectedContainer ?: stringResource(R.string.pods_default_container)
+                "(${uiState.activeShellCommand} · $container)"
+            }
+            else -> stringResource(R.string.pods_inactive)
         }
 
         Box(

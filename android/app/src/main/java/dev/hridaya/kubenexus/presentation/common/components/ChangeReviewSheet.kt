@@ -21,6 +21,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -29,6 +31,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.FieldChange
 import dev.hridaya.kubenexus.presentation.common.differingRange
 import dev.hridaya.kubenexus.presentation.common.sides
@@ -47,7 +50,7 @@ fun ChangeReviewSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     maskValues: Boolean = false,
-    confirmLabel: String = "Save",
+    confirmLabel: String = stringResource(R.string.common_save),
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -65,7 +68,7 @@ fun ChangeReviewSheet(
                 .navigationBarsPadding(),
         ) {
             Text(
-                text = if (changes.size == 1) "Review 1 change" else "Review ${changes.size} changes",
+                text = pluralStringResource(R.plurals.common_review_changes_count, changes.size, changes.size),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() },
             )
@@ -88,7 +91,7 @@ fun ChangeReviewSheet(
                     onClick = onDismiss,
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.weight(1f),
-                ) { Text("Back") }
+                ) { Text(stringResource(R.string.common_back)) }
                 Button(
                     onClick = onConfirm,
                     shapes = ButtonDefaults.shapes(),
@@ -139,20 +142,22 @@ private fun ChangeRow(change: FieldChange, maskValues: Boolean) {
             // Said in words, so the meaning never rests on colour.
             if (old == null) {
                 Tag(
-                    text = "Added",
+                    text = stringResource(R.string.common_added),
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                     contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
             } else if (new == null) {
                 Tag(
-                    text = "Removed",
+                    text = stringResource(R.string.common_removed),
                     containerColor = MaterialTheme.colorScheme.errorContainer,
                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
                 )
             }
         }
         when {
-            maskValues -> if (old != null && new != null) ValueText(AnnotatedString("Value changed"))
+            maskValues -> if (old != null && new != null) ValueText(
+                AnnotatedString(stringResource(R.string.common_value_changed)),
+            )
             old == null -> ValueText(AnnotatedString(new.orEmpty()))
             new == null -> ValueText(AnnotatedString(old), muted = true)
             '\n' in old || '\n' in new -> LineChanges(old, new)
@@ -197,13 +202,13 @@ private fun LineChanges(old: String, new: String) {
     var end = 0
     while (end < shorter - start && before[before.lastIndex - end] == after[after.lastIndex - end]) end++
 
-    if (start > 1) ValueText(AnnotatedString("${start - 1} unchanged lines"), muted = true)
+    if (start > 1) ValueText(AnnotatedString(stringResource(R.string.common_unchanged_lines, start - 1)), muted = true)
     if (start > 0) ValueText(AnnotatedString("  ${before[start - 1]}"), muted = true)
     before.subList(start, before.size - end)
         .forEach { ValueText(AnnotatedString("\u2212 $it"), muted = true) }
     after.subList(start, after.size - end).forEach { ValueText(AnnotatedString("+ $it")) }
     if (end > 0) ValueText(AnnotatedString("  ${before[before.size - end]}"), muted = true)
-    if (end > 1) ValueText(AnnotatedString("${end - 1} unchanged lines"), muted = true)
+    if (end > 1) ValueText(AnnotatedString(stringResource(R.string.common_unchanged_lines, end - 1)), muted = true)
 }
 
 @Composable

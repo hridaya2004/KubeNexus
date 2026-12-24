@@ -12,11 +12,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButtonSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
 private val KEY_HEIGHT = ButtonDefaults.ExtraSmallContainerHeight
@@ -27,6 +29,7 @@ internal fun TerminalKeyButton(
     label: String,
     onClick: () -> Unit,
 ) {
+    val spokenName = KEY_NAMES[label]?.let { stringResource(it) }
     Button(
         onClick = onClick,
         shapes = ButtonDefaults.shapesFor(KEY_HEIGHT),
@@ -34,7 +37,7 @@ internal fun TerminalKeyButton(
         contentPadding = ButtonDefaults.contentPaddingFor(KEY_HEIGHT),
         modifier = Modifier
             .height(KEY_HEIGHT)
-            .semantics { KEY_NAMES[label]?.let { contentDescription = it } },
+            .semantics { spokenName?.let { contentDescription = it } },
     ) {
         KeyLabel(label)
     }
@@ -67,13 +70,13 @@ private fun KeyLabel(label: String) {
 }
 
 private val KEY_NAMES = mapOf(
-    "^C" to "Control C",
-    "^D" to "Control D",
-    "^Z" to "Control Z",
-    "↑" to "Up arrow",
-    "↓" to "Down arrow",
-    "←" to "Left arrow",
-    "→" to "Right arrow",
+    "^C" to R.string.pods_control_c,
+    "^D" to R.string.pods_control_d,
+    "^Z" to R.string.pods_control_z,
+    "↑" to R.string.pods_up_arrow,
+    "↓" to R.string.pods_down_arrow,
+    "←" to R.string.pods_left_arrow,
+    "→" to R.string.pods_right_arrow,
 )
 
 @Preview(showBackground = true)

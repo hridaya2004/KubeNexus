@@ -12,9 +12,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.AppTextField
+import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.create.NewNamespaceUiState
 
 @Composable
@@ -28,7 +31,7 @@ internal fun CreateNamespaceDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Create namespace",
+                text = stringResource(R.string.create_create_namespace),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -37,11 +40,11 @@ internal fun CreateNamespaceDialog(
             AppTextField(
                 value = namespace.name,
                 onValueChange = onNameChanged,
-                label = { Text(text = "Namespace name") },
-                placeholder = { Text(text = "my-team") },
+                label = { Text(text = stringResource(R.string.create_namespace_name)) },
+                placeholder = { Text(text = stringResource(R.string.create_my_team)) },
                 isError = namespace.error != null,
                 supportingText = namespace.error?.let { error ->
-                    { Text(text = error, color = MaterialTheme.colorScheme.error) }
+                    { Text(text = error.text(), color = MaterialTheme.colorScheme.error) }
                 },
                 singleLine = true,
                 enabled = !namespace.isCreating,
@@ -61,12 +64,12 @@ internal fun CreateNamespaceDialog(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Creating",
+                        text = stringResource(R.string.create_creating),
                         style = MaterialTheme.typography.labelLarge,
                     )
                 } else {
                     Text(
-                        text = "Create",
+                        text = stringResource(R.string.common_create),
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
@@ -78,7 +81,7 @@ internal fun CreateNamespaceDialog(
                 enabled = !namespace.isCreating,
                 shapes = ButtonDefaults.shapes(),
             ) {
-                Text(text = "Cancel")
+                Text(text = stringResource(R.string.common_cancel))
             }
         },
         shape = MaterialTheme.shapes.extraLarge,

@@ -31,10 +31,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.presentation.clusters.ClustersUiAction
 import dev.hridaya.kubenexus.presentation.clusters.ClustersUiState
@@ -79,7 +81,7 @@ fun HomeRoute(
     val customResources by homeViewModel.customResources.collectAsStateWithLifecycle()
 
     HomeScreen(
-        title = "Home",
+        title = stringResource(R.string.common_home),
         uiState = uiState,
         clustersState = clustersState,
         onAction = homeViewModel::onAction,
@@ -174,7 +176,7 @@ fun ResourcesRoute(
     val customResources by homeViewModel.customResources.collectAsStateWithLifecycle()
 
     HomeScreen(
-        title = "Resources",
+        title = stringResource(R.string.common_resources),
         subtitle = clustersState.activeCluster?.name,
         uiState = uiState,
         clustersState = clustersState,
@@ -245,7 +247,10 @@ fun HomeScreen(
                                 ) {
                                     Icon(
                                         imageVector = AppIcons.Outlined.SettingsEthernet,
-                                        contentDescription = "Active port forward sessions ($activePortForwardCount)",
+                                        contentDescription = stringResource(
+                                            R.string.home_active_port_forward_sessions_with_count,
+                                            activePortForwardCount,
+                                        ),
                                     )
                                 }
                             }
@@ -267,7 +272,7 @@ fun HomeScreen(
             ) {
                 when {
                     clustersState.isLoading -> {
-                        LoadingContent(message = "Connecting to cluster")
+                        LoadingContent(message = stringResource(R.string.home_connecting_to_cluster))
                     }
 
                     clustersState.clusters.isEmpty() -> {
@@ -287,7 +292,7 @@ fun HomeScreen(
             exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
         ) {
             Scrim(
-                contentDescription = "Close menu",
+                contentDescription = stringResource(R.string.home_close_menu),
                 onClick = { onAction(HomeUiAction.DismissFabMenu) },
             )
         }

@@ -1,7 +1,9 @@
 package dev.hridaya.kubenexus.presentation.resources
 
 import androidx.compose.runtime.Immutable
+import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
+import dev.hridaya.kubenexus.presentation.common.uiText
 
 /**
  * What a list shows for one object, whatever its kind.
@@ -18,9 +20,9 @@ data class ResourceRow(
     /** Drawn as a shape before the name; null for kinds without a health notion. */
     val status: StatusTone? = null,
     /** What the shape means, for screen readers. */
-    val statusLabel: String? = null,
+    val statusLabel: UiText? = null,
     /** A short label beside the name, such as a Service's type. */
-    val badge: String? = null,
+    val badge: UiText? = null,
     val details: List<RowDetail> = emptyList(),
     val createdAtMillis: Long? = null,
     /** Text the search box matches besides [name] and [namespace]. */
@@ -37,13 +39,20 @@ data class ResourceRow(
 /** One line under a row's name, optionally led by a [label] such as "IP:". */
 @Immutable
 data class RowDetail(
-    val text: String,
-    val label: String? = null,
+    val text: UiText,
+    val label: UiText? = null,
     /** For addresses, images and other machine values. */
     val monospace: Boolean = false,
     /** Read out instead of [text] when that is shortened. */
     val spokenText: String? = null,
-)
+) {
+    constructor(
+        text: String,
+        label: UiText? = null,
+        monospace: Boolean = false,
+        spokenText: String? = null,
+    ) : this(uiText(text), label, monospace, spokenText)
+}
 
 /** `registry.example.com/team/api:1.2` as `api:1.2`, without any digest. */
 fun shortImageName(image: String): String {

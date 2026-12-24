@@ -3,12 +3,14 @@ package dev.hridaya.kubenexus.presentation.argocd.applications
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.argocd.GetArgoApplicationsUseCase
 import dev.hridaya.kubenexus.domain.argocd.GetArgoCdAccountInfoUseCase
 import dev.hridaya.kubenexus.domain.argocd.LogoutOfArgoCdUseCase
 import dev.hridaya.kubenexus.domain.argocd.ObserveArgoCdSessionUseCase
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.common.whileSubscribed
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailState
 import dev.hridaya.kubenexus.presentation.resources.detail.after
@@ -95,9 +97,9 @@ class ArgoApplicationsViewModel @Inject constructor(
         _uiState.update { it.copy(showLogoutDialog = false) }
         viewModelScope.launch(dispatcherProvider.main) {
             val message = when (val result = logoutOfArgoCd()) {
-                is Result.Success -> "Signed out of Argo CD"
+                is Result.Success -> uiText(R.string.argocd_signed_out_of_argo_cd)
                 is Result.Error ->
-                    "Signed out here, but the server was not told: ${result.error.message}"
+                    uiText(R.string.argocd_signed_out_here_but_the, result.error.message)
             }
             _effects.send(ArgoApplicationsUiEffect.ShowSnackbar(message))
         }

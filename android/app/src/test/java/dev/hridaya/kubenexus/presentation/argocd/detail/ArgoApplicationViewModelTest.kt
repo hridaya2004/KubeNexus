@@ -17,6 +17,7 @@ import dev.hridaya.kubenexus.domain.argocd.TerminateArgoSyncUseCase
 import dev.hridaya.kubenexus.domain.testing.FakeArgoCdRepository
 import dev.hridaya.kubenexus.presentation.argocd.argoApplication
 import dev.hridaya.kubenexus.presentation.argocd.argoApplicationDetails
+import dev.hridaya.kubenexus.presentation.testing.english
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -106,8 +107,8 @@ class ArgoApplicationViewModelTest {
 
         assertEquals(listOf("rollback guestbook 1"), argoCd.changes)
         assertEquals(
-            ArgoApplicationUiEffect.ShowSnackbar("Rolling back to 87c85df"),
-            effects.single(),
+            "Rolling back to 87c85df",
+            (effects.single() as ArgoApplicationUiEffect.ShowSnackbar).message.english,
         )
         viewModel.viewModelScope.cancel()
     }
@@ -121,8 +122,8 @@ class ArgoApplicationViewModelTest {
         runCurrent()
 
         assertEquals(
-            ArgoApplicationUiEffect.ShowSnackbar("permission denied: applications, sync"),
-            effects.single(),
+            "permission denied: applications, sync",
+            (effects.single() as ArgoApplicationUiEffect.ShowSnackbar).message.english,
         )
         viewModel.viewModelScope.cancel()
     }

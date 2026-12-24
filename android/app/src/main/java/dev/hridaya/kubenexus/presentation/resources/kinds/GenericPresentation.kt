@@ -3,6 +3,7 @@ package dev.hridaya.kubenexus.presentation.resources.kinds
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.GenericObjectSummary
+import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 
@@ -14,7 +15,7 @@ import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 class GenericPresentation(
     override val kind: GenericKind,
     override val title: String,
-    override val description: String,
+    override val description: UiText,
     override val icon: ImageVector,
     override val creatable: Boolean = true,
 ) : ResourcePresentation<GenericObjectSummary> {

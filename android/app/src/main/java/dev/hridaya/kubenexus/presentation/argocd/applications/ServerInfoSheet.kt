@@ -24,21 +24,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdAccountInfo
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdServer
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdSession
 import dev.hridaya.kubenexus.presentation.clusters.serverAddress
+import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.components.DetachedBottomSheet
 import dev.hridaya.kubenexus.presentation.common.components.IconTile
 import dev.hridaya.kubenexus.presentation.common.components.LargeActionButton
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedListSection
 import dev.hridaya.kubenexus.presentation.common.components.SpoilerText
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
+import dev.hridaya.kubenexus.presentation.common.text
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailState
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
@@ -77,7 +82,7 @@ private fun ServerInfoContent(
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                text = listOfNotNull("Argo CD", account?.serverVersion).joinToString(" "),
+                text = listOfNotNull(stringResource(R.string.argocd_argo_cd), account?.serverVersion).joinToString(" "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -92,7 +97,7 @@ private fun ServerInfoContent(
         }
         InfoRows(session.server, account)
         LargeActionButton(
-            text = "Sign out",
+            text = stringResource(R.string.argocd_sign_out),
             onClick = onSignOut,
             icon = AppIcons.Outlined.PowerSettingsNew,
             colors = ButtonDefaults.filledTonalButtonColors(),
@@ -104,23 +109,23 @@ private fun ServerInfoContent(
 private fun InfoRows(server: ArgoCdServer, account: ArgoCdAccountInfo?) {
     val rows = buildList<@Composable (Shape) -> Unit> {
         add { shape ->
-            InfoRow("Server", AppIcons.Outlined.Dns, shape) {
+            InfoRow(stringResource(R.string.argocd_server), AppIcons.Outlined.Dns, shape) {
                 SpoilerText(
                     text = server.address.substringAfter("://"),
-                    hiddenDescription = "Server address hidden",
+                    hiddenDescription = stringResource(R.string.common_server_address_hidden),
                     style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
                 )
             }
         }
         if (account != null) {
             add { shape ->
-                InfoRow("Signed in with", AppIcons.Outlined.Link, shape) {
-                    InfoValue(signInName(account.identityProvider, server))
+                InfoRow(stringResource(R.string.argocd_signed_in_with), AppIcons.Outlined.Link, shape) {
+                    InfoValue(signInName(account.identityProvider, server).text())
                 }
             }
             if (account.groups.isNotEmpty()) {
                 add { shape ->
-                    InfoRow("Groups", AppIcons.Outlined.Category, shape) {
+                    InfoRow(stringResource(R.string.argocd_groups), AppIcons.Outlined.Category, shape) {
                         InfoValue(account.groups.joinToString())
                     }
                 }
@@ -138,18 +143,24 @@ private fun InfoRows(server: ArgoCdServer, account: ArgoCdAccountInfo?) {
 private fun CertificateRow(trustedCertificate: String?, shape: Shape) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     InfoRow(
-        label = "Certificate",
+        label = stringResource(R.string.argocd_certificate),
         icon = AppIcons.Outlined.Lock,
         shape = shape,
         onClick = trustedCertificate?.let { { expanded = !expanded } },
-        onClickLabel = if (expanded) "Hide fingerprint" else "Show fingerprint",
+        onClickLabel = stringResource(
+            if (expanded) R.string.argocd_hide_fingerprint else R.string.argocd_show_fingerprint,
+        ),
         trailingIcon = when {
             trustedCertificate == null -> null
             expanded -> AppIcons.Outlined.ExpandLess
             else -> AppIcons.Outlined.ExpandMore
         },
     ) {
-        InfoValue(if (trustedCertificate == null) "Verified" else "Trusted by you")
+        InfoValue(
+            stringResource(
+                if (trustedCertificate == null) R.string.argocd_verified else R.string.argocd_trusted_by_you,
+            ),
+        )
         if (trustedCertificate != null && expanded) {
             Text(
                 text = fingerprintLines(trustedCertificate),
@@ -204,9 +215,13 @@ private fun InfoValue(text: String) {
 }
 
 /** Never names the server's own address, which the sheet hides: Argo CD's Dex is an issuer on it. */
-internal fun signInName(identityProvider: String?, server: ArgoCdServer): String {
-    val host = serverAddress(identityProvider ?: return "Local account").host
-    return if (host == serverAddress(server.address).host) "Argo CD single sign-on" else host
+internal fun signInName(identityProvider: String?, server: ArgoCdServer): UiText {
+    val host = serverAddress(identityProvider ?: return uiText(R.string.argocd_local_account)).host
+    return if (host == serverAddress(server.address).host) {
+        uiText(R.string.argocd_argo_cd_single_sign_on)
+    } else {
+        uiText(host)
+    }
 }
 
 internal fun withoutHost(message: String, server: ArgoCdServer): String =

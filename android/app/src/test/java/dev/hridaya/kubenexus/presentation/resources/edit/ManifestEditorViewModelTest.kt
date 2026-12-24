@@ -9,6 +9,7 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.UpdateManifestUseCase
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
+import dev.hridaya.kubenexus.presentation.testing.english
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -108,6 +109,6 @@ class ManifestEditorViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf("7"), sent)
-        assertEquals("jobs is forbidden", viewModel.uiState.value.errorMessage)
+        assertEquals("jobs is forbidden", viewModel.uiState.value.errorMessage?.english)
     }
 }

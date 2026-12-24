@@ -6,6 +6,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.common.util.K8sNames
@@ -19,6 +20,7 @@ import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.GenericObjectDetails
 import dev.hridaya.kubenexus.domain.resources.UpdateDataObjectUseCase
 import dev.hridaya.kubenexus.presentation.common.diffJson
+import dev.hridaya.kubenexus.presentation.common.uiText
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -233,7 +235,7 @@ class DataObjectEditorViewModel @AssistedInject constructor(
             }
             when (result) {
                 is Result.Success -> {
-                    val message = if (isEdit) null else "${kind.type.kind} '${draft.name}' created"
+                    val message = if (isEdit) null else uiText(R.string.common_created, kind.type.kind, draft.name)
                     _effects.send(DataObjectEditorUiEffect.Saved(message))
                     _uiState.update { it.copy(isSaving = false) }
                 }

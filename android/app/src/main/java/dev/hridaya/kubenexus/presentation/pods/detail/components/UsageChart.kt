@@ -18,9 +18,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.pods.detail.MetricsRange
 
 /** The latest of [values], large, over a line of all of them drawn from zero to their peak. */
@@ -33,13 +36,20 @@ internal fun UsageChart(
     range: MetricsRange,
     modifier: Modifier = Modifier,
 ) {
+    val resources = LocalResources.current
     val latest = format(values.last())
     val peak = format(values.max())
     Surface(
         shape = MaterialTheme.shapes.largeIncreased,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.clearAndSetSemantics {
-            contentDescription = "$label, now $latest, peak $peak over the last ${range.label}"
+            contentDescription = resources.getString(
+                R.string.pods_now_peak_over_the_last,
+                label,
+                latest,
+                peak,
+                resources.getString(range.label),
+            )
         },
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -50,7 +60,7 @@ internal fun UsageChart(
             )
             Text(text = latest, style = MaterialTheme.typography.headlineSmallEmphasized)
             Text(
-                text = "Peak $peak",
+                text = stringResource(R.string.pods_peak_named, peak),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

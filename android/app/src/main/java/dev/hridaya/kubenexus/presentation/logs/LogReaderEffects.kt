@@ -3,7 +3,9 @@ package dev.hridaya.kubenexus.presentation.logs
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.LifecycleStartEffect
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.share.LogExportHelper
@@ -14,6 +16,7 @@ import dev.hridaya.kubenexus.presentation.common.share.LogExportHelper
  */
 @Composable
 internal fun LogReaderEffects(logs: LogReader, title: String) {
+    val resources = LocalResources.current
     val context = LocalContext.current
     val messenger = LocalAppMessenger.current
 
@@ -23,7 +26,9 @@ internal fun LogReaderEffects(logs: LogReader, title: String) {
                 is Result.Success ->
                     LogExportHelper.shareLink(context, messenger, upload.data, subject = title)
 
-                is Result.Error -> messenger.show("Export failed: ${upload.error.message}")
+                is Result.Error -> messenger.show(
+                    resources.getString(R.string.logs_export_failed_named, upload.error.message),
+                )
             }
         }
     }

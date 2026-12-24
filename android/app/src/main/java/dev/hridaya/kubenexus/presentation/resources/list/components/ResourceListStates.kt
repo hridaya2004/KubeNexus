@@ -20,9 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.resources.kinds.ServicesPresentation
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -51,17 +53,17 @@ fun ResourceListEmpty(
 ) {
     ListMessage(
         icon = icon,
-        headline = "No $title",
+        headline = stringResource(R.string.resources_no_named, title),
         message = when (selectedNamespaces.size) {
             0 -> null
-            1 -> "In ${selectedNamespaces.first()}"
-            else -> "In ${selectedNamespaces.size} namespaces"
+            1 -> stringResource(R.string.resources_in_named, selectedNamespaces.first())
+            else -> stringResource(R.string.resources_in_namespaces, selectedNamespaces.size)
         },
         modifier = modifier,
     ) {
         if (selectedNamespaces.isNotEmpty()) {
             OutlinedButton(onClick = onShowAllNamespaces, shapes = ButtonDefaults.shapes()) {
-                Text("Show all namespaces")
+                Text(stringResource(R.string.common_show_all_namespaces))
             }
         }
     }
@@ -77,7 +79,7 @@ fun ResourceListNoMatch(
 ) {
     ListMessage(
         icon = AppIcons.Outlined.SearchOff,
-        headline = "No Matching $title",
+        headline = stringResource(R.string.resources_no_matching_named, title),
         modifier = modifier,
     ) {
         OutlinedButton(onClick = onClearSearch, shapes = ButtonDefaults.shapes()) {
@@ -87,12 +89,12 @@ fun ResourceListNoMatch(
                 modifier = Modifier.size(16.dp),
             )
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Clear Search")
+            Text(stringResource(R.string.resources_clear_search))
         }
         if (onSearchAllNamespaces != null) {
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(onClick = onSearchAllNamespaces, shapes = ButtonDefaults.shapes()) {
-                Text("Search all namespaces")
+                Text(stringResource(R.string.resources_search_all_namespaces))
             }
         }
     }
@@ -107,12 +109,12 @@ fun ResourceListSyncError(
 ) {
     ListMessage(
         icon = AppIcons.Outlined.CloudOff,
-        headline = "Couldn't Load $title",
-        message = "Check that the cluster is reachable.",
+        headline = stringResource(R.string.resources_couldnt_load_named, title),
+        message = stringResource(R.string.resources_check_that_the_cluster_is),
         modifier = modifier,
     ) {
         OutlinedButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
-            Text(text = "Retry", style = MaterialTheme.typography.labelLarge)
+            Text(text = stringResource(R.string.common_retry), style = MaterialTheme.typography.labelLarge)
         }
     }
 }

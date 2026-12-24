@@ -33,11 +33,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.CheckSwitch
 import dev.hridaya.kubenexus.presentation.common.components.segmentedListItemColors
 import dev.hridaya.kubenexus.presentation.resources.ResourceGroup
@@ -83,7 +86,7 @@ internal fun MapKindsSheet(
                 modifier = Modifier.padding(start = 8.dp),
             ) {
                 Text(
-                    text = "Kinds on the map",
+                    text = stringResource(R.string.namespaces_kinds_on_the_map),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier
                         .weight(1f)
@@ -93,7 +96,7 @@ internal fun MapKindsSheet(
                     onClick = { draft = emptyList() },
                     enabled = draft.isNotEmpty(),
                     shapes = ButtonDefaults.shapes(),
-                ) { Text("Show all") }
+                ) { Text(stringResource(R.string.common_show_all)) }
             }
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
@@ -105,15 +108,20 @@ internal fun MapKindsSheet(
                         onCheckedChange = onLatestOnlyChange,
                         shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                         colors = segmentedListItemColors(MaterialTheme.colorScheme.surfaceContainerHigh),
-                        supportingContent = { Text("Hide older ones that have no pods") },
+                        supportingContent = { Text(stringResource(R.string.namespaces_hide_older_ones_that_have)) },
                         trailingContent = { CheckSwitch(latestOnly, onCheckedChange = null) },
-                    ) { Text("Latest ReplicaSets only", style = MaterialTheme.typography.bodyLarge) }
+                    ) {
+                        Text(
+                            stringResource(R.string.namespaces_latest_replicasets_only),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
                 }
                 kinds.forEach { group ->
                     val keys = group.resources.map { it.key }
                     item(key = "_header-${group.title}", contentType = "header") {
                         KindGroupHeader(
-                            title = group.title,
+                            title = stringResource(group.title),
                             state = when (keys.count { it in draft }) {
                                 0 -> ToggleableState.On
                                 keys.size -> ToggleableState.Off
@@ -152,7 +160,7 @@ internal fun MapKindsSheet(
                     .heightIn(min = ButtonDefaults.MediumContainerHeight),
             ) {
                 Text(
-                    text = if (shown == 1) "Show 1 kind" else "Show $shown kinds",
+                    text = pluralStringResource(R.plurals.namespaces_show_kinds_count, shown, shown),
                     style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
                 )
             }

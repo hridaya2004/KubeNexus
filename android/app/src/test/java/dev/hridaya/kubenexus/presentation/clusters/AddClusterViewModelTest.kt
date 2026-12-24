@@ -5,6 +5,8 @@ import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
 import dev.hridaya.kubenexus.domain.clusters.AddClusterUseCase
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
+import dev.hridaya.kubenexus.presentation.common.uiText
+import dev.hridaya.kubenexus.presentation.testing.english
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -52,13 +54,13 @@ class AddClusterViewModelTest {
     @Test
     fun `a failed file import is shown on the kubeconfig field until the input changes`() {
         viewModel.onAction(AddClusterUiAction.Open)
-        viewModel.onAction(AddClusterUiAction.FileImportFailed("That file is larger than 1 MB"))
+        viewModel.onAction(AddClusterUiAction.FileImportFailed(uiText("That file is larger than 1 MB")))
 
-        assertEquals("That file is larger than 1 MB", viewModel.uiState.value.kubeconfigError)
+        assertEquals("That file is larger than 1 MB", viewModel.uiState.value.kubeconfigError?.english)
 
         viewModel.onAction(AddClusterUiAction.KubeconfigInputChanged("apiVersion: v1"))
 
-        assertNull(viewModel.uiState.value.kubeconfigError)
+        assertNull(viewModel.uiState.value.kubeconfigError?.english)
     }
 
     @Test
@@ -75,7 +77,7 @@ class AddClusterViewModelTest {
         viewModel.onAction(AddClusterUiAction.Submit)
         advanceUntilIdle()
 
-        assertNotNull(viewModel.uiState.value.kubeconfigError)
+        assertNotNull(viewModel.uiState.value.kubeconfigError?.english)
         assertFalse(viewModel.uiState.value.isConnecting)
     }
 

@@ -1,19 +1,22 @@
 package dev.hridaya.kubenexus.presentation.explore
 
+import androidx.annotation.StringRes
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.domain.explore.APIResource
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.domain.explore.ResourceField
+import dev.hridaya.kubenexus.presentation.common.UiText
 
 /** The filter chips above the resource list. */
-enum class ExploreCategory(val label: String, val matches: (APIResource) -> Boolean) {
-    All("All", { true }),
-    Namespaced("Namespaced", { it.namespaced }),
-    Cluster("Cluster", { !it.namespaced }),
-    Core("Core (v1)", { it.group.isEmpty() || it.groupVersion == "v1" }),
-    Apps("Apps", { it.group.equals("apps", ignoreCase = true) }),
-    Batch("Batch", { it.group.equals("batch", ignoreCase = true) }),
-    Networking("Networking", { it.group.contains("networking", ignoreCase = true) }),
+enum class ExploreCategory(@param:StringRes val label: Int, val matches: (APIResource) -> Boolean) {
+    All(R.string.common_all, { true }),
+    Namespaced(R.string.explore_namespaced, { it.namespaced }),
+    Cluster(R.string.common_cluster, { !it.namespaced }),
+    Core(R.string.explore_core_v1, { it.group.isEmpty() || it.groupVersion == "v1" }),
+    Apps(R.string.explore_apps, { it.group.equals("apps", ignoreCase = true) }),
+    Batch(R.string.explore_batch, { it.group.equals("batch", ignoreCase = true) }),
+    Networking(R.string.common_networking, { it.group.contains("networking", ignoreCase = true) }),
 }
 
 data class ExploreUiState(
@@ -31,8 +34,8 @@ data class ExploreUiState(
     val fieldSearchQuery: String = "",
     val filteredFields: List<ResourceField> = emptyList(),
     val isLoadingExplain: Boolean = false,
-    val explainError: String? = null,
-    val errorMessage: String? = null,
+    val explainError: UiText? = null,
+    val errorMessage: UiText? = null,
     val lastRefreshedAt: Long? = null,
 )
 
@@ -48,5 +51,5 @@ sealed interface ExploreUiAction {
 
 
 sealed interface ExploreUiEvent {
-    data class ShowMessage(val message: String) : ExploreUiEvent
+    data class ShowMessage(val message: UiText) : ExploreUiEvent
 }

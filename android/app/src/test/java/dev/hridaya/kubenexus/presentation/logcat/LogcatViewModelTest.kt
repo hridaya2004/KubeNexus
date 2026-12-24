@@ -12,6 +12,7 @@ import dev.hridaya.kubenexus.domain.logcat.LogcatRepository
 import dev.hridaya.kubenexus.domain.logs.ObserveLogPasteSettingsUseCase
 import dev.hridaya.kubenexus.domain.logs.UploadLogsUseCase
 import dev.hridaya.kubenexus.domain.testing.FakeLogPasteRepository
+import dev.hridaya.kubenexus.presentation.testing.english
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -184,8 +185,8 @@ class LogcatViewModelTest {
 
         assertEquals(3, viewModel.uiState.value.logs.size)
         assertEquals(
-            listOf<LogcatUiEvent>(LogcatUiEvent.ShowMessage("Couldn't clear the logs.")),
-            events,
+            listOf("Couldn't clear the logs."),
+            events.map { (it as LogcatUiEvent.ShowMessage).message.english },
         )
     }
 
@@ -229,8 +230,8 @@ class LogcatViewModelTest {
         advanceUntilIdle()
 
         assertEquals(
-            listOf("share", "copy", "upload").map { LogcatUiEvent.ShowMessage("No logs to $it") },
-            events,
+            listOf("share", "copy", "upload").map { "No logs to $it" },
+            events.map { (it as LogcatUiEvent.ShowMessage).message.english },
         )
         assertNull(viewModel.uiState.value.pendingUpload)
         job.cancel()
@@ -251,7 +252,7 @@ class LogcatViewModelTest {
             viewModel.onAction(LogcatUiAction.ConfirmUpload)
             advanceUntilIdle()
             assertNull(viewModel.uiState.value.pendingUpload)
-            assertEquals("Log link", (events.first() as LogcatUiEvent.CopyToClipboard).label)
+            assertEquals("Log link", (events.first() as LogcatUiEvent.CopyToClipboard).label.english)
             job.cancel()
         }
 }

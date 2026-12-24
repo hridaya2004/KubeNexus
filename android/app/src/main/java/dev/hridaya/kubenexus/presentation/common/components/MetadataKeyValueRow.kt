@@ -36,11 +36,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.util.JsonFormatter
 import dev.hridaya.kubenexus.presentation.common.share.ClipboardHelper
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -131,7 +133,11 @@ private fun NonJsonMetadataRow(
             if (overflows) {
                 Icon(
                     imageVector = AppIcons.Filled.KeyboardArrowDown,
-                    contentDescription = if (isExpanded) "Collapse $key" else "Expand $key",
+                    contentDescription = if (isExpanded) {
+                        stringResource(R.string.common_collapse_named, key)
+                    } else {
+                        stringResource(R.string.common_expand_named, key)
+                    },
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .size(18.dp)
@@ -206,7 +212,11 @@ private fun CollapsibleJsonMetadataRow(
             Spacer(modifier = Modifier.width(4.dp))
             Icon(
                 imageVector = AppIcons.Filled.KeyboardArrowDown,
-                contentDescription = if (isExpanded) "Collapse $key JSON" else "Expand $key JSON",
+                contentDescription = if (isExpanded) {
+                    stringResource(R.string.common_collapse_json, key)
+                } else {
+                    stringResource(R.string.common_expand_json, key)
+                },
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .size(18.dp)
@@ -260,7 +270,7 @@ private fun CollapsibleJsonMetadataRow(
                         ) {
                             Icon(
                                 imageVector = AppIcons.Outlined.ContentCopy,
-                                contentDescription = "Copy $key JSON",
+                                contentDescription = stringResource(R.string.common_copy_json, key),
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

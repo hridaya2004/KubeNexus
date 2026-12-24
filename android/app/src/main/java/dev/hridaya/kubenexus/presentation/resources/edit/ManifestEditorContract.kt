@@ -1,6 +1,7 @@
 package dev.hridaya.kubenexus.presentation.resources.edit
 
 import dev.hridaya.kubenexus.presentation.common.FieldChange
+import dev.hridaya.kubenexus.presentation.common.UiText
 import kotlinx.serialization.json.JsonObject
 
 data class ManifestEditorUiState(
@@ -15,7 +16,7 @@ data class ManifestEditorUiState(
     val canUndo: Boolean = false,
     /** The object changed on the cluster under these edits, so only reloading can help. */
     val isOutdated: Boolean = false,
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
     /** What saving would change, while the user is asked to confirm it. */
     val review: List<FieldChange>? = null,
 )

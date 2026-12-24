@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -36,10 +37,14 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.clusters.Cluster
+import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.components.AppTextField
 import dev.hridaya.kubenexus.presentation.common.components.LargeActionButton
 import dev.hridaya.kubenexus.presentation.common.components.TileColors
+import dev.hridaya.kubenexus.presentation.common.text
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import kotlinx.coroutines.CancellationException
@@ -52,12 +57,12 @@ import kotlinx.coroutines.withContext
 fun AddClusterBottomSheet(
     kubeconfigInput: String,
     customClusterName: String,
-    kubeconfigError: String?,
+    kubeconfigError: UiText?,
     isConnecting: Boolean,
     onKubeconfigChanged: (String) -> Unit,
     onClusterNameChanged: (String) -> Unit,
     onFileImported: (content: String, fileName: String?) -> Unit,
-    onFileImportFailed: (message: String) -> Unit,
+    onFileImportFailed: (message: UiText) -> Unit,
     onConnectAndSave: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -113,7 +118,7 @@ fun AddClusterBottomSheet(
                     size = 56.dp,
                 )
                 Text(
-                    text = "Add Kubernetes Cluster",
+                    text = stringResource(R.string.clusters_add_kubernetes_cluster),
                     style = MaterialTheme.typography.headlineSmallEmphasized,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -122,7 +127,7 @@ fun AddClusterBottomSheet(
             Spacer(modifier = Modifier.height(16.dp))
 
             LargeActionButton(
-                text = "Import Kubeconfig File",
+                text = stringResource(R.string.clusters_import_kubeconfig_file),
                 onClick = { filePickerLauncher.launch("*/*") },
                 icon = AppIcons.Outlined.FileUpload,
                 enabled = !isConnecting,
@@ -134,8 +139,8 @@ fun AddClusterBottomSheet(
             AppTextField(
                 value = customClusterName,
                 onValueChange = onClusterNameChanged,
-                label = { Text("Cluster Alias / Name (Optional)") },
-                placeholder = { Text("e.g. Production US-East") },
+                label = { Text(stringResource(R.string.clusters_cluster_alias_name_optional)) },
+                placeholder = { Text(stringResource(R.string.clusters_e_g_production_us_east)) },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 singleLine = true,
                 enabled = !isConnecting,
@@ -147,10 +152,10 @@ fun AddClusterBottomSheet(
             AppTextField(
                 value = kubeconfigInput,
                 onValueChange = onKubeconfigChanged,
-                label = { Text("Kubeconfig (YAML)") },
+                label = { Text(stringResource(R.string.clusters_kubeconfig_yaml)) },
                 placeholder = {
                     Text(
-                        "apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n    server: https://...\n...",
+                        stringResource(R.string.clusters_apiversion_v1_kind_config_clusters),
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontFamily = FontFamily.Monospace,
                         ),
@@ -163,7 +168,7 @@ fun AddClusterBottomSheet(
                 supportingText = kubeconfigError?.let {
                     {
                         Text(
-                            it,
+                            it.text(),
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -183,7 +188,9 @@ fun AddClusterBottomSheet(
             Spacer(modifier = Modifier.height(24.dp))
 
             LargeActionButton(
-                text = if (isConnecting) "Validating & Connecting" else "Connect & Save",
+                text = stringResource(
+                    if (isConnecting) R.string.clusters_validating_connecting else R.string.clusters_connect_save,
+                ),
                 onClick = onConnectAndSave,
                 icon = AppIcons.Outlined.Link,
                 enabled = !isConnecting && kubeconfigInput.isNotBlank(),
@@ -197,7 +204,7 @@ fun AddClusterBottomSheet(
 
 private sealed interface KubeconfigFile {
     data class Loaded(val content: String, val name: String?) : KubeconfigFile
-    data class Failed(val message: String) : KubeconfigFile
+    data class Failed(val message: UiText) : KubeconfigFile
 }
 
 private fun readKubeconfigFile(context: Context, uri: Uri): KubeconfigFile = try {
@@ -205,15 +212,15 @@ private fun readKubeconfigFile(context: Context, uri: Uri): KubeconfigFile = try
         input.readNBytes(Cluster.MAX_KUBECONFIG_BYTES + 1)
     }
     when {
-        bytes == null -> KubeconfigFile.Failed("Couldn't open that file.")
+        bytes == null -> KubeconfigFile.Failed(uiText(R.string.clusters_couldnt_open_that_file))
         bytes.size > Cluster.MAX_KUBECONFIG_BYTES ->
-            KubeconfigFile.Failed("That file is too large to be a kubeconfig.")
+            KubeconfigFile.Failed(uiText(R.string.clusters_that_file_is_too_large))
 
         else -> KubeconfigFile.Loaded(bytes.decodeToString(), getFileName(context, uri))
     }
 } catch (e: Exception) {
     if (e is CancellationException) throw e
-    KubeconfigFile.Failed("Couldn't read that file: ${e.message ?: e.javaClass.simpleName}")
+    KubeconfigFile.Failed(uiText(R.string.clusters_couldnt_read_that_file, e.message ?: e.javaClass.simpleName))
 }
 
 private fun getFileName(context: Context, uri: Uri): String? {

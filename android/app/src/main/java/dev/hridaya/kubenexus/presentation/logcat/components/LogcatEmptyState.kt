@@ -7,7 +7,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import dev.hridaya.kubenexus.R
 
 @Composable
 fun LogcatEmptyState(
@@ -20,9 +22,9 @@ fun LogcatEmptyState(
     ) {
         Text(
             text = if (isFilterActive) {
-                "No logs match your filter"
+                stringResource(R.string.logcat_no_logs_match_your_filter)
             } else {
-                "No logcat entries available"
+                stringResource(R.string.logcat_no_logcat_entries_available)
             },
             style = MaterialTheme.typography.bodySmall.copy(
                 fontFamily = FontFamily.Monospace,

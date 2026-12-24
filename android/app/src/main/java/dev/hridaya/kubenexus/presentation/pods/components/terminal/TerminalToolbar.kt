@@ -9,6 +9,8 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.OverflowItem
 import dev.hridaya.kubenexus.presentation.common.components.ToolbarOverflowMenu
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -43,7 +45,7 @@ internal fun TerminalToolbar(
         ) {
             Icon(
                 imageVector = if (isActive) AppIcons.Outlined.Stop else AppIcons.Outlined.PlayArrow,
-                contentDescription = if (isActive) "Disconnect" else "Attach",
+                contentDescription = stringResource(if (isActive) R.string.pods_disconnect else R.string.pods_attach),
             )
         }
         IconButton(
@@ -51,19 +53,19 @@ internal fun TerminalToolbar(
             enabled = isActive,
             shapes = IconButtonDefaults.shapes()
         ) {
-            Icon(AppIcons.Outlined.Keyboard, contentDescription = "Show keyboard")
+            Icon(AppIcons.Outlined.Keyboard, contentDescription = stringResource(R.string.pods_show_keyboard))
         }
         IconButton(onClick = onCopy, shapes = IconButtonDefaults.shapes()) {
-            Icon(AppIcons.Outlined.ContentCopy, contentDescription = "Copy")
+            Icon(AppIcons.Outlined.ContentCopy, contentDescription = stringResource(R.string.common_copy))
         }
         IconButton(onClick = onPaste, enabled = isActive, shapes = IconButtonDefaults.shapes()) {
-            Icon(AppIcons.Outlined.ContentPaste, contentDescription = "Paste")
+            Icon(AppIcons.Outlined.ContentPaste, contentDescription = stringResource(R.string.pods_paste))
         }
         ToolbarOverflowMenu(
-            contentDescription = "More terminal options",
+            contentDescription = stringResource(R.string.pods_more_terminal_options),
             items = listOf(
-                OverflowItem("Select all", AppIcons.Outlined.SelectAll, onSelectAll),
-                OverflowItem("Clear", AppIcons.Outlined.Clear, onClear),
+                OverflowItem(stringResource(R.string.pods_select_all), AppIcons.Outlined.SelectAll, onSelectAll),
+                OverflowItem(stringResource(R.string.common_clear), AppIcons.Outlined.Clear, onClear),
             ),
         )
     }

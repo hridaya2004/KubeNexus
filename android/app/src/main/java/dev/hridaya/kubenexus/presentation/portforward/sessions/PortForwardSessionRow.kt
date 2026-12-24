@@ -14,9 +14,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
 import dev.hridaya.kubenexus.domain.portforward.PortForwardSessionStatus
 import dev.hridaya.kubenexus.presentation.portforward.PortForwardListItem
@@ -51,7 +53,8 @@ internal fun PortForwardSessionRow(
     fun close() {
         scope.launch { reveal.animateTo(RevealValue.Closed) }
     }
-    val removeLabel = if (session.isStopped) "Dismiss" else "Stop"
+    val removeLabel = stringResource(if (session.isStopped) R.string.portforward_dismiss else R.string.portforward_stop)
+    val openLabel = stringResource(R.string.portforward_open_in_browser)
     val shapes = ListItemDefaults.segmentedShapes(index = index, count = count)
     SwipeToReveal(
         state = reveal,
@@ -63,7 +66,7 @@ internal fun PortForwardSessionRow(
                 FilledTonalIconButton(onClick = { open(); close() }, shape = CircleShape) {
                     Icon(
                         AppIcons.AutoMirrored.Outlined.OpenInNew,
-                        contentDescription = "Open in browser"
+                        contentDescription = openLabel
                     )
                 }
             }
@@ -81,11 +84,15 @@ internal fun PortForwardSessionRow(
             shapes = if (revealed) shapes.copy(shape = MaterialTheme.shapes.large) else shapes,
             modifier = Modifier.semantics {
                 customActions = listOfNotNull(
-                    if (canOpen) CustomAccessibilityAction("Open in browser") { open(); true } else null,
+                    if (canOpen) CustomAccessibilityAction(openLabel) { open(); true } else null,
                     CustomAccessibilityAction(removeLabel) { remove(); true },
                 )
             },
-            overline = if (showTarget) "Service · ${session.namespace}/${session.serviceName}" else null,
+            overline = if (showTarget) {
+                stringResource(R.string.portforward_service, session.namespace, session.serviceName)
+            } else {
+                null
+            },
         )
     }
 }

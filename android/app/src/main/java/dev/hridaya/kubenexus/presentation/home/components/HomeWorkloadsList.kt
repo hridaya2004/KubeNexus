@@ -21,13 +21,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.AccordionHeader
 import dev.hridaya.kubenexus.presentation.common.components.ResourceGroupHeader
 import dev.hridaya.kubenexus.presentation.common.components.ResourcePreferenceCard
 import dev.hridaya.kubenexus.presentation.common.components.accordionSegments
 import dev.hridaya.kubenexus.presentation.common.components.itemMotion
+import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.ResourceGroup
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
@@ -66,7 +70,7 @@ fun HomeWorkloadsList(
                 Box(Modifier.itemMotion()) {
                     // The refresh time belongs to the whole list, so it is shown once.
                     ResourceGroupHeader(
-                        title = group.title,
+                        title = stringResource(group.title),
                         lastRefreshedAt = lastRefreshedAt.takeIf { groupIndex == 0 },
                         modifier = Modifier.padding(top = GROUP_SPACING),
                     )
@@ -86,7 +90,7 @@ fun HomeWorkloadsList(
             item(key = "header/custom", contentType = "header") {
                 Box(Modifier.itemMotion()) {
                     ResourceGroupHeader(
-                        title = "Custom resources",
+                        title = stringResource(R.string.home_custom_resources),
                         lastRefreshedAt = null,
                         modifier = Modifier.padding(top = GROUP_SPACING),
                     )
@@ -102,7 +106,11 @@ fun HomeWorkloadsList(
                 item(key = "custom/$apiGroup", contentType = "accordion") {
                     AccordionHeader(
                         title = apiGroup,
-                        subtitle = if (resources.size == 1) "1 resource" else "${resources.size} resources",
+                        subtitle = pluralStringResource(
+                            R.plurals.common_resources_count,
+                            resources.size,
+                            resources.size,
+                        ),
                         expanded = expanded,
                         onClick = {
                             expandedGroups =
@@ -121,7 +129,7 @@ fun HomeWorkloadsList(
                     ) { index, presentation ->
                         ResourcePreferenceCard(
                             title = presentation.title,
-                            subtitle = presentation.description,
+                            subtitle = presentation.description.text(),
                             icon = null,
                             onClick = { onOpenResources(presentation) },
                             shapes = segment.shapes(child = index),
@@ -150,7 +158,7 @@ private fun GroupEntries(
         group.resources.forEachIndexed { index, presentation ->
             ResourcePreferenceCard(
                 title = presentation.title,
-                subtitle = presentation.description,
+                subtitle = presentation.description.text(),
                 icon = presentation.icon,
                 onClick = { onOpenResources(presentation) },
                 shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
@@ -159,7 +167,7 @@ private fun GroupEntries(
         group.upcoming.forEachIndexed { index, upcoming ->
             ResourcePreferenceCard(
                 title = upcoming.title,
-                subtitle = upcoming.description,
+                subtitle = upcoming.description.text(),
                 icon = upcoming.icon,
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(

@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -86,14 +87,14 @@ fun OpenSourceLicensesScreen(
             MediumFlexibleTopAppBar(
                 title = {
                     Text(
-                        text = "Open source licenses",
+                        text = stringResource(R.string.common_open_source_licenses),
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = AppIcons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.common_back),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
@@ -117,7 +118,7 @@ fun OpenSourceLicensesScreen(
                 density = LibrariesDensity.Compact,
                 detailMode = LibraryDetailMode.Sheet,
                 actionMode = LibraryActionMode.Links,
-                licenseDialogConfirmText = "Close",
+                licenseDialogConfirmText = stringResource(R.string.common_close),
                 header = {
                     item {
                         KubeNexusOwnLicenseHeader()
@@ -177,7 +178,7 @@ private fun KubeNexusOwnLicenseHeader(modifier: Modifier = Modifier) {
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "Copyright 2026 Hridaya Prajapati · Apache License 2.0",
+                    text = stringResource(R.string.licenses_copyright_2026_hridaya_prajapati_apache),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -186,9 +187,7 @@ private fun KubeNexusOwnLicenseHeader(modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "The “KubeNexus” name and logo are not licensed under Apache-2.0. " +
-                    "“Kubernetes” is a registered trademark of LF Projects, LLC, and “Argo” of " +
-                    "The Linux Foundation, both used here descriptively only.",
+            text = stringResource(R.string.licenses_the_kubenexus_name_and_logo),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -205,7 +204,9 @@ private fun KubeNexusOwnLicenseHeader(modifier: Modifier = Modifier) {
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
-                text = if (expanded) "Hide trademark notice" else "Trademark notice",
+                text = stringResource(
+                    if (expanded) R.string.licenses_hide_trademark_notice else R.string.licenses_trademark_notice,
+                ),
                 style = MaterialTheme.typography.labelLarge,
             )
         }
@@ -238,14 +239,13 @@ private fun KubeNexusOwnLicenseHeader(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Bundled components",
+            text = stringResource(R.string.licenses_bundled_components),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
-            text = "Includes native code compiled into this app that is not visible to the " +
-                    "Android build system, plus the Go client libraries.",
+            text = stringResource(R.string.licenses_includes_native_code_compiled_into),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -273,8 +273,7 @@ private fun AttributionFooter(modifier: Modifier = Modifier) {
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "Full texts, versions and pinned commit hashes are recorded in " +
-                        "THIRD-PARTY-NOTICES.md and NOTICE in the source repository.",
+                text = stringResource(R.string.licenses_full_texts_versions_and_pinned),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -293,7 +292,7 @@ private fun AttributionFooter(modifier: Modifier = Modifier) {
             shapes = ButtonDefaults.shapes(),
         ) {
             Text(
-                text = "View source",
+                text = stringResource(R.string.licenses_view_source),
                 style = MaterialTheme.typography.labelLarge,
             )
             Spacer(modifier = Modifier.width(4.dp))

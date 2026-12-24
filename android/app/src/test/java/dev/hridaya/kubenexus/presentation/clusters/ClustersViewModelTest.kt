@@ -16,6 +16,7 @@ import dev.hridaya.kubenexus.domain.clusters.UpdateClusterNameUseCase
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
+import dev.hridaya.kubenexus.presentation.testing.english
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -165,7 +166,7 @@ class ClustersViewModelTest {
 
         viewModel.onAction(ClustersUiAction.ClearCachedData)
 
-        assertEquals("Cached cluster data cleared", viewModel.messages.first())
+        assertEquals("Cached cluster data cleared", viewModel.messages.first().english)
         assertTrue(clusters.cacheCleared)
         assertEquals(before, clusters.clustersFlow.value)
     }

@@ -1,6 +1,8 @@
 package dev.hridaya.kubenexus.presentation.portforward
 
-
+import dev.hridaya.kubenexus.R
+import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.common.uiText
 
 /** Lowest port Android apps may usefully bind without root privileges. */
 private const val MIN_LOCAL_PORT = 1024
@@ -22,15 +24,15 @@ fun defaultLocalPort(remotePort: Int, takenPorts: Set<Int> = emptySet()): Int? =
  * user-facing message. [takenLocalPorts] holds ports already forwarded anywhere on
  * this device; binding the same local port twice can never succeed.
  */
-fun validateLocalPort(rawInput: String, takenLocalPorts: Set<Int>): String? {
+fun validateLocalPort(rawInput: String, takenLocalPorts: Set<Int>): UiText? {
     val text = rawInput.trim()
-    if (text.isEmpty()) return "Enter a local port"
-    val port = text.toIntOrNull() ?: return "Port must be a whole number"
+    if (text.isEmpty()) return uiText(R.string.portforward_enter_a_local_port)
+    val port = text.toIntOrNull() ?: return uiText(R.string.portforward_port_must_be_a_whole)
     return when {
         port < MIN_LOCAL_PORT || port > MAX_PORT ->
-            "Port must be between $MIN_LOCAL_PORT and $MAX_PORT"
+            uiText(R.string.portforward_port_must_be_between_and, MIN_LOCAL_PORT, MAX_PORT)
 
-        port in takenLocalPorts -> "Port $port is already forwarded"
+        port in takenLocalPorts -> uiText(R.string.portforward_port_is_already_forwarded, port)
 
         else -> null
     }

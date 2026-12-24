@@ -7,7 +7,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.presentation.common.withConfirmHaptic
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
@@ -23,14 +25,14 @@ fun DeleteClusterDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Remove ${cluster.name}?",
+                text = stringResource(R.string.clusters_remove_question, cluster.name),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
         },
         text = {
             Text(
-                text = "Its saved kubeconfig is deleted too.",
+                text = stringResource(R.string.clusters_its_saved_kubeconfig_is_deleted),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -41,12 +43,12 @@ fun DeleteClusterDialog(
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 shapes = ButtonDefaults.shapes(),
             ) {
-                Text("Remove")
+                Text(stringResource(R.string.common_remove))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-                Text("Cancel")
+                Text(stringResource(R.string.common_cancel))
             }
         },
         shape = MaterialTheme.shapes.extraLarge,

@@ -19,6 +19,7 @@ import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailState
 import dev.hridaya.kubenexus.presentation.testing.detailLoadersOf
+import dev.hridaya.kubenexus.presentation.testing.english
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -185,7 +186,7 @@ class DeploymentDetailViewModelTest {
         )
 
         assertTrue(effects.any {
-            it is DeploymentDetailUiEffect.ShowSnackbar && it.message.contains(
+            it is DeploymentDetailUiEffect.ShowSnackbar && it.message.english.contains(
                 "5"
             )
         })
@@ -214,7 +215,7 @@ class DeploymentDetailViewModelTest {
 
             assertFalse(viewModel.uiState.value.isMutating)
             assertTrue(effects.any {
-                it is DeploymentDetailUiEffect.ShowSnackbar && it.message.contains(
+                it is DeploymentDetailUiEffect.ShowSnackbar && it.message.english.contains(
                     "RBAC denied"
                 )
             })
@@ -246,7 +247,7 @@ class DeploymentDetailViewModelTest {
             )
 
             assertTrue(effects.any {
-                it is DeploymentDetailUiEffect.ShowSnackbar && it.message == "Restarting \"nginx\""
+                it is DeploymentDetailUiEffect.ShowSnackbar && it.message.english == "Restarting \"nginx\""
             })
 
             job.cancel()

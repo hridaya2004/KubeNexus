@@ -9,8 +9,10 @@ import androidx.compose.material3.ToggleButtonSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.create.DeploymentDraft
 import dev.hridaya.kubenexus.presentation.common.components.ReplicaStepper
 import dev.hridaya.kubenexus.presentation.common.components.SectionTitle
@@ -25,19 +27,19 @@ internal fun DeploymentFields(
 ) {
     FormGroup {
         FormTextField(
-            label = "Name",
+            label = stringResource(R.string.common_name),
             value = draft.name,
             error = errors["name"],
             onValueChange = { onChange(draft.copy(name = it)) },
-            placeholder = "my-web-app",
+            placeholder = stringResource(R.string.create_my_web_app),
         )
         namespacePicker()
         FormTextField(
-            label = "Image",
+            label = stringResource(R.string.create_image),
             value = draft.image,
             error = errors["image"],
             onValueChange = { onChange(draft.copy(image = it)) },
-            placeholder = "nginx:1.27",
+            placeholder = stringResource(R.string.create_nginx_1_27),
         )
     }
 
@@ -48,7 +50,7 @@ internal fun DeploymentFields(
             itemVerticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(text = "Replicas", style = MaterialTheme.typography.titleMedium)
+            Text(text = stringResource(R.string.create_replicas), style = MaterialTheme.typography.titleMedium)
             ReplicaStepper(
                 value = draft.replicas,
                 onValueChange = { onChange(draft.copy(replicas = it)) },
@@ -63,7 +65,7 @@ internal fun DeploymentFields(
             )
         }
         FormTextField(
-            label = "Container port",
+            label = stringResource(R.string.create_container_port),
             value = draft.containerPort,
             error = errors["containerPort"],
             onValueChange = { onChange(draft.copy(containerPort = it)) },
@@ -72,11 +74,11 @@ internal fun DeploymentFields(
         )
     }
 
-    SectionTitle(text = "Expose with Service")
+    SectionTitle(text = stringResource(R.string.create_expose_with_service))
     SingleChoiceButtonGroup(
         options = DeploymentDraft.SERVICE_TYPES,
         selected = draft.serviceType,
-        label = { it },
+        label = { if (it == DeploymentDraft.NO_SERVICE) stringResource(R.string.common_none) else it },
         onSelect = { onChange(draft.copy(serviceType = it)) },
         buttonSize = ToggleButtonSize.Medium,
     )
@@ -84,7 +86,7 @@ internal fun DeploymentFields(
     if (draft.hasService) {
         FormGroup {
             FormTextField(
-                label = "Service port",
+                label = stringResource(R.string.create_service_port),
                 value = draft.servicePort,
                 error = errors["servicePort"],
                 onValueChange = { onChange(draft.copy(servicePort = it)) },

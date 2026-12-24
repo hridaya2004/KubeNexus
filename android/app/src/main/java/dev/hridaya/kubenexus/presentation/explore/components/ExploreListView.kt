@@ -36,11 +36,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import dev.hridaya.kubenexus.core.common.util.TimeFormatter
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.domain.explore.APIResource
 import dev.hridaya.kubenexus.presentation.common.components.ChoiceToggleButton
@@ -49,6 +50,8 @@ import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
 import dev.hridaya.kubenexus.presentation.common.components.itemMotion
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
+import dev.hridaya.kubenexus.presentation.common.lastRefreshed
+import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.explore.ExploreCategory
 import dev.hridaya.kubenexus.presentation.explore.ExploreUiAction
 import dev.hridaya.kubenexus.presentation.explore.ExploreUiState
@@ -82,13 +85,15 @@ fun ExploreListView(
         containerColor = Color.Transparent,
         topBar = {
             MediumFlexibleTopAppBar(
-                title = { Text(text = "API resources") },
-                subtitle = { Text(text = uiState.activeCluster?.name ?: "No active cluster") },
+                title = { Text(text = stringResource(R.string.explore_api_resources)) },
+                subtitle = {
+                    Text(text = uiState.activeCluster?.name ?: stringResource(R.string.common_no_active_cluster))
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = AppIcons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.common_back),
                         )
                     }
                 },
@@ -119,9 +124,9 @@ fun ExploreListView(
                 ) {
                     Text(
                         text = if (uiState.filteredResources.isNotEmpty()) {
-                            "Categories (${uiState.filteredResources.size})"
+                            stringResource(R.string.explore_categories_with_count, uiState.filteredResources.size)
                         } else {
-                            "Categories"
+                            stringResource(R.string.explore_categories)
                         },
                         style = MaterialTheme.typography.titleMediumEmphasized,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -137,7 +142,7 @@ fun ExploreListView(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = TimeFormatter.formatLastRefreshed(uiState.lastRefreshedAt),
+                            text = lastRefreshed(uiState.lastRefreshedAt).text(),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -158,14 +163,14 @@ fun ExploreListView(
                         ChoiceToggleButton(
                             selected = isSelected,
                             onClick = { onAction(ExploreUiAction.SelectCategory(cat)) },
-                            label = { Text(cat.label) },
+                            label = { Text(stringResource(cat.label)) },
                         )
                     }
                 }
 
                 when {
                     uiState.resources.isEmpty() && uiState.isLoading -> {
-                        LoadingContent(message = "Loading resources")
+                        LoadingContent(message = stringResource(R.string.explore_loading_resources))
                     }
 
                     uiState.filteredResources.isEmpty() -> {
@@ -190,11 +195,13 @@ fun ExploreListView(
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
                                     text = when {
-                                        uiState.activeCluster == null -> "No Active Cluster"
+                                        uiState.activeCluster == null -> stringResource(
+                                            R.string.explore_no_active_cluster,
+                                        )
                                         uiState.resources.isEmpty() && uiState.errorMessage != null ->
-                                            "Couldn't Load Resources"
+                                            stringResource(R.string.explore_couldnt_load_resources)
 
-                                        else -> "No Resources Found"
+                                        else -> stringResource(R.string.explore_no_resources_found)
                                     },
                                     style = MaterialTheme.typography.headlineSmall,
                                     color = MaterialTheme.colorScheme.onSurface,
@@ -203,13 +210,16 @@ fun ExploreListView(
                                 Text(
                                     text = when {
                                         uiState.activeCluster == null ->
-                                            "Connect a cluster to see its API resources."
+                                            stringResource(R.string.explore_connect_a_cluster_to_see)
 
                                         uiState.resources.isEmpty() && uiState.errorMessage != null ->
-                                            uiState.errorMessage
+                                            uiState.errorMessage.text()
 
                                         else ->
-                                            "No resources in ${uiState.selectedCategory.label}"
+                                            stringResource(
+                                                R.string.explore_no_resources_in,
+                                                stringResource(uiState.selectedCategory.label),
+                                            )
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,

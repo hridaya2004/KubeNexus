@@ -1,11 +1,14 @@
 package dev.hridaya.kubenexus.presentation.pods.detail
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.network.NetworkMonitor
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -15,6 +18,7 @@ import dev.hridaya.kubenexus.domain.pods.GetPodMetricsUseCase
 import dev.hridaya.kubenexus.domain.pods.StartExecSessionUseCase
 import dev.hridaya.kubenexus.domain.resources.DeleteResourceUseCase
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.logs.LogReader
 import dev.hridaya.kubenexus.presentation.logs.LogSource
 import dev.hridaya.kubenexus.presentation.pods.components.terminal.GhosttyTerminalEngine
@@ -52,6 +56,7 @@ class PodDetailViewModel @AssistedInject constructor(
     logReaders: LogReader.Factory,
     private val networkMonitor: NetworkMonitor,
     private val dispatcherProvider: DispatcherProvider,
+    @ApplicationContext context: Context,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -95,6 +100,7 @@ class PodDetailViewModel @AssistedInject constructor(
         state = _uiState,
         namespace = namespace,
         podName = podName,
+        resources = context.resources,
     )
 
     init {
@@ -187,7 +193,7 @@ class PodDetailViewModel @AssistedInject constructor(
             networkMonitor.isOnline.collect { online ->
                 _uiState.update { it.copy(isOnline = online) }
                 if (!online && _uiState.value.isTerminalActive) {
-                    terminal.stop(notice = "Network disconnected - terminal session closed")
+                    terminal.stop(notice = uiText(R.string.pods_network_disconnected_terminal_session_closed))
                 }
             }
         }
@@ -221,7 +227,7 @@ class PodDetailViewModel @AssistedInject constructor(
                 // A shell stays attached to the container it was opened in; switching the
                 // selected container ends it rather than silently typing into the old one.
                 if (_uiState.value.isTerminalActive) {
-                    terminal.stop(notice = "Switched to container '${action.containerName}'. Start a shell to attach.")
+                    terminal.stop(notice = uiText(R.string.pods_switched_to_container_start_a, action.containerName))
                 }
                 logs.sourcesChanged()
                 openLogsIfSelected()
@@ -267,7 +273,7 @@ class PodDetailViewModel @AssistedInject constructor(
                             showDeleteConfirmDialog = false,
                         )
                     }
-                    _effects.send(PodDetailUiEffect.ShowMessage("Pod '$podName' deleted"))
+                    _effects.send(PodDetailUiEffect.ShowMessage(uiText(R.string.pods_pod_deleted, podName)))
                     _effects.send(PodDetailUiEffect.NavigateBack)
                 }
 
@@ -278,7 +284,9 @@ class PodDetailViewModel @AssistedInject constructor(
                             showDeleteConfirmDialog = false,
                         )
                     }
-                    _effects.send(PodDetailUiEffect.ShowMessage("Failed to delete pod: ${result.error.message}"))
+                    _effects.send(
+                        PodDetailUiEffect.ShowMessage(uiText(R.string.pods_failed_to_delete_pod, result.error.message)),
+                    )
                 }
             }
         }

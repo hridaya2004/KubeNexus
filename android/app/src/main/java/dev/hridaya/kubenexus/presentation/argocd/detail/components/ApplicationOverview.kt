@@ -13,8 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.argocd.ApplicationCondition
 import dev.hridaya.kubenexus.domain.argocd.ApplicationSource
 import dev.hridaya.kubenexus.domain.argocd.ArgoApplicationDetails
@@ -45,7 +47,11 @@ internal fun ApplicationStatusCard(details: ArgoApplicationDetails, modifier: Mo
             Column {
                 Text(text = application.health.name, style = MaterialTheme.typography.labelLarge)
                 Text(
-                    text = if (application.isSyncing) "Syncing" else application.sync.label,
+                    text = if (application.isSyncing) {
+                        stringResource(R.string.argocd_syncing)
+                    } else {
+                        application.sync.label
+                    },
                     style = MaterialTheme.typography.headlineLargeEmphasized,
                 )
             }
@@ -67,12 +73,17 @@ internal fun ApplicationStatusCard(details: ArgoApplicationDetails, modifier: Mo
         }
         FactGrid(
             facts = listOfNotNull(
-                Fact("Project", application.project),
-                Fact("Namespace", details.destinationNamespace).takeIf { it.value.isNotBlank() },
-                Fact("Cluster", details.destinationCluster),
-                Fact("Revision", shortRevisions(details.revisions), monospace = true)
+                Fact(stringResource(R.string.argocd_project), application.project),
+                Fact(stringResource(R.string.common_namespace), details.destinationNamespace).takeIf {
+                    it.value.isNotBlank()
+                },
+                Fact(stringResource(R.string.common_cluster), details.destinationCluster),
+                Fact(stringResource(R.string.argocd_revision), shortRevisions(details.revisions), monospace = true)
                     .takeIf { details.revisions.isNotEmpty() },
-                Fact("Automated sync", if (details.isAutoSynced) "On" else "Off"),
+                Fact(
+                    stringResource(R.string.argocd_automated_sync),
+                    stringResource(if (details.isAutoSynced) R.string.argocd_on else R.string.argocd_off),
+                ),
             ),
             modifier = Modifier.padding(top = 20.dp),
         )
@@ -86,16 +97,16 @@ internal fun ApplicationConditionsSection(
     modifier: Modifier = Modifier,
 ) {
     if (conditions.isEmpty()) return
-    SegmentedListSection(title = "Warnings", modifier = modifier) {
+    SegmentedListSection(title = stringResource(R.string.common_warnings), modifier = modifier) {
         SegmentedColumn(items = conditions) {
-            ConditionRow(it.type, status = "Warning", it.message, it.changedAtMillis)
+            ConditionRow(it.type, status = stringResource(R.string.common_warning), it.message, it.changedAtMillis)
         }
     }
 }
 
 @Composable
 internal fun ApplicationOperationSection(operation: SyncOperation, modifier: Modifier = Modifier) {
-    SegmentedListSection(title = "Last sync", modifier = modifier) {
+    SegmentedListSection(title = stringResource(R.string.argocd_last_sync), modifier = modifier) {
         SegmentedColumn(items = listOf(operation)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
@@ -135,14 +146,19 @@ internal fun ApplicationOperationSection(operation: SyncOperation, modifier: Mod
 
 @Composable
 internal fun ApplicationSourcesSection(sources: List<ApplicationSource>, modifier: Modifier = Modifier) {
-    SegmentedListSection(title = if (sources.size == 1) "Source" else "Sources", modifier = modifier) {
+    SegmentedListSection(
+        title = stringResource(if (sources.size == 1) R.string.argocd_source else R.string.argocd_sources),
+        modifier = modifier,
+    ) {
         SegmentedColumn(items = sources) { source ->
             FactGrid(
                 facts = listOfNotNull(
-                    Fact("Repository", source.repoUrl),
-                    source.path?.let { Fact("Path", it, monospace = true) },
-                    source.chart?.let { Fact("Chart", it) },
-                    source.targetRevision?.let { Fact("Target revision", it, monospace = true) },
+                    Fact(stringResource(R.string.argocd_repository), source.repoUrl),
+                    source.path?.let { Fact(stringResource(R.string.argocd_path), it, monospace = true) },
+                    source.chart?.let { Fact(stringResource(R.string.argocd_chart), it) },
+                    source.targetRevision?.let {
+                        Fact(stringResource(R.string.argocd_target_revision), it, monospace = true)
+                    },
                 ),
             )
         }

@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.presentation.common.components
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -53,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -61,6 +63,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.JsonPath
 import dev.hridaya.kubenexus.presentation.common.displayText
 import dev.hridaya.kubenexus.presentation.common.fieldLabel
@@ -148,7 +151,7 @@ fun JsonTree(
         }
         TextButton(onClick = { addingTo = top }, shapes = ButtonDefaults.shapes()) {
             Icon(AppIcons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text("Add section or field", modifier = Modifier.padding(start = 6.dp))
+            Text(stringResource(R.string.common_add_section_or_field), modifier = Modifier.padding(start = 6.dp))
         }
     }
 
@@ -259,7 +262,11 @@ private fun Section(node: Node, actions: TreeActions) {
                 ) {
                     Icon(
                         imageVector = AppIcons.Filled.KeyboardArrowDown,
-                        contentDescription = if (expanded) "Collapse ${node.label}" else "Expand ${node.label}",
+                        contentDescription = if (expanded) {
+                            stringResource(R.string.common_collapse_named, node.label)
+                        } else {
+                            stringResource(R.string.common_expand_named, node.label)
+                        },
                         modifier = Modifier
                             .size(20.dp)
                             .rotate(rotation),
@@ -274,7 +281,7 @@ private fun Section(node: Node, actions: TreeActions) {
                     ) {
                         Icon(
                             imageVector = AppIcons.Outlined.MoreVert,
-                            contentDescription = "Options for ${node.label}",
+                            contentDescription = stringResource(R.string.common_options_for_named, node.label),
                             modifier = Modifier.size(20.dp),
                         )
                     }
@@ -283,7 +290,10 @@ private fun Section(node: Node, actions: TreeActions) {
                         onDismiss = { menuOpen = false },
                         items = listOfNotNull(
                             OverflowItem(
-                                label = if (node.value is JsonObject) "Add field" else "Add item",
+                                label = stringResource(
+                                    if (node.value is JsonObject) R.string.common_add_field
+                                    else R.string.common_add_item,
+                                ),
                                 icon = AppIcons.Outlined.Add,
                                 onClick = {
                                     expanded = true
@@ -292,7 +302,7 @@ private fun Section(node: Node, actions: TreeActions) {
                             ),
                             // The server puts metadata back, so offering to remove it would mislead.
                             OverflowItem(
-                                label = "Remove",
+                                label = stringResource(R.string.common_remove),
                                 icon = AppIcons.Outlined.Delete,
                                 onClick = { actions.set(node.path, null) },
                                 isDestructive = true,
@@ -374,7 +384,7 @@ private fun ValueRow(node: Node, actions: TreeActions) {
                 SingleChoiceButtonGroup(
                     options = listOf(true, false),
                     selected = it,
-                    label = Boolean::toString,
+                    label = { value -> value.toString() },
                     onSelect = { new -> actions.set(node.path, JsonPrimitive(new)) },
                     buttonSize = ToggleButtonSize.ExtraSmall,
                     modifier = Modifier.width(144.dp),
@@ -421,14 +431,14 @@ private fun EditValueDialog(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "Edit value",
+                    text = stringResource(R.string.common_edit_value),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onRemove, shapes = IconButtonDefaults.shapes()) {
                     Icon(
                         imageVector = AppIcons.Outlined.DeleteOutline,
-                        contentDescription = "Remove field",
+                        contentDescription = stringResource(R.string.common_remove_field),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -456,7 +466,7 @@ private fun EditValueDialog(
                     AppTextField(
                         value = text,
                         onValueChange = { text = it },
-                        label = { Text("Value") },
+                        label = { Text(stringResource(R.string.common_value)) },
                         isError = result == null,
                         singleLine = isNumber,
                         keyboardOptions = KeyboardOptions(
@@ -475,10 +485,12 @@ private fun EditValueDialog(
                 onClick = { result?.let(onDone) },
                 enabled = result != null,
                 shapes = ButtonDefaults.shapes(),
-            ) { Text("Done") }
+            ) { Text(stringResource(R.string.common_done)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text("Cancel") }
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.common_cancel))
+            }
         },
     )
 }
@@ -487,12 +499,12 @@ private fun parseNumber(text: String): JsonPrimitive? =
     text.toLongOrNull()?.let(::JsonPrimitive)
         ?: text.toDoubleOrNull()?.takeIf { it.isFinite() }?.let(::JsonPrimitive)
 
-private enum class NewValueType(val label: String, val default: () -> JsonElement) {
-    Text("Text", { JsonPrimitive("") }),
-    Number("Number", { JsonPrimitive(0) }),
-    Switch("Yes/no", { JsonPrimitive(false) }),
-    Object("Object", { JsonObject(emptyMap()) }),
-    List("List", { JsonArray(emptyList()) }),
+private enum class NewValueType(@param:StringRes val label: Int, val default: () -> JsonElement) {
+    Text(R.string.common_text, { JsonPrimitive("") }),
+    Number(R.string.common_number, { JsonPrimitive(0) }),
+    Switch(R.string.common_yes_no, { JsonPrimitive(false) }),
+    Object(R.string.common_object, { JsonObject(emptyMap()) }),
+    List(R.string.common_list, { JsonArray(emptyList()) }),
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -507,20 +519,20 @@ private fun AddEntryDialog(
     val needsKey = existingKeys != null
     val keyError = when {
         !needsKey -> null
-        key.isBlank() -> "Required"
-        key in existingKeys.orEmpty() -> "Already there"
+        key.isBlank() -> stringResource(R.string.common_required)
+        key in existingKeys.orEmpty() -> stringResource(R.string.common_already_there)
         else -> null
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (needsKey) "Add field" else "Add item") },
+        title = { Text(stringResource(if (needsKey) R.string.common_add_field else R.string.common_add_item)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (needsKey) {
                     AppTextField(
                         value = key,
                         onValueChange = { key = it },
-                        label = { Text("Name") },
+                        label = { Text(stringResource(R.string.common_name)) },
                         isError = key.isNotEmpty() && keyError != null,
                         supportingText = if (key.isNotEmpty()) keyError?.let { { Text(it) } } else null,
                         singleLine = true,
@@ -532,7 +544,7 @@ private fun AddEntryDialog(
                         FilterChip(
                             selected = type == option,
                             onClick = { type = option },
-                            label = { Text(option.label) },
+                            label = { Text(stringResource(option.label)) },
                         )
                     }
                 }
@@ -543,13 +555,13 @@ private fun AddEntryDialog(
                 onClick = { onAdd(key, type.default()) },
                 enabled = keyError == null,
                 shapes = ButtonDefaults.shapes()
-            ) { Text("Add") }
+            ) { Text(stringResource(R.string.common_add)) }
         },
         dismissButton = {
             TextButton(
                 onClick = onDismiss,
                 shapes = ButtonDefaults.shapes()
-            ) { Text("Cancel") }
+            ) { Text(stringResource(R.string.common_cancel)) }
         },
     )
 }

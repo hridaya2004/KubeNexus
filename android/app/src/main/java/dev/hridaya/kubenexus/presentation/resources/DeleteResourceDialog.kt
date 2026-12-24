@@ -7,7 +7,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.withConfirmHaptic
 import dev.hridaya.kubenexus.presentation.resources.kinds.DeploymentsPresentation
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -33,11 +35,14 @@ fun DeleteResourceDialog(
             )
         },
         title = {
-            Text(text = "Delete ${presentation.singularTitle.lowercase()}?")
+            Text(text = stringResource(R.string.resources_delete_question, presentation.singularTitle.lowercase()))
         },
         text = {
             Text(
-                text = listOfNotNull("$name in $namespace", presentation.deletedWith).joinToString(),
+                text = listOfNotNull(
+                    stringResource(R.string.resources_name_in_namespace, name, namespace),
+                    presentation.deletedWith?.let { stringResource(it) },
+                ).joinToString(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -49,7 +54,7 @@ fun DeleteResourceDialog(
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 shapes = ButtonDefaults.shapes(),
             ) {
-                Text(if (isDeleting) "Deleting" else "Delete")
+                Text(stringResource(if (isDeleting) R.string.resources_deleting else R.string.common_delete))
             }
         },
         dismissButton = {
@@ -58,7 +63,7 @@ fun DeleteResourceDialog(
                 enabled = !isDeleting,
                 shapes = ButtonDefaults.shapes(),
             ) {
-                Text("Cancel")
+                Text(stringResource(R.string.common_cancel))
             }
         },
     )

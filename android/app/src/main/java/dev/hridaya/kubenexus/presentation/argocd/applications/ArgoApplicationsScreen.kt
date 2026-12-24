@@ -31,11 +31,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.argocd.ApplicationSource
 import dev.hridaya.kubenexus.domain.argocd.ArgoApplication
 import dev.hridaya.kubenexus.domain.argocd.ArgoApplicationId
@@ -56,6 +58,7 @@ import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrol
 import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
 import dev.hridaya.kubenexus.presentation.common.components.itemMotion
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.presentation.resources.RowDetail
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailContent
@@ -117,12 +120,12 @@ fun ArgoApplicationsScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             MediumFlexibleTopAppBar(
-                title = { Text(text = "Argo CD") },
+                title = { Text(text = stringResource(R.string.argocd_argo_cd)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = AppIcons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.common_back),
                         )
                     }
                 },
@@ -136,7 +139,10 @@ fun ArgoApplicationsScreen(
                         if (isLoadingInfo) {
                             AppLoadingIndicator(modifier = Modifier.size(24.dp))
                         } else {
-                            Icon(AppIcons.Outlined.Info, contentDescription = "Server and account")
+                            Icon(
+                                AppIcons.Outlined.Info,
+                                contentDescription = stringResource(R.string.argocd_server_and_account),
+                            )
                         }
                     }
                 },
@@ -196,7 +202,7 @@ private fun ApplicationList(
         SearchField(
             query = query,
             onQueryChange = { query = it },
-            placeholder = "Search applications",
+            placeholder = stringResource(R.string.argocd_search_applications),
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
         )
         LazyRow(
@@ -208,13 +214,13 @@ private fun ApplicationList(
                 ChoiceToggleButton(
                     selected = option == filter,
                     onClick = { onSelectFilter(option) },
-                    label = { Text("${option.label} (${applications.count(option.matches)})") },
+                    label = { Text("${stringResource(option.label)} (${applications.count(option.matches)})") },
                 )
             }
         }
         if (visible.isEmpty()) {
             ResourceListNoMatch(
-                title = "Applications",
+                title = stringResource(R.string.argocd_applications),
                 onClearSearch = {
                     query = ""
                     onSelectFilter(ApplicationFilter.All)
@@ -251,8 +257,8 @@ internal fun ArgoApplication.toRow(): ResourceRow = ResourceRow(
     name = id.name,
     namespace = id.namespace,
     status = health.tone,
-    statusLabel = health.name,
-    badge = if (isSyncing) "Syncing" else sync.label,
+    statusLabel = uiText(health.name),
+    badge = if (isSyncing) uiText(R.string.argocd_syncing) else uiText(sync.label),
     details = listOf(RowDetail(health.name)) + sources.map { source ->
         RowDetail(source.title, monospace = true, spokenText = source.repoUrl)
     },
@@ -265,12 +271,16 @@ private fun LogoutDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(AppIcons.Outlined.PowerSettingsNew, contentDescription = null) },
-        title = { Text("Sign out of Argo CD?") },
+        title = { Text(stringResource(R.string.argocd_sign_out_of_argo_cd_question)) },
         confirmButton = {
-            TextButton(onClick = onConfirm, shapes = ButtonDefaults.shapes()) { Text("Sign out") }
+            TextButton(onClick = onConfirm, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.argocd_sign_out))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text("Cancel") }
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.common_cancel))
+            }
         },
     )
 }

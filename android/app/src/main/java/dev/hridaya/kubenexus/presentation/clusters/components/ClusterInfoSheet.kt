@@ -22,10 +22,13 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.domain.clusters.ClusterInfo
 import dev.hridaya.kubenexus.domain.clusters.NodeInfo
@@ -37,6 +40,7 @@ import dev.hridaya.kubenexus.presentation.common.components.Tag
 import dev.hridaya.kubenexus.presentation.common.components.itemMotion
 import dev.hridaya.kubenexus.presentation.common.formatBytes
 import dev.hridaya.kubenexus.presentation.common.formatCores
+import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import dev.hridaya.kubenexus.ui.theme.statusColors
 
@@ -95,14 +99,14 @@ internal fun ClusterInfoContent(state: ClusterInfoUiState, modifier: Modifier = 
             ) { AppLoadingIndicator() }
 
             info == null -> Text(
-                text = state.error ?: "Could not load cluster information.",
+                text = state.error ?: stringResource(R.string.clusters_could_not_load_cluster_information),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(bottom = 24.dp),
             )
 
             info.nodes.isEmpty() -> Text(
-                text = "This cluster reports no nodes.",
+                text = stringResource(R.string.clusters_this_cluster_reports_no_nodes),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(bottom = 24.dp),
             )
@@ -120,7 +124,7 @@ internal fun ClusterInfoContent(state: ClusterInfoUiState, modifier: Modifier = 
                     item(key = "no-metrics") {
                         Box(Modifier.itemMotion()) {
                             Text(
-                                text = "Usage unavailable: can't reach a metrics server",
+                                text = stringResource(R.string.clusters_usage_unavailable_cant_reach_a),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -150,10 +154,10 @@ private fun ClusterSummary(info: ClusterInfo) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "${nodes.size} ${if (nodes.size == 1) "node" else "nodes"} · $ready ready",
+                text = pluralStringResource(R.plurals.clusters_nodes_ready_count, nodes.size, nodes.size, ready),
                 style = MaterialTheme.typography.titleMedium,
             )
-            info.usageStats().forEach { UsageBar(it.label, it.fraction, it.detail) }
+            info.usageStats().forEach { UsageBar(stringResource(it.label), it.fraction, it.detail.text()) }
         }
     }
 }
@@ -176,16 +180,24 @@ private fun NodeCard(node: NodeInfo) {
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (node.ready) {
-                    Tag("Ready", statusColors.successContainer, statusColors.onSuccessContainer)
+                    Tag(
+                        stringResource(R.string.common_ready),
+                        statusColors.successContainer,
+                        statusColors.onSuccessContainer,
+                    )
                 } else {
                     Tag(
-                        "Not ready",
+                        stringResource(R.string.clusters_not_ready),
                         MaterialTheme.colorScheme.errorContainer,
                         MaterialTheme.colorScheme.onErrorContainer,
                     )
                 }
                 if (!node.schedulable) {
-                    Tag("Cordoned", statusColors.warningContainer, statusColors.onWarningContainer)
+                    Tag(
+                        stringResource(R.string.clusters_cordoned),
+                        statusColors.warningContainer,
+                        statusColors.onWarningContainer,
+                    )
                 }
                 node.pressures.forEach {
                     Tag(it, statusColors.warningContainer, statusColors.onWarningContainer)
@@ -202,24 +214,28 @@ private fun NodeCard(node: NodeInfo) {
             val cpuTotal = node.cpuAllocatableCores
             if (cpuUsed != null && cpuTotal != null && cpuTotal > 0) {
                 UsageBar(
-                    "CPU",
+                    stringResource(R.string.common_cpu),
                     (cpuUsed / cpuTotal).toFloat(),
-                    "${formatCores(cpuUsed)} of ${formatCores(cpuTotal)}",
+                    stringResource(R.string.clusters_used_of_total, formatCores(cpuUsed), formatCores(cpuTotal)),
                 )
             }
             val memUsed = node.memoryUsageBytes
             val memTotal = node.memoryAllocatableBytes
             if (memUsed != null && memTotal != null && memTotal > 0) {
                 UsageBar(
-                    "Memory",
+                    stringResource(R.string.common_memory),
                     (memUsed.toDouble() / memTotal).toFloat(),
-                    "${formatBytes(memUsed)} of ${formatBytes(memTotal)}",
+                    stringResource(R.string.clusters_used_of_total, formatBytes(memUsed), formatBytes(memTotal)),
                 )
             }
             val pods = node.podCount
             val capacity = node.podCapacity
             if (pods != null && capacity != null && capacity > 0) {
-                UsageBar("Pods", pods.toFloat() / capacity, "$pods of $capacity")
+                UsageBar(
+                    stringResource(R.string.common_pods),
+                    pods.toFloat() / capacity,
+                    stringResource(R.string.clusters_used_of_total, pods, capacity),
+                )
             }
             Text(
                 text = listOf(

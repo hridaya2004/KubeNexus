@@ -41,12 +41,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.presentation.clusters.ClusterTestStatus
 import dev.hridaya.kubenexus.presentation.clusters.serverAddress
@@ -152,15 +154,15 @@ fun ManageClusterCard(
 @Composable
 private fun ClusterDetails(cluster: Cluster) {
     val address = remember(cluster.serverUrl) { serverAddress(cluster.serverUrl) }
-    DetailLine(address.label) {
+    DetailLine(stringResource(address.label)) {
         SpoilerText(
             text = address.host,
-            hiddenDescription = "Server address hidden",
+            hiddenDescription = stringResource(R.string.common_server_address_hidden),
             style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
         )
     }
-    address.port?.let { DetailLine("Port", it.toString()) }
-    DetailLine("Context", cluster.contextName)
+    address.port?.let { DetailLine(stringResource(R.string.common_port), it.toString()) }
+    DetailLine(stringResource(R.string.clusters_context), cluster.contextName)
 }
 
 @Composable
@@ -231,7 +233,7 @@ private fun ClusterOverflowMenu(onEdit: () -> Unit, onDelete: () -> Unit) {
         ) {
             Icon(
                 imageVector = AppIcons.Outlined.MoreVert,
-                contentDescription = "More options",
+                contentDescription = stringResource(R.string.clusters_more_options),
             )
         }
         ClusterActionsMenu(
@@ -262,7 +264,7 @@ internal fun ClusterActionsMenu(
             if (onInfo != null) {
                 DropdownMenuItem(
                     shape = MenuDefaults.itemShape(0, count).shape,
-                    text = { Text("Info") },
+                    text = { Text(stringResource(R.string.clusters_info)) },
                     leadingIcon = { Icon(AppIcons.Outlined.Info, contentDescription = null) },
                     onClick = {
                         onDismiss()
@@ -272,7 +274,7 @@ internal fun ClusterActionsMenu(
             }
             DropdownMenuItem(
                 shape = MenuDefaults.itemShape(first, count).shape,
-                text = { Text("Rename") },
+                text = { Text(stringResource(R.string.clusters_rename)) },
                 leadingIcon = { Icon(AppIcons.Outlined.Edit, contentDescription = null) },
                 onClick = {
                     onDismiss()
@@ -281,7 +283,7 @@ internal fun ClusterActionsMenu(
             )
             DropdownMenuItem(
                 shape = MenuDefaults.itemShape(first + 1, count).shape,
-                text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                text = { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) },
                 leadingIcon = {
                     Icon(
                         imageVector = AppIcons.Outlined.DeleteOutline,
@@ -312,27 +314,27 @@ private fun StatusPills(
     ) {
         if (active) {
             Tag(
-                text = "Active",
+                text = stringResource(R.string.clusters_active),
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
             )
         }
         if (insecure) {
             Tag(
-                text = "Insecure",
+                text = stringResource(R.string.clusters_insecure),
                 containerColor = MaterialTheme.colorScheme.errorContainer,
                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
             )
         }
         when (testStatus) {
             ClusterTestStatus.HEALTHY -> Tag(
-                text = "Reachable",
+                text = stringResource(R.string.clusters_reachable),
                 containerColor = statusColors.successContainer,
                 contentColor = statusColors.onSuccessContainer,
             )
 
             ClusterTestStatus.UNHEALTHY -> Tag(
-                text = "Unreachable",
+                text = stringResource(R.string.clusters_unreachable),
                 containerColor = MaterialTheme.colorScheme.errorContainer,
                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
             )
@@ -358,7 +360,7 @@ private fun CredentialsWarning() {
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "Can't read saved credentials. Delete this cluster and add it again.",
+                text = stringResource(R.string.clusters_cant_read_saved_credentials_delete),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -374,7 +376,7 @@ private fun PrimaryAction(
 ) {
     if (!active) {
         FilledTonalButton(onClick = onSelectActive, shapes = ButtonDefaults.shapes()) {
-            Text("Set active")
+            Text(stringResource(R.string.clusters_set_active))
         }
         return
     }
@@ -394,9 +396,9 @@ private fun PrimaryAction(
         }
         Text(
             when (testStatus) {
-                ClusterTestStatus.IDLE -> "Test connection"
-                ClusterTestStatus.TESTING -> "Testing"
-                ClusterTestStatus.HEALTHY, ClusterTestStatus.UNHEALTHY -> "Test again"
+                ClusterTestStatus.IDLE -> stringResource(R.string.clusters_test_connection)
+                ClusterTestStatus.TESTING -> stringResource(R.string.clusters_testing)
+                ClusterTestStatus.HEALTHY, ClusterTestStatus.UNHEALTHY -> stringResource(R.string.clusters_test_again)
             },
         )
     }

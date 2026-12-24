@@ -14,11 +14,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
 import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.domain.resources.ServiceDetails
@@ -109,8 +111,13 @@ fun ServiceDetailScreen(
                 MediumExtendedFloatingActionButton(
                     onClick = { onAction(ServiceDetailUiAction.ShowPortForwardDialog(true)) },
                     modifier = Modifier.aboveSnackbar(),
-                    icon = { Icon(AppIcons.Outlined.SwapHoriz, contentDescription = "Port Forward") },
-                    text = { Text("Port Forward") },
+                    icon = {
+                        Icon(
+                            AppIcons.Outlined.SwapHoriz,
+                            contentDescription = stringResource(R.string.services_port_forward),
+                        )
+                    },
+                    text = { Text(stringResource(R.string.services_port_forward)) },
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -188,10 +195,10 @@ private fun ServiceDetailContent(
 
         pods()
 
-        SegmentedListSection(title = "Selector") {
+        SegmentedListSection(title = stringResource(R.string.common_selector)) {
             if (service.selector.isEmpty()) {
                 Text(
-                    text = "No selector",
+                    text = stringResource(R.string.services_no_selector),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp),

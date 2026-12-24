@@ -6,6 +6,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -15,6 +16,7 @@ import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.GetEditableManifestUseCase
 import dev.hridaya.kubenexus.domain.resources.UpdateManifestUseCase
 import dev.hridaya.kubenexus.presentation.common.diffJson
+import dev.hridaya.kubenexus.presentation.common.uiText
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -123,7 +125,7 @@ class ManifestEditorViewModel @AssistedInject constructor(
                             it.copy(
                                 isLoading = false,
                                 loadFailed = true,
-                                errorMessage = "Could not read the ${kind.type.kind}"
+                                errorMessage = uiText(R.string.resources_could_not_read_the, kind.type.kind)
                             )
                         }
                     } else {
@@ -139,7 +141,7 @@ class ManifestEditorViewModel @AssistedInject constructor(
                     it.copy(
                         isLoading = false,
                         loadFailed = true,
-                        errorMessage = result.error.message
+                        errorMessage = uiText(result.error.message)
                     )
                 }
             }
@@ -195,9 +197,9 @@ class ManifestEditorViewModel @AssistedInject constructor(
                         isSaving = false,
                         isOutdated = outdated,
                         errorMessage = if (outdated) {
-                            "This ${kind.type.kind} changed on the cluster. Reloading discards your edits."
+                            uiText(R.string.resources_this_changed_on_the_cluster, kind.type.kind)
                         } else {
-                            saved.error.message
+                            uiText(saved.error.message)
                         },
                     )
                 }

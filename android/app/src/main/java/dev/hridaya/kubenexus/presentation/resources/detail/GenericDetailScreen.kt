@@ -28,12 +28,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.DataEntry
 import dev.hridaya.kubenexus.domain.resources.GenericObjectDetails
 import dev.hridaya.kubenexus.domain.resources.Pod
@@ -84,7 +86,10 @@ fun GenericDetailScreen(
         actions = {
             if (uiState.editMode != null) {
                 IconButton(onClick = onEdit, shapes = IconButtonDefaults.shapes()) {
-                    Icon(imageVector = AppIcons.Outlined.Edit, contentDescription = "Edit")
+                    Icon(
+                        imageVector = AppIcons.Outlined.Edit,
+                        contentDescription = stringResource(R.string.common_edit),
+                    )
                 }
             }
         },
@@ -122,7 +127,7 @@ private fun GenericDetailContent(
         related()
         details.type?.let { type ->
             Text(
-                text = "Type: $type",
+                text = stringResource(R.string.resources_type_named, type),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -165,14 +170,14 @@ private fun DataCard(entries: List<DataEntry>, sensitive: Boolean) {
                 .padding(16.dp),
         ) {
             Text(
-                text = "Data (${entries.size})",
+                text = stringResource(R.string.resources_data_with_count, entries.size),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { heading() },
             )
             if (entries.isEmpty()) {
                 Text(
-                    text = "No data",
+                    text = stringResource(R.string.resources_no_data),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -203,7 +208,11 @@ private fun DataEntryRow(entry: DataEntry, sensitive: Boolean) {
                 ) {
                     Icon(
                         imageVector = if (revealed) AppIcons.Outlined.VisibilityOff else AppIcons.Outlined.Visibility,
-                        contentDescription = if (revealed) "Hide ${entry.key}" else "Reveal ${entry.key}",
+                        contentDescription = if (revealed) {
+                            stringResource(R.string.resources_hide_named, entry.key)
+                        } else {
+                            stringResource(R.string.resources_reveal_named, entry.key)
+                        },
                     )
                 }
             }
@@ -222,7 +231,7 @@ private fun DataEntryRow(entry: DataEntry, sensitive: Boolean) {
                     SelectionContainer { Text(text = shown, style = valueStyle) }
                 } else {
                     Text(
-                        text = "${entry.sizeBytes} bytes of binary data",
+                        text = stringResource(R.string.resources_bytes_of_binary_data, entry.sizeBytes),
                         style = valueStyle,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

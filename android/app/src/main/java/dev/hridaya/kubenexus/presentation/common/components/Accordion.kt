@@ -10,10 +10,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 /** Where an accordion's header sits in its segmented block; its open rows follow it. */
@@ -66,6 +68,7 @@ internal fun AccordionHeader(
     icon: ImageVector = AppIcons.Outlined.Folder,
     expandable: Boolean = true,
 ) {
+    val resources = LocalResources.current
     val colors = segmentedListItemColors()
     ResourcePreferenceCard(
         title = title,
@@ -83,7 +86,9 @@ internal fun AccordionHeader(
         ),
         modifier = modifier.semantics {
             if (!expandable) return@semantics
-            stateDescription = if (expanded) "Expanded" else "Collapsed"
+            stateDescription = resources.getString(
+                if (expanded) R.string.common_expanded else R.string.common_collapsed,
+            )
             if (expanded) collapse { onClick(); true } else expand { onClick(); true }
         },
         trailing = {

@@ -17,6 +17,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.flowWithLifecycle
@@ -24,6 +26,7 @@ import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.ktx.AppUpdateResult
 import com.google.android.play.core.ktx.isFlexibleUpdateAllowed
 import com.google.android.play.core.ktx.requestUpdateFlow
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.core.security.LogSanitizer
 import kotlinx.coroutines.CancellationException
@@ -39,6 +42,7 @@ private const val TAG = "$APP_LOG_TAG_PREFIX/InAppUpdate"
  */
 @Composable
 fun InAppUpdate() {
+    val resources = LocalResources.current
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
@@ -80,8 +84,8 @@ fun InAppUpdate() {
     if (ready != null && !restartDeclined) {
         AlertDialog(
             onDismissRequest = { restartDeclined = true },
-            title = { Text("Update ready") },
-            text = { Text("Restart to install it.") },
+            title = { Text(stringResource(R.string.update_update_ready)) },
+            text = { Text(stringResource(R.string.update_restart_to_install_it)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -96,7 +100,7 @@ fun InAppUpdate() {
                                 )
                                 Toast.makeText(
                                     context,
-                                    "Couldn't restart.",
+                                    resources.getString(R.string.update_couldnt_restart),
                                     Toast.LENGTH_LONG,
                                 ).show()
                             }
@@ -104,12 +108,12 @@ fun InAppUpdate() {
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Text("Restart now")
+                    Text(stringResource(R.string.common_restart_now))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { restartDeclined = true }, shapes = ButtonDefaults.shapes()) {
-                    Text("Later")
+                    Text(stringResource(R.string.common_later))
                 }
             },
         )

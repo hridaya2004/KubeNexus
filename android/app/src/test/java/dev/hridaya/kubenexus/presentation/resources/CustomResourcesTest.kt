@@ -1,6 +1,7 @@
 package dev.hridaya.kubenexus.presentation.resources
 
 import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.presentation.testing.english
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -55,7 +56,7 @@ class CustomResourcesTest {
         assertEquals("argoproj.io/v1alpha1/applications", type.key)
         assertEquals("Application", type.kind)
         assertEquals("Application", presentation.title)
-        assertEquals("applications", presentation.description)
+        assertEquals("applications", presentation.description.english)
         assertFalse(presentation.creatable)
     }
 
@@ -98,7 +99,7 @@ class CustomResourcesTest {
             ),
         )
 
-        val networking = ResourceCatalog.groupsWith(discovered).single { it.title == "Networking" }
+        val networking = ResourceCatalog.groupsWith(discovered).single { english(it.title) == "Networking" }
 
         assertEquals(
             listOf("Gateway", "HTTPRoute"),

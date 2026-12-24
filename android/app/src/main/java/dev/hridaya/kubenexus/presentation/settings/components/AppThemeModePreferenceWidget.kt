@@ -3,7 +3,9 @@ package dev.hridaya.kubenexus.presentation.settings.components
 import androidx.compose.material3.ToggleButtonSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.settings.ThemeMode
 import dev.hridaya.kubenexus.presentation.common.components.SingleChoiceButtonGroup
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -20,9 +22,9 @@ fun AppThemeModePreferenceWidget(
         selected = value,
         label = { mode ->
             when (mode) {
-                ThemeMode.DARK -> "Dark"
-                ThemeMode.SYSTEM -> "System"
-                ThemeMode.LIGHT -> "Light"
+                ThemeMode.DARK -> stringResource(R.string.settings_dark)
+                ThemeMode.SYSTEM -> stringResource(R.string.common_system)
+                ThemeMode.LIGHT -> stringResource(R.string.settings_light)
             }
         },
         onSelect = onItemClick,

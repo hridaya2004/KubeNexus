@@ -11,10 +11,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 
 /** A refresh failed, wholly or in part, while what was already loaded is still shown. */
 @Composable
@@ -46,7 +48,7 @@ fun RefreshIssue(
                 onClick = onRetry,
                 shapes = ButtonDefaults.shapes(),
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer),
-            ) { Text("Retry") }
+            ) { Text(stringResource(R.string.common_retry)) }
         }
     }
 }

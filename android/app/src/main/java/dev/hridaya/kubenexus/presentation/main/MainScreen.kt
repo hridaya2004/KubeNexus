@@ -18,9 +18,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.argocd.install.LocalArgoCdInstaller
 import dev.hridaya.kubenexus.presentation.argocd.install.rememberArgoCdInstaller
 import dev.hridaya.kubenexus.presentation.clusters.AddClusterHost
@@ -45,6 +47,7 @@ fun MainScreen(
     launchRequest: LaunchRequest? = null,
     onLaunchRequestHandled: () -> Unit = {},
 ) {
+    val resources = LocalResources.current
     val homeViewModel: HomeViewModel = hiltViewModel()
     val addClusterViewModel: AddClusterViewModel = hiltViewModel()
     val portForwardSessionsViewModel: PortForwardSessionsViewModel = hiltViewModel()
@@ -58,7 +61,7 @@ fun MainScreen(
     LaunchedEffect(clustersViewModel) { clustersViewModel.messages.collect { messenger.show(it) } }
     LaunchedEffect(addClusterViewModel) {
         addClusterViewModel.added.collect { name ->
-            messenger.show("Connected to $name")
+            messenger.show(resources.getString(R.string.main_connected_to_named, name))
             navigation.showHome()
         }
     }

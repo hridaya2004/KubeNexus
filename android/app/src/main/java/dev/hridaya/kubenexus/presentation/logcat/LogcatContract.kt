@@ -3,6 +3,7 @@ package dev.hridaya.kubenexus.presentation.logcat
 import dev.hridaya.kubenexus.domain.logcat.LogLevel
 import dev.hridaya.kubenexus.domain.logcat.LogcatEntry
 import dev.hridaya.kubenexus.domain.logs.LogPasteProvider
+import dev.hridaya.kubenexus.presentation.common.UiText
 
 data class LogcatUiState(
     val logs: List<LogcatEntry> = emptyList(),
@@ -36,7 +37,7 @@ sealed interface LogcatUiAction {
 }
 
 sealed interface LogcatUiEvent {
-    data class ShowMessage(val message: String) : LogcatUiEvent
+    data class ShowMessage(val message: UiText) : LogcatUiEvent
     data class ShareText(val text: String) : LogcatUiEvent
-    data class CopyToClipboard(val text: String, val label: String) : LogcatUiEvent
+    data class CopyToClipboard(val text: String, val label: UiText) : LogcatUiEvent
 }

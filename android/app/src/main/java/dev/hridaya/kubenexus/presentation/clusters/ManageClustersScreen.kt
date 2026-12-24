@@ -24,8 +24,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.presentation.clusters.components.EmptyClustersView
 import dev.hridaya.kubenexus.presentation.clusters.components.ManageClusterCard
@@ -61,14 +63,14 @@ fun ManageClustersScreen(
             MediumFlexibleTopAppBar(
                 title = {
                     Text(
-                        text = "Manage Clusters",
+                        text = stringResource(R.string.clusters_manage_clusters),
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = AppIcons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.common_back),
                         )
                     }
                 },
@@ -85,8 +87,13 @@ fun ManageClustersScreen(
                         visible = fabVisible,
                         alignment = Alignment.BottomEnd,
                     ),
-                icon = { Icon(imageVector = AppIcons.Outlined.Add, contentDescription = "Add Cluster") },
-                text = { Text("Add Cluster") },
+                icon = {
+                    Icon(
+                        imageVector = AppIcons.Outlined.Add,
+                        contentDescription = stringResource(R.string.common_add_cluster),
+                    )
+                },
+                text = { Text(stringResource(R.string.common_add_cluster)) },
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             )

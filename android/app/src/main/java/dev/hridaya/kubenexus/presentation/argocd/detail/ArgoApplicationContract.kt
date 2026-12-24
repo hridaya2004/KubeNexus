@@ -7,6 +7,7 @@ import dev.hridaya.kubenexus.domain.argocd.ArgoApplicationId
 import dev.hridaya.kubenexus.domain.argocd.ManagedResource
 import dev.hridaya.kubenexus.domain.argocd.SyncOptions
 import dev.hridaya.kubenexus.presentation.common.FieldChange
+import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailState
 
 data class ArgoApplicationUiState(
@@ -27,7 +28,7 @@ data class ResourceComparison(
     val isLoading: Boolean = true,
     val changes: List<FieldChange> = emptyList(),
     /** What to say instead of [changes], such as why there are none. */
-    val note: String? = null,
+    val note: UiText? = null,
 )
 
 sealed interface ArgoApplicationUiAction {
@@ -46,7 +47,7 @@ sealed interface ArgoApplicationUiAction {
 }
 
 sealed interface ArgoApplicationUiEffect {
-    data class ShowSnackbar(val message: String) : ArgoApplicationUiEffect
+    data class ShowSnackbar(val message: UiText) : ArgoApplicationUiEffect
 
     /** The sign-in ran out, and only the page before this one can renew it. */
     data object NavigateBack : ArgoApplicationUiEffect

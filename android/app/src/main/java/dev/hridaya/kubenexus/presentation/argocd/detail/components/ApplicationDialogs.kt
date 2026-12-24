@@ -26,15 +26,18 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.argocd.ApplicationDeployment
 import dev.hridaya.kubenexus.domain.argocd.SyncOptions
 import dev.hridaya.kubenexus.presentation.argocd.detail.ResourceComparison
 import dev.hridaya.kubenexus.presentation.argocd.shortRevisions
 import dev.hridaya.kubenexus.presentation.common.components.ChangeCard
+import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.common.withConfirmHaptic
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
@@ -55,24 +58,24 @@ internal fun SyncDialog(
                 tint = MaterialTheme.colorScheme.primary,
             )
         },
-        title = { Text(text = "Sync $name?") },
+        title = { Text(text = stringResource(R.string.argocd_sync_question, name)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 OptionRow(
-                    label = "Prune",
-                    description = "Delete what the source no longer declares",
+                    label = stringResource(R.string.argocd_prune),
+                    description = stringResource(R.string.argocd_delete_what_the_source_no),
                     checked = options.prune,
                     onCheckedChange = { onOptionsChange(options.copy(prune = it)) },
                 )
                 OptionRow(
-                    label = "Force",
-                    description = "Delete and recreate what cannot be changed",
+                    label = stringResource(R.string.argocd_force),
+                    description = stringResource(R.string.argocd_delete_and_recreate_what_cannot),
                     checked = options.force,
                     onCheckedChange = { onOptionsChange(options.copy(force = it)) },
                 )
                 OptionRow(
-                    label = "Dry run",
-                    description = "Only try it, changing nothing",
+                    label = stringResource(R.string.argocd_dry_run),
+                    description = stringResource(R.string.argocd_only_try_it_changing_nothing),
                     checked = options.dryRun,
                     onCheckedChange = { onOptionsChange(options.copy(dryRun = it)) },
                 )
@@ -80,11 +83,13 @@ internal fun SyncDialog(
         },
         confirmButton = {
             TextButton(onClick = withConfirmHaptic(onConfirm), shapes = ButtonDefaults.shapes()) {
-                Text(if (options.dryRun) "Try" else "Sync")
+                Text(stringResource(if (options.dryRun) R.string.argocd_try else R.string.argocd_sync))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text("Cancel") }
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.common_cancel))
+            }
         },
     )
 }
@@ -128,20 +133,21 @@ internal fun RollbackDialog(
                 tint = MaterialTheme.colorScheme.primary,
             )
         },
-        title = { Text(text = "Roll back $name?") },
+        title = { Text(text = stringResource(R.string.argocd_roll_back_question, name)) },
         text = {
             Text(
-                text = "To ${shortRevisions(deployment.revisions)}. It is out of sync until the " +
-                        "source is reverted too.",
+                text = stringResource(R.string.argocd_to_it_is_out_of, shortRevisions(deployment.revisions)),
             )
         },
         confirmButton = {
             TextButton(onClick = withConfirmHaptic(onConfirm), shapes = ButtonDefaults.shapes()) {
-                Text("Roll back")
+                Text(stringResource(R.string.argocd_roll_back))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text("Cancel") }
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.common_cancel))
+            }
         },
     )
 }
@@ -171,7 +177,7 @@ internal fun ComparisonSheet(comparison: ResourceComparison, onDismiss: () -> Un
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                text = comparison.note ?: "What a sync would change",
+                text = comparison.note?.text() ?: stringResource(R.string.argocd_what_a_sync_would_change),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

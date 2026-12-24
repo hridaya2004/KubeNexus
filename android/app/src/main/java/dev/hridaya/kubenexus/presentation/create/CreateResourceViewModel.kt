@@ -6,6 +6,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
@@ -14,6 +15,7 @@ import dev.hridaya.kubenexus.domain.create.CreateResourceUseCase
 import dev.hridaya.kubenexus.domain.namespaces.CreateNamespaceUseCase
 import dev.hridaya.kubenexus.domain.namespaces.GetNamespacesUseCase
 import dev.hridaya.kubenexus.presentation.common.NamespaceNameValidator
+import dev.hridaya.kubenexus.presentation.common.uiText
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -106,7 +108,7 @@ class CreateResourceViewModel @AssistedInject constructor(
             is Result.Error -> it.copy(
                 hasSubmitted = true,
                 fieldErrors = it.draft.validate(),
-                errorMessage = "Fix the highlighted fields to continue",
+                errorMessage = uiText(R.string.create_fix_the_highlighted_fields_to),
             )
         }
     }
@@ -121,7 +123,7 @@ class CreateResourceViewModel @AssistedInject constructor(
             val kind = state.draft.kind
             when (val result = createResource(cluster?.id, state.reviewedYaml)) {
                 is Result.Success -> {
-                    val message = "$kind '${state.draft.name}' created"
+                    val message = uiText(R.string.common_created, kind, state.draft.name)
                     _effects.send(CreateResourceUiEffect.Created(message))
                     activeCluster.refresh()
                 }
@@ -129,8 +131,8 @@ class CreateResourceViewModel @AssistedInject constructor(
                 is Result.Error -> _uiState.update {
                     it.copy(
                         isSubmitting = false,
-                        errorMessage = result.error.message
-                            .ifBlank { "Couldn't create the ${kind.lowercase()}." },
+                        errorMessage = result.error.message.takeIf(String::isNotBlank)?.let(::uiText)
+                            ?: uiText(R.string.create_couldnt_create_the, kind.lowercase()),
                     )
                 }
             }
@@ -154,13 +156,14 @@ class CreateResourceViewModel @AssistedInject constructor(
                             namespaces = (it.namespaces + name).distinct(),
                         )
                     }
-                    _effects.send(CreateResourceUiEffect.NamespaceCreated("Namespace created"))
+                    _effects.send(CreateResourceUiEffect.NamespaceCreated(uiText(R.string.create_namespace_created)))
                 }
 
                 is Result.Error -> updateNewNamespace {
                     it.copy(
                         isCreating = false,
-                        error = result.error.message.ifBlank { "Couldn't create that namespace." },
+                        error = result.error.message.takeIf(String::isNotBlank)?.let(::uiText)
+                            ?: uiText(R.string.create_couldnt_create_that_namespace),
                     )
                 }
             }

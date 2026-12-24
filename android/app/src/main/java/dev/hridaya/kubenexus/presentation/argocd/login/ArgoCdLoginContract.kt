@@ -1,11 +1,13 @@
 package dev.hridaya.kubenexus.presentation.argocd.login
 
+import androidx.annotation.StringRes
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdSignInOptions
 
-enum class LoginMethod(val label: String) {
-    Sso("SSO"),
-    Password("Password"),
-    Token("Token"),
+enum class LoginMethod(@param:StringRes val label: Int) {
+    Sso(R.string.argocd_sso),
+    Password(R.string.argocd_password),
+    Token(R.string.argocd_token),
 }
 
 data class ArgoCdLoginUiState(

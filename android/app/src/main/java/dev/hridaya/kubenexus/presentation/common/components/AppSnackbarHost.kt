@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalResources
 import dev.hridaya.kubenexus.presentation.common.AppMessenger
 import kotlinx.coroutines.flow.collectLatest
 
@@ -15,10 +16,11 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun AppSnackbarHost(messenger: AppMessenger, modifier: Modifier = Modifier) {
     val hostState = remember { SnackbarHostState() }
-    LaunchedEffect(messenger) {
+    val resources = LocalResources.current
+    LaunchedEffect(messenger, resources) {
         messenger.messages.collectLatest { message ->
             hostState.showSnackbar(
-                message = message.text,
+                message = message.text.resolve(resources),
                 duration = if (message.long) SnackbarDuration.Long else SnackbarDuration.Short,
             )
         }

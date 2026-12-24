@@ -7,9 +7,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.ServiceDetails
 import dev.hridaya.kubenexus.presentation.common.components.HeroCard
 import dev.hridaya.kubenexus.presentation.common.components.Tag
@@ -21,12 +23,12 @@ internal fun ServiceOverviewCard(service: ServiceDetails, modifier: Modifier = M
     HeroCard(modifier = modifier) {
         Tag(text = service.type, containerColor = scheme.primary, contentColor = scheme.onPrimary)
         Text(
-            text = "Cluster IP",
+            text = stringResource(R.string.services_cluster_ip),
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.padding(top = 16.dp),
         )
         Text(
-            text = service.clusterIP.ifBlank { "None" },
+            text = service.clusterIP.ifBlank { stringResource(R.string.common_none) },
             style = MaterialTheme.typography.headlineLargeEmphasized,
             fontFamily = FontFamily.Monospace,
             maxLines = 1,
@@ -34,7 +36,7 @@ internal fun ServiceOverviewCard(service: ServiceDetails, modifier: Modifier = M
         )
         if (service.clusterIPs.size > 1) {
             Text(
-                text = "All: ${service.clusterIPs.joinToString(", ")}",
+                text = stringResource(R.string.services_all_named, service.clusterIPs.joinToString(", ")),
                 style = MaterialTheme.typography.bodyMedium,
                 fontFamily = FontFamily.Monospace,
             )

@@ -15,7 +15,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 @Composable
@@ -49,7 +51,7 @@ fun ErrorBanner(
             IconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     imageVector = AppIcons.Outlined.Close,
-                    contentDescription = "Dismiss error",
+                    contentDescription = stringResource(R.string.common_dismiss_error),
                     tint = MaterialTheme.colorScheme.onErrorContainer,
                 )
             }

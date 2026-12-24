@@ -15,8 +15,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.argocd.ApplicationDeployment
 import dev.hridaya.kubenexus.domain.argocd.ArgoApplicationId
 import dev.hridaya.kubenexus.domain.argocd.HealthStatus
@@ -28,10 +31,10 @@ import dev.hridaya.kubenexus.presentation.argocd.tone
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
 import dev.hridaya.kubenexus.presentation.common.components.segmentedListItemColors
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.presentation.resources.RowDetail
 import dev.hridaya.kubenexus.presentation.resources.detail.AccordionSection
-import dev.hridaya.kubenexus.presentation.resources.detail.counted
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceCard
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
@@ -54,11 +57,11 @@ internal fun ApplicationResourcesAccordion(
     val sorted = remember(resources) { resources.sortedByDescending { it.needsAttention } }
     val outOfSync = resources.count { it.sync == SyncStatus.OutOfSync }
     AccordionSection(
-        title = "Resources",
-        subtitle = counted(resources.size, "resource") +
-                (if (outOfSync > 0) ", $outOfSync out of sync" else "") +
+        title = stringResource(R.string.common_resources),
+        subtitle = pluralStringResource(R.plurals.common_resources_count, resources.size, resources.size) +
+                (if (outOfSync > 0) stringResource(R.string.argocd_out_of_sync_suffix, outOfSync) else "") +
                 // Argo CD may deploy to another cluster than the one the app shows.
-                (if (activeCluster != null) ", opened in $activeCluster" else ""),
+                (if (activeCluster != null) stringResource(R.string.argocd_opened_in, activeCluster) else ""),
         icon = AppIcons.Outlined.Layers,
         expanded = expanded,
         onToggle = { expanded = !expanded },
@@ -91,7 +94,7 @@ internal fun ApplicationResourcesAccordion(
 
 @Composable
 private fun CompareButton(onClick: () -> Unit) {
-    TextButton(onClick = onClick, shapes = ButtonDefaults.shapes()) { Text("Compare") }
+    TextButton(onClick = onClick, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.argocd_compare)) }
 }
 
 private val ManagedResource.isApplication: Boolean
@@ -107,8 +110,8 @@ internal fun ManagedResource.toRow(): ResourceRow = ResourceRow(
     namespace = namespace,
     status = health?.tone
         ?: if (sync == SyncStatus.OutOfSync) StatusTone.Warning else StatusTone.Completed,
-    statusLabel = health?.name ?: sync.label,
-    badge = if (requiresPruning) "Needs pruning" else sync.label,
+    statusLabel = uiText(health?.name ?: sync.label),
+    badge = if (requiresPruning) uiText(R.string.argocd_needs_pruning) else uiText(sync.label),
     details = listOf(RowDetail(kind)),
 )
 
@@ -123,11 +126,11 @@ internal fun ApplicationHistoryAccordion(
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     AccordionSection(
-        title = "History",
+        title = stringResource(R.string.argocd_history),
         subtitle = when {
-            history.isEmpty() -> "Never synced"
-            isAutoSynced -> "Automated sync rules out a rollback"
-            else -> counted(history.size, "deployment")
+            history.isEmpty() -> stringResource(R.string.argocd_never_synced)
+            isAutoSynced -> stringResource(R.string.argocd_automated_sync_rules_out_a)
+            else -> pluralStringResource(R.plurals.common_deployments_count, history.size, history.size)
         },
         icon = AppIcons.Outlined.Schedule,
         expanded = expanded,
@@ -151,13 +154,13 @@ internal fun ApplicationHistoryAccordion(
             trailingContent = {
                 // The newest one is what runs now.
                 if (index == 0) {
-                    Text(text = "Current", style = MaterialTheme.typography.labelMedium)
+                    Text(text = stringResource(R.string.argocd_current), style = MaterialTheme.typography.labelMedium)
                 } else if (!isAutoSynced) {
                     TextButton(
                         onClick = { onRollback(deployment) },
                         enabled = enabled,
                         shapes = ButtonDefaults.shapes(),
-                    ) { Text("Roll back") }
+                    ) { Text(stringResource(R.string.argocd_roll_back)) }
                 }
             },
         ) {

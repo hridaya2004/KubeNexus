@@ -13,7 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.pods.PodMetricSample
 import dev.hridaya.kubenexus.presentation.common.components.SectionTitle
 import dev.hridaya.kubenexus.presentation.common.components.SingleChoiceButtonGroup
@@ -33,20 +35,20 @@ fun PodMetricsSection(
 ) {
     val windowed = remember(samples, selectedRange) { selectedRange.window(samples) }
     Column(modifier = modifier) {
-        SectionTitle(text = "Resource Usage", modifier = Modifier.padding(bottom = 6.dp))
+        SectionTitle(text = stringResource(R.string.pods_resource_usage), modifier = Modifier.padding(bottom = 6.dp))
         SingleChoiceButtonGroup(
             options = MetricsRange.entries,
             selected = selectedRange,
-            label = { it.label },
+            label = { stringResource(it.label) },
             onSelect = onSelectRange,
         )
         Spacer(Modifier.height(8.dp))
         if (windowed.size < 2) {
             Text(
                 text = if (isLoading || windowed.isEmpty()) {
-                    "Collecting usage samples…"
+                    stringResource(R.string.pods_collecting_usage_samples)
                 } else {
-                    "Not enough samples yet"
+                    stringResource(R.string.pods_not_enough_samples_yet)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -61,7 +63,7 @@ fun PodMetricsSection(
                     .weight(1f)
                     .widthIn(min = 140.dp * LocalDensity.current.fontScale)
                 UsageChart(
-                    label = "CPU",
+                    label = stringResource(R.string.common_cpu),
                     values = windowed.map { it.cpuCores },
                     format = ::formatCores,
                     color = MaterialTheme.colorScheme.primary,
@@ -69,7 +71,7 @@ fun PodMetricsSection(
                     modifier = cardModifier,
                 )
                 UsageChart(
-                    label = "Memory",
+                    label = stringResource(R.string.common_memory),
                     values = windowed.map { it.memoryBytes.toDouble() },
                     format = { formatBytes(it.roundToLong()) },
                     color = MaterialTheme.colorScheme.tertiary,

@@ -1,11 +1,13 @@
 package dev.hridaya.kubenexus.presentation.resources.kinds
 
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.domain.resources.PodStatus
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.presentation.resources.RowDetail
@@ -15,9 +17,8 @@ object PodsPresentation : ResourcePresentation<Pod> {
 
     override val kind: ResourceKind<Pod, *> = ResourceKinds.Pods
     override val title = "Pods"
-    override val description = "Container instances and workload state"
+    override val description = uiText(R.string.resources_container_instances_and_workload_state)
     override val icon: ImageVector = AppIcons.Outlined.Layers
-    override val searchHint = "Search"
     override val hasLogs = true
     override val deletable = true
 
@@ -28,10 +29,21 @@ object PodsPresentation : ResourcePresentation<Pod> {
             name = item.name,
             namespace = item.namespace,
             status = tone,
-            statusLabel = if (item.status == PodStatus.RUNNING && tone == StatusTone.Warning) "Running, not ready" else item.status.label,
+            statusLabel = if (item.status == PodStatus.RUNNING && tone == StatusTone.Warning) {
+                uiText(R.string.resources_running_not_ready)
+            } else {
+                uiText(item.status.label)
+            },
             details = listOfNotNull(
-                RowDetail("${item.readyContainers}/${item.totalContainers} ready • ${item.restarts} restarts"),
-                item.ip?.let { RowDetail(it, label = "IP:", monospace = true) },
+                RowDetail(
+                    uiText(
+                        R.string.resources_ready_restarts,
+                        item.readyContainers,
+                        item.totalContainers,
+                        item.restarts,
+                    ),
+                ),
+                item.ip?.let { RowDetail(it, label = uiText(R.string.resources_ip_label), monospace = true) },
             ),
             createdAtMillis = item.creationTimestampMillis,
             searchTerms = listOfNotNull(item.ip, item.node, item.status.label),

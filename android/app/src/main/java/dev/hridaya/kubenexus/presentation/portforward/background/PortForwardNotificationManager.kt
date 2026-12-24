@@ -36,10 +36,10 @@ class PortForwardNotificationManager @Inject constructor(
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Port forwarding",
+            context.getString(R.string.portforward_port_forwarding),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "Shows active Kubernetes port-forwarding sessions"
+            description = context.getString(R.string.portforward_shows_active_kubernetes_port_forwarding)
             setShowBadge(true)
         }
         val sysManager =
@@ -87,7 +87,9 @@ class PortForwardNotificationManager @Inject constructor(
         when {
             single != null -> {
                 builder
-                    .setContentTitle("Forwarding 127.0.0.1:${single.localPort}")
+                    .setContentTitle(
+                        context.getString(R.string.portforward_forwarding_127_0_0, single.localPort.toString()),
+                    )
                     .setContentText(single.routeLabel())
                     .setSubText(single.namespace)
                 if (single.status == PortForwardSessionStatus.READY) {
@@ -99,11 +101,15 @@ class PortForwardNotificationManager @Inject constructor(
                     )
                     builder.addAction(
                         android.R.drawable.ic_menu_view,
-                        "Open in browser",
+                        context.getString(R.string.portforward_open_in_browser),
                         openIntent
                     )
                 }
-                builder.addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stopIntent)
+                builder.addAction(
+                    android.R.drawable.ic_menu_close_clear_cancel,
+                    context.getString(R.string.portforward_stop),
+                    stopIntent,
+                )
             }
 
             else -> {
@@ -113,15 +119,21 @@ class PortForwardNotificationManager @Inject constructor(
                     inbox.addLine("${session.localPort}  ${session.routeLabel()}")
                 }
                 builder
-                    .setContentTitle(if (count == 0) "Port forwarding" else "Forwarding $count ports")
+                    .setContentTitle(
+                        if (count == 0) {
+                            context.getString(R.string.portforward_port_forwarding)
+                        } else {
+                            context.getString(R.string.portforward_forwarding_ports, count)
+                        },
+                    )
                     .setContentText(
-                        if (count == 0) "Starting\u2026"
+                        if (count == 0) context.getString(R.string.portforward_starting)
                         else activeSessions.joinToString { "127.0.0.1:${it.localPort}" },
                     )
                     .setStyle(inbox)
                     .addAction(
                         android.R.drawable.ic_menu_close_clear_cancel,
-                        "Stop all",
+                        context.getString(R.string.portforward_stop_all),
                         stopIntent
                     )
             }
@@ -133,8 +145,8 @@ class PortForwardNotificationManager @Inject constructor(
     private fun ActivePortForwardSession.routeLabel(): String {
         val route = "\u2192 $serviceName:$remotePort"
         return when (status) {
-            PortForwardSessionStatus.STARTING -> "$route \u00b7 connecting"
-            PortForwardSessionStatus.ERROR -> "$route \u00b7 reconnecting"
+            PortForwardSessionStatus.STARTING -> context.getString(R.string.portforward_connecting, route)
+            PortForwardSessionStatus.ERROR -> context.getString(R.string.portforward_reconnecting, route)
             else -> route
         }
     }
@@ -177,11 +189,10 @@ class PortForwardNotificationManager @Inject constructor(
             launchIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val text = "Android limits background port forwarding to 6 hours a day, so KubeNexus " +
-                "closed your tunnels. Open the app to start them again."
+        val text = context.getString(R.string.portforward_android_limits_background_port_forwarding)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_port_forward)
-            .setContentTitle("Port forwarding stopped")
+            .setContentTitle(context.getString(R.string.portforward_port_forwarding_stopped))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(contentIntent)

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.terminal.TerminalSnapshot
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import kotlin.math.ceil
@@ -54,6 +56,7 @@ fun TerminalCanvas(
     onTap: () -> Unit = {},
     onScroll: (delta: Int, x: Float, y: Float) -> Unit = { _, _, _ -> },
 ) {
+    val resources = LocalResources.current
     val context = LocalContext.current
     val density = LocalDensity.current
     val fontSizePx = with(density) { fontSizeSp.sp.toPx() }
@@ -121,8 +124,12 @@ fun TerminalCanvas(
                 val screen = currentSnapshot?.let { snap ->
                     extractSelectionText(snap, 0 until snap.cols * snap.rows)?.trim()
                 }
-                contentDescription = if (screen.isNullOrEmpty()) "Terminal" else "Terminal: $screen"
-                onClick(label = "Type a command") {
+                contentDescription = if (screen.isNullOrEmpty()) {
+                    resources.getString(R.string.pods_terminal)
+                } else {
+                    resources.getString(R.string.pods_terminal_named, screen)
+                }
+                onClick(label = resources.getString(R.string.pods_type_a_command)) {
                     currentOnTap()
                     true
                 }

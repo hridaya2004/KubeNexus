@@ -26,17 +26,19 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.clusters.ErrorDialogData
 import dev.hridaya.kubenexus.presentation.common.needsLocalNetworkPermission
 import dev.hridaya.kubenexus.presentation.common.share.ClipboardHelper
+import dev.hridaya.kubenexus.presentation.common.text
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
-
-private const val LOCAL_NETWORK_HINT =
-    "If this cluster is on your local network, turn on Nearby devices in KubeNexus's app permissions."
 
 @Suppress("DEPRECATION")
 @Composable
@@ -45,6 +47,7 @@ fun ErrorDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val resources = LocalResources.current
     val context = LocalContext.current
     val verticalScrollState = rememberScrollState()
     val horizontalScrollState = rememberScrollState()
@@ -66,7 +69,7 @@ fun ErrorDialog(
         },
         title = {
             Text(
-                text = data.title,
+                text = data.title.text(),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -75,9 +78,9 @@ fun ErrorDialog(
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = if (localNetworkDenied) {
-                        "${data.errorMessage} $LOCAL_NETWORK_HINT"
+                        "${data.errorMessage.text()} ${stringResource(R.string.clusters_if_this_cluster_is_on)}"
                     } else {
-                        data.errorMessage
+                        data.errorMessage.text()
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -85,7 +88,7 @@ fun ErrorDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "Diagnostic Error Log:",
+                    text = stringResource(R.string.clusters_diagnostic_error_log_label),
                     style = MaterialTheme.typography.labelMediumEmphasized,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -118,7 +121,7 @@ fun ErrorDialog(
                 onClick = {
                     ClipboardHelper.copy(
                         context,
-                        "Error details",
+                        resources.getString(R.string.clusters_error_details),
                         data.rawErrorTrace,
                         sensitive = true
                     )
@@ -128,17 +131,17 @@ fun ErrorDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = AppIcons.Outlined.ContentCopy,
-                        contentDescription = "Copy Error",
+                        contentDescription = stringResource(R.string.clusters_copy_error),
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Copy")
+                    Text(stringResource(R.string.common_copy))
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-                Text("Close")
+                Text(stringResource(R.string.common_close))
             }
         },
         shape = MaterialTheme.shapes.extraLarge,
@@ -152,8 +155,8 @@ private fun ErrorDialogPreview() {
     KubeNexusTheme {
         ErrorDialog(
             data = ErrorDialogData(
-                title = "Connection Failed",
-                errorMessage = "Could not establish TLS handshake with Kubernetes API.",
+                title = uiText("Connection Failed"),
+                errorMessage = uiText("Could not establish TLS handshake with Kubernetes API."),
                 rawErrorTrace = "HTTP 503 Service Unavailable: connection refused at https://192.168.1.1:6443/version",
             ),
             onDismiss = {},

@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -14,6 +15,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
 @Composable
@@ -40,7 +42,8 @@ fun ExplainDescriptionText(
         )
     }
 
-    val annotatedString = remember(formattedText, primaryColor) {
+    val moreInfo = stringResource(R.string.explore_more_info)
+    val annotatedString = remember(formattedText, primaryColor, moreInfo) {
         buildAnnotatedString {
             var currentIndex = 0
             val matches = urlRegex.findAll(formattedText)
@@ -62,7 +65,7 @@ fun ExplainDescriptionText(
                     ),
                 ) {
                     // The address itself is long and says little.
-                    append(if (match.groupValues[1].isEmpty()) url else "More info")
+                    append(if (match.groupValues[1].isEmpty()) url else moreInfo)
                 }
                 currentIndex = match.range.last + 1
             }

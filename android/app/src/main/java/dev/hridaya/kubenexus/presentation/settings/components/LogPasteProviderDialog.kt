@@ -29,8 +29,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.logs.LogPasteProvider
 import dev.hridaya.kubenexus.domain.logs.LogPasteSettings
@@ -74,7 +76,7 @@ fun LogPasteProviderDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Log upload service") },
+        title = { Text(stringResource(R.string.settings_log_upload_service)) },
         text = {
             Column(
                 modifier = Modifier
@@ -100,7 +102,7 @@ fun LogPasteProviderDialog(
                             ) {
                                 Icon(
                                     imageVector = AppIcons.Outlined.DeleteOutline,
-                                    contentDescription = "Delete ${provider.host}",
+                                    contentDescription = stringResource(R.string.settings_delete_named, provider.host),
                                     modifier = Modifier.size(20.dp),
                                 )
                             }
@@ -108,7 +110,7 @@ fun LogPasteProviderDialog(
                     }
                 }
                 ChoiceRow(
-                    label = "Your own server",
+                    label = stringResource(R.string.settings_your_own_server),
                     selected = selected == null,
                     onSelect = { selected = null },
                 )
@@ -119,8 +121,8 @@ fun LogPasteProviderDialog(
                         host = it
                         selected = null
                     },
-                    label = { Text("Hostname") },
-                    placeholder = { Text("paste.example.com") },
+                    label = { Text(stringResource(R.string.settings_hostname)) },
+                    placeholder = { Text(stringResource(R.string.settings_paste_example_com)) },
                     isError = error != null || (host.isNotBlank() && typed == null),
                     supportingText = error?.let { { Text(it) } },
                     singleLine = true,
@@ -149,14 +151,16 @@ fun LogPasteProviderDialog(
                 shapes = ButtonDefaults.shapes(),
             ) {
                 if (check == null) {
-                    Text("Save")
+                    Text(stringResource(R.string.common_save))
                 } else {
                     AppLoadingIndicator(modifier = Modifier.size(24.dp))
                 }
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text("Cancel") }
+            OutlinedButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.common_cancel))
+            }
         },
     )
 }

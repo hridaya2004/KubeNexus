@@ -12,8 +12,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.ReplicaStepper
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
@@ -37,7 +39,7 @@ internal fun ScaleDeploymentDialog(
             )
         },
         title = {
-            Text(text = "Scale Deployment")
+            Text(text = stringResource(R.string.deployments_scale_deployment))
         },
         text = {
             Column(
@@ -53,7 +55,7 @@ internal fun ScaleDeploymentDialog(
 
                 if (currentReplicas == 0) {
                     Text(
-                        text = "Stops every pod",
+                        text = stringResource(R.string.deployments_stops_every_pod),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                         textAlign = TextAlign.Center,
@@ -63,12 +65,12 @@ internal fun ScaleDeploymentDialog(
         },
         confirmButton = {
             TextButton(onClick = onConfirm, shapes = ButtonDefaults.shapes()) {
-                Text("Scale")
+                Text(stringResource(R.string.deployments_scale))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-                Text("Cancel")
+                Text(stringResource(R.string.common_cancel))
             }
         },
     )
@@ -90,7 +92,7 @@ internal fun RestartDeploymentDialog(
             )
         },
         title = {
-            Text(text = "Restart deployment?")
+            Text(text = stringResource(R.string.deployments_restart_deployment_question))
         },
         text = {
             Text(
@@ -101,12 +103,12 @@ internal fun RestartDeploymentDialog(
         },
         confirmButton = {
             TextButton(onClick = onConfirm, shapes = ButtonDefaults.shapes()) {
-                Text("Restart")
+                Text(stringResource(R.string.deployments_restart))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-                Text("Cancel")
+                Text(stringResource(R.string.common_cancel))
             }
         },
     )

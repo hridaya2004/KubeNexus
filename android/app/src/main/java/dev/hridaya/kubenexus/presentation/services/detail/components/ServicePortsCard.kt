@@ -8,8 +8,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.ServicePortDetail
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedColumn
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedListSection
@@ -24,7 +26,7 @@ internal fun ServicePortsCard(
     ports: List<ServicePortDetail>,
     modifier: Modifier = Modifier,
 ) {
-    SegmentedListSection(title = "Ports", modifier = modifier) {
+    SegmentedListSection(title = stringResource(R.string.services_ports), modifier = modifier) {
         SegmentedColumn(items = ports) { port -> ServicePortRow(port = port) }
     }
 }
@@ -43,7 +45,7 @@ private fun ServicePortRow(port: ServicePortDetail, modifier: Modifier = Modifie
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            text = "to",
+            text = stringResource(R.string.services_to),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

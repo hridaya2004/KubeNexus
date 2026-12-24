@@ -15,12 +15,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
 import dev.hridaya.kubenexus.domain.portforward.PortForwardSessionStatus
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
@@ -39,6 +42,7 @@ internal fun PortForwardListItem(
     modifier: Modifier = Modifier,
     overline: String? = null,
 ) {
+    val resources = LocalResources.current
     val context = LocalContext.current
     val address = "127.0.0.1:${session.localPort}"
     val target = "${session.podName}:${session.podPort}"
@@ -47,7 +51,9 @@ internal fun PortForwardListItem(
     SegmentedListItem(
         onClick = {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            clipboard.setPrimaryClip(ClipData.newPlainText("Port forward", address))
+            clipboard.setPrimaryClip(
+                ClipData.newPlainText(resources.getString(R.string.portforward_port_forward), address),
+            )
         },
         shapes = shapes,
         colors = segmentedListItemColors(MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -57,7 +63,7 @@ internal fun PortForwardListItem(
             when {
                 failure != null -> Icon(
                     imageVector = AppIcons.Outlined.ErrorOutline,
-                    contentDescription = "Failed",
+                    contentDescription = stringResource(R.string.common_failed),
                     tint = MaterialTheme.colorScheme.error,
                 )
 
@@ -69,7 +75,7 @@ internal fun PortForwardListItem(
 
                 else -> Icon(
                     imageVector = AppIcons.Outlined.SettingsEthernet,
-                    contentDescription = "Open",
+                    contentDescription = stringResource(R.string.common_open),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -80,10 +86,10 @@ internal fun PortForwardListItem(
         supportingContent = {
             Text(
                 text = failure ?: when (session.status) {
-                    PortForwardSessionStatus.STARTING -> "Connecting · $target"
+                    PortForwardSessionStatus.STARTING -> stringResource(R.string.portforward_connecting_named, target)
                     PortForwardSessionStatus.READY -> target
-                    PortForwardSessionStatus.ERROR -> "Failed · $target"
-                    PortForwardSessionStatus.STOPPED -> "Stopped · $target"
+                    PortForwardSessionStatus.ERROR -> stringResource(R.string.portforward_failed_named, target)
+                    PortForwardSessionStatus.STOPPED -> stringResource(R.string.portforward_stopped_named, target)
                 },
                 color = if (failure != null) {
                     MaterialTheme.colorScheme.error
@@ -98,7 +104,7 @@ internal fun PortForwardListItem(
         trailingContent = if (session.isStopped) {
             {
                 TextButton(onClick = onRestart, shapes = ButtonDefaults.shapes()) {
-                    Text(if (failure == null) "Undo" else "Retry")
+                    Text(stringResource(if (failure == null) R.string.common_undo else R.string.common_retry))
                 }
             }
         } else {

@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.SearchField
 
 @Composable
@@ -26,7 +28,7 @@ fun LogcatSearchBar(
         SearchField(
             query = searchQuery,
             onQueryChange = onQueryChange,
-            placeholder = "Filter logs",
+            placeholder = stringResource(R.string.common_filter_logs),
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
         )
     }

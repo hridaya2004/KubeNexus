@@ -38,11 +38,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.NamespaceNameValidator
 import dev.hridaya.kubenexus.presentation.common.isSystemNamespace
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -69,6 +73,7 @@ fun NamespaceFilterSheet(
     onApply: (Set<String>) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val resources = LocalResources.current
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
@@ -120,7 +125,7 @@ fun NamespaceFilterSheet(
                     .padding(start = 8.dp),
             ) {
                 Text(
-                    text = "Namespaces",
+                    text = stringResource(R.string.common_namespaces),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
@@ -130,7 +135,7 @@ fun NamespaceFilterSheet(
                 FilterChip(
                     selected = showSystem,
                     onClick = { onShowSystemChange(!showSystem) },
-                    label = { Text("System") },
+                    label = { Text(stringResource(R.string.common_system)) },
                     leadingIcon = if (showSystem) {
                         {
                             Icon(
@@ -147,12 +152,12 @@ fun NamespaceFilterSheet(
                     onClick = { draft = emptyList() },
                     enabled = draft.isNotEmpty(),
                     shapes = ButtonDefaults.shapes(),
-                ) { Text("Clear") }
+                ) { Text(stringResource(R.string.common_clear)) }
             }
 
             if (offline) {
                 Text(
-                    text = "Offline \u00b7 showing saved namespaces",
+                    text = stringResource(R.string.common_offline_showing_saved_namespaces),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 8.dp),
@@ -162,7 +167,7 @@ fun NamespaceFilterSheet(
             SearchField(
                 query = query,
                 onQueryChange = { query = it },
-                placeholder = "Search ${listed.size} namespaces",
+                placeholder = stringResource(R.string.common_search_namespaces, listed.size),
             )
 
             LazyColumn(
@@ -188,23 +193,27 @@ fun NamespaceFilterSheet(
                                 )
                             },
                             modifier = Modifier.animateItem(),
-                        ) { Text("Use \"$typedName\"") }
+                        ) { Text(stringResource(R.string.common_use, typedName)) }
                     }
                 }
-                section("Selected", selectedRows, draft, pinned, onTogglePinned) {
+                section(resources.getString(R.string.common_selected), selectedRows, draft, pinned, onTogglePinned) {
                     draft = draft.toggled(it)
                 }
-                section("Pinned", pinnedRows, draft, pinned, onTogglePinned) {
+                section(resources.getString(R.string.common_pinned), pinnedRows, draft, pinned, onTogglePinned) {
                     draft = draft.toggled(it)
                 }
-                section("All (A–Z)", otherRows, draft, pinned, onTogglePinned) {
+                section(resources.getString(R.string.common_all_a_z), otherRows, draft, pinned, onTogglePinned) {
                     draft = draft.toggled(it)
                 }
 
                 if (selectedRows.isEmpty() && pinnedRows.isEmpty() && otherRows.isEmpty() && typedName == null) {
                     item(key = "_empty", contentType = "empty") {
                         Text(
-                            text = if (needle.isEmpty()) "No namespaces found" else "No namespaces match \"$needle\"",
+                            text = if (needle.isEmpty()) {
+                                stringResource(R.string.common_no_namespaces_found)
+                            } else {
+                                stringResource(R.string.common_no_namespaces_match, needle)
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -221,7 +230,13 @@ fun NamespaceFilterSheet(
                             shapes = ButtonDefaults.shapes(),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text(if (hiddenSystem == 1) "1 system namespace hidden · Show" else "$hiddenSystem system namespaces hidden · Show")
+                            Text(
+                                pluralStringResource(
+                                    R.plurals.common_system_namespaces_hidden_show_count,
+                                    hiddenSystem,
+                                    hiddenSystem,
+                                ),
+                            )
                         }
                     }
                 }
@@ -237,9 +252,8 @@ fun NamespaceFilterSheet(
             ) {
                 Text(
                     text = when (draft.size) {
-                        0 -> "Show all namespaces"
-                        1 -> "Show 1 namespace"
-                        else -> "Show ${draft.size} namespaces"
+                        0 -> stringResource(R.string.common_show_all_namespaces)
+                        else -> pluralStringResource(R.plurals.common_show_namespaces_count, draft.size, draft.size)
                     },
                     style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
                 )
@@ -314,7 +328,7 @@ private fun LazyItemScope.NamespaceRow(
             ) {
                 Icon(
                     imageVector = if (pinned) AppIcons.Filled.PushPin else AppIcons.Outlined.PushPin,
-                    contentDescription = "Pin $name",
+                    contentDescription = stringResource(R.string.common_pin_named, name),
                 )
             }
         },

@@ -12,9 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.argocd.ApplicationDeployment
 import dev.hridaya.kubenexus.domain.argocd.ApplicationRefresh
 import dev.hridaya.kubenexus.domain.argocd.ApplicationSource
@@ -161,7 +163,7 @@ private fun ApplicationActions(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (isSyncing) {
             LargeActionButton(
-                text = "Stop sync",
+                text = stringResource(R.string.argocd_stop_sync),
                 onClick = { onAction(ArgoApplicationUiAction.StopSync) },
                 icon = AppIcons.Outlined.Stop,
                 enabled = enabled,
@@ -169,7 +171,7 @@ private fun ApplicationActions(
             )
         } else {
             LargeActionButton(
-                text = "Sync",
+                text = stringResource(R.string.argocd_sync),
                 onClick = { onAction(ArgoApplicationUiAction.OpenSyncDialog) },
                 icon = AppIcons.Outlined.CloudUpload,
                 enabled = enabled,
@@ -177,14 +179,14 @@ private fun ApplicationActions(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             LargeActionButton(
-                text = "Refresh",
+                text = stringResource(R.string.common_refresh),
                 onClick = { onAction(ArgoApplicationUiAction.Refresh(ApplicationRefresh.Normal)) },
                 enabled = !isLoading,
                 colors = ButtonDefaults.filledTonalButtonColors(),
                 modifier = Modifier.weight(1f),
             )
             LargeActionButton(
-                text = "Hard refresh",
+                text = stringResource(R.string.argocd_hard_refresh),
                 onClick = { onAction(ArgoApplicationUiAction.Refresh(ApplicationRefresh.Hard)) },
                 enabled = !isLoading,
                 colors = ButtonDefaults.filledTonalButtonColors(),

@@ -18,6 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.logs.LogsUiState
 
 @Composable
@@ -83,7 +85,7 @@ internal fun LogLinesList(
                 contentType = { "notice" },
             ) { position ->
                 Text(
-                    text = rows.notices[position],
+                    text = rows.notices[position].text(),
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontFamily = FontFamily.Monospace,
                     ),
@@ -99,7 +101,7 @@ internal fun LogLinesList(
 internal class LogRows(private val state: LogsUiState, private val matches: List<Int>?) {
     val lineCount: Int get() = matches?.size ?: state.lines.size
 
-    val notices: List<String> get() = state.notices
+    val notices: List<UiText> get() = state.notices
 
     val size: Int get() = lineCount + notices.size
 

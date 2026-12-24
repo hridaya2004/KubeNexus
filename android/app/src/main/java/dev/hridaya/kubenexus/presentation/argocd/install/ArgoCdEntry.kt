@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
@@ -51,16 +52,16 @@ fun ArgoCdEntry(onOpen: () -> Unit) {
     if (showRestart) {
         AlertDialog(
             onDismissRequest = { showRestart = false },
-            title = { Text("Restart KubeNexus?") },
-            text = { Text("Argo CD is ready after a restart. Open port forwards and terminals will stop.") },
+            title = { Text(stringResource(R.string.argocd_restart_kubenexus_question)) },
+            text = { Text(stringResource(R.string.argocd_argo_cd_is_ready_after)) },
             confirmButton = {
                 TextButton(onClick = { restart(context) }, shapes = ButtonDefaults.shapes()) {
-                    Text("Restart now")
+                    Text(stringResource(R.string.common_restart_now))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showRestart = false }, shapes = ButtonDefaults.shapes()) {
-                    Text("Later")
+                    Text(stringResource(R.string.common_later))
                 }
             },
         )
@@ -71,16 +72,19 @@ fun ArgoCdEntry(onOpen: () -> Unit) {
 @Composable
 private fun ArgoCdCard(install: ArgoCdInstall?, onClick: () -> Unit) {
     ResourcePreferenceCard(
-        title = "Argo CD",
+        title = stringResource(R.string.argocd_argo_cd),
         subtitle = when (install) {
-            null -> "Watch, sync and roll back applications"
+            null -> stringResource(R.string.common_watch_sync_and_roll_back)
             ArgoCdInstall.NotInstalled ->
-                "Watch, sync and roll back applications. Tap to install from Google Play."
+                stringResource(R.string.argocd_watch_sync_and_roll_back_applications)
 
-            ArgoCdInstall.Waiting -> "Waiting for Google Play"
-            is ArgoCdInstall.Downloading -> "Downloading, ${(install.progress * 100).roundToInt()}%"
-            ArgoCdInstall.Installing -> "Installing"
-            ArgoCdInstall.RestartNeeded -> "Installed. Tap to restart and use it."
+            ArgoCdInstall.Waiting -> stringResource(R.string.argocd_waiting_for_google_play)
+            is ArgoCdInstall.Downloading -> stringResource(
+                R.string.argocd_downloading_percent,
+                (install.progress * 100).roundToInt(),
+            )
+            ArgoCdInstall.Installing -> stringResource(R.string.argocd_installing)
+            ArgoCdInstall.RestartNeeded -> stringResource(R.string.argocd_installed_tap_to_restart_and)
         },
         icon = null,
         // Never tinted, see legal/TRADEMARK-NOTICE.md.

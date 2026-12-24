@@ -11,7 +11,9 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
+import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.testing.customResourceCatalogOf
+import dev.hridaya.kubenexus.presentation.testing.english
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -159,7 +161,7 @@ class HomeViewModelTest {
     // not raise a message about the new one.
     @Test
     fun `a slow refresh of the previous cluster says nothing`() = runTest(testDispatcher) {
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<UiText>()
         val job = launch { viewModel.messages.collect { messages += it } }
         resources.onSync = { delay(10_000L); Result.Error(AppError.Network("timeout")) }
         useClusters(activeId = "a")
@@ -170,7 +172,7 @@ class HomeViewModelTest {
         clusters.setActiveCluster("b")
         advanceUntilIdle()
 
-        assertEquals(emptyList<String>(), messages)
+        assertEquals(emptyList<UiText>(), messages)
         job.cancel()
     }
 
@@ -183,7 +185,7 @@ class HomeViewModelTest {
 
         viewModel.onAction(HomeUiAction.RefreshWorkloads)
 
-        assertEquals(reason, viewModel.messages.first())
+        assertEquals(reason, viewModel.messages.first().english)
     }
 
     @Test

@@ -21,11 +21,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.ObjectLinks
 import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.domain.resources.PodStatus
@@ -60,7 +63,10 @@ internal fun NamespaceMap(
     Column(modifier.fillMaxSize()) {
         if (state.missingKinds.isNotEmpty()) {
             RefreshIssue(
-                message = "Couldn't list ${state.missingKinds.summary()}. Their connections are missing.",
+                message = stringResource(
+                    R.string.namespaces_couldnt_list_their_connections_are,
+                    state.missingKinds.summary(),
+                ),
                 onRetry = { onAction(NamespaceResourcesUiAction.Refresh) },
                 modifier = Modifier.padding(16.dp),
             )
@@ -70,7 +76,7 @@ internal fun NamespaceMap(
                 groups == null -> ResourceListLoading()
 
                 groups.isEmpty() -> Text(
-                    text = "None of the kinds you chose are in this namespace.",
+                    text = stringResource(R.string.namespaces_none_of_the_kinds_you),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -127,7 +133,12 @@ internal fun NamespaceMap(
     }
 }
 
-private fun List<String>.summary() = if (size <= 2) joinToString(" and ") else "$size kinds"
+@Composable
+private fun List<String>.summary() = when (size) {
+    1 -> first()
+    2 -> stringResource(R.string.namespaces_and, first(), last())
+    else -> pluralStringResource(R.plurals.namespaces_kinds_count, size, size)
+}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -153,36 +164,39 @@ private fun MapToolbar(
                 Icon(
                     imageVector = AppIcons.Outlined.FilterList,
                     contentDescription = listOfNotNull(
-                        "Choose kinds",
-                        "$hiddenKinds hidden".takeIf { hiddenKinds > 0 },
-                        "latest ReplicaSets only".takeIf { latestOnly },
+                        stringResource(R.string.namespaces_choose_kinds),
+                        stringResource(R.string.namespaces_hidden, hiddenKinds).takeIf { hiddenKinds > 0 },
+                        stringResource(R.string.namespaces_latest_replicasets_only_hint).takeIf { latestOnly },
                     ).joinToString(),
                 )
             }
         }
         IconButton(onClick = onRefresh, enabled = canRefresh, shapes = IconButtonDefaults.shapes()) {
-            Icon(AppIcons.Outlined.Refresh, contentDescription = "Refresh")
+            Icon(AppIcons.Outlined.Refresh, contentDescription = stringResource(R.string.common_refresh))
         }
         IconButton(
             onClick = { camera.zoom(1 / ZOOM_STEP) },
             enabled = canMove,
             shapes = IconButtonDefaults.shapes(),
         ) {
-            Icon(AppIcons.Filled.Remove, contentDescription = "Zoom out")
+            Icon(AppIcons.Filled.Remove, contentDescription = stringResource(R.string.namespaces_zoom_out))
         }
         IconButton(
             onClick = { camera.zoom(ZOOM_STEP) },
             enabled = canMove,
             shapes = IconButtonDefaults.shapes(),
         ) {
-            Icon(AppIcons.Filled.Add, contentDescription = "Zoom in")
+            Icon(AppIcons.Filled.Add, contentDescription = stringResource(R.string.namespaces_zoom_in))
         }
         IconButton(
             onClick = camera::fit,
             enabled = canMove,
             shapes = IconButtonDefaults.shapes(),
         ) {
-            Icon(AppIcons.Outlined.FitScreen, contentDescription = "Show the whole map")
+            Icon(
+                AppIcons.Outlined.FitScreen,
+                contentDescription = stringResource(R.string.namespaces_show_the_whole_map),
+            )
         }
     }
 }

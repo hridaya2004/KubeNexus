@@ -23,10 +23,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.AnimatedPresence
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.RefreshIssue
@@ -65,7 +67,7 @@ fun <D : Any> DetailScaffold(
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = AppIcons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.common_back),
                         )
                     }
                 },
@@ -112,7 +114,7 @@ fun <D : Any> DetailContent(
             details != null -> Column {
                 AnimatedPresence(state.error) { reason ->
                     RefreshIssue(
-                        message = "Couldn't refresh. Showing the last known state.\n$reason",
+                        message = stringResource(R.string.resources_couldnt_refresh_showing_the_last, reason),
                         onRetry = onRefresh,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     )
@@ -130,7 +132,7 @@ fun <D : Any> DetailContent(
                     textAlign = TextAlign.Center,
                 )
                 OutlinedButton(onClick = onRefresh, shapes = ButtonDefaults.shapes()) {
-                    Text("Retry")
+                    Text(stringResource(R.string.common_retry))
                 }
             }
         }

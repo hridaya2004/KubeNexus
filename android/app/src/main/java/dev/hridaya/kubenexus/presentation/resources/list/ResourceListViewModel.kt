@@ -6,6 +6,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.network.NetworkMonitor
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -21,6 +22,7 @@ import dev.hridaya.kubenexus.domain.resources.NamespaceScope
 import dev.hridaya.kubenexus.domain.resources.ObserveLiveIssueUseCase
 import dev.hridaya.kubenexus.domain.resources.ObserveResourcesUseCase
 import dev.hridaya.kubenexus.domain.resources.SyncResourcesUseCase
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.common.whileSubscribed
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
@@ -131,8 +133,8 @@ class ResourceListViewModel @AssistedInject constructor(
             _uiState.update {
                 it.copy(
                     message = when (result) {
-                        is Result.Success -> "Deleted $name"
-                        is Result.Error -> "Couldn't delete $name: ${result.error.message}"
+                        is Result.Success -> uiText(R.string.resources_deleted_named, name)
+                        is Result.Error -> uiText(R.string.resources_couldnt_delete, name, result.error.message)
                     },
                 )
             }

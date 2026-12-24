@@ -16,6 +16,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 @Composable
@@ -33,7 +35,7 @@ fun LogcatOverflowMenu(
         IconButton(onClick = { menuExpanded = true }, shapes = IconButtonDefaults.shapes()) {
             Icon(
                 imageVector = AppIcons.Outlined.MoreVert,
-                contentDescription = "More Options",
+                contentDescription = stringResource(R.string.logcat_more_options),
                 tint = MaterialTheme.colorScheme.onSurface,
             )
         }
@@ -44,7 +46,7 @@ fun LogcatOverflowMenu(
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
                 DropdownMenuItem(
                     shape = MenuDefaults.itemShape(0, 5).shape,
-                    text = { Text("Copy All") },
+                    text = { Text(stringResource(R.string.logcat_copy_all)) },
                     leadingIcon = {
                         Icon(AppIcons.Outlined.ContentCopy, contentDescription = null)
                     },
@@ -55,7 +57,7 @@ fun LogcatOverflowMenu(
                 )
                 DropdownMenuItem(
                     shape = MenuDefaults.itemShape(1, 5).shape,
-                    text = { Text("Share Logs") },
+                    text = { Text(stringResource(R.string.logcat_share_logs)) },
                     leadingIcon = {
                         Icon(AppIcons.Outlined.Share, contentDescription = null)
                     },
@@ -66,7 +68,7 @@ fun LogcatOverflowMenu(
                 )
                 DropdownMenuItem(
                     shape = MenuDefaults.itemShape(2, 5).shape,
-                    text = { Text("Share as link") },
+                    text = { Text(stringResource(R.string.common_share_as_link)) },
                     leadingIcon = {
                         Icon(AppIcons.Outlined.CloudUpload, contentDescription = null)
                     },
@@ -77,7 +79,7 @@ fun LogcatOverflowMenu(
                 )
                 DropdownMenuItem(
                     shape = MenuDefaults.itemShape(3, 5).shape,
-                    text = { Text("Refresh Dump") },
+                    text = { Text(stringResource(R.string.logcat_refresh_dump)) },
                     leadingIcon = {
                         Icon(AppIcons.Outlined.Refresh, contentDescription = null)
                     },
@@ -88,7 +90,7 @@ fun LogcatOverflowMenu(
                 )
                 DropdownMenuItem(
                     shape = MenuDefaults.itemShape(4, 5).shape,
-                    text = { Text("Clear Logs") },
+                    text = { Text(stringResource(R.string.logcat_clear_logs)) },
                     leadingIcon = {
                         Icon(AppIcons.Outlined.DeleteOutline, contentDescription = null)
                     },

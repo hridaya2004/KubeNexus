@@ -6,7 +6,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.AppTextField
 
 /**
@@ -24,16 +26,16 @@ internal fun LocalPortField(
     AppTextField(
         value = input,
         onValueChange = onChange,
-        label = { Text("Local port") },
-        placeholder = { Text("e.g. 8080") },
+        label = { Text(stringResource(R.string.portforward_local_port)) },
+        placeholder = { Text(stringResource(R.string.portforward_local_port_example)) },
         prefix = { Text("127.0.0.1:") },
         singleLine = true,
         isError = shownError != null,
         supportingText = {
             Text(
                 text = shownError
-                    ?: if (input.isBlank()) "No free port to suggest. Enter one."
-                    else "Defaults to the remote port plus 2000",
+                    ?: if (input.isBlank()) stringResource(R.string.portforward_no_free_port_to_suggest)
+                    else stringResource(R.string.portforward_defaults_to_the_remote_port),
                 color =
                     if (shownError != null) {
                         MaterialTheme.colorScheme.error

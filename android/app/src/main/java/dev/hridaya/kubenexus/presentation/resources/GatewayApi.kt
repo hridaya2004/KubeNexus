@@ -1,54 +1,65 @@
 package dev.hridaya.kubenexus.presentation.resources
 
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.hridaya.kubenexus.R
+import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 internal const val GATEWAY_API_GROUP = "gateway.networking.k8s.io"
 
-internal data class GatewayKind(val title: String, val description: String, val icon: ImageVector)
+internal data class GatewayKind(val title: String, val description: UiText, val icon: ImageVector)
 
 /** The Gateway API kinds the app knows, in the order they are listed. */
 internal val GATEWAY_KINDS = linkedMapOf(
     "GatewayClass" to GatewayKind(
         "GatewayClasses",
-        "Kinds of Gateway the cluster offers",
+        uiText(R.string.resources_kinds_of_gateway_the_cluster),
         AppIcons.Outlined.Schema
     ),
     "Gateway" to GatewayKind(
         "Gateways",
-        "Entry points for traffic into the cluster",
+        uiText(R.string.resources_entry_points_for_traffic_into),
         AppIcons.Outlined.Router
     ),
     "ListenerSet" to GatewayKind(
         "ListenerSets",
-        "Extra listeners for a Gateway",
+        uiText(R.string.resources_extra_listeners_for_a_gateway),
         AppIcons.Outlined.Hearing
     ),
     "HTTPRoute" to GatewayKind(
         "HTTPRoutes",
-        "HTTP and HTTPS routing into Services",
+        uiText(R.string.resources_http_and_https_routing_into),
         AppIcons.Outlined.AltRoute
     ),
     "GRPCRoute" to GatewayKind(
         "GRPCRoutes",
-        "gRPC routing into Services",
+        uiText(R.string.resources_grpc_routing_into_services),
         AppIcons.Outlined.SwapHoriz
     ),
     "TLSRoute" to GatewayKind(
         "TLSRoutes",
-        "TLS routing by server name",
+        uiText(R.string.resources_tls_routing_by_server_name),
         AppIcons.Outlined.EnhancedEncryption
     ),
-    "TCPRoute" to GatewayKind("TCPRoutes", "TCP routing into Services", AppIcons.Outlined.Cable),
-    "UDPRoute" to GatewayKind("UDPRoutes", "UDP routing into Services", AppIcons.Outlined.Send),
+    "TCPRoute" to GatewayKind(
+        "TCPRoutes",
+        uiText(R.string.resources_tcp_routing_into_services),
+        AppIcons.Outlined.Cable,
+    ),
+    "UDPRoute" to GatewayKind(
+        "UDPRoutes",
+        uiText(R.string.resources_udp_routing_into_services),
+        AppIcons.Outlined.Send,
+    ),
     "ReferenceGrant" to GatewayKind(
         "ReferenceGrants",
-        "Allow references across namespaces",
+        uiText(R.string.resources_allow_references_across_namespaces),
         AppIcons.Outlined.Handshake
     ),
     "BackendTLSPolicy" to GatewayKind(
         "BackendTLSPolicies",
-        "TLS from a Gateway to its backends",
+        uiText(R.string.resources_tls_from_a_gateway_to),
         AppIcons.Outlined.Policy
     ),
 )

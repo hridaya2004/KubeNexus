@@ -27,9 +27,12 @@ import com.google.android.play.core.splitinstall.SplitInstallManager
 import com.google.android.play.core.splitinstall.SplitInstallManagerFactory
 import com.google.android.play.core.splitinstall.model.SplitInstallErrorCode
 import com.google.android.play.core.splitinstall.model.SplitInstallSessionStatus
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.core.security.LogSanitizer
 import dev.hridaya.kubenexus.presentation.common.AppMessenger
+import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.common.uiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.catch
@@ -106,7 +109,7 @@ class ArgoCdInstaller(
     // Play also reports sessions that ended earlier, which are no news.
     private fun finish() {
         if (state is ArgoCdInstall.Running) {
-            messenger.show("Argo CD is installed. Tap it in Explore to restart and use it.", long = true)
+            messenger.show(uiText(R.string.argocd_argo_cd_is_installed_tap), long = true)
         }
         state = ArgoCdInstall.RestartNeeded
     }
@@ -156,19 +159,19 @@ internal fun argoCdInstall(status: Int, downloaded: Long, total: Long): ArgoCdIn
         else -> ArgoCdInstall.NotInstalled
     }
 
-private fun installFailure(errorCode: Int?): String = when (errorCode) {
+private fun installFailure(errorCode: Int?): UiText = when (errorCode) {
     SplitInstallErrorCode.NETWORK_ERROR ->
-        "Couldn't reach Google Play. Check your connection and try again."
+        uiText(R.string.argocd_couldnt_reach_google_play_check)
 
     SplitInstallErrorCode.INSUFFICIENT_STORAGE ->
-        "Not enough storage to install Argo CD. Free up some space and try again."
+        uiText(R.string.argocd_not_enough_storage_to_install)
 
     SplitInstallErrorCode.API_NOT_AVAILABLE,
     SplitInstallErrorCode.PLAY_STORE_NOT_FOUND,
-        -> "This device can't install Argo CD, because its Google Play doesn't support it."
+        -> uiText(R.string.argocd_this_device_cant_install_argo)
 
     SplitInstallErrorCode.APP_NOT_OWNED ->
-        "Install KubeNexus from Google Play to add Argo CD."
+        uiText(R.string.argocd_install_kubenexus_from_google_play)
 
-    else -> "Google Play couldn't install Argo CD. Try again later."
+    else -> uiText(R.string.argocd_google_play_couldnt_install_argo)
 }

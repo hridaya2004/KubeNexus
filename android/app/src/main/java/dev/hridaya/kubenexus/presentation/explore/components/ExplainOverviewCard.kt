@@ -12,13 +12,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import dev.hridaya.kubenexus.core.common.util.TimeFormatter
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.explore.APIResource
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.presentation.common.components.HeroCard
 import dev.hridaya.kubenexus.presentation.common.components.Tag
+import dev.hridaya.kubenexus.presentation.common.lastRefreshed
+import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 @Composable
@@ -50,7 +53,9 @@ fun ExplainOverviewCard(
         }
         Spacer(modifier = Modifier.height(16.dp))
         ExplainDescriptionText(
-            text = explainDetails.description.ifEmpty { "No description available for this resource." },
+            text = explainDetails.description.ifEmpty {
+                stringResource(R.string.explore_no_description_available_for_this)
+            },
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
@@ -66,7 +71,7 @@ fun ExplainOverviewCard(
                 modifier = Modifier.size(14.dp),
             )
             Text(
-                text = TimeFormatter.formatLastRefreshed(explainDetails.lastUpdated),
+                text = lastRefreshed(explainDetails.lastUpdated).text(),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )

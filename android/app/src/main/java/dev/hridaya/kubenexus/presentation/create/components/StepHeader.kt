@@ -10,8 +10,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 
 private const val STEP_COUNT = 2
 
@@ -41,7 +43,7 @@ internal fun StepHeader(step: Int, description: String, modifier: Modifier = Mod
             }
         }
         Text(
-            text = "Step $step of $STEP_COUNT",
+            text = stringResource(R.string.create_step_of, step, STEP_COUNT),
             style = MaterialTheme.typography.labelLargeEmphasized,
             color = MaterialTheme.colorScheme.primary,
         )

@@ -8,6 +8,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import dev.hridaya.kubenexus.presentation.navigation.Destination
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
@@ -25,10 +26,10 @@ private fun MainScreenNavigationPreview() {
                         icon = {
                             Icon(
                                 imageVector = destination.selectedIcon,
-                                contentDescription = destination.title,
+                                contentDescription = stringResource(destination.title),
                             )
                         },
-                        label = { Text(text = destination.title) },
+                        label = { Text(text = stringResource(destination.title)) },
                     )
                 }
             },

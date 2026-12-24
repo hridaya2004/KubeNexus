@@ -15,9 +15,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.DeploymentDetails
 import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
@@ -105,7 +107,7 @@ fun DeploymentDetailScreen(
             )
 
             LargeActionButton(
-                text = "Logs",
+                text = stringResource(R.string.common_logs),
                 onClick = onOpenLogs,
                 icon = AppIcons.Outlined.Description,
                 colors = ButtonDefaults.filledTonalButtonColors(),
@@ -114,7 +116,7 @@ fun DeploymentDetailScreen(
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LargeActionButton(
-                    text = "Scale",
+                    text = stringResource(R.string.deployments_scale),
                     onClick = { onAction(DeploymentDetailUiAction.OpenScaleDialog) },
                     icon = AppIcons.Outlined.Tune,
                     enabled = !uiState.isMutating,
@@ -122,7 +124,7 @@ fun DeploymentDetailScreen(
                     modifier = Modifier.weight(1f),
                 )
                 LargeActionButton(
-                    text = "Restart",
+                    text = stringResource(R.string.deployments_restart),
                     onClick = { onAction(DeploymentDetailUiAction.OpenRestartDialog) },
                     icon = AppIcons.Outlined.RestartAlt,
                     enabled = !uiState.isMutating,
@@ -150,7 +152,7 @@ fun DeploymentDetailScreen(
             )
 
             DeleteResourceButton(
-                text = "Delete Deployment",
+                text = stringResource(R.string.deployments_delete_deployment),
                 onClick = { onAction(DeploymentDetailUiAction.OpenDeleteDialog) },
                 enabled = !uiState.isMutating,
             )

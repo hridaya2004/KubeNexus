@@ -12,8 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.DeploymentDetails
 import dev.hridaya.kubenexus.presentation.common.components.Fact
 import dev.hridaya.kubenexus.presentation.common.components.FactGrid
@@ -49,11 +51,11 @@ internal fun DeploymentStatusCard(
             )
             Column {
                 Text(
-                    text = health.label,
+                    text = stringResource(health.label),
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Text(
-                    text = "$ready/$desired ready",
+                    text = stringResource(R.string.deployments_ready, ready, desired),
                     style = MaterialTheme.typography.headlineLargeEmphasized,
                 )
             }
@@ -67,10 +69,10 @@ internal fun DeploymentStatusCard(
         )
         FactGrid(
             facts = listOf(
-                Fact("Desired", "$desired"),
-                Fact("Ready", "$ready"),
-                Fact("Available", "${deployment.availableReplicas}"),
-                Fact("Updated", "${deployment.updatedReplicas}"),
+                Fact(stringResource(R.string.deployments_desired), "$desired"),
+                Fact(stringResource(R.string.common_ready), "$ready"),
+                Fact(stringResource(R.string.deployments_available), "${deployment.availableReplicas}"),
+                Fact(stringResource(R.string.deployments_updated), "${deployment.updatedReplicas}"),
             ),
             minColumnWidth = 60.dp,
         )
@@ -85,7 +87,7 @@ internal fun DeploymentStatusCard(
 
 @Composable
 internal fun DeploymentImagesCard(images: List<String>, modifier: Modifier = Modifier) {
-    SegmentedListSection(title = "Images", modifier = modifier) {
+    SegmentedListSection(title = stringResource(R.string.deployments_images), modifier = modifier) {
         SegmentedColumn(items = images) { image ->
             ImageName(image = image, style = MaterialTheme.typography.bodyMedium)
         }

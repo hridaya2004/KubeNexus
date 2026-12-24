@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.SpanStyle
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.logcat.LogLevel
 import dev.hridaya.kubenexus.domain.logcat.LogcatEntry
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
@@ -58,7 +60,7 @@ fun LogcatEntryRow(
 
     Row(
         modifier = rowModifier
-            .clickable(onClickLabel = "Copy log entry", onClick = onCopy)
+            .clickable(onClickLabel = stringResource(R.string.logcat_copy_log_entry), onClick = onCopy)
             .padding(horizontal = 4.dp, vertical = 2.dp),
         verticalAlignment = Alignment.Top,
     ) {

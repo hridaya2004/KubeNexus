@@ -17,6 +17,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -28,6 +30,7 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.argocd.ArgoApplicationId
 import dev.hridaya.kubenexus.presentation.argocd.applications.ArgoApplicationsRoute
 import dev.hridaya.kubenexus.presentation.argocd.applications.ArgoApplicationsViewModel
@@ -58,6 +61,7 @@ internal fun MainNavDisplay(
     activeForwardCount: Int?,
     modifier: Modifier = Modifier,
 ) {
+    val resources = LocalResources.current
     val clustersLoaded by clustersViewModel.clustersLoaded.collectAsStateWithLifecycle()
     val customResources by homeViewModel.customResources.collectAsStateWithLifecycle()
     val allKinds by homeViewModel.allKinds.collectAsStateWithLifecycle()
@@ -205,7 +209,7 @@ internal fun MainNavDisplay(
                         if (screen != null) {
                             navigation.open(screen)
                         } else {
-                            messenger.show("The active cluster has no kind ${resource.kind}")
+                            messenger.show(resources.getString(R.string.main_the_active_cluster_has_no, resource.kind))
                         }
                     },
                     modifier = Modifier.fillMaxSize(),
@@ -268,7 +272,7 @@ private fun pageDecorator(backStack: List<NavKey>) = NavEntryDecorator<NavKey>(d
 private fun DetailPlaceholder() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(
-            text = "Select an item to see its details",
+            text = stringResource(R.string.main_select_an_item_to_see),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -3,6 +3,7 @@ package dev.hridaya.kubenexus.presentation.clusters
 import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.domain.clusters.ClusterConnectionStatus
 import dev.hridaya.kubenexus.domain.clusters.ClusterInfo
+import dev.hridaya.kubenexus.presentation.common.UiText
 
 enum class ClusterTestStatus {
     IDLE,
@@ -11,7 +12,7 @@ enum class ClusterTestStatus {
     UNHEALTHY,
 }
 
-data class ErrorDialogData(val title: String, val errorMessage: String, val rawErrorTrace: String)
+data class ErrorDialogData(val title: UiText, val errorMessage: UiText, val rawErrorTrace: String)
 
 /** The Cluster information sheet for [cluster]: loading, then either [info] or [error]. */
 data class ClusterInfoUiState(

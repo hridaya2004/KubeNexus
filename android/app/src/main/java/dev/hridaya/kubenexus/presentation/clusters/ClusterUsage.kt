@@ -1,14 +1,18 @@
 package dev.hridaya.kubenexus.presentation.clusters
 
+import androidx.annotation.StringRes
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.clusters.ClusterInfo
 import dev.hridaya.kubenexus.domain.clusters.NodeInfo
+import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.formatBytes
 import dev.hridaya.kubenexus.presentation.common.formatCores
+import dev.hridaya.kubenexus.presentation.common.uiText
 
 /** How much of one resource a cluster's nodes use; [fraction] is 0 to 1. */
-data class UsageStat(val label: String, val fraction: Float, val used: String, val total: String) {
+data class UsageStat(@param:StringRes val label: Int, val fraction: Float, val used: String, val total: String) {
     val percent: String get() = "${(fraction * 100).toInt()}%"
-    val detail: String get() = "$used of $total"
+    val detail: UiText get() = uiText(R.string.clusters_used_of_total, used, total)
 }
 
 /**
@@ -16,21 +20,21 @@ data class UsageStat(val label: String, val fraction: Float, val used: String, v
  * node reports is left out rather than shown as zero.
  */
 fun ClusterInfo.usageStats(): List<UsageStat> = listOfNotNull(
-    nodes.usage("CPU", { it.cpuUsageCores }, { it.cpuAllocatableCores }, ::formatCores),
+    nodes.usage(R.string.common_cpu, { it.cpuUsageCores }, { it.cpuAllocatableCores }, ::formatCores),
     nodes.usage(
-        "Memory",
+        R.string.common_memory,
         { it.memoryUsageBytes?.toDouble() },
         { it.memoryAllocatableBytes?.toDouble() },
     ) { formatBytes(it.toLong()) },
     nodes.usage(
-        "Pods",
+        R.string.common_pods,
         { it.podCount?.toDouble() },
         { it.podCapacity?.toDouble() },
     ) { "${it.toInt()}" },
 )
 
 private fun List<NodeInfo>.usage(
-    label: String,
+    @StringRes label: Int,
     used: (NodeInfo) -> Double?,
     total: (NodeInfo) -> Double?,
     format: (Double) -> String,

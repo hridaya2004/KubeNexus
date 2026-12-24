@@ -1,13 +1,14 @@
 package dev.hridaya.kubenexus.presentation.logs
 
 import dev.hridaya.kubenexus.domain.logs.LogPasteProvider
+import dev.hridaya.kubenexus.presentation.common.UiText
 
 data class LogsUiState(
     val lines: List<String> = emptyList(),
     /** The line number of `lines[0]`; it grows as the line cap drops the oldest lines. */
     val firstLineNumber: Int = 1,
     /** What went wrong, or how a stream ended. Never part of what is copied or exported. */
-    val notices: List<String> = emptyList(),
+    val notices: List<UiText> = emptyList(),
     val isLoading: Boolean = false,
     val isStreaming: Boolean = false,
     val isConnected: Boolean = true,

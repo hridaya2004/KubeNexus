@@ -2,6 +2,7 @@ package dev.hridaya.kubenexus.presentation.resources.kinds
 
 import dev.hridaya.kubenexus.domain.resources.ServicePortDetail
 import dev.hridaya.kubenexus.domain.resources.ServiceSummary
+import dev.hridaya.kubenexus.presentation.testing.english
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -24,6 +25,6 @@ class ServicesPresentationTest {
             ),
         )
 
-        assertEquals("80:8080/TCP, 443/TCP, 9090:metrics/TCP", row.details.last().text)
+        assertEquals("80:8080/TCP, 443/TCP, 9090:metrics/TCP", row.details.last().text.english)
     }
 }
