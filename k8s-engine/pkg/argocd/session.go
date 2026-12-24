@@ -14,8 +14,8 @@ import (
 )
 
 // Login exchanges a local account's password for a session token.
-func Login(serverURL, username, password string, insecure bool) (string, error) {
-	c, err := NewClient(serverURL, "", insecure)
+func Login(serverURL, username, password, trustedCertificate string) (string, error) {
+	c, err := NewClient(serverURL, "", trustedCertificate)
 	if err != nil {
 		return "", err
 	}
@@ -44,20 +44,47 @@ func (c *Client) Username() (string, error) {
 	if err := c.checkServer(ctx); err != nil {
 		return "", err
 	}
+	user, err := c.userInfo(ctx)
+	if err != nil {
+		return "", err
+	}
+	return user.Username, nil
+}
 
+// AccountJSON describes the server and the user the token belongs to: its version, the user's
+// groups, and who vouched for them, which is "argocd" for a local account.
+func (c *Client) AccountJSON() (string, error) {
+	ctx, cancel := requestContext()
+	defer cancel()
+	version, err := c.serverVersion(ctx)
+	if err != nil {
+		return "", err
+	}
+	user, err := c.userInfo(ctx)
+	if err != nil {
+		return "", err
+	}
+	return toJSON(struct {
+		Version string   `json:"version"`
+		Issuer  string   `json:"issuer"`
+		Groups  []string `json:"groups"`
+	}{version, user.Iss, user.Groups})
+}
+
+func (c *Client) userInfo(ctx context.Context) (*sessionpkg.GetUserInfoResponse, error) {
 	conn, sessions, err := c.api.NewSessionClientWithContext(ctx)
 	if err != nil {
-		return "", fmt.Errorf("connecting to %s: %w", c.base.Host, err)
+		return nil, fmt.Errorf("connecting to %s: %w", c.base.Host, err)
 	}
 	defer closeQuietly(conn)
 	user, err := sessions.GetUserInfo(ctx, &sessionpkg.GetUserInfoRequest{})
 	if err != nil {
-		return "", readable(err)
+		return nil, readable(err)
 	}
 	if !user.LoggedIn {
-		return "", readable(status.Error(codes.Unauthenticated, "the server did not accept this sign-in"))
+		return nil, readable(status.Error(codes.Unauthenticated, "the server did not accept this sign-in"))
 	}
-	return user.Username, nil
+	return user, nil
 }
 
 // Logout has the server revoke the token, as the argocd CLI does.

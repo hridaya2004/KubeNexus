@@ -24,12 +24,12 @@ func TestLogin_ReturnsTheSessionToken(t *testing.T) {
 		return &sessionpkg.SessionResponse{Token: "fresh-token"}, nil
 	})
 
-	token, err := Login(server.URL, "admin", "s3cret", true)
+	token, err := Login(server.URL, "admin", "s3cret", server.certificate())
 	if err != nil || token != "fresh-token" {
 		t.Fatalf("Login() = %q, %v", token, err)
 	}
 
-	_, err = Login(server.URL, "admin", "wrong", true)
+	_, err = Login(server.URL, "admin", "wrong", server.certificate())
 	if got := ErrorReason(err); got != "Unauthorized" {
 		t.Errorf("ErrorReason() = %q, want Unauthorized", got)
 	}
@@ -38,21 +38,21 @@ func TestLogin_ReturnsTheSessionToken(t *testing.T) {
 	}
 }
 
-func TestLogin_VerifiesTheCertificateUnlessToldNotTo(t *testing.T) {
+func TestLogin_RefusesACertificateNobodyTrusts(t *testing.T) {
 	server := newFakeServer(t)
 
-	if _, err := Login(server.URL, "admin", "s3cret", false); err == nil || !strings.Contains(err.Error(), "certificate") {
+	if _, err := Login(server.URL, "admin", "s3cret", ""); err == nil || !strings.Contains(err.Error(), "certificate") {
 		t.Errorf("Login() error = %v, want a certificate error", err)
 	}
 }
 
 func TestNewClient_RefusesAddressesItMustNotUse(t *testing.T) {
 	for _, address := range []string{"http://argocd.example.com", "", "https://", "ftp://argocd.example.com"} {
-		if _, err := NewClient(address, "", false); err == nil {
+		if _, err := NewClient(address, "", ""); err == nil {
 			t.Errorf("NewClient(%q) expected an error", address)
 		}
 	}
-	c, err := NewClient(" argocd.example.com:8443/argo/ ", "", false)
+	c, err := NewClient(" argocd.example.com:8443/argo/ ", "", "")
 	if err != nil {
 		t.Fatalf("NewClient() error = %v", err)
 	}
@@ -82,12 +82,24 @@ func TestUsername_FailsWhenTheTokenIsNotAccepted(t *testing.T) {
 	if name, err := server.client(t).Username(); err != nil || name != "admin" {
 		t.Errorf("Username() = %q, %v", name, err)
 	}
-	stale, err := NewClient(server.URL, "stale", true)
+	stale, err := NewClient(server.URL, "stale", server.certificate())
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := stale.Username(); ErrorReason(err) != "Unauthorized" {
 		t.Errorf("Username() error = %v, want Unauthorized", err)
+	}
+}
+
+func TestAccountJSON_DescribesTheServerAndTheUser(t *testing.T) {
+	server := newFakeServer(t)
+	server.answer(t, "/session.SessionService/GetUserInfo", func([]byte, string) (message, error) {
+		return &sessionpkg.GetUserInfoResponse{LoggedIn: true, Iss: "https://id.example.com", Groups: []string{"ops"}}, nil
+	})
+
+	got, err := server.client(t).AccountJSON()
+	if want := `{"version":"v3.6.7","issuer":"https://id.example.com","groups":["ops"]}`; err != nil || got != want {
+		t.Errorf("AccountJSON() = %s, %v, want %s", got, err, want)
 	}
 }
 

@@ -64,9 +64,11 @@ func frame(flag byte, data []byte) []byte {
 	return append(header, data...)
 }
 
+func (s *fakeServer) certificate() string { return fingerprint(s.Certificate()) }
+
 func (s *fakeServer) client(t *testing.T) *Client {
 	t.Helper()
-	c, err := NewClient(s.URL, "session-token", true)
+	c, err := NewClient(s.URL, "session-token", s.certificate())
 	if err != nil {
 		t.Fatalf("NewClient() error = %v", err)
 	}

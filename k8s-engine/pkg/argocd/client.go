@@ -30,6 +30,8 @@ type Client struct {
 	api   apiclient.Client
 	base  *url.URL
 	token string
+	// trusted is the fingerprint of the certificate the user accepted, or empty.
+	trusted string
 }
 
 // SetTempDir tells the API client where it may create its sockets. Android has no temporary
@@ -39,8 +41,9 @@ func SetTempDir(dir string) error {
 }
 
 // NewClient creates a client for the server at serverURL, which must use https. The token may
-// be empty until the user has signed in. With insecure the server's certificate is not verified.
-func NewClient(serverURL, token string, insecure bool) (*Client, error) {
+// be empty until the user has signed in. A certificate no authority signed is refused unless
+// trustedCertificate is its fingerprint, see SignInOptions.
+func NewClient(serverURL, token, trustedCertificate string) (*Client, error) {
 	base, err := parseServerURL(serverURL)
 	if err != nil {
 		return nil, err
@@ -48,7 +51,6 @@ func NewClient(serverURL, token string, insecure bool) (*Client, error) {
 	api, err := apiclient.NewClient(&apiclient.ClientOptions{
 		ServerAddr: base.Host,
 		AuthToken:  token,
-		Insecure:   insecure,
 		UserAgent:  userAgent,
 		// Plain gRPC needs HTTP/2 all the way, which tunnels and ingresses often lack.
 		GRPCWeb:         true,
@@ -57,7 +59,12 @@ func NewClient(serverURL, token string, insecure bool) (*Client, error) {
 	if err != nil {
 		return nil, fmt.Errorf("creating Argo CD client: %w", err)
 	}
-	return &Client{api: api, base: base, token: token}, nil
+	if trustedCertificate != "" {
+		if err := trustInCalls(api, trustedCertificate); err != nil {
+			return nil, err
+		}
+	}
+	return &Client{api: api, base: base, token: token, trusted: trustedCertificate}, nil
 }
 
 // parseServerURL reads the address as a user types it, with or without a scheme.
@@ -84,37 +91,55 @@ func parseServerURL(serverURL string) (*url.URL, error) {
 // A login proxy in front of it answers with a page instead, which the gRPC-Web client would
 // misread as the length of a very large message.
 func (c *Client) checkServer(ctx context.Context) error {
+	_, err := c.serverVersion(ctx)
+	return err
+}
+
+func (c *Client) serverVersion(ctx context.Context) (string, error) {
 	httpClient, err := c.httpClient()
 	if err != nil {
-		return err
+		return "", err
 	}
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, c.base.JoinPath("api/version").String(), http.NoBody)
 	if err != nil {
-		return fmt.Errorf("creating version request: %w", err)
+		return "", fmt.Errorf("creating version request: %w", err)
 	}
 	response, err := httpClient.Do(request)
 	if err != nil {
-		return fmt.Errorf("reaching %s: %w", c.base.Host, err)
+		return "", fmt.Errorf("reaching %s: %w", c.base.Host, err)
 	}
 	defer closeQuietly(response.Body)
 
 	var version struct{ Version string }
 	err = json.NewDecoder(io.LimitReader(response.Body, maxProbeBytes)).Decode(&version)
 	if err != nil || version.Version == "" {
-		return fmt.Errorf("%s did not answer as an Argo CD server (HTTP %d); it may be behind a login proxy",
+		return "", fmt.Errorf("%s did not answer as an Argo CD server (HTTP %d); it may be behind a login proxy",
 			c.base.Host, response.StatusCode)
 	}
-	return nil
+	return version.Version, nil
 }
 
 // httpClient is for the few endpoints outside the gRPC API. It never follows a redirect, which
 // would only lead to a login page.
 func (c *Client) httpClient() (*http.Client, error) {
+	httpClient, err := c.redirectingHTTPClient()
+	if err != nil {
+		return nil, err
+	}
+	httpClient.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return httpClient, nil
+}
+
+func (c *Client) redirectingHTTPClient() (*http.Client, error) {
 	httpClient, err := c.api.HTTPClient()
 	if err != nil {
 		return nil, fmt.Errorf("creating http client: %w", err)
 	}
-	httpClient.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	if c.trusted != "" {
+		if err := trust(httpClient.Transport, c.trusted); err != nil {
+			return nil, err
+		}
+	}
 	return httpClient, nil
 }
 

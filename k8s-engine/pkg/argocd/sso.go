@@ -36,6 +36,7 @@ type SSOLogin struct {
 	verifier string
 	state    string
 	server   *http.Server
+	listener net.Listener
 	finish   context.CancelFunc
 	done     <-chan struct{}
 
@@ -46,8 +47,8 @@ type SSOLogin struct {
 
 // StartSSOLogin prepares a sign-in and listens for its answer. Open URL in a browser, then
 // AwaitToken. Always end with AwaitToken or Cancel, which free the port.
-func StartSSOLogin(serverURL string, insecure bool) (*SSOLogin, error) {
-	c, err := NewClient(serverURL, "", insecure)
+func StartSSOLogin(serverURL, trustedCertificate string) (*SSOLogin, error) {
+	c, err := NewClient(serverURL, "", trustedCertificate)
 	if err != nil {
 		return nil, err
 	}
@@ -56,9 +57,9 @@ func StartSSOLogin(serverURL string, insecure bool) (*SSOLogin, error) {
 	if err := c.checkServer(ctx); err != nil {
 		return nil, err
 	}
-	httpClient, err := c.api.HTTPClient()
+	httpClient, err := c.redirectingHTTPClient()
 	if err != nil {
-		return nil, fmt.Errorf("creating http client: %w", err)
+		return nil, err
 	}
 	settings, err := c.settings(ctx)
 	if err != nil {
@@ -118,6 +119,7 @@ func listenForSSO(config *oauth2.Config, httpClient *http.Client, options []oaut
 		oauth:    config,
 		verifier: verifier,
 		state:    state,
+		listener: listener,
 		finish:   finish,
 		done:     ctx.Done(),
 		err:      errors.New("the sign-in was not completed"),
@@ -154,6 +156,8 @@ func (l *SSOLogin) AwaitToken() (string, error) {
 func (l *SSOLogin) Cancel() {
 	l.finish()
 	_ = l.server.Close()
+	// The server does not know its listener yet if it has only just been started.
+	_ = l.listener.Close()
 }
 
 func (l *SSOLogin) handleCallback(w http.ResponseWriter, r *http.Request) {
