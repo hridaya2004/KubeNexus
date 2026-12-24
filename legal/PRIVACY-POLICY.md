@@ -41,9 +41,10 @@ draws too. Play counts data as "collected" whenever it is transmitted off a devi
 to a third party — not only to the developer. So our Play Data safety listing declares two types,
 both as collected, not shared, optional and used for app functionality:
 
-- **Personal info → User IDs**: the account you sign in to a cluster or an Argo CD server with. It is
-  sent only to that server and, with single sign-on, its identity provider. It is not processed
-  ephemerally, because those servers may keep it.
+- **Personal info → User IDs**: the account you sign in to a cluster or an Argo CD server with.
+  **We never receive or store it.** The app keeps it on your device, and sends it only to that server
+  and, with single sign-on, its identity provider. We declare it as not processed ephemerally, because
+  those servers, which we do not run, may keep it.
 - **App activity → Other user-generated content**: the logs you upload. They are not processed
   ephemerally, because the paste service keeps the paste for 7 days.
 
