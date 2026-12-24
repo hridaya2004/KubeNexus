@@ -104,6 +104,14 @@ optional log upload described in section 6, and what is listed here.
   Play downloads and installs it. None of this reaches us. If the app was not
   installed from Google Play, no check happens.
 
+- **Installing Argo CD.** In the version from Google Play, Argo CD support is a
+  separate download. When you tap to install it, the app asks the Google Play
+  Store app on your device to download it, using Google's Play Feature Delivery
+  library. To send the right download, Google Play uses your device's metadata
+  and the installed app version. Google states that this data is encrypted, is
+  not shared with third parties and is deleted after a fixed retention period.
+  None of this reaches us.
+
 - **Encryption.** The app's Kubernetes client only connects to API servers over
   HTTPS (TLS) and refuses plain `http://` server addresses. The server's
   certificate is checked against the certificate authority in your kubeconfig,

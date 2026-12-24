@@ -27,6 +27,10 @@ android/.cxx/
 android/.externalNativeBuild/
 android/captures/
 
+# Engines of a Play release, built by the `jni-go-play` target
+android/app/src/play/jniLibs/
+android/argocd/src/main/jniLibs/
+
 # IntelliJ / Android Studio
 # Tracked so Android Studio links the Gradle build on a fresh clone.
 .idea/*

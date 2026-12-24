@@ -8,7 +8,10 @@ trap 'rm -rf "$tmp"' EXIT
 unzip -q "$aar" 'jni/*' -d "$tmp"
 fail=0
 for abi in "$@"; do
-  for so in "$jni_libs/$abi/libghostty_jni.so" "$tmp/jni/$abi/libkubenexus_client.so"; do
+  libs=("$jni_libs/$abi/libghostty_jni.so" "$tmp/jni/$abi/libkubenexus_client.so")
+  play=$jni_libs/../../play/jniLibs/$abi/libkubenexus_client.so
+  [ -f "$play" ] && libs+=("$play")
+  for so in "${libs[@]}"; do
     name=${so#$tmp/}
     if [ ! -f "$so" ]; then echo "missing: $name"; fail=1; continue; fi
     for align in $("$readelf" -lW "$so" | awk '$1 == "LOAD" { print $NF }'); do

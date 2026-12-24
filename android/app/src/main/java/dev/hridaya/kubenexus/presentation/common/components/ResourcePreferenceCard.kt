@@ -2,6 +2,7 @@ package dev.hridaya.kubenexus.presentation.common.components
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,6 +36,7 @@ fun ResourcePreferenceCard(
     onLongClickLabel: String? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    footer: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     colors: ListItemColors = segmentedListItemColors(),
 ) {
@@ -56,7 +58,12 @@ fun ResourcePreferenceCard(
             }
         },
         supportingContent = subtitle.takeIf { it.isNotBlank() }?.let { text ->
-            { Text(text = text, style = MaterialTheme.typography.bodyMedium) }
+            {
+                Column {
+                    Text(text = text, style = MaterialTheme.typography.bodyMedium)
+                    footer?.invoke()
+                }
+            }
         },
         trailingContent = trailing ?: {
             Icon(

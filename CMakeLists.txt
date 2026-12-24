@@ -19,8 +19,14 @@ if(NOT EXISTS ${CMAKE_SOURCE_DIR}/local.properties)
   set(GRADLE ${SDK_ENV} ${GRADLE})
 endif()
 
+# In a Play release the app ships an engine without Argo CD, and the on-demand module the full one.
+set(PLAY_AAR ${CMAKE_SOURCE_DIR}/build/play/kubenexus.aar)
+set(PLAY_BASE_LIBS ${CMAKE_SOURCE_DIR}/android/app/src/play/jniLibs)
+set(PLAY_ARGOCD_LIBS ${CMAKE_SOURCE_DIR}/android/argocd/src/main/jniLibs)
+
 foreach(abi ${ABIS})
   list(APPEND ZIG_SO ${JNI_LIBS}/${abi}/libghostty_jni.so)
+  list(APPEND PLAY_SO ${PLAY_BASE_LIBS}/${abi}/libkubenexus_client.so ${PLAY_ARGOCD_LIBS}/${abi}/libkubenexus_full.so)
 endforeach()
 
 # Content stamp of a library's sources. A changed stamp wipes the old one, so the library is rebuilt on any source
@@ -60,16 +66,29 @@ add_custom_target(ndk DEPENDS ${NDK_PROPS})
 
 native_stamp(GO_STAMP go go "${NDK_VERSION} ${MIN_SDK}"
   k8s-engine/go.mod k8s-engine/go.sum k8s-engine/pkg k8s-engine/scripts/rename_jni.sh)
+set(GOMOBILE_BIND ${SDK_ENV} sh -c "PATH=\"$0:$PATH\" exec gomobile bind \"$@\"" ${TOOLS} -target android/arm64,android/amd64
+    -androidapi ${MIN_SDK} -trimpath -ldflags=-extldflags=-Wl,-z,max-page-size=16384)
 add_custom_command(OUTPUT ${GO_AAR}
   COMMAND go build -o ${TOOLS}/ golang.org/x/mobile/cmd/gomobile golang.org/x/mobile/cmd/gobind
-  COMMAND ${SDK_ENV} sh -c "PATH=\"$0:$PATH\" exec gomobile bind \"$@\"" ${TOOLS} -target android/arm64,android/amd64 -androidapi ${MIN_SDK}
-          -trimpath -ldflags=-extldflags=-Wl,-z,max-page-size=16384 -o ${GO_AAR} ./pkg/client ./pkg/argocd
+  COMMAND ${GOMOBILE_BIND} -o ${GO_AAR} ./pkg/client ./pkg/argocd
   COMMAND ${SDK_ENV} ${CMAKE_SOURCE_DIR}/k8s-engine/scripts/rename_jni.sh ${GO_AAR} kubenexus_client
   DEPENDS ${GO_STAMP}
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/k8s-engine
   VERBATIM)
 add_custom_target(jni-go DEPENDS ${GO_AAR})
 add_dependencies(jni-go ndk)
+
+add_custom_command(OUTPUT ${PLAY_SO}
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_SOURCE_DIR}/build/play
+  COMMAND go build -o ${TOOLS}/ golang.org/x/mobile/cmd/gomobile golang.org/x/mobile/cmd/gobind
+  COMMAND ${GOMOBILE_BIND} -o ${PLAY_AAR} ./pkg/client
+  COMMAND ${CMAKE_SOURCE_DIR}/k8s-engine/scripts/extract_jni.sh ${PLAY_AAR} gojni ${PLAY_BASE_LIBS} kubenexus_client
+  COMMAND ${CMAKE_SOURCE_DIR}/k8s-engine/scripts/extract_jni.sh ${GO_AAR} kubenexus_client ${PLAY_ARGOCD_LIBS} kubenexus_full
+  DEPENDS ${GO_AAR}
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/k8s-engine
+  VERBATIM)
+add_custom_target(jni-go-play DEPENDS ${PLAY_SO})
+add_dependencies(jni-go-play jni-go)
 
 native_stamp(ZIG_STAMP zig zig "${NDK_VERSION} ${MIN_SDK}"
   libghostty/src libghostty/build.zig libghostty/build.zig.zon)
@@ -107,6 +126,8 @@ endfunction()
 app(build-debug assembleDebug)
 app(build-release assembleRelease)
 app(build-bundle bundleRelease)
+app(build-play-bundle "bundleRelease;-PplayRelease")
+add_dependencies(build-play-bundle jni-go-play)
 app(install-debug installDebug)
 app(install-release installRelease)
 

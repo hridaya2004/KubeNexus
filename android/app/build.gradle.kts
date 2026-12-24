@@ -9,6 +9,8 @@ plugins {
     alias(libs.plugins.aboutLibraries)
 }
 
+val playRelease = providers.gradleProperty("playRelease").isPresent
+
 android {
     namespace = "dev.hridaya.kubenexus"
     compileSdk {
@@ -25,6 +27,7 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 118
         versionName = "1.1.8"
+        buildConfigField("boolean", "ARGO_CD_ON_DEMAND", "$playRelease")
 
         ndk {
             // Android 15+ runs only 64-bit apps, so these are the only ABIs the JNI bridges
@@ -113,6 +116,12 @@ android {
         jniLibs {
             useLegacyPackaging = true
         }
+    }
+
+    if (playRelease) {
+        dynamicFeatures += ":argocd"
+        // Holds the engine without Argo CD, which replaces the full one in ../data/libs.
+        sourceSets.getByName("main").jniLibs.directories.add("src/play/jniLibs")
     }
 
     testOptions {
@@ -254,6 +263,8 @@ dependencies {
 
     implementation(libs.play.app.update)
     implementation(libs.play.app.update.ktx)
+    implementation(libs.play.feature.delivery)
+    implementation(libs.play.feature.delivery.ktx)
 
     // Hilt (app still needs @HiltAndroidApp processor)
     implementation(libs.hilt.android)

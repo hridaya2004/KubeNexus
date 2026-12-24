@@ -36,3 +36,10 @@ project(":core").projectDir = file("android/core")
 project(":domain").projectDir = file("android/domain")
 project(":data").projectDir = file("android/data")
 project(":terminal").projectDir = file("android/terminal")
+
+// `-PplayRelease` builds the bundle for Google Play, where Argo CD is a module installed on
+// demand. Every other build has it built in.
+if (providers.gradleProperty("playRelease").isPresent) {
+    include(":argocd")
+    project(":argocd").projectDir = file("android/argocd")
+}

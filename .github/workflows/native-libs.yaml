@@ -2,6 +2,11 @@ name: Native libraries
 
 on:
   workflow_call:
+    inputs:
+      play:
+        description: Also build the engines of a Play release, as artifact native-go-play
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,6 +23,9 @@ jobs:
           - lib: go
             sources: k8s-engine/**
             output: android/data/libs
+            play_output: |
+              android/app/src/play/jniLibs
+              android/argocd/src/main/jniLibs
           - lib: zig
             sources: libghostty/**
             output: android/app/src/main/jniLibs
@@ -65,6 +73,27 @@ jobs:
       - name: Build ${{ matrix.lib }} library
         if: steps.library.outputs.cache-hit != 'true'
         run: cmake -B build && cmake --build build --target jni-${{ matrix.lib }}
+
+      - name: Cache Play engines
+        id: play
+        if: matrix.lib == 'go' && inputs.play
+        uses: actions/cache@v6
+        with:
+          path: ${{ matrix.play_output }}
+          key: native-go-play-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'cmake/versions.cmake', 'gradle/libs.versions.toml', matrix.sources) }}
+
+      - name: Build Play engines
+        if: matrix.lib == 'go' && inputs.play && steps.play.outputs.cache-hit != 'true'
+        run: cmake -B build && cmake --build build --target jni-go-play
+
+      - name: Upload Play engines
+        if: matrix.lib == 'go' && inputs.play
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-go-play
+          path: ${{ matrix.play_output }}
+          retention-days: 1
+          if-no-files-found: error
 
       - name: Check in-app licences are current
         if: matrix.lib == 'go'

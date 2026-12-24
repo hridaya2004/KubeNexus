@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dev.hridaya.kubenexus.presentation.argocd.install.LocalArgoCdInstaller
+import dev.hridaya.kubenexus.presentation.argocd.install.rememberArgoCdInstaller
 import dev.hridaya.kubenexus.presentation.clusters.AddClusterHost
 import dev.hridaya.kubenexus.presentation.clusters.AddClusterUiAction
 import dev.hridaya.kubenexus.presentation.clusters.AddClusterViewModel
@@ -66,7 +68,10 @@ fun MainScreen(
     PublishLauncherShortcuts(clustersViewModel)
     HandleLaunchRequest(launchRequest, onLaunchRequestHandled, clustersViewModel, navigation)
 
-    CompositionLocalProvider(LocalAppMessenger provides messenger) {
+    CompositionLocalProvider(
+        LocalAppMessenger provides messenger,
+        LocalArgoCdInstaller provides rememberArgoCdInstaller(messenger),
+    ) {
         // The darker backdrop shows around pages while they move.
         Box(
             modifier = modifier

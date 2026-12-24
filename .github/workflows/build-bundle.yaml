@@ -18,6 +18,8 @@ jobs:
   native:
     name: Native libraries
     uses: ./.github/workflows/native-libs.yaml
+    with:
+      play: true
 
   bundle:
     name: Build release AAB
@@ -64,6 +66,12 @@ jobs:
           name: native-go
           path: android/data/libs
 
+      - name: Download Play engines
+        uses: actions/download-artifact@v8
+        with:
+          name: native-go-play
+          path: android
+
       - name: Download Zig library
         uses: actions/download-artifact@v8
         with:
@@ -87,12 +95,16 @@ jobs:
           echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
           echo "note=for Play" >> "$GITHUB_OUTPUT"
 
-      - name: Build release AAB
+      # Argo CD is built into the APKs and installed on demand from Play, so each has its own bundle.
+      - name: Build release AABs
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew bundleRelease
+        run: |
+          ./gradlew bundleRelease
+          cp android/app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/kubenexus-sideload.aab"
+          ./gradlew bundleRelease -PplayRelease
 
       - name: Export licence report
         run: cmake -B build && cmake --build build --target licenses
@@ -114,6 +126,14 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+      - name: Upload sideload AAB
+        uses: actions/upload-artifact@v7
+        with:
+          name: kubenexus-sideload-aab
+          path: ${{ runner.temp }}/kubenexus-sideload.aab
+          retention-days: 1
+          if-no-files-found: error
+
   apks:
     name: Build installable APKs
     needs: bundle
@@ -131,10 +151,10 @@ jobs:
           sparse-checkout: android/app/debug.keystore
           sparse-checkout-cone-mode: false
 
-      - name: Download release AAB
+      - name: Download sideload AAB
         uses: actions/download-artifact@v8
         with:
-          name: kubenexus-release-aab
+          name: kubenexus-sideload-aab
           path: aab
 
       - name: Cache bundletool
@@ -160,7 +180,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          AAB=aab/app-release.aab
+          AAB=aab/kubenexus-sideload.aab
           OUT="$RUNNER_TEMP/apks"
           mkdir -p dist "$OUT"
 

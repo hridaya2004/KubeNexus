@@ -33,7 +33,9 @@ unzip -q "$SOURCES_JAR" 'go/Seq.java' -d "$TMP_DIR/seq" || die "go/Seq.java miss
 SEQ_JAVA="$TMP_DIR/seq/go/Seq.java"
 
 grep -q 'System.loadLibrary("gojni")' "$SEQ_JAVA" || die "go/Seq.java no longer calls System.loadLibrary(\"gojni\")"
-sed "s/System.loadLibrary(\"gojni\")/System.loadLibrary(\"${LIB_NAME}\")/" "$SEQ_JAVA" >"$SEQ_JAVA.patched"
+# Two Go runtimes cannot share a process, so an app that loaded another build of the engine
+# itself sets kubenexus.engine to keep this one out.
+sed "s/System.loadLibrary(\"gojni\")/if (System.getProperty(\"kubenexus.engine\") == null) System.loadLibrary(\"${LIB_NAME}\")/" "$SEQ_JAVA" >"$SEQ_JAVA.patched"
 mv "$SEQ_JAVA.patched" "$SEQ_JAVA"
 grep -q "System.loadLibrary(\"${LIB_NAME}\")" "$SEQ_JAVA" || die "patching go/Seq.java failed"
 
