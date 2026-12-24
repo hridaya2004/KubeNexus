@@ -28,6 +28,14 @@ internal data class GenericObjectDto(
     override val metadata: ObjectMetaDto = ObjectMetaDto(),
 ) : KubeObjectDto
 
+internal fun ObjectMetaDto.toGenericSummary(namespace: String) = GenericObjectSummary(
+    id = "${namespace}_$name",
+    name = name,
+    namespace = namespace,
+    creationTimestampMillis = K8sTime.parseTimestampMillis(creationTimestamp),
+    links = toLinks(),
+)
+
 /**
  * Codec for any kind shown as a [GenericObjectSummary] and [GenericObjectDetails]: a
  * ConfigMap, a Secret, or a kind discovered later. It reads the `data` and `binaryData`
@@ -49,16 +57,8 @@ internal class GenericResourceCodec(
 
     override val showsEvents: Boolean = false
 
-    override fun toSummary(dto: GenericObjectDto): GenericObjectSummary {
-        val metadata = dto.metadata
-        val namespace = namespaceOf(dto)
-        return GenericObjectSummary(
-            id = "${namespace}_${metadata.name}",
-            name = metadata.name,
-            namespace = namespace,
-            creationTimestampMillis = K8sTime.parseTimestampMillis(metadata.creationTimestamp),
-        )
-    }
+    override fun toSummary(dto: GenericObjectDto): GenericObjectSummary =
+        dto.metadata.toGenericSummary(namespaceOf(dto))
 
     override fun toDetails(objectJson: String, events: List<EventDto>): GenericObjectDetails {
         val root = parseObject(objectJson)

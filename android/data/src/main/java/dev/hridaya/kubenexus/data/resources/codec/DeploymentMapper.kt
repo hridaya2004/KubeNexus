@@ -37,6 +37,7 @@ internal fun DeploymentDto.toDeploymentSummary(): DeploymentSummary {
         availableReplicas = status.availableReplicas,
         images = images(),
         creationTimestampMillis = K8sTime.parseTimestampMillis(metadata.creationTimestamp) ?: 0L,
+        links = metadata.toLinks(),
     )
 }
 

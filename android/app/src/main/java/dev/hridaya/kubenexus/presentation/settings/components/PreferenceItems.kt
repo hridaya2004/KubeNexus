@@ -15,8 +15,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -31,6 +29,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
+import dev.hridaya.kubenexus.presentation.common.components.CheckSwitch
 import dev.hridaya.kubenexus.presentation.common.components.HeroCard
 import dev.hridaya.kubenexus.presentation.common.components.IconTile
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedListSection
@@ -86,24 +85,7 @@ fun PreferenceSwitchItem(
         onClick = { onCheckedChange(!checked) },
         enabled = enabled,
         icon = icon,
-        trailingContent = {
-            Switch(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-                enabled = enabled,
-                thumbContent = if (checked) {
-                    {
-                        Icon(
-                            imageVector = AppIcons.Filled.Check,
-                            contentDescription = null,
-                            modifier = Modifier.size(SwitchDefaults.IconSize),
-                        )
-                    }
-                } else {
-                    null
-                },
-            )
-        },
+        trailingContent = { CheckSwitch(checked, onCheckedChange, enabled) },
     )
 }
 

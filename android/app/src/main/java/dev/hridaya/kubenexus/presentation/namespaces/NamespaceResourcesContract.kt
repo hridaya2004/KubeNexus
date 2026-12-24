@@ -2,13 +2,17 @@ package dev.hridaya.kubenexus.presentation.namespaces
 
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.resources.K8sEventSummary
+import dev.hridaya.kubenexus.domain.resources.KubeObjectSummary
+import dev.hridaya.kubenexus.presentation.namespaces.map.ResourceMapUiState
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 
 /** The objects of one kind inside the namespace. */
 data class NamespaceSection(
     val presentation: ResourcePresentation<*>,
+    /** What is listed for each of [objects], in the same order. */
     val rows: List<ResourceRow>,
+    val objects: List<KubeObjectSummary>,
 )
 
 data class NamespaceResourcesUiState(
@@ -24,6 +28,7 @@ data class NamespaceResourcesUiState(
     val events: Result<List<K8sEventSummary>>? = null,
     val warningsOnly: Boolean = false,
     val isLoadingEvents: Boolean = false,
+    val map: ResourceMapUiState = ResourceMapUiState(),
 ) {
     val isLoading: Boolean
         get() = sections.isEmpty() && (!isLoaded || isSyncing)
@@ -35,10 +40,22 @@ data class NamespaceResourcesUiState(
         get() = sections.sumOf { it.rows.size }
 }
 
-enum class NamespaceView { Resources, Events }
+enum class NamespaceView { Resources, Map, Events }
 
 sealed interface NamespaceResourcesUiAction {
     data object Refresh : NamespaceResourcesUiAction
     data class ShowView(val view: NamespaceView) : NamespaceResourcesUiAction
     data class ShowWarningsOnly(val warningsOnly: Boolean) : NamespaceResourcesUiAction
+
+    /** Expands or collapses a group on the map. */
+    data class ToggleGroup(val id: String) : NamespaceResourcesUiAction
+
+    /** Selects an object on the map, or none when [id] is null. */
+    data class SelectNode(val id: String?) : NamespaceResourcesUiAction
+
+    /** Leaves the kinds with these keys off the map. */
+    data class HideKinds(val keys: Set<String>) : NamespaceResourcesUiAction
+
+    /** Leaves superseded ReplicaSets off the map, or shows them again. */
+    data class ShowLatestOnly(val latestOnly: Boolean) : NamespaceResourcesUiAction
 }

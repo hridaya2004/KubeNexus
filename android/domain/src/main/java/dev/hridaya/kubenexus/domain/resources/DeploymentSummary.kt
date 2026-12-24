@@ -16,4 +16,5 @@ data class DeploymentSummary(
     val availableReplicas: Int,
     val images: List<String>,
     override val creationTimestampMillis: Long,
+    override val links: ObjectLinks = ObjectLinks(),
 ) : KubeObjectSummary

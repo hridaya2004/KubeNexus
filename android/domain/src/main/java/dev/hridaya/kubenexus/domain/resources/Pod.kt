@@ -21,6 +21,7 @@ data class Pod(
     val namedContainerPorts: Map<String, Int> = emptyMap(),
     /** The pod's regular containers. Only populated from live API responses. */
     val containerNames: List<String> = emptyList(),
+    override val links: ObjectLinks = ObjectLinks(),
 ) : KubeObjectSummary {
     val allContainersReady: Boolean
         get() = totalContainers > 0 && readyContainers == totalContainers

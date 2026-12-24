@@ -17,4 +17,5 @@ data class ServiceSummary(
     /** Structured port rows so cards never depend on a pre-rendered string. */
     val ports: List<ServicePortDetail>,
     override val creationTimestampMillis: Long,
+    override val links: ObjectLinks = ObjectLinks(),
 ) : KubeObjectSummary

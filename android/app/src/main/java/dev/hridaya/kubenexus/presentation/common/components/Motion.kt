@@ -15,19 +15,28 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
-/** Expands and shrinks with [value], keeping the last one on screen while it leaves. */
+/**
+ * Expands and shrinks with [value], keeping the last one on screen while it leaves. What does not
+ * fit yet is cut off at the top, or with [rises] hangs below, for content at the screen's bottom.
+ */
 @Composable
-fun <T : Any> AnimatedPresence(value: T?, content: @Composable (T) -> Unit) {
+fun <T : Any> AnimatedPresence(
+    value: T?,
+    rises: Boolean = false,
+    content: @Composable (T) -> Unit,
+) {
+    val edge = if (rises) Alignment.Top else Alignment.Bottom
     var held by remember { mutableStateOf(value) }
     if (value != null) held = value
     AnimatedVisibility(
         visible = value != null,
         enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec(), edge, clip = !rises),
         exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec(), edge, clip = !rises),
     ) {
         held?.let { content(it) }
     }

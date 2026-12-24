@@ -71,5 +71,6 @@ internal fun ServiceDto.toServiceSummary(): ServiceSummary {
         clusterIP = spec.clusterIP,
         ports = spec.ports.map { it.toDomain() },
         creationTimestampMillis = K8sTime.parseTimestampMillis(metadata.creationTimestamp) ?: 0L,
+        links = metadata.toLinks().copy(selector = spec.selector),
     )
 }

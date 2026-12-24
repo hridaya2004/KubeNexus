@@ -47,7 +47,9 @@ import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrol
 import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
 import dev.hridaya.kubenexus.presentation.common.components.itemMotion
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
+import dev.hridaya.kubenexus.presentation.namespaces.map.NamespaceMap
 import dev.hridaya.kubenexus.presentation.navigation.Screen
+import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.presentation.resources.detail.EventCard
 import dev.hridaya.kubenexus.presentation.resources.detail.isWarning
@@ -72,27 +74,21 @@ fun NamespaceResourcesDestination(
         uiState = uiState,
         onAction = viewModel::onAction,
         onNavigateBack = onNavigateBack,
-        onOpenObject = { section, row ->
-            onOpen(
-                Screen.ResourceDetail(
-                    section.presentation.key,
-                    row.namespace,
-                    row.name
-                )
-            )
+        onOpenObject = { kind, row ->
+            onOpen(Screen.ResourceDetail(kind.key, row.namespace, row.name))
         },
         onOpenDetails = { onOpen(Screen.ResourceDetail(ResourceKinds.Namespaces.type.key, "", screen.name)) },
         modifier = modifier,
     )
 }
 
-/** A namespace's objects, one collapsible group per kind; tapping an object opens its own screen. */
+/** A namespace's objects, as one collapsible group per kind or as a map of how they connect. */
 @Composable
 fun NamespaceResourcesScreen(
     uiState: NamespaceResourcesUiState,
     onAction: (NamespaceResourcesUiAction) -> Unit,
     onNavigateBack: () -> Unit,
-    onOpenObject: (NamespaceSection, ResourceRow) -> Unit,
+    onOpenObject: (ResourcePresentation<*>, ResourceRow) -> Unit,
     onOpenDetails: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -177,6 +173,14 @@ fun NamespaceResourcesScreen(
                         )
                     }
 
+                    uiState.view == NamespaceView.Map -> NamespaceMap(
+                        state = uiState.map,
+                        isSyncing = uiState.isSyncing,
+                        onAction = onAction,
+                        onOpen = { onOpenObject(it.presentation, it.row) },
+                        bottomInset = innerPadding.calculateBottomPadding(),
+                    )
+
                     else -> LazyColumn(
                         contentPadding = PaddingValues(
                             start = 16.dp,
@@ -222,7 +226,7 @@ fun NamespaceResourcesScreen(
                                             title = row.name,
                                             subtitle = row.summaryLine(),
                                             icon = null,
-                                            onClick = { onOpenObject(section, row) },
+                                            onClick = { onOpenObject(section.presentation, row) },
                                             shapes = segment.shapes(child = index),
                                         )
                                     }

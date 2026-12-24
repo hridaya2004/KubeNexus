@@ -10,6 +10,7 @@ data class GenericObjectSummary(
     override val name: String,
     override val namespace: String,
     override val creationTimestampMillis: Long?,
+    override val links: ObjectLinks = ObjectLinks(),
 ) : KubeObjectSummary
 
 /** One key of an object's data, such as a ConfigMap or Secret entry. */

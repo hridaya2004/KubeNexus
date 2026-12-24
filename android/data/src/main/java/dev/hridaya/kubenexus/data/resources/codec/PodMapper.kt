@@ -60,6 +60,7 @@ internal fun PodDto.toDomain(): Pod = Pod(
         .filter { !it.name.isNullOrBlank() && it.containerPort > 0 }
         .associate { it.name!! to it.containerPort },
     containerNames = spec.containers.map { it.name },
+    links = metadata.toLinks().copy(labels = metadata.labels, uses = spec.references()),
 )
 
 internal fun PodDto.toDetails(

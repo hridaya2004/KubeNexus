@@ -72,6 +72,28 @@ internal data class ContainerDto(
     val name: String = "",
     val image: String = "",
     val ports: List<ContainerPortDto> = emptyList(),
+    val env: List<EnvVarDto> = emptyList(),
+    val envFrom: List<EnvFromDto> = emptyList(),
+)
+
+/** Names another object; an unnamed one decodes to a blank name. */
+@Serializable
+internal data class ObjectNameDto(val name: String = "")
+
+/** Leaves out the variable's own value, which may be a credential. */
+@Serializable
+internal data class EnvVarDto(val valueFrom: EnvVarSourceDto? = null)
+
+@Serializable
+internal data class EnvVarSourceDto(
+    val configMapKeyRef: ObjectNameDto? = null,
+    val secretKeyRef: ObjectNameDto? = null,
+)
+
+@Serializable
+internal data class EnvFromDto(
+    val configMapRef: ObjectNameDto? = null,
+    val secretRef: ObjectNameDto? = null,
 )
 
 @Serializable
@@ -119,6 +141,25 @@ internal data class ContainerStatusDto(
 @Serializable
 internal data class VolumeDto(
     val name: String = "",
+    val configMap: ObjectNameDto? = null,
+    val secret: SecretVolumeDto? = null,
+    val persistentVolumeClaim: ClaimVolumeDto? = null,
+    val projected: ProjectedVolumeDto? = null,
+)
+
+@Serializable
+internal data class SecretVolumeDto(val secretName: String = "")
+
+@Serializable
+internal data class ClaimVolumeDto(val claimName: String = "")
+
+@Serializable
+internal data class ProjectedVolumeDto(val sources: List<ProjectedSourceDto> = emptyList())
+
+@Serializable
+internal data class ProjectedSourceDto(
+    val configMap: ObjectNameDto? = null,
+    val secret: ObjectNameDto? = null,
 )
 
 @Serializable
@@ -128,6 +169,7 @@ internal data class PodSpecDto(
     val containers: List<ContainerDto> = emptyList(),
     val initContainers: List<ContainerDto> = emptyList(),
     val volumes: List<VolumeDto> = emptyList(),
+    val imagePullSecrets: List<ObjectNameDto> = emptyList(),
 )
 
 @Serializable

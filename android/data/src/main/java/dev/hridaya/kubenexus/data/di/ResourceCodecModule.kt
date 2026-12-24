@@ -9,6 +9,7 @@ import dagger.multibindings.IntoSet
 import dev.hridaya.kubenexus.data.resources.ResourceCodec
 import dev.hridaya.kubenexus.data.resources.codec.DeploymentCodec
 import dev.hridaya.kubenexus.data.resources.codec.GenericResourceCodec
+import dev.hridaya.kubenexus.data.resources.codec.IngressCodec
 import dev.hridaya.kubenexus.data.resources.codec.PodCodec
 import dev.hridaya.kubenexus.data.resources.codec.ServiceCodec
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
@@ -33,6 +34,10 @@ internal object ResourceCodecModule {
     @Provides
     @IntoSet
     fun provideServiceCodec(): ResourceCodec<*, *> = ServiceCodec
+
+    @Provides
+    @IntoSet
+    fun provideIngressCodec(): ResourceCodec<*, *> = IngressCodec
 
     /** Kinds that need no models of their own: one line each. */
     @Provides

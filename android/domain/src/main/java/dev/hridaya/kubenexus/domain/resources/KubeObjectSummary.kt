@@ -16,4 +16,7 @@ interface KubeObjectSummary {
 
     /** Epoch millis; null when the API server omitted it. */
     val creationTimestampMillis: Long?
+
+    val links: ObjectLinks
+        get() = ObjectLinks()
 }
