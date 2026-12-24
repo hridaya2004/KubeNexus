@@ -45,6 +45,7 @@ import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 fun ArgoApplicationRoute(
     viewModel: ArgoApplicationViewModel,
     onNavigateBack: () -> Unit,
+    onOpenApplication: (ArgoApplicationId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -61,6 +62,7 @@ fun ArgoApplicationRoute(
         uiState = uiState,
         onAction = viewModel::onAction,
         onNavigateBack = onNavigateBack,
+        onOpenApplication = onOpenApplication,
         modifier = modifier,
     )
 }
@@ -70,6 +72,7 @@ fun ArgoApplicationScreen(
     uiState: ArgoApplicationUiState,
     onAction: (ArgoApplicationUiAction) -> Unit,
     onNavigateBack: () -> Unit,
+    onOpenApplication: (ArgoApplicationId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     DetailScaffold(
@@ -101,6 +104,7 @@ fun ArgoApplicationScreen(
                 ApplicationResourcesAccordion(
                     resources = details.resources,
                     onCompare = { onAction(ArgoApplicationUiAction.Compare(it)) },
+                    onOpenApplication = onOpenApplication,
                 )
                 ApplicationHistoryAccordion(
                     history = details.history,
@@ -232,6 +236,7 @@ private fun ArgoApplicationScreenPreview() {
             ),
             onAction = {},
             onNavigateBack = {},
+            onOpenApplication = {},
         )
     }
 }

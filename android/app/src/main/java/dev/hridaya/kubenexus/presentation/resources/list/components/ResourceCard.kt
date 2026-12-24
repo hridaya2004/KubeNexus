@@ -29,12 +29,12 @@ import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.presentation.resources.RowDetail
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
-/** One list row of any resource kind. */
+/** One list row of any resource kind. Without [onClick] it only shows. */
 @Composable
 fun ResourceCard(
     row: ResourceRow,
     showNamespace: Boolean,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.medium,
     onLongClick: (() -> Unit)? = null,
@@ -51,10 +51,16 @@ fun ResourceCard(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .combinedClickable(
-                    onClick = onClick,
-                    onLongClick = onLongClick,
-                    onLongClickLabel = onLongClick?.let { "Show actions" },
+                .then(
+                    if (onClick == null) {
+                        Modifier
+                    } else {
+                        Modifier.combinedClickable(
+                            onClick = onClick,
+                            onLongClick = onLongClick,
+                            onLongClickLabel = onLongClick?.let { "Show actions" },
+                        )
+                    },
                 )
                 .padding(16.dp),
         ) {

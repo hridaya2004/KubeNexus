@@ -10,9 +10,11 @@ import dev.hridaya.kubenexus.data.nativebridge.ArgoCdBridge
 import dev.hridaya.kubenexus.data.nativebridge.ArgoCdSsoLogin
 import dev.hridaya.kubenexus.domain.argocd.ApplicationRefresh
 import dev.hridaya.kubenexus.domain.argocd.ArgoApplicationId
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdAccountInfo
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdCredentials
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdServer
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdSession
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdSignInOptions
 import dev.hridaya.kubenexus.domain.argocd.ManagedResource
 import dev.hridaya.kubenexus.domain.argocd.SyncOptions
 import dev.hridaya.kubenexus.domain.argocd.SyncStatus
@@ -41,7 +43,7 @@ class ArgoCdRepositoryImplTest {
     private val dataStore by lazy {
         PreferenceDataStoreFactory.create(scope = scope.backgroundScope, produceFile = { file })
     }
-    private val server = ArgoCdServer("argocd.example.com", skipTlsVerification = true)
+    private val server = ArgoCdServer("argocd.example.com", trustedCertificate = "AB:CD")
     private val guestbook = ArgoApplicationId("argocd", "guestbook")
 
     private fun repository(
@@ -147,6 +149,17 @@ class ArgoCdRepositoryImplTest {
     }
 
     @Test
+    fun `a local account has no identity provider or groups`() = scope.runTest {
+        val repository = repository()
+        repository.login(server, ArgoCdCredentials.Password("admin", "secret"))
+
+        assertEquals(
+            Result.Success(ArgoCdAccountInfo("v3.6.7", identityProvider = null, groups = emptyList())),
+            repository.accountInfo(),
+        )
+    }
+
+    @Test
     fun `nothing is asked of a server before signing in`() = scope.runTest {
         assertTrue((repository().applications() as Result.Error).error is AppError.Unauthorized)
         assertTrue(bridge.calls.isEmpty())
@@ -166,6 +179,9 @@ class ArgoCdRepositoryImplTest {
                 Result.Error(AppError.Unauthorized("token is expired"))
             }
 
+        override fun checkServer(server: ArgoCdServer) =
+            Result.Success(ArgoCdSignInOptions(ssoLabel = null, ssoForWebOnly = false, password = true))
+
         override fun login(server: ArgoCdServer, username: String, password: String) =
             Result.Success("session-token")
 
@@ -179,6 +195,9 @@ class ArgoCdRepositoryImplTest {
             })
 
         override fun username(account: ArgoCdAccount) = authorized(account, "admin")
+
+        override fun accountInfo(account: ArgoCdAccount) =
+            authorized(account, """{"version":"v3.6.7","issuer":"argocd","groups":null}""")
 
         override fun revokeToken(account: ArgoCdAccount): Result<Unit> {
             revoked += account.token

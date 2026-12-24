@@ -192,6 +192,9 @@ internal fun MainNavDisplay(
                 ArgoApplicationRoute(
                     viewModel = applicationViewModel,
                     onNavigateBack = navigation::back,
+                    onOpenApplication = {
+                        navigation.open(Screen.ArgoApplication(it.namespace, it.name))
+                    },
                     modifier = Modifier.fillMaxSize(),
                 )
             }

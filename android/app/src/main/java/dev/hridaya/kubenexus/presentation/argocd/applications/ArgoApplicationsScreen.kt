@@ -109,16 +109,13 @@ fun ArgoApplicationsScreen(
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = collapsedAppBarScrollBehavior(
-        TopAppBarDefaults.MediumFlexibleAppBarWithSubtitleExpandedHeight,
+        TopAppBarDefaults.MediumFlexibleAppBarWithoutSubtitleExpandedHeight,
     )
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             MediumFlexibleTopAppBar(
                 title = { Text(text = "Argo CD") },
-                subtitle = {
-                    uiState.session?.let { Text(text = "${it.username} \u00b7 ${it.server.address}") }
-                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(
@@ -129,10 +126,10 @@ fun ArgoApplicationsScreen(
                 },
                 actions = {
                     IconButton(
-                        onClick = { onAction(ArgoApplicationsUiAction.OpenLogoutDialog) },
+                        onClick = { onAction(ArgoApplicationsUiAction.OpenInfo) },
                         shapes = IconButtonDefaults.shapes(),
                     ) {
-                        Icon(AppIcons.Outlined.PowerSettingsNew, contentDescription = "Sign out")
+                        Icon(AppIcons.Outlined.Info, contentDescription = "Server and account")
                     }
                 },
                 colors = appBarColors(),
@@ -158,6 +155,14 @@ fun ArgoApplicationsScreen(
         }
     }
 
+    if (uiState.session != null && uiState.info != null) {
+        ServerInfoSheet(
+            session = uiState.session,
+            info = uiState.info,
+            onSignOut = { onAction(ArgoApplicationsUiAction.OpenLogoutDialog) },
+            onDismiss = { onAction(ArgoApplicationsUiAction.DismissInfo) },
+        )
+    }
     if (uiState.showLogoutDialog) {
         LogoutDialog(
             onConfirm = { onAction(ArgoApplicationsUiAction.ConfirmLogout) },

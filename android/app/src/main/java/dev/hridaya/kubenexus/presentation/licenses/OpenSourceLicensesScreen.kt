@@ -187,8 +187,8 @@ private fun KubeNexusOwnLicenseHeader(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = "The “KubeNexus” name and logo are not licensed under Apache-2.0. " +
-                    "“Kubernetes” is a registered trademark of LF Projects, LLC, used here " +
-                    "descriptively only.",
+                    "“Kubernetes” is a registered trademark of LF Projects, LLC, and “Argo” of " +
+                    "The Linux Foundation, both used here descriptively only.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

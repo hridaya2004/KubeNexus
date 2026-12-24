@@ -7,6 +7,7 @@ import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdServer
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdSession
 import dev.hridaya.kubenexus.domain.argocd.GetArgoApplicationsUseCase
+import dev.hridaya.kubenexus.domain.argocd.GetArgoCdAccountInfoUseCase
 import dev.hridaya.kubenexus.domain.argocd.HealthStatus
 import dev.hridaya.kubenexus.domain.argocd.LogoutOfArgoCdUseCase
 import dev.hridaya.kubenexus.domain.argocd.ObserveArgoCdSessionUseCase
@@ -47,6 +48,7 @@ class ArgoApplicationsViewModelTest {
     private fun TestScope.shownViewModel() = ArgoApplicationsViewModel(
         observeSession = ObserveArgoCdSessionUseCase(argoCd),
         getApplications = GetArgoApplicationsUseCase(argoCd),
+        getAccountInfo = GetArgoCdAccountInfoUseCase(argoCd),
         logoutOfArgoCd = LogoutOfArgoCdUseCase(argoCd),
         dispatcherProvider = TestDispatcherProvider(dispatcher),
     ).also { viewModel ->
@@ -99,6 +101,22 @@ class ArgoApplicationsViewModelTest {
         assertNull(viewModel.uiState.value.applications.details)
         val shown = viewModel.effects.first() as ArgoApplicationsUiEffect.ShowSnackbar
         assertTrue(shown.message, "unreachable" in shown.message)
+        viewModel.viewModelScope.cancel()
+    }
+
+    @Test
+    fun `the info sheet says why it knows nothing, and closes with the session`() = runTest(dispatcher) {
+        argoCd.session.value = signedIn
+        argoCd.accountInfoResult = Result.Error(AppError.Unknown("unreachable"))
+        val viewModel = shownViewModel()
+
+        viewModel.onAction(ArgoApplicationsUiAction.OpenInfo)
+        advanceUntilIdle()
+        assertEquals("unreachable", viewModel.uiState.value.info?.error)
+
+        argoCd.session.value = signedIn.copy(isSignedIn = false)
+        advanceUntilIdle()
+        assertNull(viewModel.uiState.value.info)
         viewModel.viewModelScope.cancel()
     }
 

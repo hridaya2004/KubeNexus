@@ -2,6 +2,7 @@ package dev.hridaya.kubenexus.data.nativebridge
 
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdServer
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdServerCheck
 
 /** A server and the token to call it with. */
 internal class ArgoCdAccount(val server: ArgoCdServer, val token: String)
@@ -22,6 +23,9 @@ internal interface ArgoCdSsoLogin : AutoCloseable {
  */
 internal interface ArgoCdBridge {
 
+    /** Whether the server can be trusted and, if so, the sign-ins it offers. */
+    fun checkServer(server: ArgoCdServer): Result<ArgoCdServerCheck>
+
     /** Exchanges a password for a token. */
     fun login(server: ArgoCdServer, username: String, password: String): Result<String>
 
@@ -29,6 +33,9 @@ internal interface ArgoCdBridge {
 
     /** The user the account's token belongs to; fails when the server does not accept it. */
     fun username(account: ArgoCdAccount): Result<String>
+
+    /** The server's version and the user's issuer and groups. */
+    fun accountInfo(account: ArgoCdAccount): Result<String>
 
     /** Has the server revoke the account's token. */
     fun revokeToken(account: ArgoCdAccount): Result<Unit>

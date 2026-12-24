@@ -15,6 +15,9 @@ interface ArgoCdRepository {
     /** Null until the user first signs in, and again after they sign out. */
     val session: Flow<ArgoCdSession?>
 
+    /** Makes sure of [server] before anything is sent to it, then asks how its users sign in. */
+    suspend fun checkServer(server: ArgoCdServer): Result<ArgoCdServerCheck>
+
     suspend fun login(server: ArgoCdServer, credentials: ArgoCdCredentials): Result<Unit>
 
     /**
@@ -28,6 +31,8 @@ interface ArgoCdRepository {
      * so the token stays valid there until it runs out.
      */
     suspend fun logout(): Result<Unit>
+
+    suspend fun accountInfo(): Result<ArgoCdAccountInfo>
 
     /** Every application the user may see, by name. */
     suspend fun applications(): Result<List<ArgoApplication>>

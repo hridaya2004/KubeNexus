@@ -1,8 +1,5 @@
 package dev.hridaya.kubenexus.presentation.settings
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,19 +28,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import dev.hridaya.kubenexus.BuildConfig
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.logs.LogPasteProvider
 import dev.hridaya.kubenexus.domain.logs.LogPasteSettings
-import dev.hridaya.kubenexus.presentation.common.AppMessenger
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.OnTabReselect
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedListSection
 import dev.hridaya.kubenexus.presentation.common.components.TileColors
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
+import dev.hridaya.kubenexus.presentation.common.openUrl
 import dev.hridaya.kubenexus.presentation.common.withConfirmHaptic
 import dev.hridaya.kubenexus.presentation.settings.components.AboutHero
 import dev.hridaya.kubenexus.presentation.settings.components.AppColorPreferenceWidget
@@ -282,11 +278,12 @@ fun SettingsScreen(
             }
 
             item {
-                // "Kubernetes" is a registered mark of LF Projects, LLC; KubeNexus is independent.
+                // Both marks belong to others; KubeNexus is independent. See legal/TRADEMARK-NOTICE.md.
                 Text(
                     text = "KubeNexus is an independent app and is not affiliated with, endorsed " +
-                            "by, or sponsored by The Linux Foundation or the Kubernetes® project. " +
-                            "Kubernetes® is a registered trademark of LF Projects, LLC.",
+                            "by, or sponsored by The Linux Foundation, the Kubernetes® project or the " +
+                            "Argo® project. Kubernetes® is a registered trademark of LF Projects, " +
+                            "LLC. Argo® is a registered trademark of The Linux Foundation.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
@@ -301,15 +298,6 @@ private const val PRIVACY_POLICY_URL =
     "https://github.com/hridaya2004/kubenexus/blob/main/legal/PRIVACY-POLICY.md"
 
 private const val SOURCE_CODE_URL = "https://github.com/hridaya2004/kubenexus"
-
-/** Opens [url] in a browser, or says so if the device has nothing that can open it. */
-private fun Context.openUrl(url: String, messenger: AppMessenger) {
-    try {
-        startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-    } catch (_: ActivityNotFoundException) {
-        messenger.show("No app on this device can open $url", long = true)
-    }
-}
 
 @PreviewScreenSizes
 @Composable

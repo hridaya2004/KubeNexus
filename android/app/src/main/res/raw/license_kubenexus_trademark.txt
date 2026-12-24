@@ -43,9 +43,14 @@ Third-party marks
 "Kubernetes" is a registered trademark of LF Projects, LLC. It is used in this
 application descriptively only, to state which platform KubeNexus works with.
 
+"Argo" and the Argo logo are registered trademarks of The Linux Foundation.
+The name is used descriptively only, to state which servers KubeNexus works
+with. The logo is shown unaltered, as a link to the Argo CD project, and is not
+covered by the license of KubeNexus.
+
 KubeNexus is not affiliated with, endorsed by, or sponsored by The Linux
-Foundation, LF Projects, LLC, the Cloud Native Computing Foundation, or the
-Kubernetes project.
+Foundation, LF Projects, LLC, the Cloud Native Computing Foundation, the
+Kubernetes project, or the Argo project.
 
 "Ghostty" is the property of the Ghostty project. It is used descriptively to
 identify the origin of the bundled terminal engine. The Ghostty project does not

@@ -7,6 +7,9 @@ import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdCredentials
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdServer
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdSignInOptions
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdUntrustedCertificate
+import dev.hridaya.kubenexus.domain.argocd.CheckArgoCdServerUseCase
 import dev.hridaya.kubenexus.domain.argocd.LoginToArgoCdUseCase
 import dev.hridaya.kubenexus.domain.argocd.LoginToArgoCdWithSsoUseCase
 import dev.hridaya.kubenexus.domain.argocd.ObserveArgoCdSessionUseCase
@@ -26,6 +29,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ArgoCdLoginViewModel @Inject constructor(
     private val observeSession: ObserveArgoCdSessionUseCase,
+    private val checkServer: CheckArgoCdServerUseCase,
     private val login: LoginToArgoCdUseCase,
     private val loginWithSso: LoginToArgoCdWithSsoUseCase,
     private val dispatcherProvider: DispatcherProvider,
@@ -45,9 +49,19 @@ class ArgoCdLoginViewModel @Inject constructor(
 
     fun onAction(action: ArgoCdLoginUiAction) {
         when (action) {
-            is ArgoCdLoginUiAction.AddressChanged -> edit { it.copy(address = action.address) }
-            is ArgoCdLoginUiAction.SkipTlsVerificationChanged ->
-                edit { it.copy(skipTlsVerification = action.skip) }
+            is ArgoCdLoginUiAction.AddressChanged ->
+                edit {
+                    it.copy(address = action.address, trustedCertificate = null, options = null)
+                }
+
+            ArgoCdLoginUiAction.TrustCertificate -> {
+                edit {
+                    it.copy(trustedCertificate = it.untrustedCertificate, untrustedCertificate = null)
+                }
+                submit()
+            }
+
+            ArgoCdLoginUiAction.DismissCertificate -> edit { it.copy(untrustedCertificate = null) }
 
             is ArgoCdLoginUiAction.SelectMethod -> edit { it.copy(method = action.method) }
             is ArgoCdLoginUiAction.UsernameChanged -> edit { it.copy(username = action.username) }
@@ -74,7 +88,7 @@ class ArgoCdLoginViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     address = last.server.address,
-                    skipTlsVerification = last.server.skipTlsVerification,
+                    trustedCertificate = last.server.trustedCertificate,
                     username = last.username,
                 )
             }
@@ -86,7 +100,11 @@ class ArgoCdLoginViewModel @Inject constructor(
         _uiState.update { it.copy(isConnecting = true, error = null) }
         loginJob = viewModelScope.launch(dispatcherProvider.main) {
             val state = _uiState.value
-            val server = ArgoCdServer(state.address, state.skipTlsVerification)
+            val server = ArgoCdServer(state.address, state.trustedCertificate)
+            if (state.options == null) {
+                check(server)
+                return@launch
+            }
             val result = when (state.method) {
                 LoginMethod.Sso -> loginWithSso(server) { url ->
                     _effects.trySend(ArgoCdLoginUiEffect.OpenBrowser(url))
@@ -102,6 +120,24 @@ class ArgoCdLoginViewModel @Inject constructor(
                     is Result.Success -> it.copy(isConnecting = false, password = "", token = "")
                     is Result.Error -> it.copy(isConnecting = false, error = result.error.message)
                 }
+            }
+        }
+    }
+
+    private suspend fun check(server: ArgoCdServer) {
+        val result = checkServer(server)
+        _uiState.update { state ->
+            val checked = state.copy(isConnecting = false)
+            when (result) {
+                is Result.Success -> when (val answer = result.data) {
+                    is ArgoCdUntrustedCertificate ->
+                        checked.copy(untrustedCertificate = answer.fingerprint)
+
+                    is ArgoCdSignInOptions ->
+                        checked.copy(options = answer).let { it.copy(method = it.methods.first()) }
+                }
+
+                is Result.Error -> checked.copy(error = result.error.message)
             }
         }
     }

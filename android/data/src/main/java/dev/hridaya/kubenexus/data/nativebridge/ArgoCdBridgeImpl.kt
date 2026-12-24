@@ -8,6 +8,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdServer
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdServerCheck
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdSignInOptions
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdUntrustedCertificate
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -28,21 +31,38 @@ internal class ArgoCdBridgeImpl @Inject constructor(
     private fun clientFor(account: ArgoCdAccount): Client = Argocd.newClient(
         account.server.address,
         account.token,
-        account.server.skipTlsVerification,
+        account.server.trustedCertificate.orEmpty(),
     )
+
+    override fun checkServer(server: ArgoCdServer): Result<ArgoCdServerCheck> =
+        argoCatching("Failed to reach Argo CD") {
+            val options = Argocd.readSignInOptions(server.address, server.trustedCertificate.orEmpty())
+            if (options.untrustedCertificate.isNotEmpty()) {
+                ArgoCdUntrustedCertificate(options.untrustedCertificate)
+            } else {
+                ArgoCdSignInOptions(
+                    ssoLabel = options.ssoLabel.ifEmpty { null },
+                    ssoForWebOnly = options.ssoForWebOnly,
+                    password = options.password,
+                )
+            }
+        }
 
     override fun login(server: ArgoCdServer, username: String, password: String): Result<String> =
         argoCatching("Failed to sign in to Argo CD") {
-            Argocd.login(server.address, username, password, server.skipTlsVerification)
+            Argocd.login(server.address, username, password, server.trustedCertificate.orEmpty())
         }
 
     override fun startSsoLogin(server: ArgoCdServer): Result<ArgoCdSsoLogin> =
         argoCatching("Failed to start signing in to Argo CD") {
-            NativeSsoLogin(Argocd.startSSOLogin(server.address, server.skipTlsVerification))
+            NativeSsoLogin(Argocd.startSSOLogin(server.address, server.trustedCertificate.orEmpty()))
         }
 
     override fun username(account: ArgoCdAccount): Result<String> =
         argoCatching("Failed to read the Argo CD account") { clientFor(account).username() }
+
+    override fun accountInfo(account: ArgoCdAccount): Result<String> =
+        argoCatching("Failed to read the Argo CD account") { clientFor(account).accountJSON() }
 
     override fun revokeToken(account: ArgoCdAccount): Result<Unit> =
         argoCatching("Failed to sign out of Argo CD") { clientFor(account).logout() }

@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.argocd.GetArgoApplicationsUseCase
+import dev.hridaya.kubenexus.domain.argocd.GetArgoCdAccountInfoUseCase
 import dev.hridaya.kubenexus.domain.argocd.LogoutOfArgoCdUseCase
 import dev.hridaya.kubenexus.domain.argocd.ObserveArgoCdSessionUseCase
 import dev.hridaya.kubenexus.presentation.common.whileSubscribed
@@ -27,6 +28,7 @@ import javax.inject.Inject
 class ArgoApplicationsViewModel @Inject constructor(
     private val observeSession: ObserveArgoCdSessionUseCase,
     private val getApplications: GetArgoApplicationsUseCase,
+    private val getAccountInfo: GetArgoCdAccountInfoUseCase,
     private val logoutOfArgoCd: LogoutOfArgoCdUseCase,
     private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
@@ -45,8 +47,8 @@ class ArgoApplicationsViewModel @Inject constructor(
                 observeSession().collect { session ->
                     _uiState.update {
                         // Another account may not see the same applications.
-                        val kept = if (it.session == session) it.applications else DetailState()
-                        it.copy(session = session, isSessionLoaded = true, applications = kept)
+                        val shown = if (it.session == session) it else it.copy(applications = DetailState(), info = null)
+                        shown.copy(session = session, isSessionLoaded = true)
                     }
                     if (session?.isSignedIn == true) load() else loadJob?.cancel()
                 }
@@ -60,8 +62,10 @@ class ArgoApplicationsViewModel @Inject constructor(
             is ArgoApplicationsUiAction.SelectFilter ->
                 _uiState.update { it.copy(filter = action.filter) }
 
+            ArgoApplicationsUiAction.OpenInfo -> loadInfo()
+            ArgoApplicationsUiAction.DismissInfo -> _uiState.update { it.copy(info = null) }
             ArgoApplicationsUiAction.OpenLogoutDialog ->
-                _uiState.update { it.copy(showLogoutDialog = true) }
+                _uiState.update { it.copy(info = null, showLogoutDialog = true) }
 
             ArgoApplicationsUiAction.DismissLogoutDialog ->
                 _uiState.update { it.copy(showLogoutDialog = false) }
@@ -76,6 +80,14 @@ class ArgoApplicationsViewModel @Inject constructor(
             _uiState.update { it.copy(applications = it.applications.copy(isLoading = true)) }
             val result = getApplications()
             _uiState.update { it.copy(applications = it.applications.after(result)) }
+        }
+    }
+
+    private fun loadInfo() {
+        _uiState.update { it.copy(info = DetailState(isLoading = true)) }
+        viewModelScope.launch(dispatcherProvider.main) {
+            val result = getAccountInfo()
+            _uiState.update { it.copy(info = it.info?.after(result)) }
         }
     }
 

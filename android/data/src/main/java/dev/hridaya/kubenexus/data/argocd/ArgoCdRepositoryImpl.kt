@@ -16,6 +16,7 @@ import dev.hridaya.kubenexus.data.nativebridge.ArgoCdBridge
 import dev.hridaya.kubenexus.data.nativebridge.ArgoCdSsoLogin
 import dev.hridaya.kubenexus.data.source.local.readablePreferences
 import dev.hridaya.kubenexus.data.source.remote.dto.ArgoApplicationDto
+import dev.hridaya.kubenexus.data.source.remote.dto.ArgoCdAccountInfoDto
 import dev.hridaya.kubenexus.data.source.remote.dto.ArgoResourceDiffDto
 import dev.hridaya.kubenexus.data.source.remote.dto.K8sJson
 import dev.hridaya.kubenexus.data.source.remote.dto.K8sListDto
@@ -23,9 +24,11 @@ import dev.hridaya.kubenexus.domain.argocd.ApplicationRefresh
 import dev.hridaya.kubenexus.domain.argocd.ArgoApplication
 import dev.hridaya.kubenexus.domain.argocd.ArgoApplicationDetails
 import dev.hridaya.kubenexus.domain.argocd.ArgoApplicationId
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdAccountInfo
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdCredentials
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdRepository
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdServer
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdServerCheck
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdSession
 import dev.hridaya.kubenexus.domain.argocd.ArgoResourceDiff
 import dev.hridaya.kubenexus.domain.argocd.ManagedResource
@@ -47,16 +50,16 @@ import javax.inject.Inject
 @Serializable
 internal data class StoredArgoCdSession(
     val address: String,
-    val skipTlsVerification: Boolean,
     val username: String,
     /** Null once the server stopped accepting it. */
     val token: String?,
     /** The token was made for this sign-in, so signing out may revoke it. */
     val ownsToken: Boolean,
+    val trustedCertificate: String? = null,
 )
 
 internal class ArgoCdRepositoryImpl @Inject constructor(
-    private val dataStore: DataStore<Preferences>,
+    @param:ArgoCdPreferences private val dataStore: DataStore<Preferences>,
     private val encryptor: KubeconfigEncryptor,
     private val bridge: ArgoCdBridge,
     private val dispatcherProvider: DispatcherProvider,
@@ -71,6 +74,9 @@ internal class ArgoCdRepositoryImpl @Inject constructor(
     override val session: Flow<ArgoCdSession?> = stored.map { session ->
         session?.let { ArgoCdSession(it.server, it.username, isSignedIn = it.token != null) }
     }
+
+    override suspend fun checkServer(server: ArgoCdServer): Result<ArgoCdServerCheck> =
+        withContext(dispatcherProvider.io) { bridge.checkServer(server) }
 
     override suspend fun login(server: ArgoCdServer, credentials: ArgoCdCredentials): Result<Unit> =
         withContext(dispatcherProvider.io) {
@@ -114,7 +120,7 @@ internal class ArgoCdRepositoryImpl @Inject constructor(
             write(
                 StoredArgoCdSession(
                     address = server.address.trim(),
-                    skipTlsVerification = server.skipTlsVerification,
+                    trustedCertificate = server.trustedCertificate,
                     username = username,
                     token = token,
                     ownsToken = ownsToken,
@@ -127,6 +133,10 @@ internal class ArgoCdRepositoryImpl @Inject constructor(
         dataStore.edit { it.remove(KEY_SESSION) }
         val account = session?.takeIf { it.ownsToken }?.account
         if (account == null) Result.Success(Unit) else bridge.revokeToken(account)
+    }
+
+    override suspend fun accountInfo(): Result<ArgoCdAccountInfo> = signedIn { account ->
+        bridge.accountInfo(account).decoded(ArgoCdAccountInfoDto.serializer()) { it.toDomain() }
     }
 
     override suspend fun applications(): Result<List<ArgoApplication>> = signedIn { account ->
@@ -217,7 +227,7 @@ internal class ArgoCdRepositoryImpl @Inject constructor(
     }
 
     private val StoredArgoCdSession.server: ArgoCdServer
-        get() = ArgoCdServer(address, skipTlsVerification)
+        get() = ArgoCdServer(address, trustedCertificate)
 
     private val StoredArgoCdSession.account: ArgoCdAccount?
         get() = token?.let { ArgoCdAccount(server, it) }

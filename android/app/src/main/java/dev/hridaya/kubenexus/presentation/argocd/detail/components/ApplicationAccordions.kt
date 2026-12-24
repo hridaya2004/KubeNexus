@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import dev.hridaya.kubenexus.domain.argocd.ApplicationDeployment
+import dev.hridaya.kubenexus.domain.argocd.ArgoApplicationId
 import dev.hridaya.kubenexus.domain.argocd.HealthStatus
 import dev.hridaya.kubenexus.domain.argocd.ManagedResource
 import dev.hridaya.kubenexus.domain.argocd.SyncStatus
@@ -31,11 +32,15 @@ import dev.hridaya.kubenexus.presentation.resources.detail.counted
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceCard
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
-/** What the application is made of, the ones that need attention first. Tapping one compares it. */
+/**
+ * What the application is made of, the ones that need attention first. Tapping one that differs
+ * from its source compares it, and tapping any other application opens it.
+ */
 @Composable
 internal fun ApplicationResourcesAccordion(
     resources: List<ManagedResource>,
     onCompare: (ManagedResource) -> Unit,
+    onOpenApplication: (ArgoApplicationId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -56,11 +61,20 @@ internal fun ApplicationResourcesAccordion(
         ResourceCard(
             row = resource.toRow(),
             showNamespace = true,
-            onClick = { onCompare(resource) },
+            onClick = when {
+                resource.sync != SyncStatus.Synced -> ({ onCompare(resource) })
+                resource.isApplication ->
+                    ({ onOpenApplication(ArgoApplicationId(resource.namespace, resource.name)) })
+
+                else -> null
+            },
             shape = shape,
         )
     }
 }
+
+private val ManagedResource.isApplication: Boolean
+    get() = group == "argoproj.io" && kind == "Application"
 
 internal val ManagedResource.needsAttention: Boolean
     get() = sync == SyncStatus.OutOfSync ||

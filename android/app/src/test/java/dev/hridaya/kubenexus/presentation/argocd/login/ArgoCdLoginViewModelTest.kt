@@ -7,6 +7,9 @@ import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdCredentials
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdServer
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdSession
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdSignInOptions
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdUntrustedCertificate
+import dev.hridaya.kubenexus.domain.argocd.CheckArgoCdServerUseCase
 import dev.hridaya.kubenexus.domain.argocd.LoginToArgoCdUseCase
 import dev.hridaya.kubenexus.domain.argocd.LoginToArgoCdWithSsoUseCase
 import dev.hridaya.kubenexus.domain.argocd.ObserveArgoCdSessionUseCase
@@ -33,7 +36,7 @@ class ArgoCdLoginViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val argoCd = FakeArgoCdRepository()
-    private val server = ArgoCdServer("argocd.example.com", skipTlsVerification = true)
+    private val server = ArgoCdServer("argocd.example.com", trustedCertificate = "AB:CD")
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -43,10 +46,65 @@ class ArgoCdLoginViewModelTest {
 
     private fun createViewModel() = ArgoCdLoginViewModel(
         observeSession = ObserveArgoCdSessionUseCase(argoCd),
+        checkServer = CheckArgoCdServerUseCase(argoCd),
         login = LoginToArgoCdUseCase(argoCd),
         loginWithSso = LoginToArgoCdWithSsoUseCase(argoCd),
         dispatcherProvider = TestDispatcherProvider(dispatcher),
     )
+
+    @Test
+    fun `only the sign-ins the server offers are shown, and again for another server`() =
+        runTest(dispatcher) {
+            val viewModel = createViewModel()
+            viewModel.onAction(ArgoCdLoginUiAction.AddressChanged("argocd.example.com"))
+            viewModel.onAction(ArgoCdLoginUiAction.Submit)
+            advanceUntilIdle()
+            assertEquals(LoginMethod.entries, viewModel.uiState.value.methods)
+            assertEquals(LoginMethod.Sso, viewModel.uiState.value.method)
+
+            argoCd.onCheckServer = {
+                Result.Success(
+                    ArgoCdSignInOptions(ssoLabel = null, ssoForWebOnly = false, password = false),
+                )
+            }
+            viewModel.onAction(ArgoCdLoginUiAction.AddressChanged("other.example.com"))
+            assertNull(viewModel.uiState.value.options)
+            viewModel.onAction(ArgoCdLoginUiAction.Submit)
+            advanceUntilIdle()
+            assertEquals(listOf(LoginMethod.Token), viewModel.uiState.value.methods)
+            assertEquals(LoginMethod.Token, viewModel.uiState.value.method)
+            assertTrue(argoCd.logins.isEmpty())
+            viewModel.viewModelScope.cancel()
+        }
+
+    @Test
+    fun `a certificate is trusted only by the user, and only for its server`() = runTest(dispatcher) {
+        val offered = argoCd.onCheckServer
+        argoCd.onCheckServer = {
+            if (it.trustedCertificate == "AB:CD") offered(it)
+            else Result.Success(ArgoCdUntrustedCertificate("AB:CD"))
+        }
+        val viewModel = createViewModel()
+        viewModel.onAction(ArgoCdLoginUiAction.AddressChanged("argocd.example.com"))
+        viewModel.onAction(ArgoCdLoginUiAction.Submit)
+        advanceUntilIdle()
+        assertEquals("AB:CD", viewModel.uiState.value.untrustedCertificate)
+
+        viewModel.onAction(ArgoCdLoginUiAction.DismissCertificate)
+        advanceUntilIdle()
+        assertNull(viewModel.uiState.value.trustedCertificate)
+        assertNull(viewModel.uiState.value.options)
+
+        viewModel.onAction(ArgoCdLoginUiAction.Submit)
+        advanceUntilIdle()
+        viewModel.onAction(ArgoCdLoginUiAction.TrustCertificate)
+        advanceUntilIdle()
+        assertEquals(LoginMethod.entries, viewModel.uiState.value.methods)
+
+        viewModel.onAction(ArgoCdLoginUiAction.AddressChanged("other.example.com"))
+        assertNull(viewModel.uiState.value.trustedCertificate)
+        viewModel.viewModelScope.cancel()
+    }
 
     @Test
     fun `a password is sent once and not kept`() = runTest(dispatcher) {
@@ -56,6 +114,8 @@ class ArgoCdLoginViewModelTest {
         // The server and the user are known from the sign-in that ran out.
         assertEquals(server.address, viewModel.uiState.value.address)
 
+        viewModel.onAction(ArgoCdLoginUiAction.Submit)
+        advanceUntilIdle()
         viewModel.onAction(ArgoCdLoginUiAction.SelectMethod(LoginMethod.Password))
         viewModel.onAction(ArgoCdLoginUiAction.PasswordChanged("secret"))
         viewModel.onAction(ArgoCdLoginUiAction.Submit)
@@ -74,8 +134,10 @@ class ArgoCdLoginViewModelTest {
     fun `a refusal stays on screen until something is changed`() = runTest(dispatcher) {
         argoCd.loginResult = Result.Error(AppError.Unauthorized("Invalid username or password"))
         val viewModel = createViewModel()
-        viewModel.onAction(ArgoCdLoginUiAction.SelectMethod(LoginMethod.Token))
         viewModel.onAction(ArgoCdLoginUiAction.AddressChanged("argocd.example.com"))
+        viewModel.onAction(ArgoCdLoginUiAction.Submit)
+        advanceUntilIdle()
+        viewModel.onAction(ArgoCdLoginUiAction.SelectMethod(LoginMethod.Token))
         viewModel.onAction(ArgoCdLoginUiAction.TokenChanged("t"))
         viewModel.onAction(ArgoCdLoginUiAction.Submit)
         advanceUntilIdle()
@@ -90,6 +152,8 @@ class ArgoCdLoginViewModelTest {
     fun `single sign-on opens the browser and can be given up`() = runTest(dispatcher) {
         val viewModel = createViewModel()
         viewModel.onAction(ArgoCdLoginUiAction.AddressChanged("argocd.example.com"))
+        viewModel.onAction(ArgoCdLoginUiAction.Submit)
+        advanceUntilIdle()
         viewModel.onAction(ArgoCdLoginUiAction.Submit)
 
         assertEquals(

@@ -1,6 +1,7 @@
 package dev.hridaya.kubenexus.presentation.argocd.applications
 
 import dev.hridaya.kubenexus.domain.argocd.ArgoApplication
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdAccountInfo
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdSession
 import dev.hridaya.kubenexus.domain.argocd.HealthStatus
 import dev.hridaya.kubenexus.domain.argocd.SyncStatus
@@ -20,12 +21,16 @@ data class ArgoApplicationsUiState(
     val isSessionLoaded: Boolean = false,
     val applications: DetailState<List<ArgoApplication>> = DetailState(),
     val filter: ApplicationFilter = ApplicationFilter.All,
+    /** What the open info sheet tells, or null while it is closed. */
+    val info: DetailState<ArgoCdAccountInfo>? = null,
     val showLogoutDialog: Boolean = false,
 )
 
 sealed interface ArgoApplicationsUiAction {
     data object Refresh : ArgoApplicationsUiAction
     data class SelectFilter(val filter: ApplicationFilter) : ArgoApplicationsUiAction
+    data object OpenInfo : ArgoApplicationsUiAction
+    data object DismissInfo : ArgoApplicationsUiAction
     data object OpenLogoutDialog : ArgoApplicationsUiAction
     data object DismissLogoutDialog : ArgoApplicationsUiAction
     data object ConfirmLogout : ArgoApplicationsUiAction
