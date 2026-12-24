@@ -141,8 +141,8 @@ The client brings in four modules under the **Mozilla Public License 2.0**: `fil
 says where their source is, as §3.2 of that licence asks.
 
 "Argo" is a registered trademark of The Linux Foundation. KubeNexus names Argo CD only to say what it
-connects to. The sign-in page shows the Argo logo as a link to the project. It is converted, unaltered,
-from the [CNCF artwork repository](https://github.com/cncf/artwork/blob/main/projects/argo/icon/color/argo-icon-color.svg),
+connects to. The sign-in page shows the Argo logo as a link to the project, and Explore shows it to
+identify Argo CD. It is converted, unaltered, from the [CNCF artwork repository](https://github.com/cncf/artwork/blob/main/projects/argo/icon/color/argo-icon-color.svg),
 whose [terms](https://github.com/cncf/artwork/blob/main/LICENSE.md) are the Linux Foundation's trademark
 guidelines and not an open source licence. See [TRADEMARK-NOTICE.md](TRADEMARK-NOTICE.md) §5.
 

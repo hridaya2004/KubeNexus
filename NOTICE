@@ -114,7 +114,7 @@ by The Linux Foundation, LF Projects, or the Kubernetes project.
 "Argo" is a registered trademark of The Linux Foundation and is used here
 descriptively only. The Argo logo in android/app/src/main/res/drawable/argocd.xml
 belongs to The Linux Foundation, is not licensed under Apache-2.0, and is shown
-only as a link to the Argo CD project.
+only to identify Argo CD.
 
 "Ghostty" is the property of the Ghostty project and is used descriptively to
 identify the origin of the bundled terminal engine.

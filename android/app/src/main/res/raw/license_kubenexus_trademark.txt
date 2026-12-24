@@ -45,7 +45,7 @@ application descriptively only, to state which platform KubeNexus works with.
 
 "Argo" and the Argo logo are registered trademarks of The Linux Foundation.
 The name is used descriptively only, to state which servers KubeNexus works
-with. The logo is shown unaltered, as a link to the Argo CD project, and is not
+with. The logo is shown unaltered, only to identify Argo CD, and is not
 covered by the license of KubeNexus.
 
 KubeNexus is not affiliated with, endorsed by, or sponsored by The Linux

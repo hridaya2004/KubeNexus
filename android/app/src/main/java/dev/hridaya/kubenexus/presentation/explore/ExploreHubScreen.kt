@@ -1,9 +1,11 @@
 package dev.hridaya.kubenexus.presentation.explore
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LargeFlexibleTopAppBar
@@ -15,8 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.ResourcePreferenceCard
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedListSection
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
@@ -68,7 +72,15 @@ fun ExploreHubScreen(
                 ResourcePreferenceCard(
                     title = "Argo CD",
                     subtitle = "Watch, sync and roll back applications",
-                    icon = AppIcons.Outlined.Hub,
+                    icon = null,
+                    // Never tinted, see legal/TRADEMARK-NOTICE.md.
+                    leading = {
+                        Image(
+                            painter = painterResource(R.drawable.argocd),
+                            contentDescription = null,
+                            modifier = Modifier.size(40.dp),
+                        )
+                    },
                     onClick = onOpenArgoCd,
                     shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                 )

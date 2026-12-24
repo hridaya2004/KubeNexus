@@ -33,6 +33,7 @@ fun ResourcePreferenceCard(
     trailingIcon: ImageVector = AppIcons.AutoMirrored.Filled.KeyboardArrowRight,
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
+    leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     colors: ListItemColors = segmentedListItemColors(),
@@ -46,7 +47,7 @@ fun ResourcePreferenceCard(
         modifier = modifier,
         colors = colors,
         verticalAlignment = Alignment.CenterVertically,
-        leadingContent = {
+        leadingContent = leading ?: {
             // Keeps the text of a child row under its parent's title.
             if (icon != null) {
                 IconTile(icon, interactionSource = interactionSource)

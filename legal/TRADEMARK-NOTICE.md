@@ -212,11 +212,17 @@ than as expressly permitted" without written permission. What they do permit is 
 > page of the applicable project […]. The link and all other usage of a logo of The Linux Foundation
 > shall be done using the official versions."*
 
-KubeNexus relies on that for the one place it shows the logo, the Argo CD sign-in page. So:
+KubeNexus shows the logo in two places:
 
-- The logo **must stay a link** to the Argo CD project page.
-- Keep the official colours and proportions. No tint, and nothing drawn over it. This rules out the
-  tinted icon rows in Explore and Settings.
+- **The Argo CD sign-in page**, as a link to the project page. The guidelines expressly permit this,
+  so it must stay a link.
+- **The Argo CD row in Explore**, which opens KubeNexus's own Argo CD screens. The guidelines do not
+  expressly permit this. We show it only to identify the product the row works with, and do not
+  consider that a marketing use. If The Linux Foundation objects, go back to a generic icon.
+
+In both:
+
+- Keep the official colours and proportions. No tint, and nothing drawn over it.
 - Never put it in the app icon, the store listing, screenshots or other marketing.
 - Never show it larger or more prominently than the KubeNexus name.
 
@@ -238,7 +244,7 @@ or for any other use, ask through the contact at the end of its guidelines.
 - [ ] Any mention of Kubernetes is adjectival and follows your product name
 - [ ] `®` on first textual use of "Kubernetes" in the long description
 - [ ] **No Kubernetes, LF, or CNCF logos in screenshots or the feature graphic**
-- [ ] **No Argo logo in screenshots** — leave out the Argo CD sign-in page
+- [ ] **No Argo logo in screenshots** — leave out the Argo CD sign-in page and Explore
 - [ ] **No Ghostty logo in screenshots** — especially not in terminal screenshots
 - [ ] Non-endorsement disclaimer present in the listing (see §1.4)
 - [ ] `Kubernetes® is a registered trademark of LF Projects, LLC.` attribution
