@@ -20,6 +20,24 @@ internal fun nativeError(reason: String, message: String, cause: Throwable): App
     }
 
 /**
+ * How Go words a request that got no answer. Anchored, since Argo CD's own errors can quote the
+ * same words about a server it could not reach itself.
+ */
+private val NO_ANSWER = Regex(
+    """^(?:(?:reaching|connecting to) \S+: )?(?:[A-Z][a-z]+ "[^"]*": )?""" +
+        """(?:(?:dial|read|write) tcp\b|context deadline exceeded)""",
+)
+
+/** Says what to do when Argo CD could not be reached, in place of Go's account of the socket. */
+internal fun <T> Result<T>.withReadableConnectionError(): Result<T> {
+    val error = exceptionOrNull() as? AppError.Unknown ?: return this
+    if (!NO_ANSWER.containsMatchIn(error.message)) return this
+    return Result.Error(
+        AppError.Network("Couldn't reach Argo CD. Check your connection or VPN, then try again."),
+    )
+}
+
+/**
  * Runs a native [call]. What it throws is logged under [tag] and returned, both without
  * credentials. [reasonOf] is asked only about errors Go made: any other may mean that the
  * library did not load.

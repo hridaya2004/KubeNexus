@@ -26,7 +26,7 @@ internal class ArgoCdBridgeImpl @Inject constructor(
         nativeResult(TAG, errorMsg, { Argocd.errorReason(it) }) {
             initialized
             call()
-        }
+        }.withReadableConnectionError()
 
     private fun clientFor(account: ArgoCdAccount): Client = Argocd.newClient(
         account.server.address,
