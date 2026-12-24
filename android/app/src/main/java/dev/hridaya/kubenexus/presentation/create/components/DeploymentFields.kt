@@ -53,8 +53,6 @@ internal fun DeploymentFields(
                 value = draft.replicas,
                 onValueChange = { onChange(draft.copy(replicas = it)) },
                 range = DeploymentDraft.REPLICAS,
-                isError = replicasError != null,
-                imeAction = ImeAction.Next,
             )
         }
         replicasError?.let { error ->

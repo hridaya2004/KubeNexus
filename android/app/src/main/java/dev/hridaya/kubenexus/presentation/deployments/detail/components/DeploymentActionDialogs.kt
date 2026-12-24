@@ -47,14 +47,7 @@ internal fun ScaleDeploymentDialog(
             ) {
                 ReplicaStepper(
                     value = currentReplicas.toString(),
-                    onValueChange = { input ->
-                        val parsed = input.filter { it.isDigit() }.take(4).toIntOrNull()
-                        if (parsed != null) {
-                            onReplicasChanged(parsed.coerceAtMost(MAX_SCALE_REPLICAS))
-                        } else if (input.isEmpty()) {
-                            onReplicasChanged(0)
-                        }
-                    },
+                    onValueChange = { onReplicasChanged(it.toInt()) },
                     range = 0..MAX_SCALE_REPLICAS,
                 )
 
