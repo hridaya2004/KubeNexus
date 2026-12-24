@@ -41,6 +41,8 @@ class ArgoCdLoginViewModel @Inject constructor(
     private val _effects = Channel<ArgoCdLoginUiEffect>(Channel.BUFFERED)
     val effects: Flow<ArgoCdLoginUiEffect> = _effects.receiveAsFlow()
 
+    private val isVisible = MutableStateFlow(true)
+
     private var loginJob: Job? = null
 
     init {
@@ -74,6 +76,7 @@ class ArgoCdLoginViewModel @Inject constructor(
             }
 
             ArgoCdLoginUiAction.DismissError -> edit { it }
+            is ArgoCdLoginUiAction.VisibilityChanged -> isVisible.value = action.isVisible
         }
     }
 
@@ -106,9 +109,11 @@ class ArgoCdLoginViewModel @Inject constructor(
                 return@launch
             }
             val result = when (state.method) {
-                LoginMethod.Sso -> loginWithSso(server) { url ->
-                    _effects.trySend(ArgoCdLoginUiEffect.OpenBrowser(url))
-                }
+                LoginMethod.Sso -> loginWithSso(
+                    server,
+                    openBrowser = { _effects.trySend(ArgoCdLoginUiEffect.OpenBrowser(it)) },
+                    awaitOnScreen = { isVisible.first { it } },
+                )
 
                 LoginMethod.Password ->
                     login(server, ArgoCdCredentials.Password(state.username, state.password))

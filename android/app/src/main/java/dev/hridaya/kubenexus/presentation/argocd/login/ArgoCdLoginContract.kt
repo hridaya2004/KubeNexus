@@ -47,6 +47,9 @@ sealed interface ArgoCdLoginUiAction {
     /** Gives up on a sign-in that is under way, such as one left open in the browser. */
     data object Cancel : ArgoCdLoginUiAction
     data object DismissError : ArgoCdLoginUiAction
+
+    /** The screen came into view or left it, for example because the browser opened. */
+    data class VisibilityChanged(val isVisible: Boolean) : ArgoCdLoginUiAction
 }
 
 sealed interface ArgoCdLoginUiEffect {

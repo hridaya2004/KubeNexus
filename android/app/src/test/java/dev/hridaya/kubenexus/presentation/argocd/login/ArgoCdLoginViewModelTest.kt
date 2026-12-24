@@ -149,6 +149,24 @@ class ArgoCdLoginViewModelTest {
     }
 
     @Test
+    fun `single sign-on finishes only once the app is back on screen`() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        viewModel.onAction(ArgoCdLoginUiAction.AddressChanged("argocd.example.com"))
+        viewModel.onAction(ArgoCdLoginUiAction.Submit)
+        advanceUntilIdle()
+        viewModel.onAction(ArgoCdLoginUiAction.Submit)
+        viewModel.onAction(ArgoCdLoginUiAction.VisibilityChanged(false))
+        argoCd.ssoAnswer.complete(Result.Success(Unit))
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isConnecting)
+
+        viewModel.onAction(ArgoCdLoginUiAction.VisibilityChanged(true))
+        advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.isConnecting)
+        viewModel.viewModelScope.cancel()
+    }
+
+    @Test
     fun `single sign-on opens the browser and can be given up`() = runTest(dispatcher) {
         val viewModel = createViewModel()
         viewModel.onAction(ArgoCdLoginUiAction.AddressChanged("argocd.example.com"))

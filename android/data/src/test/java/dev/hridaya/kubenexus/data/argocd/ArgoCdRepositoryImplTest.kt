@@ -106,11 +106,18 @@ class ArgoCdRepositoryImplTest {
     @Test
     fun `single sign-on opens the browser and keeps the token it ends with`() = scope.runTest {
         val repository = repository()
-        val opened = mutableListOf<String>()
 
-        assertEquals(Result.Success(Unit), repository.loginWithSso(server) { opened += it })
+        val result = repository.loginWithSso(
+            server,
+            openBrowser = { bridge.calls += "open $it" },
+            awaitOnScreen = { bridge.calls += "on screen" },
+        )
 
-        assertEquals(listOf("https://id.example.com"), opened)
+        assertEquals(Result.Success(Unit), result)
+        assertEquals(
+            listOf("open https://id.example.com", "answer", "on screen", "token"),
+            bridge.calls,
+        )
         assertTrue(bridge.ssoClosed)
         assertEquals(true, repository.session.first()?.isSignedIn)
     }
@@ -188,7 +195,16 @@ class ArgoCdRepositoryImplTest {
         override fun startSsoLogin(server: ArgoCdServer): Result<ArgoCdSsoLogin> =
             Result.Success(object : ArgoCdSsoLogin {
                 override val url = "https://id.example.com"
-                override fun awaitToken() = Result.Success("session-token")
+                override fun awaitAnswer(): Result<Unit> {
+                    calls += "answer"
+                    return Result.Success(Unit)
+                }
+
+                override fun token(): Result<String> {
+                    calls += "token"
+                    return Result.Success("session-token")
+                }
+
                 override fun close() {
                     ssoClosed = true
                 }

@@ -61,8 +61,12 @@ func TestSSOLogin_ReturnsTheIDTokenDespiteAStrangersRequest(t *testing.T) {
 	if got := callback(t, state, "good"); got != http.StatusOK {
 		t.Errorf("the callback got HTTP %d", got)
 	}
-	if token, err := login.AwaitToken(); err != nil || token != "identity" {
-		t.Errorf("AwaitToken() = %q, %v", token, err)
+	if err := login.AwaitAnswer(); err != nil {
+		t.Fatalf("AwaitAnswer() error = %v", err)
+	}
+	login.Cancel()
+	if token, err := login.Token(); err != nil || token != "identity" {
+		t.Errorf("Token() = %q, %v", token, err)
 	}
 }
 
@@ -71,8 +75,8 @@ func TestSSOLogin_CancelEndsTheWaitAndFreesThePort(t *testing.T) {
 
 	login.Cancel()
 
-	if token, err := login.AwaitToken(); err == nil {
-		t.Errorf("AwaitToken() = %q, want an error", token)
+	if err := login.AwaitAnswer(); err == nil {
+		t.Error("AwaitAnswer() succeeded, want an error")
 	}
 	// Fails to listen if the port is still taken.
 	startTestSSO(t)

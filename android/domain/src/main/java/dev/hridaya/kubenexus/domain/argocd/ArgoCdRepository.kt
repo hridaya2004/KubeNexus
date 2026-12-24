@@ -21,10 +21,15 @@ interface ArgoCdRepository {
     suspend fun login(server: ArgoCdServer, credentials: ArgoCdCredentials): Result<Unit>
 
     /**
-     * Signs in through the server's identity provider. [openBrowser] gets the page to show, and
-     * the call returns once the user is done there. Cancelling it gives the sign-in up.
+     * Signs in through the server's identity provider. [openBrowser] gets the page to show.
+     * Once the user is done there, [awaitOnScreen] must return only when the app is visible again,
+     * as Android gives it no network behind the browser. Cancelling the call gives the sign-in up.
      */
-    suspend fun loginWithSso(server: ArgoCdServer, openBrowser: (url: String) -> Unit): Result<Unit>
+    suspend fun loginWithSso(
+        server: ArgoCdServer,
+        openBrowser: (url: String) -> Unit,
+        awaitOnScreen: suspend () -> Unit,
+    ): Result<Unit>
 
     /**
      * Forgets the sign-in whatever happens. An error means only that the server could not be told,

@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdSignInOptions
@@ -76,6 +77,11 @@ fun ArgoCdLoginRoute(
     val askForLocalNetwork = rememberLocalNetworkPermissionRequest {
         viewModel.onAction(ArgoCdLoginUiAction.Submit)
         isAsking = false
+    }
+
+    LifecycleStartEffect(viewModel) {
+        viewModel.onAction(ArgoCdLoginUiAction.VisibilityChanged(true))
+        onStopOrDispose { viewModel.onAction(ArgoCdLoginUiAction.VisibilityChanged(false)) }
     }
 
     LaunchedEffect(viewModel.effects) {
@@ -295,7 +301,10 @@ private fun Credentials(
                             "and set it as cliClientID in Argo CD's oidc.config.",
                 )
             }
-            Hint("Opens your identity provider in the browser, where passkeys work too.")
+            Hint(
+                "Opens your identity provider in the browser, where passkeys work too. Come back " +
+                        "here afterwards to finish, even if the page is still loading.",
+            )
         }
 
         LoginMethod.Password -> {

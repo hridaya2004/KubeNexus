@@ -7,13 +7,16 @@ import dev.hridaya.kubenexus.domain.argocd.ArgoCdServerCheck
 /** A server and the token to call it with. */
 internal class ArgoCdAccount(val server: ArgoCdServer, val token: String)
 
-/** A sign-in that goes on in a browser. Close it when done, which also ends [awaitToken]. */
+/** A sign-in that goes on in a browser. Close it when done, which also ends [awaitAnswer]. */
 internal interface ArgoCdSsoLogin : AutoCloseable {
     /** The page to open. */
     val url: String
 
-    /** Blocks until the user has signed in, gives the token, and fails after five minutes. */
-    fun awaitToken(): Result<String>
+    /** Blocks until the user is done in the browser, and fails after five minutes. */
+    fun awaitAnswer(): Result<Unit>
+
+    /** Finishes the sign-in after [awaitAnswer]. Needs the network, so the app must be on screen. */
+    fun token(): Result<String>
 }
 
 /**

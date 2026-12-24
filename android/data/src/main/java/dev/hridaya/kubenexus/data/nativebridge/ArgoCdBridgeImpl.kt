@@ -122,8 +122,11 @@ internal class ArgoCdBridgeImpl @Inject constructor(
     private inner class NativeSsoLogin(private val login: SSOLogin) : ArgoCdSsoLogin {
         override val url: String = login.url()
 
-        override fun awaitToken(): Result<String> =
-            argoCatching("Failed to sign in to Argo CD") { login.awaitToken() }
+        override fun awaitAnswer(): Result<Unit> =
+            argoCatching("Failed to sign in to Argo CD") { login.awaitAnswer() }
+
+        override fun token(): Result<String> =
+            argoCatching("Failed to sign in to Argo CD") { login.token() }
 
         override fun close() = login.cancel()
     }

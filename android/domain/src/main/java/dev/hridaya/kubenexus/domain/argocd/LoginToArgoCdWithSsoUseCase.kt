@@ -10,9 +10,10 @@ class LoginToArgoCdWithSsoUseCase @Inject constructor(
     suspend operator fun invoke(
         server: ArgoCdServer,
         openBrowser: (url: String) -> Unit,
+        awaitOnScreen: suspend () -> Unit,
     ): Result<Unit> = if (server.address.isBlank()) {
         Result.Error(AppError.Validation("Enter the server's address"))
     } else {
-        repository.loginWithSso(server, openBrowser)
+        repository.loginWithSso(server, openBrowser, awaitOnScreen)
     }
 }

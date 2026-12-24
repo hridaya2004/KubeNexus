@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/url"
 	"slices"
 	"sync"
 	"time"
@@ -25,7 +26,7 @@ const (
 
 	ssoTimeout      = 5 * time.Minute
 	ssoStateLength  = 32
-	ssoFarewell     = "Signed in. You can go back to KubeNexus."
+	ssoFarewell     = "Go back to KubeNexus to finish signing in."
 	ssoHeaderExpiry = 10 * time.Second
 )
 
@@ -33,6 +34,7 @@ const (
 type SSOLogin struct {
 	url      string
 	oauth    *oauth2.Config
+	client   *http.Client
 	verifier string
 	state    string
 	server   *http.Server
@@ -40,13 +42,13 @@ type SSOLogin struct {
 	finish   context.CancelFunc
 	done     <-chan struct{}
 
-	once  sync.Once
-	token string
-	err   error
+	once sync.Once
+	code string
+	err  error
 }
 
-// StartSSOLogin prepares a sign-in and listens for its answer. Open URL in a browser, then
-// AwaitToken. Always end with AwaitToken or Cancel, which free the port.
+// StartSSOLogin prepares a sign-in and listens for its answer. Open URL in a browser,
+// AwaitAnswer, then ask for the Token. Always end with AwaitAnswer or Cancel, which free the port.
 func StartSSOLogin(serverURL, trustedCertificate string) (*SSOLogin, error) {
 	c, err := NewClient(serverURL, "", trustedCertificate)
 	if err != nil {
@@ -106,7 +108,7 @@ func listenForSSO(config *oauth2.Config, httpClient *http.Client, options []oaut
 	if err != nil {
 		return nil, fmt.Errorf("creating the sign-in state: %w", err)
 	}
-	ctx, finish := context.WithTimeout(oidc.ClientContext(context.Background(), httpClient), ssoTimeout)
+	ctx, finish := context.WithTimeout(context.Background(), ssoTimeout)
 	listener, err := (&net.ListenConfig{}).Listen(ctx, "tcp", ssoListenAddress)
 	if err != nil {
 		finish()
@@ -117,6 +119,7 @@ func listenForSSO(config *oauth2.Config, httpClient *http.Client, options []oaut
 	login := &SSOLogin{
 		url:      config.AuthCodeURL(state, append(options, oauth2.S256ChallengeOption(verifier))...),
 		oauth:    config,
+		client:   httpClient,
 		verifier: verifier,
 		state:    state,
 		listener: listener,
@@ -129,8 +132,6 @@ func listenForSSO(config *oauth2.Config, httpClient *http.Client, options []oaut
 	login.server = &http.Server{
 		Handler:           mux,
 		ReadHeaderTimeout: ssoHeaderExpiry,
-		// Hands the callback the HTTP client that trusts what the user chose to trust.
-		BaseContext: func(net.Listener) context.Context { return ctx },
 	}
 	go func() { _ = login.server.Serve(listener) }()
 	return login, nil
@@ -139,9 +140,9 @@ func listenForSSO(config *oauth2.Config, httpClient *http.Client, options []oaut
 // URL is the page to open in a browser.
 func (l *SSOLogin) URL() string { return l.url }
 
-// AwaitToken returns the token once the user has signed in. It fails when they do not within five
-// minutes, or when Cancel is called.
-func (l *SSOLogin) AwaitToken() (string, error) {
+// AwaitAnswer returns once the user is done in the browser. It fails when they do not sign in within
+// five minutes, or when Cancel is called.
+func (l *SSOLogin) AwaitAnswer() error {
 	<-l.done
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
@@ -149,10 +150,10 @@ func (l *SSOLogin) AwaitToken() (string, error) {
 	_ = l.server.Shutdown(ctx)
 	// Waits for a callback that is still being answered, and refuses any later one.
 	l.once.Do(func() {})
-	return l.token, l.err
+	return l.err
 }
 
-// Cancel gives up on the sign-in. It is safe to call more than once and after AwaitToken.
+// Cancel gives up on the sign-in. It is safe to call more than once and after AwaitAnswer.
 func (l *SSOLogin) Cancel() {
 	l.finish()
 	_ = l.server.Close()
@@ -167,7 +168,7 @@ func (l *SSOLogin) handleCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	l.once.Do(func() {
-		l.token, l.err = l.exchange(r)
+		l.code, l.err = readCode(r.URL.Query())
 		message := ssoFarewell
 		if l.err != nil {
 			w.WriteHeader(http.StatusBadRequest)
@@ -178,12 +179,20 @@ func (l *SSOLogin) handleCallback(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (l *SSOLogin) exchange(r *http.Request) (string, error) {
-	query := r.URL.Query()
+func readCode(query url.Values) (string, error) {
 	if refusal := query.Get("error"); refusal != "" {
 		return "", fmt.Errorf("the identity provider refused: %s %s", refusal, query.Get("error_description"))
 	}
-	token, err := l.oauth.Exchange(r.Context(), query.Get("code"), oauth2.VerifierOption(l.verifier))
+	return query.Get("code"), nil
+}
+
+// Token finishes the sign-in once AwaitAnswer has succeeded. It is a step of its own because Android
+// gives an app no network while the browser is in front of it.
+func (l *SSOLogin) Token() (string, error) {
+	ctx, cancel := requestContext()
+	defer cancel()
+	// The client trusts what the user chose to trust.
+	token, err := l.oauth.Exchange(oidc.ClientContext(ctx, l.client), l.code, oauth2.VerifierOption(l.verifier))
 	if err != nil {
 		return "", fmt.Errorf("finishing the sign-in: %w", err)
 	}

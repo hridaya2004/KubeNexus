@@ -60,9 +60,10 @@ class FakeArgoCdRepository : ArgoCdRepository {
     override suspend fun loginWithSso(
         server: ArgoCdServer,
         openBrowser: (url: String) -> Unit,
+        awaitOnScreen: suspend () -> Unit,
     ): Result<Unit> {
         openBrowser("https://id.example.com/authorize")
-        return ssoAnswer.await()
+        return ssoAnswer.await().also { awaitOnScreen() }
     }
 
     override suspend fun logout(): Result<Unit> {

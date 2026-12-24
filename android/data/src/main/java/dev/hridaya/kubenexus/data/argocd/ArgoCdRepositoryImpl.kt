@@ -93,22 +93,26 @@ internal class ArgoCdRepositoryImpl @Inject constructor(
     override suspend fun loginWithSso(
         server: ArgoCdServer,
         openBrowser: (url: String) -> Unit,
+        awaitOnScreen: suspend () -> Unit,
     ): Result<Unit> = withContext(dispatcherProvider.io) {
         bridge.startSsoLogin(server)
             .flatMap { login ->
                 login.use {
                     openBrowser(it.url)
-                    it.cancellableToken()
+                    it.cancellableAnswer().flatMap { _ ->
+                        awaitOnScreen()
+                        it.token()
+                    }
                 }
             }
             .flatMap { store(server, it, ownsToken = true) }
     }
 
     /** The native wait cannot be interrupted, so a cancelled one is ended by closing the login. */
-    private suspend fun ArgoCdSsoLogin.cancellableToken(): Result<String> = coroutineScope {
-        val token = async { awaitToken() }
+    private suspend fun ArgoCdSsoLogin.cancellableAnswer(): Result<Unit> = coroutineScope {
+        val answer = async { awaitAnswer() }
         try {
-            token.await()
+            answer.await()
         } finally {
             close()
         }
