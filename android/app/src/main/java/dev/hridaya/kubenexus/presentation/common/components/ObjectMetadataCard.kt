@@ -64,7 +64,7 @@ internal fun MetadataEntriesCard(entries: Map<String, String>, modifier: Modifie
             }
             if (rows.size > MAX_VISIBLE_ENTRIES) {
                 TextButton(onClick = { showAll = !showAll }, shapes = ButtonDefaults.shapes()) {
-                    Text(if (showAll) "Show less" else "Show all ${rows.size}")
+                    Text(if (showAll) "Show less" else "Show all")
                 }
             }
         }

@@ -198,7 +198,7 @@ private fun OutlineRows(rows: List<OutlineRow>) {
     }
     if (blocks.size < all.size) {
         TextButton(onClick = { showAll = true }, shapes = ButtonDefaults.shapes()) {
-            Text("Show all ${all.size}")
+            Text("Show all")
         }
     }
 }
