@@ -140,8 +140,11 @@ The client brings in four modules under the **Mozilla Public License 2.0**: `fil
 `go-cleanhttp`, `go-retryablehttp` and `r3labs/diff`. They are used unmodified, and the in-app notice
 says where their source is, as §3.2 of that licence asks.
 
-"Argo" is a trademark of The Linux Foundation. KubeNexus names Argo CD only to say what it connects
-to, and does not use its logo.
+"Argo" is a registered trademark of The Linux Foundation. KubeNexus names Argo CD only to say what it
+connects to. The sign-in page shows the Argo logo as a link to the project. It is converted, unaltered,
+from the [CNCF artwork repository](https://github.com/cncf/artwork/blob/main/projects/argo/icon/color/argo-icon-color.svg),
+whose [terms](https://github.com/cncf/artwork/blob/main/LICENSE.md) are the Linux Foundation's trademark
+guidelines and not an open source licence. See [TRADEMARK-NOTICE.md](TRADEMARK-NOTICE.md) §5.
 
 ## 3. What the native libraries actually contain
 
@@ -242,8 +245,9 @@ modules) in the Data safety section of its In-App Updates guide; account for it 
 safety answers below.
 
 **No advertising, analytics, or crash-reporting SDKs are present.** This is worth keeping true:
-it is what keeps the submitted Data safety answers narrow — a single declared type, App activity
-→ Other user-generated content, for pod or app logs the user chooses to upload to a paste service. Adding
+it is what keeps the submitted Data safety answers narrow. They declare two types: Personal info →
+User IDs, for the account the user signs in to a cluster or an Argo CD server with, and App activity →
+Other user-generated content, for pod or app logs the user chooses to upload to a paste service. Adding
 one SDK will invalidate them, as would removing the log upload, adding any SDK that phones
 home, or adding a hosted sync feature.
 

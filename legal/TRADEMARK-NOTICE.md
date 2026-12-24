@@ -9,6 +9,7 @@
 **Sources (verified 26 September 2026):**
 
 - LF Projects, LLC — [Trademark Policy](https://lfprojects.org/policies/trademark-policy/) (updated 10 May 2024; page last modified 4 September 2026)
+- The Linux Foundation — [Trademark Usage Guidelines](https://www.linuxfoundation.org/legal/trademark-usage) and [trademark list](https://www.linuxfoundation.org/legal/trademarks), for Argo® (verified 24 December 2026)
 - Apache License, Version 2.0, §4 and §6 — [`kubernetes/kubernetes` LICENSE](https://raw.githubusercontent.com/kubernetes/kubernetes/master/LICENSE)
 - Ghostty — [LICENSE](https://raw.githubusercontent.com/ghostty-org/ghostty/main/LICENSE), [README](https://github.com/ghostty-org/ghostty)
 - Google Play [Deceptive Behavior](https://support.google.com/googleplay/android-developer/answer/17006354) and [Misrepresentation](https://support.google.com/googleplay/android-developer/answer/9888689) policies
@@ -198,11 +199,35 @@ and similar) are Compliance Marks under the LF policy and may be used **only**
 after completing the requisite compliance testing with explicit authorisation.
 Never reference them.
 
-## 5. Pre-ship checklist
+## 5. Argo® — name and logo
+
+**"Argo" is a registered trademark of The Linux Foundation**, not of LF Projects, LLC. Its own
+guidelines apply. They match §1 for the name: "KubeNexus for Argo® CD" is fine, "Argo® CD by
+KubeNexus" is not.
+
+The logo is stricter. The guidelines rule out logos "in any commercial or marketing context other
+than as expressly permitted" without written permission. What they do permit is this:
+
+> *"You are also allowed to use a trademark or logo of The Linux Foundation as a link to the home
+> page of the applicable project […]. The link and all other usage of a logo of The Linux Foundation
+> shall be done using the official versions."*
+
+KubeNexus relies on that for the one place it shows the logo, the Argo CD sign-in page. So:
+
+- The logo **must stay a link** to the Argo CD project page.
+- Keep the official colours and proportions. No tint, and nothing drawn over it. This rules out the
+  tinted icon rows in Explore and Settings.
+- Never put it in the app icon, the store listing, screenshots or other marketing.
+- Never show it larger or more prominently than the KubeNexus name.
+
+This is our reading of the guidelines, not a confirmation from The Linux Foundation. For certainty,
+or for any other use, ask through the contact at the end of its guidelines.
+
+## 6. Pre-ship checklist
 
 **App name and identity**
 - [ ] App name is exactly "KubeNexus" — no "Kubernetes" in it
-- [x] Launcher icon is your own artwork; no Kubernetes, Ghostty, LF, or CNCF marks
+- [x] Launcher icon is your own artwork; no Kubernetes, Argo, Ghostty, LF, or CNCF marks
       (the KubeNexus mark: a hub joined to three nodes, in teal)
 - [ ] Package ID `dev.hridaya.kubenexus` — no trademarked terms
 - [ ] No "Official", "Partner", "Certified", or "Powered by Kubernetes®" claims
@@ -213,10 +238,12 @@ Never reference them.
 - [ ] Any mention of Kubernetes is adjectival and follows your product name
 - [ ] `®` on first textual use of "Kubernetes" in the long description
 - [ ] **No Kubernetes, LF, or CNCF logos in screenshots or the feature graphic**
+- [ ] **No Argo logo in screenshots** — leave out the Argo CD sign-in page
 - [ ] **No Ghostty logo in screenshots** — especially not in terminal screenshots
 - [ ] Non-endorsement disclaimer present in the listing (see §1.4)
 - [ ] `Kubernetes® is a registered trademark of LF Projects, LLC.` attribution
       present
+- [ ] If the listing mentions Argo CD: `Argo® is a registered trademark of The Linux Foundation.`
 - [x] Same disclaimer present in-app under Settings → About
 - [ ] Pricing/payment disclosure accurate if IAP ships (Payments policy §6)
 

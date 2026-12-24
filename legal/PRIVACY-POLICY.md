@@ -1,6 +1,6 @@
 # Privacy Policy — KubeNexus
 
-**Last updated: 23 December 2026**
+**Last updated: 24 December 2026**
 
 ---
 
@@ -8,8 +8,8 @@
 
 KubeNexus ("the app") is published by **Hridaya Prajapati** ("we", "us"), an
 independent developer. KubeNexus is **not** affiliated with, endorsed by, or
-sponsored by The Linux Foundation, the Kubernetes® project, or the Cloud Native
-Computing Foundation.
+sponsored by The Linux Foundation, the Kubernetes® project, the Argo® project, or
+the Cloud Native Computing Foundation.
 
 - **App name:** KubeNexus
 - **Play package:** `dev.hridaya.kubenexus`
@@ -20,15 +20,17 @@ We do not operate a server, an account system, or a telemetry service.
 
 ## 2. The short version
 
-**Your cluster credentials and everything about your clusters stay on your
-device.** The app talks directly from your phone to your Kubernetes API server.
+**Your credentials and everything about your clusters are stored only on your
+device, and go only to the servers you connect to.** The app talks directly from
+your phone to your Kubernetes API server and, if you sign in to one, your Argo CD
+server.
 Your data is never routed through us, because we do not exist as a service.
 
 | | |
 |---|---|
 | Do we receive your data? | **No.** We operate no server, so there is nowhere for it to reach us. |
-| Does anything leave your device? | **Only if you choose to**, when you upload pod logs or app logs to a paste service (section 6). Everything else stays on your device. |
-| Is anything sent to a third party? | **Only that same upload**, and only after you confirm it. |
+| Does anything leave your device? | **Only to servers you choose:** your sign-in and actions go to the clusters and the Argo CD server you connect to (section 4), and logs go to a paste service if you upload them (section 6). |
+| Is anything sent to a third party? | **Only at your request:** to the servers you connect to, whoever runs them, and to the paste service after you confirm an upload. |
 | Do we run a server? | **No.** |
 | Do we show ads? | **No.** |
 | Do we use third-party analytics or crash SDKs? | **No.** |
@@ -36,10 +38,16 @@ Your data is never routed through us, because we do not exist as a service.
 
 The distinction between the first two rows matters, because it is the distinction Google Play
 draws too. Play counts data as "collected" whenever it is transmitted off a device, including
-to a third party — not only to the developer. So the one upload above is declared in our Play
-Data safety listing as **App activity → Other user-generated content**: collected, not shared,
-optional, used for app functionality, and not processed ephemerally because the paste service keeps the
-paste for 7 days. Nothing else is declared.
+to a third party — not only to the developer. So our Play Data safety listing declares two types,
+both as collected, not shared, optional and used for app functionality:
+
+- **Personal info → User IDs**: the account you sign in to a cluster or an Argo CD server with. It is
+  sent only to that server and, with single sign-on, its identity provider. It is not processed
+  ephemerally, because those servers may keep it.
+- **App activity → Other user-generated content**: the logs you upload. They are not processed
+  ephemerally, because the paste service keeps the paste for 7 days.
+
+Nothing else is declared.
 
 ## 3. What the app stores on your device
 
@@ -51,6 +59,7 @@ device only:
 | **Cluster credentials** | The kubeconfig you paste or import: server URL, context, and authentication material such as client certificates or bearer tokens | To connect to your cluster | `kubenexus.db`, encrypted with AES-256-GCM using a key held in the Android Keystore |
 | **Cluster details** | Cluster name, server URL, context, user and namespace, shown in the cluster list | To show and switch between your clusters | `kubenexus.db` |
 | **Cluster cache** | Namespaces, API resources and API schemas read from your cluster | To show them quickly and offline; pods, deployments and other resources are never stored | `kubenexus.db` |
+| **Argo CD sign-in** | Only if you sign in to an Argo CD server: its address, your user name there, the session token, and the fingerprint of a certificate you chose to trust. Your password is never stored | To stay signed in to that server | Android DataStore, encrypted with AES-256-GCM using a key held in the Android Keystore |
 | **App logs** | Diagnostic lines the app itself writes while running | For you to inspect and share when troubleshooting | Android's log buffer for this app |
 | **Exported log files** | Log files you share as a file | So the share sheet can hand them to the app you pick | App cache; files older than an hour are deleted the next time you share, and Android may clear the cache at any time |
 | **Preferences** | Theme (light/dark/system) | To remember your choice | Android DataStore |
@@ -74,8 +83,16 @@ app's core purpose, we treat it as the most sensitive thing on the device.
 
 When you use the app, your device connects **directly to the Kubernetes API
 server named in your kubeconfig**. We are not in that path. The app makes no
-other network connections, except the optional log upload described in
-section 6.
+other network connections, except to an Argo CD server you sign in to, the
+optional log upload described in section 6, and what is listed here.
+
+- **Argo CD.** If you enter the address of an Argo CD server, the app connects
+  directly to it, over HTTPS only, and sends it your sign-in and the actions you
+  take. If its certificate cannot be verified, the app shows you the
+  certificate's fingerprint and connects only if you choose to trust it. With
+  single sign-on, the app also contacts the identity provider that server names,
+  and you sign in on that provider's page in your browser. What the server and
+  the provider do with your data is up to whoever runs them.
 
 - **App updates.** When you open the app, it asks the Google Play Store app on
   your device whether a newer version of KubeNexus is available, using Google's
@@ -144,8 +161,8 @@ Nothing leaves the device unless you ask for it.
   uploaded, the paste is kept and deleted by that service under its own terms;
   the app cannot delete it sooner. We never receive the logs or the link.
 
-  This is the only user data KubeNexus declares in its Google Play Data safety
-  section (see section 2). We cannot delete a paste on request: it expires after
+  KubeNexus declares these logs in its Google Play Data safety section (see
+  section 2). We cannot delete a paste on request: it expires after
   7 days, and the app has no way to reach it sooner.
 
 ## 7. Purchases, if we add them
@@ -171,15 +188,15 @@ reality at the moment you add them.*
 
 ## 8. Data security
 
-- **Encryption in transit:** cluster connections use TLS, as described in
-  section 4; the optional log upload uses HTTPS.
-- **Encryption at rest:** stored kubeconfigs are encrypted with a key kept in the
+- **Encryption in transit:** cluster and Argo CD connections use TLS, as
+  described in section 4; the optional log upload uses HTTPS.
+- **Encryption at rest:** stored kubeconfigs and the Argo CD sign-in are encrypted with a key kept in the
   Android Keystore (hardware-backed where the device supports it). The rest of
   the database is protected by the Android application sandbox, which the
   operating system isolates from other apps.
 - **Logs:** the app redacts tokens, passwords, keys and certificates it
   recognises from the error details it writes to its own diagnostic log.
-- **Backups:** the database is **explicitly excluded** from Android cloud backup
+- **Backups:** the database and the Argo CD sign-in are **excluded** from Android cloud backup
   and from device-to-device transfer. Your kubeconfig will not be copied into
   Google's backup service or migrated to a new phone by the system.
 - **Clipboard:** when you copy logs, terminal output or error details, the app
@@ -188,8 +205,9 @@ reality at the moment you add them.*
   screenshots. If you would prefer it not be possible to capture cluster
   credentials on screen, tell us and we will consider enabling it.
 - **No processors on our side.** We have no servers, sub-processors or vendors
-  that receive your data. The only third party the app can send data to is
-  the paste service you chose, and only when you upload logs there (section 6).
+  that receive your data. Apart from the servers you connect to yourself, the
+  only third party the app can send data to is the paste service you chose, and
+  only when you upload logs there (section 6).
 
 ## 9. Data retention and deletion
 
@@ -202,14 +220,16 @@ time:
   and all data cached from it.
 - **Clear cached cluster data** (Settings → Data): removes everything cached
   from every cluster while keeping your clusters and their credentials.
+- **Sign out of Argo CD** (the info button above its applications): removes the
+  stored sign-in, and asks the server to revoke the token if the app obtained it.
 - **Clear app logs** (Settings → Diagnostics → Logcat, then the clear button):
   clears the app's own log buffer.
 - **Uninstall KubeNexus:** removes all app data, including `kubenexus.db`.
 - **Revoke access:** the fastest way to invalidate a leaked credential is to
   revoke the associated token or certificate in your cluster, from any client.
 
-Because the backup exclusions above keep the database out of Android backup,
-uninstalling also leaves nothing behind in a backup. Logs you uploaded to
+Because the backup exclusions above keep the database and the Argo CD sign-in out
+of Android backup, uninstalling leaves neither behind in a backup. Logs you uploaded to
 a paste service are deleted by it after 7 days (section 6).
 
 ## 10. Account deletion
@@ -250,8 +270,8 @@ Because we do not operate a server and hold no records, we cannot retrieve data
 ## 13. International transfers
 
 We do not transfer personal data internationally, because we receive none of it — there is no
-server here for data to reach. Your device talks to your own cluster, wherever that cluster
-happens to be. The one exception is the upload you choose in section 6: those logs are stored
+server here for data to reach. Your device talks to your own cluster and Argo CD server, wherever
+they happen to be. The one exception is the upload you choose in section 6: those logs are stored
 wherever the paste service operates, under its terms, not ours.
 
 If you are in the EEA, UK, or Switzerland, note that the app's handling of data
@@ -259,8 +279,8 @@ on your device remains under your control and is not a transfer by us.
 
 ## 14. Third-party components
 
-KubeNexus includes open-source software, including the Kubernetes Go client and
-the Ghostty terminal emulator core. These components run **on your device** and
+KubeNexus includes open-source software, including the Kubernetes Go client,
+the Argo CD client and the Ghostty terminal emulator core. These components run **on your device** and
 none of them transmit your data to their authors or to anyone else. The app's
 **Settings → About → Open source licenses** screen lists every component with its
 licence; see also [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
