@@ -36,7 +36,7 @@ internal fun DeploymentDetailsSection(
         }
 
         val strategy = listOfNotNull(
-            details.strategyType?.let { Fact("Strategy", it) },
+            details.strategyType?.let { Fact("Type", it) },
             details.minReadySeconds?.let { Fact("Min ready seconds", "$it") },
         )
         if (strategy.isNotEmpty()) {
