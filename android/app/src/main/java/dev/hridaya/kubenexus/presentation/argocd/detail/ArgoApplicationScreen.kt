@@ -45,7 +45,9 @@ import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 fun ArgoApplicationRoute(
     viewModel: ArgoApplicationViewModel,
     onNavigateBack: () -> Unit,
+    activeCluster: String?,
     onOpenApplication: (ArgoApplicationId) -> Unit,
+    onOpenResource: (ManagedResource) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -62,7 +64,9 @@ fun ArgoApplicationRoute(
         uiState = uiState,
         onAction = viewModel::onAction,
         onNavigateBack = onNavigateBack,
+        activeCluster = activeCluster,
         onOpenApplication = onOpenApplication,
+        onOpenResource = onOpenResource,
         modifier = modifier,
     )
 }
@@ -72,7 +76,9 @@ fun ArgoApplicationScreen(
     uiState: ArgoApplicationUiState,
     onAction: (ArgoApplicationUiAction) -> Unit,
     onNavigateBack: () -> Unit,
+    activeCluster: String?,
     onOpenApplication: (ArgoApplicationId) -> Unit,
+    onOpenResource: (ManagedResource) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     DetailScaffold(
@@ -105,7 +111,9 @@ fun ArgoApplicationScreen(
                     resources = details.resources,
                     comparing = uiState.comparison?.takeIf { it.isLoading }?.resource,
                     onCompare = { onAction(ArgoApplicationUiAction.Compare(it)) },
+                    activeCluster = activeCluster,
                     onOpenApplication = onOpenApplication,
+                    onOpenResource = onOpenResource,
                 )
                 ApplicationHistoryAccordion(
                     history = details.history,
@@ -237,7 +245,9 @@ private fun ArgoApplicationScreenPreview() {
             ),
             onAction = {},
             onNavigateBack = {},
+            activeCluster = "homelab",
             onOpenApplication = {},
+            onOpenResource = {},
         )
     }
 }

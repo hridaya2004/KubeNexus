@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dev.hridaya.kubenexus.domain.argocd.ManagedResource
 import dev.hridaya.kubenexus.domain.create.DeploymentDraft
 import dev.hridaya.kubenexus.domain.create.PodDraft
 import dev.hridaya.kubenexus.domain.create.ServiceDraft
@@ -59,6 +60,17 @@ private val SERVICES = ResourceKinds.Services.type.key
  */
 private fun List<GenericPresentation>.presentationOf(typeKey: String): ResourcePresentation<*>? =
     ResourceCatalog.find(typeKey) ?: find { it.key == typeKey }
+
+/** Where [resource] is shown, or null for a kind the active cluster does not have. */
+internal fun screenOf(resource: ManagedResource, allKinds: List<GenericPresentation>): Screen? {
+    val type = (ResourceCatalog.all + allKinds).map { it.kind.type }
+        .find { it.group == resource.group && it.kind == resource.kind } ?: return null
+    return if (type.key == NAMESPACES) {
+        Screen.NamespaceResources(resource.name)
+    } else {
+        Screen.ResourceDetail(type.key, resource.namespace, resource.name)
+    }
+}
 
 @Composable
 internal fun ResourceListDestination(

@@ -32,10 +32,17 @@ import javax.inject.Singleton
  * upgrade if that matters.
  */
 fun customResourcePresentations(apiResources: List<APIResource>): List<GenericPresentation> =
+    genericPresentations(apiResources).filter { it.kind.type.group !in BUILT_IN_API_GROUPS }
+
+/**
+ * Every kind among [apiResources] that can be read, built-in ones included. Look a kind up in
+ * [ResourceCatalog] first: only that knows, for one, that a Secret's values are to be hidden.
+ */
+fun genericPresentations(apiResources: List<APIResource>): List<GenericPresentation> =
     apiResources
         .asSequence()
         .map { it.copy(group = it.group.ifBlank { it.groupVersion.substringBefore('/', "") }) }
-        .filter { it.group !in BUILT_IN_API_GROUPS && '/' !in it.name }
+        .filter { '/' !in it.name }
         .filter { "list" in it.verbs && "get" in it.verbs }
         .map { it.copy(version = it.version.ifBlank { it.groupVersion.substringAfter('/') }) }
         .distinctBy { "${it.group}/${it.name}" }
@@ -76,10 +83,15 @@ class CustomResourceCatalog @Inject constructor(
 ) {
     private val clusterId = activeCluster.state.map { it.cluster?.id }.distinctUntilChanged()
 
-    val presentations: StateFlow<List<GenericPresentation>> = clusterId
-        .flatMapLatest { id ->
-            getAPIResources.getStream(id).map(::customResourcePresentations)
-        }
+    private val apiResources = clusterId.flatMapLatest { getAPIResources.getStream(it) }
+
+    val presentations: StateFlow<List<GenericPresentation>> = apiResources
+        .map(::customResourcePresentations)
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    /** Every kind of the cluster, see [genericPresentations]. For opening one object, not for lists. */
+    val allKinds: StateFlow<List<GenericPresentation>> = apiResources
+        .map(::genericPresentations)
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     init {

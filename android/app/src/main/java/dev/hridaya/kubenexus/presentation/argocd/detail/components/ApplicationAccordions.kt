@@ -36,16 +36,18 @@ import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceCard
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 /**
- * What the application is made of, the ones that need attention first. Tapping one that differs
- * from its source compares it, and tapping any other application opens it.
+ * What the application is made of, the ones that need attention first. Tapping one opens it, in
+ * [activeCluster] unless it is an application itself. One that does not exist yet is compared instead.
  */
 @Composable
 internal fun ApplicationResourcesAccordion(
     resources: List<ManagedResource>,
     /** The one whose comparison is being loaded. */
     comparing: ManagedResource?,
+    activeCluster: String?,
     onCompare: (ManagedResource) -> Unit,
     onOpenApplication: (ArgoApplicationId) -> Unit,
+    onOpenResource: (ManagedResource) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -54,7 +56,9 @@ internal fun ApplicationResourcesAccordion(
     AccordionSection(
         title = "Resources",
         subtitle = counted(resources.size, "resource") +
-                if (outOfSync > 0) ", $outOfSync out of sync" else "",
+                (if (outOfSync > 0) ", $outOfSync out of sync" else "") +
+                // Argo CD may deploy to another cluster than the one the app shows.
+                (if (activeCluster != null) ", opened in $activeCluster" else ""),
         icon = AppIcons.Outlined.Layers,
         expanded = expanded,
         onToggle = { expanded = !expanded },
@@ -67,20 +71,27 @@ internal fun ApplicationResourcesAccordion(
             row = resource.toRow(),
             showNamespace = true,
             onClick = when {
-                resource.sync != SyncStatus.Synced -> ({ onCompare(resource) })
+                resource.health == HealthStatus.Missing -> ({ onCompare(resource) })
                 resource.isApplication ->
                     ({ onOpenApplication(ArgoApplicationId(resource.namespace, resource.name)) })
 
+                activeCluster != null -> ({ onOpenResource(resource) })
                 else -> null
             },
             shape = shape,
-            trailing = if (resource == comparing) {
-                { AppLoadingIndicator(modifier = Modifier.size(24.dp)) }
-            } else {
-                null
+            trailing = when {
+                resource == comparing -> ({ AppLoadingIndicator(modifier = Modifier.size(24.dp)) })
+                resource.sync != SyncStatus.Synced -> ({ CompareButton { onCompare(resource) } })
+
+                else -> null
             },
         )
     }
+}
+
+@Composable
+private fun CompareButton(onClick: () -> Unit) {
+    TextButton(onClick = onClick, shapes = ButtonDefaults.shapes()) { Text("Compare") }
 }
 
 private val ManagedResource.isApplication: Boolean

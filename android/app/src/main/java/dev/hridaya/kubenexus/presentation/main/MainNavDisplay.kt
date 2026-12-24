@@ -35,6 +35,7 @@ import dev.hridaya.kubenexus.presentation.argocd.detail.ArgoApplicationRoute
 import dev.hridaya.kubenexus.presentation.argocd.detail.ArgoApplicationViewModel
 import dev.hridaya.kubenexus.presentation.clusters.ClustersViewModel
 import dev.hridaya.kubenexus.presentation.clusters.ManageClustersScreen
+import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.components.LoadingContent
 import dev.hridaya.kubenexus.presentation.common.components.roundedWhileMoving
 import dev.hridaya.kubenexus.presentation.explore.ExploreRoute
@@ -59,6 +60,8 @@ internal fun MainNavDisplay(
 ) {
     val clustersLoaded by clustersViewModel.clustersLoaded.collectAsStateWithLifecycle()
     val customResources by homeViewModel.customResources.collectAsStateWithLifecycle()
+    val allKinds by homeViewModel.allKinds.collectAsStateWithLifecycle()
+    val messenger = LocalAppMessenger.current
     val tabStateHolder = rememberSaveableStateHolder()
     val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
     val density = LocalDensity.current
@@ -116,7 +119,7 @@ internal fun MainNavDisplay(
                 ClustersLoadedGate(clustersLoaded) {
                     ResourceDetailDestination(
                         screen = screen,
-                        customResources = customResources,
+                        customResources = allKinds,
                         onNavigateBack = navigation::back,
                         onOpen = navigation::open,
                         modifier = Modifier.fillMaxSize(),
@@ -149,7 +152,7 @@ internal fun MainNavDisplay(
                 ClustersLoadedGate(clustersLoaded) {
                     EditResourceDestination(
                         screen = screen,
-                        customResources = customResources,
+                        customResources = allKinds,
                         onDismiss = navigation::back,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -189,11 +192,21 @@ internal fun MainNavDisplay(
                         factory.create(ArgoApplicationId(screen.namespace, screen.name))
                     },
                 )
+                val clusters by clustersViewModel.uiState.collectAsStateWithLifecycle()
                 ArgoApplicationRoute(
                     viewModel = applicationViewModel,
+                    activeCluster = clusters.activeCluster?.name,
                     onNavigateBack = navigation::back,
                     onOpenApplication = {
                         navigation.open(Screen.ArgoApplication(it.namespace, it.name))
+                    },
+                    onOpenResource = { resource ->
+                        val screen = screenOf(resource, allKinds)
+                        if (screen != null) {
+                            navigation.open(screen)
+                        } else {
+                            messenger.show("The active cluster has no kind ${resource.kind}")
+                        }
                     },
                     modifier = Modifier.fillMaxSize(),
                 )

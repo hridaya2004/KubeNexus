@@ -41,6 +41,7 @@ class HomeViewModel @Inject constructor(
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     val customResources = customResourceCatalog.presentations
+    val allKinds = customResourceCatalog.allKinds
 
     private val _messages = Channel<String>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
