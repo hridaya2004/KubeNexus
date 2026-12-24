@@ -96,6 +96,17 @@ class FavouritesViewModelTest {
         assertEquals(emptyList<Any>(), viewModel.favourites.value)
     }
 
+    @Test
+    fun `Argo CD can be a favourite beside resource kinds`() = runTest(testDispatcher) {
+        repository.keys.value = listOf(PodsPresentation.key)
+        advanceUntilIdle()
+
+        viewModel.onAction(FavouritesUiAction.AddFavourite(ArgoCdFavourite))
+        advanceUntilIdle()
+
+        assertEquals(listOf(PodsPresentation, ArgoCdFavourite), viewModel.favourites.value)
+    }
+
     private class FakeFavouriteResourcesRepository : FavouriteResourcesRepository {
         val keys = MutableStateFlow<List<String>>(emptyList())
 

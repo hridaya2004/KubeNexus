@@ -3,8 +3,8 @@ package dev.hridaya.kubenexus.domain.favourites
 import kotlinx.coroutines.flow.Flow
 
 /**
- * The resource kinds kept on the Favourites screen, named by
- * [dev.hridaya.kubenexus.domain.resources.ResourceType.key].
+ * The favourites kept on Home: resource kinds, named by
+ * [dev.hridaya.kubenexus.domain.resources.ResourceType.key], and integrations, by a key of their own.
  */
 interface FavouriteResourcesRepository {
 

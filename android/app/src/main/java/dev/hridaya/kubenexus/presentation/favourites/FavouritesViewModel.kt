@@ -9,8 +9,8 @@ import dev.hridaya.kubenexus.domain.favourites.MoveFavouriteResourceUseCase
 import dev.hridaya.kubenexus.domain.favourites.ObserveFavouriteResourcesUseCase
 import dev.hridaya.kubenexus.domain.favourites.RemoveFavouriteResourceUseCase
 import dev.hridaya.kubenexus.presentation.resources.CustomResourceCatalog
+import dev.hridaya.kubenexus.presentation.resources.Favourite
 import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
-import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.allWith
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,9 +31,10 @@ class FavouritesViewModel @Inject constructor(
 ) : ViewModel() {
 
     /** Null until loaded, so the screen does not flash its empty state. */
-    val favourites: StateFlow<List<ResourcePresentation<*>>?> = observeFavouriteResources()
+    val favourites: StateFlow<List<Favourite>?> = observeFavouriteResources()
         .combine(customResourceCatalog.presentations) { keys, discovered ->
-            val known = ResourceCatalog.allWith(discovered)
+            val known: List<Favourite> =
+                ResourceCatalog.allWith(discovered) + ArgoCdFavourite
             keys.mapNotNull { key -> known.find { it.key == key } }
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -49,19 +50,19 @@ class FavouritesViewModel @Inject constructor(
         }
     }
 
-    private fun addFavourite(presentation: ResourcePresentation<*>) {
+    private fun addFavourite(presentation: Favourite) {
         viewModelScope.launch(dispatcherProvider.main) {
             addFavouriteResource(presentation.key)
         }
     }
 
-    private fun removeFavourite(presentation: ResourcePresentation<*>) {
+    private fun removeFavourite(presentation: Favourite) {
         viewModelScope.launch(dispatcherProvider.main) {
             removeFavouriteResource(presentation.key)
         }
     }
 
-    private fun moveFavourite(presentation: ResourcePresentation<*>, toIndex: Int) {
+    private fun moveFavourite(presentation: Favourite, toIndex: Int) {
         viewModelScope.launch(dispatcherProvider.main) {
             // A favourite the cluster does not serve is hidden but still stored, so the
             // position on screen is translated to the stored one.

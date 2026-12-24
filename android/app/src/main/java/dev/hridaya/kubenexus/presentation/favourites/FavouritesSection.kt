@@ -4,6 +4,7 @@ import androidx.compose.animation.animateBounds
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -61,6 +62,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onLongClick
@@ -70,13 +72,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.ResourceGroupHeader
 import dev.hridaya.kubenexus.presentation.common.components.ResourcePreferenceCard
 import dev.hridaya.kubenexus.presentation.common.components.defaultTileColors
 import dev.hridaya.kubenexus.presentation.common.components.iconShape
 import dev.hridaya.kubenexus.presentation.common.components.segmentedListItemColors
+import dev.hridaya.kubenexus.presentation.resources.Favourite
 import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
-import dev.hridaya.kubenexus.presentation.resources.ResourceGroup
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.groupsWith
 import dev.hridaya.kubenexus.presentation.resources.kinds.GenericPresentation
@@ -90,16 +93,16 @@ private val ROW_GAP = 16.dp
 private val GRID_PADDING = 4.dp
 private const val DRAG_SCALE = 1.1f
 
-/** Home category of favourite resources. Shows nothing while [favourites] is null (not loaded yet). */
+/** Home category of favourites. Shows nothing while [favourites] is null (not loaded yet). */
 @Composable
 fun FavouritesSection(
-    favourites: List<ResourcePresentation<*>>?,
+    favourites: List<Favourite>?,
     customResources: List<GenericPresentation>,
     lastRefreshedAt: Long?,
-    onOpenResources: (ResourcePresentation<*>) -> Unit,
-    onAddFavourite: (ResourcePresentation<*>) -> Unit,
-    onRemoveFavourite: (ResourcePresentation<*>) -> Unit,
-    onMoveFavourite: (ResourcePresentation<*>, toIndex: Int) -> Unit,
+    onOpen: (Favourite) -> Unit,
+    onAddFavourite: (Favourite) -> Unit,
+    onRemoveFavourite: (Favourite) -> Unit,
+    onMoveFavourite: (Favourite, toIndex: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (favourites == null) return
@@ -125,7 +128,7 @@ fun FavouritesSection(
         } else {
             FavouritesGrid(
                 favourites = favourites,
-                onOpenResources = onOpenResources,
+                onOpen = onOpen,
                 onRemoveFavourite = onRemoveFavourite,
                 onMoveFavourite = onMoveFavourite,
                 onEdit = { showEditSheet = true },
@@ -140,10 +143,10 @@ fun FavouritesSection(
  */
 @Composable
 private fun FavouritesGrid(
-    favourites: List<ResourcePresentation<*>>,
-    onOpenResources: (ResourcePresentation<*>) -> Unit,
-    onRemoveFavourite: (ResourcePresentation<*>) -> Unit,
-    onMoveFavourite: (ResourcePresentation<*>, toIndex: Int) -> Unit,
+    favourites: List<Favourite>,
+    onOpen: (Favourite) -> Unit,
+    onRemoveFavourite: (Favourite) -> Unit,
+    onMoveFavourite: (Favourite, toIndex: Int) -> Unit,
     onEdit: () -> Unit,
 ) {
     var order by remember(favourites) { mutableStateOf(favourites) }
@@ -257,7 +260,7 @@ private fun FavouritesGrid(
                             dragging = dragKey == itemKey,
                             onShowMenu = { menuKey = itemKey },
                             onDismissMenu = { menuKey = null },
-                            onOpen = { onOpenResources(presentation) },
+                            onOpen = { onOpen(presentation) },
                             onRemove = { onRemoveFavourite(presentation) },
                             onMoveLeft = if (index > 0) {
                                 { onMoveFavourite(presentation, index - 1) }
@@ -296,7 +299,7 @@ private fun FavouritesGrid(
  */
 @Composable
 private fun FavouriteTile(
-    presentation: ResourcePresentation<*>,
+    presentation: Favourite,
     menuExpanded: Boolean,
     dragging: Boolean,
     onShowMenu: () -> Unit,
@@ -337,11 +340,15 @@ private fun FavouriteTile(
                 ),
                 onClick = onOpen,
             ) {
-                Icon(
-                    imageVector = presentation.icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(26.dp),
-                )
+                if (presentation is ResourcePresentation<*>) {
+                    Icon(
+                        imageVector = presentation.icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(26.dp),
+                    )
+                } else {
+                    ArgoCdLogo()
+                }
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -419,14 +426,14 @@ private fun EditTile(
     }
 }
 
-/** Every resource kind with a checkbox: ticked ones are favourites. */
+/** Every resource kind and integration with a checkbox: ticked ones are favourites. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditFavouritesSheet(
-    favourites: List<ResourcePresentation<*>>,
+    favourites: List<Favourite>,
     customResources: List<GenericPresentation>,
-    onAddFavourite: (ResourcePresentation<*>) -> Unit,
-    onRemoveFavourite: (ResourcePresentation<*>) -> Unit,
+    onAddFavourite: (Favourite) -> Unit,
+    onRemoveFavourite: (Favourite) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(
@@ -457,9 +464,12 @@ private fun EditFavouritesSheet(
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
             SheetMessage("${favourites.size} selected")
-            ResourceCatalog.groupsWith(customResources).forEach { group ->
+            val groups = ResourceCatalog.groupsWith(customResources).map { it.title to it.resources } +
+                    ("Integration" to listOf(ArgoCdFavourite))
+            groups.forEach { (title, items) ->
                 EditableGroup(
-                    group = group,
+                    title = title,
+                    items = items,
                     favouriteKeys = favouriteKeys,
                     onToggle = { presentation, isFavourite ->
                         if (isFavourite) onRemoveFavourite(presentation) else onAddFavourite(
@@ -475,23 +485,25 @@ private fun EditFavouritesSheet(
 
 @Composable
 private fun EditableGroup(
-    group: ResourceGroup,
+    title: String,
+    items: List<Favourite>,
     favouriteKeys: Set<String>,
-    onToggle: (ResourcePresentation<*>, isFavourite: Boolean) -> Unit,
+    onToggle: (Favourite, isFavourite: Boolean) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-        ResourceGroupHeader(title = group.title, lastRefreshedAt = null)
-        group.resources.forEachIndexed { index, presentation ->
+        ResourceGroupHeader(title = title, lastRefreshedAt = null)
+        items.forEachIndexed { index, presentation ->
             val isFavourite = presentation.key in favouriteKeys
             ResourcePreferenceCard(
                 title = presentation.title,
                 subtitle = presentation.description,
-                icon = presentation.icon,
+                icon = (presentation as? ResourcePresentation<*>)?.icon,
+                leading = if (presentation is ResourcePresentation<*>) null else ({ ArgoCdLogo() }),
                 colors = segmentedListItemColors(MaterialTheme.colorScheme.surfaceContainerHigh),
                 onClick = { onToggle(presentation, isFavourite) },
                 shapes = ListItemDefaults.segmentedShapes(
                     index = index,
-                    count = group.resources.size
+                    count = items.size
                 ),
                 modifier = Modifier.fillMaxWidth(),
                 trailing = {
@@ -500,6 +512,16 @@ private fun EditableGroup(
             )
         }
     }
+}
+
+/** Never tinted, see legal/TRADEMARK-NOTICE.md. */
+@Composable
+private fun ArgoCdLogo() {
+    Image(
+        painter = painterResource(R.drawable.argocd),
+        contentDescription = null,
+        modifier = Modifier.size(40.dp),
+    )
 }
 
 @Composable
@@ -574,7 +596,7 @@ private fun FavouritesSectionPreview() {
             favourites = ResourceCatalog.all,
             customResources = emptyList(),
             lastRefreshedAt = System.currentTimeMillis(),
-            onOpenResources = {},
+            onOpen = {},
             onAddFavourite = {},
             onRemoveFavourite = {},
             onMoveFavourite = { _, _ -> },
@@ -590,7 +612,7 @@ private fun FavouritesSectionEmptyPreview() {
             favourites = emptyList(),
             customResources = emptyList(),
             lastRefreshedAt = null,
-            onOpenResources = {},
+            onOpen = {},
             onAddFavourite = {},
             onRemoveFavourite = {},
             onMoveFavourite = { _, _ -> },

@@ -12,26 +12,26 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKind
  * one of these is listed, searched, filtered and refreshed by the shared list
  * screen without any screen code of its own.
  */
-interface ResourcePresentation<Summary : KubeObjectSummary> {
+interface ResourcePresentation<Summary : KubeObjectSummary> : Favourite {
 
     val kind: ResourceKind<Summary, *>
 
     /** The key the kind is routed and stored under. */
-    val key: String
+    override val key: String
         get() = kind.type.key
 
     val namespaced: Boolean
         get() = kind.type.namespaced
 
     /** Plural, as used for screen titles: "Services". */
-    val title: String
+    override val title: String
 
     /** Singular, as used in actions and messages: "Service". */
     val singularTitle: String
         get() = kind.type.kind
 
     /** One line on what the kind is for, shown on Home. */
-    val description: String
+    override val description: String
 
     val icon: ImageVector
 

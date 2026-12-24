@@ -1,10 +1,10 @@
 package dev.hridaya.kubenexus.presentation.favourites
 
-import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
+import dev.hridaya.kubenexus.presentation.resources.Favourite
 
 sealed interface FavouritesUiAction {
-    data class AddFavourite(val presentation: ResourcePresentation<*>) : FavouritesUiAction
-    data class RemoveFavourite(val presentation: ResourcePresentation<*>) : FavouritesUiAction
-    data class MoveFavourite(val presentation: ResourcePresentation<*>, val toIndex: Int) :
+    data class AddFavourite(val presentation: Favourite) : FavouritesUiAction
+    data class RemoveFavourite(val presentation: Favourite) : FavouritesUiAction
+    data class MoveFavourite(val presentation: Favourite, val toIndex: Int) :
         FavouritesUiAction
 }

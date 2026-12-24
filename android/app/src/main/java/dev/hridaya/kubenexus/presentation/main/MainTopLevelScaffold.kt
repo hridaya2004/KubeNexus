@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hridaya.kubenexus.presentation.argocd.install.LocalArgoCdInstaller
 import dev.hridaya.kubenexus.presentation.clusters.ClustersUiAction
 import dev.hridaya.kubenexus.presentation.clusters.ClustersViewModel
 import dev.hridaya.kubenexus.presentation.common.HandleBack
@@ -67,6 +68,7 @@ internal fun MainTopLevelScaffold(
     modifier: Modifier = Modifier,
 ) {
     val favouritesViewModel: FavouritesViewModel = hiltViewModel()
+    val argoCdInstaller = LocalArgoCdInstaller.current
     val currentDestination = navigation.currentDestination
 
     val pagerState = rememberPagerState(initialPage = currentDestination.ordinal) {
@@ -161,6 +163,14 @@ internal fun MainTopLevelScaffold(
                                 onAddCluster = onAddCluster,
                                 onNavigateToManageClusters = { navigation.open(Screen.ManageClusters) },
                                 onOpenResources = { navigation.open(Screen.ResourceList(it.key)) },
+                                onOpenArgoCd = {
+                                    // Explore shows the install and its progress.
+                                    if (argoCdInstaller == null) {
+                                        navigation.open(Screen.ArgoApplications)
+                                    } else {
+                                        navigation.currentDestination = Destination.Explore
+                                    }
+                                },
                                 onCreateResource = { navigation.open(Screen.CreateResource(it.key)) },
                                 activePortForwardCount = activeForwardCount,
                                 onOpenPortForwardSessions = { navigation.showPortForwards = true },

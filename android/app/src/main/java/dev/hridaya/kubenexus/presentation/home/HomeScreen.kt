@@ -47,6 +47,7 @@ import dev.hridaya.kubenexus.presentation.common.components.LoadingContent
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
 import dev.hridaya.kubenexus.presentation.common.rememberFabVisible
+import dev.hridaya.kubenexus.presentation.favourites.ArgoCdFavourite
 import dev.hridaya.kubenexus.presentation.favourites.FavouritesSection
 import dev.hridaya.kubenexus.presentation.favourites.FavouritesUiAction
 import dev.hridaya.kubenexus.presentation.favourites.FavouritesViewModel
@@ -66,6 +67,7 @@ fun HomeRoute(
     onAddCluster: () -> Unit,
     onNavigateToManageClusters: () -> Unit,
     onOpenResources: (ResourcePresentation<*>) -> Unit,
+    onOpenArgoCd: () -> Unit,
     onCreateResource: (ResourcePresentation<*>) -> Unit,
     modifier: Modifier = Modifier,
     activePortForwardCount: Int? = null,
@@ -82,7 +84,7 @@ fun HomeRoute(
         clustersState = clustersState,
         onAction = homeViewModel::onAction,
         onAddCluster = onAddCluster,
-        creatableResources = favourites.orEmpty(),
+        creatableResources = favourites.orEmpty().filterIsInstance<ResourcePresentation<*>>(),
         onCreateResource = onCreateResource,
         activePortForwardCount = activePortForwardCount,
         onOpenPortForwardSessions = onOpenPortForwardSessions,
@@ -98,7 +100,12 @@ fun HomeRoute(
                 favourites = favourites,
                 customResources = customResources,
                 lastRefreshedAt = uiState.lastRefreshedAt,
-                onOpenResources = onOpenResources,
+                onOpen = {
+                    when (it) {
+                        is ResourcePresentation<*> -> onOpenResources(it)
+                        ArgoCdFavourite -> onOpenArgoCd()
+                    }
+                },
                 onAddFavourite = { favouritesViewModel.onAction(FavouritesUiAction.AddFavourite(it)) },
                 onRemoveFavourite = {
                     favouritesViewModel.onAction(
