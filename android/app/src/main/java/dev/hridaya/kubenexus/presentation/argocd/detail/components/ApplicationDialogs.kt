@@ -19,8 +19,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,7 +34,6 @@ import dev.hridaya.kubenexus.domain.argocd.ApplicationDeployment
 import dev.hridaya.kubenexus.domain.argocd.SyncOptions
 import dev.hridaya.kubenexus.presentation.argocd.detail.ResourceComparison
 import dev.hridaya.kubenexus.presentation.argocd.shortRevisions
-import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.ChangeCard
 import dev.hridaya.kubenexus.presentation.common.withConfirmHaptic
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -145,11 +146,17 @@ internal fun RollbackDialog(
     )
 }
 
-/** What a sync would change in one resource. */
+/** What a sync would change in one resource. Shown once [comparison] has loaded. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ComparisonSheet(comparison: ResourceComparison, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+    ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
@@ -168,9 +175,6 @@ internal fun ComparisonSheet(comparison: ResourceComparison, onDismiss: () -> Un
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (comparison.isLoading) {
-                AppLoadingIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-            }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(
                     comparison.changes.groupBy { it.group }.entries.toList(),

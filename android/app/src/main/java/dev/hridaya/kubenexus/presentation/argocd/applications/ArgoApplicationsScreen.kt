@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -47,6 +48,7 @@ import dev.hridaya.kubenexus.presentation.argocd.login.ArgoCdLoginRoute
 import dev.hridaya.kubenexus.presentation.argocd.title
 import dev.hridaya.kubenexus.presentation.argocd.tone
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
+import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.ChoiceToggleButton
 import dev.hridaya.kubenexus.presentation.common.components.LoadingContent
 import dev.hridaya.kubenexus.presentation.common.components.SearchField
@@ -125,11 +127,17 @@ fun ArgoApplicationsScreen(
                     }
                 },
                 actions = {
+                    val isLoadingInfo = uiState.info?.isLoading == true
                     IconButton(
                         onClick = { onAction(ArgoApplicationsUiAction.OpenInfo) },
+                        enabled = !isLoadingInfo,
                         shapes = IconButtonDefaults.shapes(),
                     ) {
-                        Icon(AppIcons.Outlined.Info, contentDescription = "Server and account")
+                        if (isLoadingInfo) {
+                            AppLoadingIndicator(modifier = Modifier.size(24.dp))
+                        } else {
+                            Icon(AppIcons.Outlined.Info, contentDescription = "Server and account")
+                        }
                     }
                 },
                 colors = appBarColors(),
@@ -155,7 +163,7 @@ fun ArgoApplicationsScreen(
         }
     }
 
-    if (uiState.session != null && uiState.info != null) {
+    if (uiState.session != null && uiState.info?.isLoading == false) {
         ServerInfoSheet(
             session = uiState.session,
             info = uiState.info,

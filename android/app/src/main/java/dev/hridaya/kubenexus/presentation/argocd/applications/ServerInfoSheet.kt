@@ -1,33 +1,49 @@
 package dev.hridaya.kubenexus.presentation.argocd.applications
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdAccountInfo
+import dev.hridaya.kubenexus.domain.argocd.ArgoCdServer
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdSession
-import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
-import dev.hridaya.kubenexus.presentation.common.components.Fact
-import dev.hridaya.kubenexus.presentation.common.components.FactGrid
+import dev.hridaya.kubenexus.presentation.clusters.serverAddress
+import dev.hridaya.kubenexus.presentation.common.components.DetachedBottomSheet
+import dev.hridaya.kubenexus.presentation.common.components.IconTile
 import dev.hridaya.kubenexus.presentation.common.components.LargeActionButton
+import dev.hridaya.kubenexus.presentation.common.components.SegmentedListSection
+import dev.hridaya.kubenexus.presentation.common.components.SpoilerText
+import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailState
 import dev.hridaya.kubenexus.ui.icons.AppIcons
+import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
-/** Who is signed in to which server, and the way out. */
+/** Who is signed in to which server, and the way out. Shown once [info] has loaded or failed to. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ServerInfoSheet(
@@ -36,54 +52,185 @@ internal fun ServerInfoSheet(
     onSignOut: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .navigationBarsPadding()
-                .padding(bottom = 16.dp),
-        ) {
+    DetachedBottomSheet(onDismissRequest = onDismiss) {
+        ServerInfoContent(session, info, onSignOut)
+    }
+}
+
+@Composable
+private fun ServerInfoContent(
+    session: ArgoCdSession,
+    info: DetailState<ArgoCdAccountInfo>,
+    onSignOut: () -> Unit,
+) {
+    val account = info.details
+    Column(
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 4.dp)) {
             Text(
                 text = session.username,
                 style = MaterialTheme.typography.titleLargeEmphasized,
                 modifier = Modifier.semantics { heading() },
             )
-            SelectionContainer {
-                FactGrid(facts = factsOf(session, info.details), minColumnWidth = 240.dp)
-            }
-            if (info.isLoading) {
-                AppLoadingIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-            }
-            info.error?.let { error ->
-                Text(
-                    text = error,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
+            Text(
+                text = listOfNotNull("Argo CD", account?.serverVersion).joinToString(" "),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        info.error?.let { error ->
+            Text(
+                text = withoutHost(error, session.server),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
+        InfoRows(session.server, account)
+        LargeActionButton(
+            text = "Sign out",
+            onClick = onSignOut,
+            icon = AppIcons.Outlined.PowerSettingsNew,
+            colors = ButtonDefaults.filledTonalButtonColors(),
+        )
+    }
+}
+
+@Composable
+private fun InfoRows(server: ArgoCdServer, account: ArgoCdAccountInfo?) {
+    val rows = buildList<@Composable (Shape) -> Unit> {
+        add { shape ->
+            InfoRow("Server", AppIcons.Outlined.Dns, shape) {
+                SpoilerText(
+                    text = server.address.substringAfter("://"),
+                    hiddenDescription = "Server address hidden",
+                    style = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
                 )
             }
-            LargeActionButton(
-                text = "Sign out",
-                onClick = onSignOut,
-                icon = AppIcons.Outlined.PowerSettingsNew,
-                colors = ButtonDefaults.filledTonalButtonColors(),
+        }
+        if (account != null) {
+            add { shape ->
+                InfoRow("Signed in with", AppIcons.Outlined.Link, shape) {
+                    InfoValue(signInName(account.identityProvider, server))
+                }
+            }
+            if (account.groups.isNotEmpty()) {
+                add { shape ->
+                    InfoRow("Groups", AppIcons.Outlined.Category, shape) {
+                        InfoValue(account.groups.joinToString())
+                    }
+                }
+            }
+        }
+        add { shape -> CertificateRow(server.trustedCertificate, shape) }
+    }
+    SegmentedListSection(title = null) {
+        rows.forEachIndexed { index, row -> row(segmentedShape(index, rows.size)) }
+    }
+}
+
+/** The fingerprint only matters when comparing it, so it stays folded away until then. */
+@Composable
+private fun CertificateRow(trustedCertificate: String?, shape: Shape) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    InfoRow(
+        label = "Certificate",
+        icon = AppIcons.Outlined.Lock,
+        shape = shape,
+        onClick = trustedCertificate?.let { { expanded = !expanded } },
+        onClickLabel = if (expanded) "Hide fingerprint" else "Show fingerprint",
+        trailingIcon = when {
+            trustedCertificate == null -> null
+            expanded -> AppIcons.Outlined.ExpandLess
+            else -> AppIcons.Outlined.ExpandMore
+        },
+    ) {
+        InfoValue(if (trustedCertificate == null) "Verified" else "Trusted by you")
+        if (trustedCertificate != null && expanded) {
+            Text(
+                text = fingerprintLines(trustedCertificate),
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
     }
 }
 
-private fun factsOf(session: ArgoCdSession, info: ArgoCdAccountInfo?): List<Fact> = buildList {
-    add(Fact("Server", session.server.address, monospace = true))
-    if (info != null) {
-        add(Fact("Argo CD version", info.serverVersion, monospace = true))
-        add(Fact("Signed in with", info.identityProvider ?: "Local account"))
-        if (info.groups.isNotEmpty()) add(Fact("Groups", info.groups.joinToString()))
+@Composable
+private fun InfoRow(
+    label: String,
+    icon: ImageVector,
+    shape: Shape,
+    onClick: (() -> Unit)? = null,
+    onClickLabel: String? = null,
+    trailingIcon: ImageVector? = null,
+    value: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(shape = shape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (onClick == null) Modifier
+                    else Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick),
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            IconTile(icon)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                value()
+            }
+            trailingIcon?.let { Icon(it, contentDescription = null) }
+        }
     }
-    val trusted = session.server.trustedCertificate
-    if (trusted == null) {
-        add(Fact("Certificate", "Verified"))
-    } else {
-        add(Fact("Certificate you trusted", trusted, monospace = true))
+}
+
+@Composable
+private fun InfoValue(text: String) {
+    Text(text = text, style = MaterialTheme.typography.bodyLarge)
+}
+
+/** Never names the server's own address, which the sheet hides: Argo CD's Dex is an issuer on it. */
+internal fun signInName(identityProvider: String?, server: ArgoCdServer): String {
+    val host = serverAddress(identityProvider ?: return "Local account").host
+    return if (host == serverAddress(server.address).host) "Argo CD single sign-on" else host
+}
+
+internal fun withoutHost(message: String, server: ArgoCdServer): String =
+    message.replace(serverAddress(server.address).host, "•••")
+
+/** Eight bytes a line, so no byte is broken in two. */
+internal fun fingerprintLines(fingerprint: String): String =
+    fingerprint.split(':').chunked(8).joinToString("\n") { it.joinToString(":") }
+
+@Preview(showBackground = true)
+@Composable
+private fun ServerInfoContentPreview() {
+    KubeNexusTheme {
+        ServerInfoContent(
+            session = ArgoCdSession(
+                ArgoCdServer("https://argocd.example.com", List(32) { "AB" }.joinToString(":")),
+                "admin@example.com",
+                isSignedIn = true,
+            ),
+            info = DetailState(
+                details = ArgoCdAccountInfo("v3.6.7", "https://id.example.com", listOf("admins")),
+                isLoading = false,
+            ),
+            onSignOut = {},
+        )
     }
 }

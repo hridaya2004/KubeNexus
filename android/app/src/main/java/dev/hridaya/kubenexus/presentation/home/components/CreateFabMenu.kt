@@ -2,7 +2,6 @@ package dev.hridaya.kubenexus.presentation.home.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,7 +12,6 @@ import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleFloatingActionButton
@@ -33,6 +31,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.presentation.common.HandleBack
+import dev.hridaya.kubenexus.presentation.common.components.DetachedBottomSheet
 import dev.hridaya.kubenexus.presentation.common.components.segmentedListItemColors
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -144,7 +143,7 @@ private fun CreateFabSheet(
     }
 
     if (expanded) {
-        ModalBottomSheet(
+        DetachedBottomSheet(
             onDismissRequest = { onExpandedChange(false) },
             // The screen dims itself while the menu is open.
             scrimColor = Color.Transparent,
@@ -153,8 +152,7 @@ private fun CreateFabSheet(
                 verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp)
-                    .navigationBarsPadding(),
+                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
             ) {
                 items.forEachIndexed { index, item ->
                     SegmentedListItem(

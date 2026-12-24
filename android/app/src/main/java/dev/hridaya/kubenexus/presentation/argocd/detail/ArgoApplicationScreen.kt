@@ -103,6 +103,7 @@ fun ArgoApplicationScreen(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ApplicationResourcesAccordion(
                     resources = details.resources,
+                    comparing = uiState.comparison?.takeIf { it.isLoading }?.resource,
                     onCompare = { onAction(ArgoApplicationUiAction.Compare(it)) },
                     onOpenApplication = onOpenApplication,
                 )
@@ -134,7 +135,7 @@ fun ArgoApplicationScreen(
             onDismiss = { onAction(ArgoApplicationUiAction.DismissRollbackDialog) },
         )
     }
-    uiState.comparison?.let { comparison ->
+    uiState.comparison?.takeUnless { it.isLoading }?.let { comparison ->
         ComparisonSheet(
             comparison = comparison,
             onDismiss = { onAction(ArgoApplicationUiAction.DismissComparison) },

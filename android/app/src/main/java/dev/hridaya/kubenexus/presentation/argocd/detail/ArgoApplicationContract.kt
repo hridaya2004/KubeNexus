@@ -16,6 +16,7 @@ data class ArgoApplicationUiState(
     val syncOptions: SyncOptions? = null,
     /** The deployment a rollback is being asked about. */
     val rollbackTo: ApplicationDeployment? = null,
+    /** Shown once it has loaded. */
     val comparison: ResourceComparison? = null,
     val isMutating: Boolean = false,
 )

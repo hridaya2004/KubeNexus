@@ -38,6 +38,7 @@ fun ResourceCard(
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.medium,
     onLongClick: (() -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Card(
         shape = shape,
@@ -81,6 +82,7 @@ fun ResourceCard(
                 row.details.forEach { detail -> DetailLine(detail) }
                 FooterLine(row = row, showNamespace = showNamespace)
             }
+            trailing?.invoke()
         }
     }
 }

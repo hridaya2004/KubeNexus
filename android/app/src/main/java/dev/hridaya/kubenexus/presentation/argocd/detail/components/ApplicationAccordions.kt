@@ -1,6 +1,7 @@
 package dev.hridaya.kubenexus.presentation.argocd.detail.components
 
 import android.text.format.DateUtils
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.domain.argocd.ApplicationDeployment
 import dev.hridaya.kubenexus.domain.argocd.ArgoApplicationId
 import dev.hridaya.kubenexus.domain.argocd.HealthStatus
@@ -23,6 +25,7 @@ import dev.hridaya.kubenexus.domain.argocd.SyncStatus
 import dev.hridaya.kubenexus.presentation.argocd.label
 import dev.hridaya.kubenexus.presentation.argocd.shortRevisions
 import dev.hridaya.kubenexus.presentation.argocd.tone
+import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
 import dev.hridaya.kubenexus.presentation.common.components.segmentedListItemColors
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
@@ -39,6 +42,8 @@ import dev.hridaya.kubenexus.ui.icons.AppIcons
 @Composable
 internal fun ApplicationResourcesAccordion(
     resources: List<ManagedResource>,
+    /** The one whose comparison is being loaded. */
+    comparing: ManagedResource?,
     onCompare: (ManagedResource) -> Unit,
     onOpenApplication: (ArgoApplicationId) -> Unit,
     modifier: Modifier = Modifier,
@@ -69,6 +74,11 @@ internal fun ApplicationResourcesAccordion(
                 else -> null
             },
             shape = shape,
+            trailing = if (resource == comparing) {
+                { AppLoadingIndicator(modifier = Modifier.size(24.dp)) }
+            } else {
+                null
+            },
         )
     }
 }
