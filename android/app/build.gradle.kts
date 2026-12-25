@@ -25,8 +25,8 @@ android {
         applicationId = "dev.hridaya.kubenexus"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 120
-        versionName = "1.2.0"
+        versionCode = 121
+        versionName = "1.2.1"
         buildConfigField("boolean", "ARGO_CD_ON_DEMAND", "$playRelease")
 
         ndk {
