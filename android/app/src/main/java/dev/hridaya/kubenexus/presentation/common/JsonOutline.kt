@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 /** A line of an object read as an outline. [path] tells it apart from every other line. */
 sealed interface OutlineRow {
@@ -147,7 +148,7 @@ private fun MutableList<OutlineRow>.addField(
 
         value.size == 1 -> {
             // The one item's name would be lost with its own heading, so this one carries it.
-            val name = ((value.single() as? JsonObject)?.get("name") as? JsonPrimitive)?.content
+            val name = ((value.single() as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull
             val title = label + name?.let { ": $it" }.orEmpty()
             addField(title, key, "$path/0", value.single(), depth)
         }
@@ -157,7 +158,7 @@ private fun MutableList<OutlineRow>.addField(
             value.forEachIndexed { index, item ->
                 val fields = item as? JsonObject
                 val title = listOf("name", "type", "kind")
-                    .firstNotNullOfOrNull { (fields?.get(it) as? JsonPrimitive)?.content }
+                    .firstNotNullOfOrNull { (fields?.get(it) as? JsonPrimitive)?.contentOrNull }
                     ?: "$label ${index + 1}"
                 addField(title, key, "$path/$index", item, depth + 1)
             }
@@ -186,8 +187,8 @@ private fun condition(fields: JsonObject, path: String, depth: Int): OutlineRow 
 /** What a collapsed object or list holds: its items' names, or its first few fields. */
 fun JsonElement.summary(): String {
     fun nameOf(element: JsonElement) = when (element) {
-        is JsonObject -> (element["name"] as? JsonPrimitive)?.content
-        is JsonPrimitive -> element.content
+        is JsonObject -> (element["name"] as? JsonPrimitive)?.contentOrNull
+        is JsonPrimitive -> element.contentOrNull
         else -> null
     }
 

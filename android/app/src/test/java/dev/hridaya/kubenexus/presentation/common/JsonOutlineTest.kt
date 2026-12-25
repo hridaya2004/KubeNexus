@@ -19,6 +19,13 @@ class JsonOutlineTest {
     }
 
     @Test
+    fun `a value still to be given is not summed up as null`() {
+        val ports = Json.parseToJsonElement("""[{"name":null,"port":null},{"port":80}]""")
+
+        assertEquals("Item, 80", ports.summary())
+    }
+
+    @Test
     fun `lists and objects become headings and names, not paths`() {
         val rows = outline(
             "spec",
