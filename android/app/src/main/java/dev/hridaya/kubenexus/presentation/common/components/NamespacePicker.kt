@@ -30,7 +30,8 @@ private const val MAX_SHOWN = 50
 
 /**
  * Typeahead namespace picker for a new object. Typing narrows the list; the chosen
- * namespace only changes when an option is picked, and the field falls back to it otherwise.
+ * namespace only changes when an option is picked or typed in full, and the field falls back
+ * to it otherwise.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,6 +86,8 @@ fun NamespacePicker(
             expanded = expanded,
             onDismissRequest = {
                 expanded = false
+                val typed = query.trim()
+                if (edited && typed in options) onSelectNamespace(typed)
                 query = selectedNamespace
                 edited = false
             },
