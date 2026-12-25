@@ -157,6 +157,7 @@ class NativeBridgeJsonParserTest {
               "Spec": {
                 "description": "A spec",
                 "type": "object",
+                "required": ["policy"],
                 "properties": {
                   "policy": {"type": "string", "enum": ["Always", "Never"]},
                   "count": {"type": "integer", "format": "int32"},
@@ -176,6 +177,7 @@ class NativeBridgeJsonParserTest {
 
         assertEquals(SchemaType.OBJECT, widget.type)
         assertEquals("What to run", spec.description)
+        assertEquals(setOf("policy"), spec.required)
         assertEquals(listOf("Always", "Never"), spec.child("policy")?.choices)
         assertEquals(SchemaType.INTEGER, spec.child("count")?.type)
         assertEquals(SchemaType.INTEGER_OR_TEXT, spec.child("port")?.type)

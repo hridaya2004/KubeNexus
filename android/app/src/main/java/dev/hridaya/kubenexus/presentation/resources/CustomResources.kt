@@ -64,7 +64,7 @@ fun genericPresentations(apiResources: List<APIResource>): List<GenericPresentat
                 title = gateway?.title ?: resource.kind,
                 description = gateway?.description ?: uiText(resource.name),
                 icon = gateway?.icon ?: AppIcons.Outlined.Extension,
-                creatable = false,
+                creatable = "create" in resource.verbs,
             )
         }
         .toList()

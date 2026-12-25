@@ -2,6 +2,7 @@ package dev.hridaya.kubenexus.presentation.common
 
 import dev.hridaya.kubenexus.domain.explore.SchemaNode
 import dev.hridaya.kubenexus.domain.explore.SchemaType
+import dev.hridaya.kubenexus.domain.explore.read
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -28,14 +29,5 @@ internal fun SchemaType.emptyValue(): JsonElement? = when (this) {
 }
 
 /** [text] as a value of this type, or null when it is not one. */
-internal fun SchemaType.parse(text: String): JsonPrimitive? = when (this) {
-    SchemaType.TEXT -> JsonPrimitive(text)
-    SchemaType.INTEGER -> text.toLongOrNull()?.let(::JsonPrimitive)
-    SchemaType.NUMBER -> text.toLongOrNull()?.let(::JsonPrimitive)
-        ?: text.toDoubleOrNull()?.takeIf { it.isFinite() }?.let(::JsonPrimitive)
-
-    SchemaType.INTEGER_OR_TEXT -> text.toLongOrNull()?.let(::JsonPrimitive)
-        ?: text.takeIf { it.isNotBlank() }?.let(::JsonPrimitive)
-
-    else -> null
-}
+internal fun SchemaType.parse(text: String): JsonPrimitive? =
+    read(text)?.let(::jsonOf) as? JsonPrimitive

@@ -6,6 +6,7 @@ import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
 import dev.hridaya.kubenexus.domain.create.CreateDraft
 import dev.hridaya.kubenexus.domain.create.CreateResourceUseCase
+import dev.hridaya.kubenexus.domain.create.ManifestDraft
 import dev.hridaya.kubenexus.domain.create.PodDraft
 import dev.hridaya.kubenexus.domain.create.startDraft
 import dev.hridaya.kubenexus.domain.explore.GetResourceSchemaUseCase
@@ -14,6 +15,7 @@ import dev.hridaya.kubenexus.domain.explore.SchemaType
 import dev.hridaya.kubenexus.domain.namespaces.CreateNamespaceUseCase
 import dev.hridaya.kubenexus.domain.namespaces.GetNamespacesUseCase
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
+import dev.hridaya.kubenexus.domain.resources.ResourceType
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.domain.testing.FakeExploreRepository
 import dev.hridaya.kubenexus.domain.testing.FakeNamespaceRepository
@@ -174,6 +176,45 @@ class CreateResourceViewModelTest {
             advanceUntilIdle()
 
             assertEquals(listOf(job.manifest()), resources.createCalls.map { it.manifest })
+        }
+    }
+
+    @Test
+    fun `a custom resource asks for what its schema requires once that is known`() {
+        val widgets = ResourceType("acme.io", "v1", "widgets", "Widget")
+        val spec = SchemaNode(
+            SchemaType.OBJECT,
+            required = setOf("size"),
+            fields = { mapOf("size" to SchemaNode(SchemaType.INTEGER)) },
+        )
+        explore.schemaResult =
+            Result.Success(SchemaNode(SchemaType.OBJECT, fields = { mapOf("spec" to spec) }))
+        val blank = startDraft(widgets)
+        flowTest(blank.named("w"), blank) { viewModel ->
+            val draft = viewModel.uiState.value.draft as ManifestDraft
+            assertFalse(viewModel.uiState.value.isLoadingFields)
+            assertEquals("w", draft.name)
+
+            viewModel.onAction(
+                CreateResourceUiAction.DraftChanged(draft.answer(draft.questions.single(), "3")),
+            )
+            viewModel.onAction(CreateResourceUiAction.PreviewSubmitted)
+            viewModel.onAction(CreateResourceUiAction.ApplySubmitted)
+            advanceUntilIdle()
+
+            assertEquals(widgets, resources.createCalls.single().customType)
+            assertTrue(resources.createCalls.single().manifest.endsWith("spec:\n  size: 3\n"))
+        }
+    }
+
+    @Test
+    fun `a custom resource without a schema can still be written`() {
+        explore.schemaResult = Result.Error(AppError.Network("offline"))
+        val blank = startDraft(ResourceType("acme.io", "v1", "widgets", "Widget"))
+        flowTest(blank.named("w"), blank) { viewModel ->
+            assertFalse(viewModel.uiState.value.isLoadingFields)
+            viewModel.onAction(CreateResourceUiAction.PreviewSubmitted)
+            assertEquals(CreateStep.REVIEW, viewModel.uiState.value.step)
         }
     }
 

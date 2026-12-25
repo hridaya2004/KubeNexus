@@ -3,6 +3,7 @@ package dev.hridaya.kubenexus.domain.create
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.resources.ResourceRepository
+import dev.hridaya.kubenexus.domain.resources.ResourceType
 import javax.inject.Inject
 
 /**
@@ -23,10 +24,16 @@ class CreateResourceUseCase @Inject constructor(
     }
 
     /** What the cluster would answer to [manifest], without creating anything. */
-    suspend fun check(clusterId: String?, manifest: String): Result<Unit> =
-        resourceRepository.checkCreate(clusterId, manifest)
+    suspend fun check(
+        clusterId: String?,
+        manifest: String,
+        customType: ResourceType? = null,
+    ): Result<Unit> = resourceRepository.checkCreate(clusterId, manifest, customType)
 
     /** Applies the reviewed [manifest]. */
-    suspend operator fun invoke(clusterId: String?, manifest: String): Result<Unit> =
-        resourceRepository.create(clusterId, manifest)
+    suspend operator fun invoke(
+        clusterId: String?,
+        manifest: String,
+        customType: ResourceType? = null,
+    ): Result<Unit> = resourceRepository.create(clusterId, manifest, customType)
 }

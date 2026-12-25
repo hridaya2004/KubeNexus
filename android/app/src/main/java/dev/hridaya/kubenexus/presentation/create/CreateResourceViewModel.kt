@@ -13,6 +13,8 @@ import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
 import dev.hridaya.kubenexus.domain.create.CreateDraft
 import dev.hridaya.kubenexus.domain.create.CreateResourceUseCase
 import dev.hridaya.kubenexus.domain.create.ManifestDraft
+import dev.hridaya.kubenexus.domain.create.hasStarter
+import dev.hridaya.kubenexus.domain.create.withRequired
 import dev.hridaya.kubenexus.domain.explore.GetResourceSchemaUseCase
 import dev.hridaya.kubenexus.domain.namespaces.CreateNamespaceUseCase
 import dev.hridaya.kubenexus.domain.namespaces.GetNamespacesUseCase
@@ -57,6 +59,7 @@ class CreateResourceViewModel @AssistedInject constructor(
     private val _effects = Channel<CreateResourceUiEffect>(Channel.BUFFERED)
     val effects: Flow<CreateResourceUiEffect> = _effects.receiveAsFlow()
 
+    private val customType = (blank as? ManifestDraft)?.takeUnless { it.hasStarter }?.type
     private var check: Job? = null
 
     init {
@@ -70,9 +73,21 @@ class CreateResourceViewModel @AssistedInject constructor(
 
     /** The form works without the schema, so a failure is not worth reporting. */
     private fun loadSchema(draft: ManifestDraft) {
+        _uiState.update { it.copy(isLoadingFields = !draft.hasStarter) }
         viewModelScope.launch(dispatcherProvider.main) {
-            val schema = getResourceSchema(cluster?.id, draft.type)
-            if (schema is Result.Success) _uiState.update { it.copy(schema = schema.data) }
+            val schema = (getResourceSchema(cluster?.id, draft.type) as? Result.Success)?.data
+            _uiState.update {
+                val current = it.draft
+                it.copy(
+                    schema = schema,
+                    isLoadingFields = false,
+                    draft = if (schema != null && current is ManifestDraft && !current.hasStarter) {
+                        current.withRequired(schema)
+                    } else {
+                        current
+                    },
+                )
+            }
         }
     }
 
@@ -127,7 +142,7 @@ class CreateResourceViewModel @AssistedInject constructor(
     private fun checkOnCluster(manifest: String) {
         check?.cancel()
         check = viewModelScope.launch(dispatcherProvider.main) {
-            val result = createResource.check(cluster?.id, manifest)
+            val result = createResource.check(cluster?.id, manifest, customType)
             if (result is Result.Error) _uiState.update {
                 it.copy(errorMessage = uiText(R.string.create_cluster_check, result.error.message))
             }
@@ -158,7 +173,7 @@ class CreateResourceViewModel @AssistedInject constructor(
         _uiState.update { it.copy(isSubmitting = true, errorMessage = null) }
         viewModelScope.launch(dispatcherProvider.main) {
             val kind = state.draft.kind
-            when (val result = createResource(cluster?.id, state.reviewedYaml)) {
+            when (val result = createResource(cluster?.id, state.reviewedYaml, customType)) {
                 is Result.Success -> {
                     val message = uiText(R.string.common_created, kind, state.draft.name)
                     _effects.send(CreateResourceUiEffect.Created(message))

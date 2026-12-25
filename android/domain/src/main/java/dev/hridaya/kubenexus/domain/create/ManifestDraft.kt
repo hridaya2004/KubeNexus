@@ -5,12 +5,21 @@ import dev.hridaya.kubenexus.domain.common.fieldErrors
 import dev.hridaya.kubenexus.domain.common.imageError
 import dev.hridaya.kubenexus.domain.common.nameError
 import dev.hridaya.kubenexus.domain.common.namespaceError
+import dev.hridaya.kubenexus.domain.explore.SchemaType
+import dev.hridaya.kubenexus.domain.explore.read
 import dev.hridaya.kubenexus.domain.resources.ResourceType
 
 /** A value the user has to give, at [path]: an object's key or a list's index at each level. */
-data class Question(val path: List<String>, val isNumber: Boolean) {
+data class Question(val path: List<String>, val type: SchemaType) {
     /** What an error about it is filed under. */
     val field: String get() = path.joinToString("/")
+
+    /**
+     * The value [text] stands for, or [text] itself while it is none. A fraction counts only
+     * once it reads back as typed, so that "1." does not turn into "1.0" under the cursor.
+     */
+    internal fun read(text: String): Any =
+        type.read(text)?.takeIf { it !is Double || it.toString() == text } ?: text
 }
 
 /**
@@ -46,7 +55,7 @@ data class ManifestDraft(
 
     /** Text that is no number is kept where one is due, so that [validate] can point at it. */
     fun answer(question: Question, text: String) = copy(
-        root = root.with(question.path, if (question.isNumber) text.toLongOrNull() ?: text else text),
+        root = root.with(question.path, question.read(text)),
     )
 
     override fun validate(requireAll: Boolean) = fieldErrors(requireAll) {
@@ -57,7 +66,12 @@ data class ManifestDraft(
             check(question.field, answer) {
                 when {
                     it.isBlank() -> "This is required"
-                    question.isNumber && it.toLongOrNull() == null -> "Must be a whole number"
+                    question.type == SchemaType.INTEGER && question.read(it) is String ->
+                        "Must be a whole number"
+
+                    question.type == SchemaType.NUMBER && question.read(it) is String ->
+                        "Must be a number"
+
                     question.path.last() == "image" -> imageError(it)
                     else -> null
                 }

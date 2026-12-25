@@ -15,6 +15,15 @@ enum class SchemaType {
     ANY,
 }
 
+/** [text] as a value of this type, or null when it is not one. */
+fun SchemaType.read(text: String): Any? = when (this) {
+    SchemaType.TEXT -> text
+    SchemaType.INTEGER -> text.toLongOrNull()
+    SchemaType.NUMBER -> text.toLongOrNull() ?: text.toDoubleOrNull()?.takeIf { it.isFinite() }
+    SchemaType.INTEGER_OR_TEXT -> text.toLongOrNull() ?: text.takeIf { it.isNotBlank() }
+    else -> null
+}
+
 /**
  * What a cluster says may stand at one place of an object. What lies below is only worked out
  * when asked for, since a schema can contain itself.
@@ -24,6 +33,8 @@ class SchemaNode(
     val description: String = "",
     /** The only values allowed, or empty when any value of [type] is. */
     val choices: List<String> = emptyList(),
+    /** The names of the [fields] that must be given. */
+    val required: Set<String> = emptySet(),
     fields: () -> Map<String, SchemaNode> = { emptyMap() },
     items: () -> SchemaNode? = { null },
 ) {

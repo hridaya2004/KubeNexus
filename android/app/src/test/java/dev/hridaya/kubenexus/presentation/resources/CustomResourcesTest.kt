@@ -61,6 +61,15 @@ class CustomResourcesTest {
     }
 
     @Test
+    fun `a custom resource can be created when the cluster allows it`() {
+        val presentation = customResourcePresentations(
+            listOf(api("widgets", "Widget", "example.com/v1", verbs = verbs + "create")),
+        ).single()
+
+        assertTrue(presentation.creatable)
+    }
+
+    @Test
     fun `cluster-scoped custom resources stay cluster-scoped`() {
         val type = customResourcePresentations(
             listOf(

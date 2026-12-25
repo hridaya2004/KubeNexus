@@ -121,7 +121,7 @@ private fun CreateResourceScreen(
                 LargeActionButton(
                     text = stringResource(R.string.create_preview_manifest),
                     onClick = { onAction(CreateResourceUiAction.PreviewSubmitted) },
-                    enabled = uiState.fieldErrors.isEmpty(),
+                    enabled = uiState.fieldErrors.isEmpty() && !uiState.isLoadingFields,
                     modifier = Modifier
                         .navigationBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -200,7 +200,14 @@ private fun DraftFields(
         is PodDraft -> PodFields(draft, errors, onChange, namespacePicker)
         is ServiceDraft -> ServiceFields(draft, errors, onChange, namespacePicker)
         is ManifestDraft ->
-            ManifestFields(draft, errors, uiState.schema, onChange, namespacePicker)
+            ManifestFields(
+                draft = draft,
+                errors = errors,
+                schema = uiState.schema,
+                isLoading = uiState.isLoadingFields,
+                onChange = onChange,
+                namespacePicker = namespacePicker,
+            )
 
         is DeploymentDraft -> DeploymentFields(draft, errors, onChange, namespacePicker)
     }

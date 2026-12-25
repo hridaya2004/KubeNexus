@@ -161,6 +161,7 @@ internal class NativeBridgeJsonParser @Inject constructor() {
                 .ifEmpty { target.optString("description") },
             choices = target.optJSONArray("enum")?.toStringList().orEmpty()
                 .takeIf { type == SchemaType.TEXT }.orEmpty(),
+            required = target.optJSONArray("required")?.toStringList().orEmpty().toSet(),
             fields = {
                 properties?.sortedKeys().orEmpty().mapNotNull { name ->
                     properties?.optJSONObject(name)?.let { name to schemaNode(it, definitions) }

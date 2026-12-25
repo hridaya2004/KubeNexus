@@ -380,8 +380,12 @@ internal class ResourceRepositoryImpl @Inject constructor(
             ?: Result.Success(Unit)
     }
 
-    override suspend fun create(clusterId: String?, manifest: String): Result<Unit> =
-        withTypedDocuments(manifest) { documents ->
+    override suspend fun create(
+        clusterId: String?,
+        manifest: String,
+        customType: ResourceType?,
+    ): Result<Unit> =
+        withTypedDocuments(manifest, customType) { documents ->
             clusterCalls.run(clusterId, "Failed to create resources") { cluster ->
                 for ((index, pair) in documents.withIndex()) {
                     val (document, type) = pair
@@ -401,8 +405,12 @@ internal class ResourceRepositoryImpl @Inject constructor(
             }
         }
 
-    override suspend fun checkCreate(clusterId: String?, manifest: String): Result<Unit> =
-        withTypedDocuments(manifest) { documents ->
+    override suspend fun checkCreate(
+        clusterId: String?,
+        manifest: String,
+        customType: ResourceType?,
+    ): Result<Unit> =
+        withTypedDocuments(manifest, customType) { documents ->
             clusterCalls.run(clusterId, "Failed to check the manifest") { cluster ->
                 documents.firstNotNullOfOrNull { (document, type) ->
                     nativeBridge.checkResource(cluster.kubeconfig, type, document.text) as? Result.Error
@@ -413,11 +421,15 @@ internal class ResourceRepositoryImpl @Inject constructor(
     /** Hands [use] each document of [manifest] with the resource it is one of. */
     private suspend fun withTypedDocuments(
         manifest: String,
+        customType: ResourceType?,
         use: suspend (List<Pair<ManifestDocument, ResourceType>>) -> Result<Unit>,
     ): Result<Unit> = ManifestParser.parse(manifest).flatMap { documents ->
         use(
             documents.map { document ->
                 val type = codecs.typeOf(document.apiVersion, document.kind)
+                    ?: customType?.takeIf {
+                        it.apiVersion == document.apiVersion && it.kind == document.kind
+                    }
                     ?: return@flatMap Result.Error(
                         AppError.Validation("Creating '${document.kind}' (${document.apiVersion}) is not supported"),
                     )

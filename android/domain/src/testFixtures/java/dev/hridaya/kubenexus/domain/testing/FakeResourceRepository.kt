@@ -40,7 +40,11 @@ class FakeResourceRepository : ResourceRepository {
         val name: String
     )
 
-    data class CreateCall(val clusterId: String?, val manifest: String)
+    data class CreateCall(
+        val clusterId: String?,
+        val manifest: String,
+        val customType: ResourceType? = null,
+    )
 
     data class PatchCall(
         val clusterId: String?,
@@ -149,12 +153,20 @@ class FakeResourceRepository : ResourceRepository {
         return deleteResult
     }
 
-    override suspend fun create(clusterId: String?, manifest: String): Result<Unit> {
-        createCalls += CreateCall(clusterId, manifest)
+    override suspend fun create(
+        clusterId: String?,
+        manifest: String,
+        customType: ResourceType?,
+    ): Result<Unit> {
+        createCalls += CreateCall(clusterId, manifest, customType)
         return createResult
     }
 
-    override suspend fun checkCreate(clusterId: String?, manifest: String): Result<Unit> = checkResult
+    override suspend fun checkCreate(
+        clusterId: String?,
+        manifest: String,
+        customType: ResourceType?,
+    ): Result<Unit> = checkResult
 
     override suspend fun patch(
         clusterId: String?,

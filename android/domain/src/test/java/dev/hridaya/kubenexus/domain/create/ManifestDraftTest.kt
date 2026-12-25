@@ -1,5 +1,7 @@
 package dev.hridaya.kubenexus.domain.create
 
+import dev.hridaya.kubenexus.domain.explore.SchemaNode
+import dev.hridaya.kubenexus.domain.explore.SchemaType
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceType
 import org.junit.Assert.assertEquals
@@ -89,6 +91,18 @@ class ManifestDraftTest {
     }
 
     @Test
+    fun `every built-in kind of the generic form has a starter`() {
+        val kinds = ResourceKinds.run {
+            listOf(
+                ReplicaSets, StatefulSets, DaemonSets, Jobs, CronJobs, Ingresses,
+                PersistentVolumeClaims, Namespaces,
+            )
+        }
+
+        assertEquals(emptyList<Any>(), kinds.filterNot { startDraft(it.type).hasStarter })
+    }
+
+    @Test
     fun `a cluster-scoped kind has no namespace, and one without a starter still opens`() {
         assertEquals(
             emptyMap<String, String>(),
@@ -97,5 +111,72 @@ class ManifestDraftTest {
         val widget = startDraft(ResourceType("acme.io", "v1", "widgets", "Widget"))
         assertEquals(emptyList<Question>(), widget.questions)
         assertEquals(setOf("name"), widget.validate().keys)
+    }
+
+    private fun schema(
+        vararg fields: Pair<String, SchemaNode>,
+        required: Set<String> = fields.map { it.first }.toSet(),
+    ) = SchemaNode(SchemaType.OBJECT, required = required, fields = { mapOf(*fields) })
+
+    private val text = SchemaNode(SchemaType.TEXT)
+
+    @Test
+    fun `a kind without a starter asks for what its schema requires`() {
+        val spec = schema(
+            "issuer" to schema("name" to text, "group" to text, required = setOf("name")),
+            "hosts" to SchemaNode(SchemaType.LIST, items = { text }),
+            "port" to SchemaNode(SchemaType.INTEGER_OR_TEXT),
+            "ratio" to SchemaNode(SchemaType.NUMBER),
+            "policy" to SchemaNode(SchemaType.TEXT, choices = listOf("Only")),
+            "enabled" to SchemaNode(SchemaType.BOOLEAN),
+            "extra" to SchemaNode(SchemaType.ANY),
+        )
+        val draft = startDraft(ResourceType("acme.io", "v1", "widgets", "Widget"))
+            .named("w")
+            .withRequired(schema("metadata" to text, "status" to text, "spec" to spec, required = setOf("metadata")))
+
+        assertEquals(
+            listOf("spec/hosts/0", "spec/issuer/name", "spec/port", "spec/ratio"),
+            draft.questions.map { it.field },
+        )
+        assertEquals(
+            mapOf(
+                "enabled" to false,
+                "hosts" to listOf("a.com"),
+                "issuer" to mapOf("name" to "ca"),
+                "policy" to "Only",
+                "port" to 80L,
+                "ratio" to 0.5,
+            ),
+            draft.fill("a.com", "ca", "80", "0.5").root["spec"],
+        )
+        assertEquals("w", draft.name)
+    }
+
+    @Test
+    fun `a fraction is kept as typed until it is one`() {
+        val spec = schema("ratio" to SchemaNode(SchemaType.NUMBER))
+        val draft = startDraft(ResourceType("acme.io", "v1", "widgets", "Widget"))
+            .named("w").withRequired(schema("spec" to spec))
+        val ratio = draft.questions.single()
+
+        assertEquals("1.", draft.fill("1.").answerTo(ratio))
+        assertEquals(mapOf(ratio.field to "Must be a number"), draft.fill("1.").validate())
+        assertEquals(emptyMap<String, String>(), draft.fill("1.5").validate())
+    }
+
+    @Test
+    fun `a list that requires itself comes to an end`() {
+        lateinit var node: SchemaNode
+        node = SchemaNode(
+            SchemaType.OBJECT,
+            required = setOf("children"),
+            fields = { mapOf("children" to SchemaNode(SchemaType.LIST, items = { node })) },
+        )
+
+        val draft = startDraft(ResourceType("acme.io", "v1", "trees", "Tree"))
+            .withRequired(schema("spec" to node))
+
+        assertEquals(emptyList<Question>(), draft.questions)
     }
 }

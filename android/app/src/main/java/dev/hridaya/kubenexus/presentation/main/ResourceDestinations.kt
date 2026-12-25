@@ -225,6 +225,7 @@ internal fun ResourceDetailDestination(
 @Composable
 internal fun CreateResourceDestination(
     screen: Screen.CreateResource,
+    customResources: List<GenericPresentation>,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -241,11 +242,10 @@ internal fun CreateResourceDestination(
             modifier = modifier,
         )
 
-        else -> CreateResourceRoute(
-            startDraft(ResourceCatalog.of(screen.typeKey).kind.type),
-            onDismiss,
-            modifier,
-        )
+        else -> {
+            val presentation = customResources.presentationOf(screen.typeKey) ?: return
+            CreateResourceRoute(startDraft(presentation.kind.type), onDismiss, modifier)
+        }
     }
 }
 

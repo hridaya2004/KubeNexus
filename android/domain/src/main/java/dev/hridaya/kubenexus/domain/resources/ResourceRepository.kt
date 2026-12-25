@@ -88,15 +88,24 @@ interface ResourceRepository {
     /**
      * Creates every object in [manifest] (YAML or JSON, one or more documents),
      * each in the namespace its own metadata names. The kind of each document is
-     * read from the manifest; creation stops at the first failure.
+     * read from the manifest; creation stops at the first failure. [customType] is accepted
+     * besides the kinds the app models.
      */
-    suspend fun create(clusterId: String?, manifest: String): Result<Unit>
+    suspend fun create(
+        clusterId: String?,
+        manifest: String,
+        customType: ResourceType? = null,
+    ): Result<Unit>
 
     /**
      * The first reason the cluster has to refuse an object in [manifest], without creating any.
      * Unlike [create], it also refuses a field that the kind does not have.
      */
-    suspend fun checkCreate(clusterId: String?, manifest: String): Result<Unit>
+    suspend fun checkCreate(
+        clusterId: String?,
+        manifest: String,
+        customType: ResourceType? = null,
+    ): Result<Unit>
 
     /**
      * Applies [mergePatch], a JSON merge patch (RFC 7386), to one object: a key set to null

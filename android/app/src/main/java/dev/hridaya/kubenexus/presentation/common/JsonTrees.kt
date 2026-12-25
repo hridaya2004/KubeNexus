@@ -12,7 +12,7 @@ import kotlinx.serialization.json.longOrNull
 /** A tree of maps, lists and plain values, as the domain keeps an object, as JSON. */
 internal fun Map<String, Any?>.toJson(): JsonObject = JsonObject(mapValues { jsonOf(it.value) })
 
-private fun jsonOf(value: Any?): JsonElement = when (value) {
+internal fun jsonOf(value: Any?): JsonElement = when (value) {
     null -> JsonNull
     is Map<*, *> -> JsonObject(value.entries.associate { (key, child) -> key.toString() to jsonOf(child) })
     is List<*> -> JsonArray(value.map(::jsonOf))

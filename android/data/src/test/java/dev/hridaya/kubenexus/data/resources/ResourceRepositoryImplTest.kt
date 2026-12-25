@@ -602,6 +602,20 @@ class ResourceRepositoryImplTest {
         }
 
     @Test
+    fun `create accepts a custom resource only as the type it was given`() =
+        runTest(testDispatcher) {
+            givenCluster()
+            val widgets = ResourceType("acme.io", "v1", "widgets", "Widget")
+            val manifest = "apiVersion: acme.io/v1\nkind: Widget\nmetadata:\n  name: w"
+
+            assertEquals(Result.Success(Unit), repository.create(CLUSTER, manifest, widgets))
+            assertEquals(widgets, bridge.calls.single().type)
+
+            val other = repository.create(CLUSTER, manifest.replace("Widget", "Gadget"), widgets)
+            assertTrue((other as Result.Error).error is AppError.Validation)
+        }
+
+    @Test
     fun `create stops at the first document that fails`() = runTest(testDispatcher) {
         givenCluster()
         bridge.createResults = listOf(Result.Error(AppError.Unknown("deployments are forbidden")))

@@ -21,6 +21,8 @@ data class CreateResourceUiState(
     val draft: CreateDraft,
     /** What the cluster says the kind can hold, or null while, or if, that is not known. */
     val schema: SchemaNode? = null,
+    /** Whether what to ask for is still being read from the cluster. */
+    val isLoadingFields: Boolean = false,
     /** The cluster the object will land on. */
     val clusterName: String? = null,
     val namespaces: List<String> = emptyList(),

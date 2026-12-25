@@ -146,6 +146,7 @@ internal fun MainNavDisplay(
                 ClustersLoadedGate(clustersLoaded) {
                     CreateResourceDestination(
                         screen = screen,
+                        customResources = customResources,
                         onDismiss = navigation::back,
                         modifier = Modifier.fillMaxSize(),
                     )
