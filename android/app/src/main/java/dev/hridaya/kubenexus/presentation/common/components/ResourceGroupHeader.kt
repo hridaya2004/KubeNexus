@@ -1,6 +1,7 @@
 package dev.hridaya.kubenexus.presentation.common.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,25 +19,27 @@ import dev.hridaya.kubenexus.presentation.common.lastRefreshed
 import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
+/** A section's title, with when it was refreshed beside it, or below where both do not fit. */
 @Composable
 internal fun ResourceGroupHeader(
-    title: String?,
+    title: String,
     lastRefreshedAt: Long?,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    FlowRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(end = 4.dp, bottom = 4.dp),
-        horizontalArrangement = Arrangement.End,
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        if (title != null) {
-            SectionTitle(text = title, modifier = Modifier.weight(1f))
-        }
+        SectionTitle(text = title)
 
         if (lastRefreshedAt != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 4.dp),
+            ) {
                 Icon(
                     imageVector = AppIcons.Outlined.Schedule,
                     contentDescription = null,

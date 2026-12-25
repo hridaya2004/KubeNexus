@@ -56,7 +56,7 @@ fun EventCard(
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
                         text = if (event.type.equals("Warning", ignoreCase = true)) {
@@ -65,6 +65,7 @@ fun EventCard(
                             event.reason
                         },
                         style = MaterialTheme.typography.bodySmallEmphasized,
+                        modifier = Modifier.weight(1f),
                     )
                     Text(
                         text = event.age,

@@ -4,14 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -37,8 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
@@ -47,10 +43,10 @@ import dev.hridaya.kubenexus.domain.explore.APIResource
 import dev.hridaya.kubenexus.presentation.common.components.ChoiceToggleButton
 import dev.hridaya.kubenexus.presentation.common.components.LoadingContent
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
+import dev.hridaya.kubenexus.presentation.common.components.ResourceGroupHeader
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
 import dev.hridaya.kubenexus.presentation.common.components.itemMotion
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
-import dev.hridaya.kubenexus.presentation.common.lastRefreshed
 import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.explore.ExploreCategory
 import dev.hridaya.kubenexus.presentation.explore.ExploreUiAction
@@ -114,40 +110,15 @@ fun ExploreListView(
             Column(modifier = Modifier.fillMaxSize()) {
                 Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { searchBar() }
 
-                // Categories Header with Last Refreshed
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        text = if (uiState.filteredResources.isNotEmpty()) {
-                            stringResource(R.string.explore_categories_with_count, uiState.filteredResources.size)
-                        } else {
-                            stringResource(R.string.explore_categories)
-                        },
-                        style = MaterialTheme.typography.titleMediumEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.semantics { heading() },
-                    )
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = AppIcons.Outlined.Schedule,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = lastRefreshed(uiState.lastRefreshedAt).text(),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                ResourceGroupHeader(
+                    title = if (uiState.filteredResources.isNotEmpty()) {
+                        stringResource(R.string.explore_categories_with_count, uiState.filteredResources.size)
+                    } else {
+                        stringResource(R.string.explore_categories)
+                    },
+                    lastRefreshedAt = uiState.lastRefreshedAt ?: 0L,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
 
                 // Category Filter Chips
                 LazyRow(
