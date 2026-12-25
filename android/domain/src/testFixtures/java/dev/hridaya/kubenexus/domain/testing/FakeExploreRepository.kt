@@ -5,6 +5,9 @@ import dev.hridaya.kubenexus.domain.explore.APIResource
 import dev.hridaya.kubenexus.domain.explore.ExploreRepository
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.domain.explore.ResourceField
+import dev.hridaya.kubenexus.domain.explore.SchemaNode
+import dev.hridaya.kubenexus.domain.explore.SchemaType
+import dev.hridaya.kubenexus.domain.resources.ResourceType
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +32,7 @@ class FakeExploreRepository(private var resources: List<APIResource> = emptyList
 
     /** When set, [explainResource] returns it instead of a made-up explanation. */
     var explainResult: Result<ResourceExplain>? = null
+    var schemaResult: Result<SchemaNode> = Result.Success(SchemaNode(SchemaType.OBJECT))
     var fetchCount = 0
         private set
     var explainCount = 0
@@ -53,6 +57,11 @@ class FakeExploreRepository(private var resources: List<APIResource> = emptyList
         lastRefreshedFlow.value = System.currentTimeMillis()
         return Result.Success(resources)
     }
+
+    override suspend fun resourceSchema(
+        clusterId: String?,
+        type: ResourceType,
+    ): Result<SchemaNode> = schemaResult
 
     override suspend fun getCachedExplainedResource(
         clusterId: String?,

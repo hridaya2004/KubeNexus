@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.common.components
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -21,6 +20,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -64,10 +65,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import dev.hridaya.kubenexus.R
+import dev.hridaya.kubenexus.domain.explore.SchemaNode
+import dev.hridaya.kubenexus.domain.explore.SchemaType
 import dev.hridaya.kubenexus.presentation.common.JsonPath
+import dev.hridaya.kubenexus.presentation.common.TYPED_IN
+import dev.hridaya.kubenexus.presentation.common.asType
 import dev.hridaya.kubenexus.presentation.common.displayText
+import dev.hridaya.kubenexus.presentation.common.emptyValue
 import dev.hridaya.kubenexus.presentation.common.fieldLabel
 import dev.hridaya.kubenexus.presentation.common.modify
+import dev.hridaya.kubenexus.presentation.common.parse
 import dev.hridaya.kubenexus.presentation.common.summary
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import kotlinx.serialization.json.JsonArray
@@ -77,30 +84,48 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 
-/** What the server will not let change. They stay in the document; only their rows are left out. */
+/**
+ * What the server will not let change, or sets itself. They stay in the document; only their
+ * rows are left out, and they are not offered to add.
+ */
 private val FIXED_PATHS = setOf(
     listOf("apiVersion"),
     listOf("kind"),
     listOf("metadata", "name"),
     listOf("metadata", "namespace"),
-)
+    listOf("status"),
+) + listOf(
+    "creationTimestamp", "deletionGracePeriodSeconds", "deletionTimestamp", "generateName",
+    "generation", "managedFields", "resourceVersion", "selfLink", "uid",
+).map { listOf("metadata", it) }
 
 /** Levels that are inset from their parent; deeper ones keep the width. */
 private const val MAX_INSETS = 3
 
 /** A node of the document, with the readable names leading to it. */
-private data class Node(val path: JsonPath, val names: List<String>, val value: JsonElement) {
+private data class Node(
+    val path: JsonPath,
+    val names: List<String>,
+    val value: JsonElement,
+    /** What the cluster allows here, or null when it does not say. */
+    val schema: SchemaNode?,
+) {
     val label: String get() = names.lastOrNull().orEmpty()
+
+    fun child(key: String, value: JsonElement, name: String? = null) = Node(
+        path = path + key,
+        names = names + (name ?: fieldLabel(path.lastOrNull().orEmpty(), key)),
+        value = value,
+        schema = schema?.child(key),
+    )
 }
 
 private fun Node.children(): List<Node> = when (value) {
-    is JsonObject -> value.map { (childKey, child) ->
-        Node(path + childKey, names + fieldLabel(path.lastOrNull().orEmpty(), childKey), child)
-    }
+    is JsonObject -> value.map { (childKey, child) -> child(childKey, child) }
 
     is JsonArray -> value.mapIndexed { index, child ->
         val name = ((child as? JsonObject)?.get("name") as? JsonPrimitive)?.content
-        Node(path + index.toString(), names + (name ?: "$label #${index + 1}"), child)
+        child(index.toString(), child, name ?: "$label #${index + 1}")
     }
 
     else -> emptyList()
@@ -115,30 +140,60 @@ private class TreeActions(
 /**
  * A JSON object to edit, read the way the detail screen reads it: a card for every object or
  * list, and a row for every value that opens to be changed on its own. [onChange] is handed
- * the whole new document.
+ * the whole new document. With a [schema], fields are offered by name and values by their type.
  */
 @Composable
 fun JsonTree(
     root: JsonObject,
     onChange: (JsonObject) -> Unit,
     modifier: Modifier = Modifier,
+    schema: SchemaNode? = null,
 ) {
     val latestRoot by rememberUpdatedState(root)
     val latestOnChange by rememberUpdatedState(onChange)
     // Kept only while composed: the text being edited must never reach saved state.
     var editing by remember { mutableStateOf<Node?>(null) }
     var addingTo by remember { mutableStateOf<Node?>(null) }
+    // A field on its way in, with where it goes; it joins the document once it has a value.
+    var filling by remember { mutableStateOf<Pair<Node, Node>?>(null) }
+    fun insert(parent: Node, key: String, value: JsonElement) {
+        val updated = latestRoot.modify(parent.path) { container ->
+            when (container) {
+                is JsonObject -> JsonObject(container + (key to value))
+                is JsonArray -> JsonArray(container + value)
+                else -> container
+            }
+        }
+        (updated as? JsonObject)?.let { latestOnChange(it) }
+    }
+    fun add(parent: Node, key: String, type: SchemaType) {
+        val empty = type.emptyValue()
+        if (empty != null) {
+            insert(parent, key, empty)
+        } else {
+            val name = if (parent.value is JsonArray) "${parent.label} #${key.toInt() + 1}" else null
+            val field = parent.child(key, JsonNull, name)
+            filling = parent to field.copy(schema = field.schema.asType(type))
+        }
+    }
     val actions = remember {
         TreeActions(
             open = { editing = it },
-            add = { addingTo = it },
+            add = { node ->
+                val itemType = node.schema?.items?.type?.takeIf { it != SchemaType.ANY }
+                if (node.value is JsonArray && itemType != null) {
+                    add(node, node.value.size.toString(), itemType)
+                } else {
+                    addingTo = node
+                }
+            },
             set = { path, new ->
                 (latestRoot.modify(path) { new } as? JsonObject)?.let { latestOnChange(it) }
             },
         )
     }
 
-    val top = Node(emptyList(), emptyList(), root)
+    val top = Node(emptyList(), emptyList(), root, schema)
     val (sections, plain) = top.children()
         .partition { it.value is JsonObject || it.value is JsonArray }
 
@@ -171,20 +226,23 @@ fun JsonTree(
     }
     addingTo?.let { node ->
         AddEntryDialog(
-            existingKeys = (node.value as? JsonObject)?.keys,
+            node = node,
             onDismiss = { addingTo = null },
-            onAdd = { name, added ->
+            onAdd = { name, type ->
                 addingTo = null
-                val new = when (val container = node.value) {
-                    is JsonObject -> JsonObject(container + (name to added))
-                    is JsonArray -> JsonArray(container + added)
-                    else -> container
-                }
-                if (node.path.isEmpty()) latestOnChange(new as JsonObject) else actions.set(
-                    node.path,
-                    new
-                )
+                add(node, name, type)
             },
+        )
+    }
+    filling?.let { (parent, field) ->
+        EditValueDialog(
+            node = field,
+            onDismiss = { filling = null },
+            onDone = { value ->
+                filling = null
+                insert(parent, field.path.last(), value)
+            },
+            onRemove = null,
         )
     }
 }
@@ -404,24 +462,40 @@ private fun ValueRow(node: Node, actions: TreeActions) {
     }
 }
 
-/** Changes one value. Nothing reaches the document until Done. */
+/** How the value is typed in, by the schema or else by what it is now; null when it is not. */
+private fun Node.inputType(): SchemaType? {
+    val primitive = value as? JsonPrimitive
+    return schema?.type?.takeIf { it in TYPED_IN } ?: when {
+        primitive == null || primitive is JsonNull -> null
+        primitive.isString -> SchemaType.TEXT
+        primitive.booleanOrNull != null -> null
+        else -> SchemaType.NUMBER
+    }
+}
+
+/**
+ * Changes one value, or gives a new field its first when there is no [onRemove]. Nothing
+ * reaches the document until Done.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EditValueDialog(
     node: Node,
     onDismiss: () -> Unit,
     onDone: (JsonElement) -> Unit,
-    onRemove: () -> Unit,
+    onRemove: (() -> Unit)?,
 ) {
     val value = node.value as JsonPrimitive
     val initial = if (value is JsonNull) "" else value.content
     var text by remember(node.path) { mutableStateOf(initial) }
-    val isNumber = !value.isString && value !is JsonNull && value.booleanOrNull == null
-    val editable = value.isString || isNumber
+    val type = node.inputType()
+    val isNumber = type == SchemaType.INTEGER || type == SchemaType.NUMBER
+    val choices = node.schema?.choices.orEmpty()
     // Text left as it was keeps the original element, so a number is never reformatted.
     val result = when {
-        text == initial -> value
-        value.isString -> JsonPrimitive(text)
-        else -> parseNumber(text)
+        text == initial && onRemove != null -> value
+        choices.isNotEmpty() && text !in choices -> null
+        else -> type?.parse(text)
     }
 
     AlertDialog(
@@ -431,16 +505,18 @@ private fun EditValueDialog(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(R.string.common_edit_value),
+                    text = stringResource(if (onRemove != null) R.string.common_edit_value else R.string.common_add_field),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = onRemove, shapes = IconButtonDefaults.shapes()) {
-                    Icon(
-                        imageVector = AppIcons.Outlined.DeleteOutline,
-                        contentDescription = stringResource(R.string.common_remove_field),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                if (onRemove != null) {
+                    IconButton(onClick = onRemove, shapes = IconButtonDefaults.shapes()) {
+                        Icon(
+                            imageVector = AppIcons.Outlined.DeleteOutline,
+                            contentDescription = stringResource(R.string.common_remove_field),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         },
@@ -462,21 +538,39 @@ private fun EditValueDialog(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                if (editable) {
+                if (choices.isNotEmpty()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        choices.forEach { choice ->
+                            FilterChip(
+                                selected = text == choice,
+                                onClick = { text = choice },
+                                label = { Text(choice.ifEmpty { "\"\"" }) },
+                            )
+                        }
+                    }
+                } else if (type != null) {
                     AppTextField(
                         value = text,
                         onValueChange = { text = it },
                         label = { Text(stringResource(R.string.common_value)) },
-                        isError = result == null,
+                        isError = result == null && text != initial,
                         singleLine = isNumber,
                         keyboardOptions = KeyboardOptions(
-                            keyboardType = if (isNumber) KeyboardType.Decimal else KeyboardType.Text,
+                            keyboardType = when (type) {
+                                SchemaType.INTEGER -> KeyboardType.Number
+                                SchemaType.NUMBER -> KeyboardType.Decimal
+                                else -> KeyboardType.Text
+                            },
                         ),
                         textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 } else {
                     Text(text = value.displayText(), fontFamily = FontFamily.Monospace)
+                }
+                node.schema?.description?.takeIf { it.isNotEmpty() }?.let {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    ExplainDescriptionText(text = it, style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
@@ -495,40 +589,48 @@ private fun EditValueDialog(
     )
 }
 
-private fun parseNumber(text: String): JsonPrimitive? =
-    text.toLongOrNull()?.let(::JsonPrimitive)
-        ?: text.toDoubleOrNull()?.takeIf { it.isFinite() }?.let(::JsonPrimitive)
+private val NEW_VALUE_TYPES = listOf(
+    SchemaType.TEXT to R.string.common_text,
+    SchemaType.NUMBER to R.string.common_number,
+    SchemaType.BOOLEAN to R.string.common_yes_no,
+    SchemaType.OBJECT to R.string.common_object,
+    SchemaType.LIST to R.string.common_list,
+)
 
-private enum class NewValueType(@param:StringRes val label: Int, val default: () -> JsonElement) {
-    Text(R.string.common_text, { JsonPrimitive("") }),
-    Number(R.string.common_number, { JsonPrimitive(0) }),
-    Switch(R.string.common_yes_no, { JsonPrimitive(false) }),
-    Object(R.string.common_object, { JsonObject(emptyMap()) }),
-    List(R.string.common_list, { JsonArray(emptyList()) }),
-}
-
+/**
+ * Names a new entry, picking from the fields the cluster knows where it says which there are.
+ * The type is only asked for when the cluster does not give it.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AddEntryDialog(
-    existingKeys: Set<String>?,
+    node: Node,
     onDismiss: () -> Unit,
-    onAdd: (key: String, value: JsonElement) -> Unit,
+    onAdd: (key: String, type: SchemaType) -> Unit,
 ) {
     var key by remember { mutableStateOf("") }
-    var type by remember { mutableStateOf(NewValueType.Text) }
-    val needsKey = existingKeys != null
+    var chosenType by remember { mutableStateOf(SchemaType.TEXT) }
+    val existing = node.value as? JsonObject
+    val fields = remember(node) {
+        node.schema?.fields.orEmpty()
+            .filterKeys { it !in existing.orEmpty() && node.path + it !in FIXED_PATHS }
+    }
     val keyError = when {
-        !needsKey -> null
+        existing == null -> null
         key.isBlank() -> stringResource(R.string.common_required)
-        key in existingKeys.orEmpty() -> stringResource(R.string.common_already_there)
+        key in existing -> stringResource(R.string.common_already_there)
         else -> null
     }
+    val knownType = node.schema?.child(key)?.type?.takeIf { it != SchemaType.ANY }
+    val matches = fields.filterKeys { it.contains(key.trim(), ignoreCase = true) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (needsKey) R.string.common_add_field else R.string.common_add_item)) },
+        title = {
+            Text(stringResource(if (existing != null) R.string.common_add_field else R.string.common_add_item))
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (needsKey) {
+                if (existing != null) {
                     AppTextField(
                         value = key,
                         onValueChange = { key = it },
@@ -539,20 +641,39 @@ private fun AddEntryDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NewValueType.entries.forEach { option ->
-                        FilterChip(
-                            selected = type == option,
-                            onClick = { type = option },
-                            label = { Text(stringResource(option.label)) },
-                        )
+                if (knownType == null && (key.isNotBlank() || fields.isEmpty())) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        NEW_VALUE_TYPES.forEach { (type, label) ->
+                            FilterChip(
+                                selected = chosenType == type,
+                                onClick = { chosenType = type },
+                                label = { Text(stringResource(label)) },
+                            )
+                        }
+                    }
+                }
+                if (matches.isNotEmpty()) {
+                    LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
+                        items(matches.entries.toList(), key = { it.key }) { (name, field) ->
+                            FieldOption(
+                                name = name,
+                                description = field.description,
+                                onClick = {
+                                    // A field of unknown type stays here to be given one.
+                                    if (field.type == SchemaType.ANY) key = name else onAdd(name, field.type)
+                                },
+                            )
+                        }
                     }
                 }
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { onAdd(key, type.default()) },
+                onClick = {
+                    val name = if (node.value is JsonArray) node.value.size.toString() else key
+                    onAdd(name, knownType ?: chosenType)
+                },
                 enabled = keyError == null,
                 shapes = ButtonDefaults.shapes()
             ) { Text(stringResource(R.string.common_add)) }
@@ -564,4 +685,17 @@ private fun AddEntryDialog(
             ) { Text(stringResource(R.string.common_cancel)) }
         },
     )
+}
+
+@Composable
+private fun FieldOption(name: String, description: String, onClick: () -> Unit) {
+    ListItem(
+        supportingContent = if (description.isEmpty()) null else {
+            { Text(description, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Text(text = name, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)
+    }
 }

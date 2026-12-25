@@ -19,11 +19,14 @@ import dev.hridaya.kubenexus.data.source.local.entity.OpenApiSchemaEntity
 import dev.hridaya.kubenexus.domain.explore.APIResource
 import dev.hridaya.kubenexus.domain.explore.ExploreRepository
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
+import dev.hridaya.kubenexus.domain.explore.SchemaNode
+import dev.hridaya.kubenexus.domain.resources.ResourceType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
@@ -116,23 +119,42 @@ internal class ExploreRepositoryImpl @Inject constructor(
         forceRefresh: Boolean,
     ): Result<ResourceExplain> =
         clusterCalls.run(clusterId, "Failed to fetch schema for $resourceOrKind") { cluster ->
-            // The schema is a multi-megabyte document from the cluster; a malformed one, or one
-            // too large to parse on this device, must end in an error, not a crash.
-            try {
+            readingSchema(resourceOrKind) {
                 explainResourceUnchecked(cluster, resourceOrKind, groupVersion, forceRefresh)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, LogSanitizer.withStackTrace("Explaining $resourceOrKind failed", e))
-                Result.Error(
-                    AppError.Unknown(
-                        "Couldn't read the API documentation for $resourceOrKind.",
-                        e
-                    )
-                )
-            } catch (e: OutOfMemoryError) {
-                Result.Error(AppError.Unknown("The cluster's API documentation is too large to load on this device."))
             }
+        }
+
+    override suspend fun resourceSchema(
+        clusterId: String?,
+        type: ResourceType,
+    ): Result<SchemaNode> =
+        clusterCalls.run(clusterId, "Failed to fetch schema for ${type.kind}") { cluster ->
+            readingSchema(type.kind) {
+                findInSchema(cluster, type.kind, forceRefresh = false) {
+                    jsonParser.findSchema(it, type.group, type.version, type.kind)
+                }
+            }
+        }
+
+    /**
+     * The schema is a multi-megabyte document from the cluster; a malformed one, or one too
+     * large to parse on this device, must end in an error, not a crash.
+     */
+    private suspend fun <T> readingSchema(
+        resourceOrKind: String,
+        read: suspend () -> Result<T>,
+    ): Result<T> =
+        try {
+            read()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, LogSanitizer.withStackTrace("Explaining $resourceOrKind failed", e))
+            Result.Error(
+                AppError.Unknown("Couldn't read the API documentation for $resourceOrKind.", e),
+            )
+        } catch (e: OutOfMemoryError) {
+            Result.Error(AppError.Unknown("The cluster's API documentation is too large to load on this device."))
         }
 
     private suspend fun explainResourceUnchecked(
@@ -159,37 +181,41 @@ internal class ExploreRepositoryImpl @Inject constructor(
         val resolvedGVK = matches.firstOrNull { it.groupVersion == groupVersion }
             ?: matches.firstOrNull()
 
-        fun locate(schemaJson: String?): ResourceExplain? {
-            // Parsed once: the GVK lookup and the name-based fallback below would
-            // otherwise each re-parse a multi-megabyte document.
-            val definitions = schemaJson?.let { jsonParser.parseDefinitions(it) } ?: return null
-            return resolvedGVK?.let {
+        return findInSchema(cluster, resourceOrKind, forceRefresh) { definitions ->
+            resolvedGVK?.let {
                 jsonParser.findDefinitionByGVK(definitions, it.group, it.version, it.kind, now)
             } ?: jsonParser.findDefinition(definitions, resourceOrKind, groupVersion, now)
+        }.onSuccess {
+            explainedResourceDao.insertExplainedResource(
+                it.toEntity(clusterId, normalizedResourceOrKind),
+            )
         }
+    }
 
-        val stored = if (forceRefresh) null else storedSchema(clusterId)
-        var explain = locate(stored)
+    /** What [find] makes of the stored schema, or of a fresh one when that lacks the resource. */
+    private suspend fun <T : Any> findInSchema(
+        cluster: ResolvedCluster,
+        resourceOrKind: String,
+        forceRefresh: Boolean,
+        find: (JSONObject) -> T?,
+    ): Result<T> {
+        val now = System.currentTimeMillis()
+        val stored = if (forceRefresh) null else storedSchema(cluster.id)
+        stored?.let(jsonParser::parseDefinitions)?.let(find)?.let { return Result.Success(it) }
+
         val fetchedRecently = stored != null &&
-                schemaFetchedAt[clusterId]?.let { now - it < SCHEMA_REFETCH_INTERVAL_MS } == true
-
-        if (explain == null && !fetchedRecently) {
+                schemaFetchedAt[cluster.id]?.let { now - it < SCHEMA_REFETCH_INTERVAL_MS } == true
+        if (!fetchedRecently) {
             when (val fetched = fetchFreshSchema(cluster)) {
-                is Result.Success -> explain = locate(fetched.data)
+                is Result.Success -> jsonParser.parseDefinitions(fetched.data)?.let(find)
+                    ?.let { return Result.Success(it) }
+
                 is Result.Error -> return fetched
             }
         }
-
-        if (explain == null) {
-            return Result.Error(
-                AppError.NotFound("This cluster publishes no documentation for $resourceOrKind."),
-            )
-        }
-
-        explainedResourceDao.insertExplainedResource(
-            explain.toEntity(clusterId, normalizedResourceOrKind),
+        return Result.Error(
+            AppError.NotFound("This cluster publishes no documentation for $resourceOrKind."),
         )
-        return Result.Success(explain)
     }
 
     private suspend fun fetchFreshSchema(cluster: ResolvedCluster): Result<String> =

@@ -3,10 +3,14 @@ package dev.hridaya.kubenexus.presentation.resources.edit
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
+import dev.hridaya.kubenexus.domain.explore.GetResourceSchemaUseCase
+import dev.hridaya.kubenexus.domain.explore.SchemaNode
+import dev.hridaya.kubenexus.domain.explore.SchemaType
 import dev.hridaya.kubenexus.domain.resources.EditableManifest
 import dev.hridaya.kubenexus.domain.resources.GetEditableManifestUseCase
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.UpdateManifestUseCase
+import dev.hridaya.kubenexus.domain.testing.FakeExploreRepository
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
 import dev.hridaya.kubenexus.presentation.testing.english
@@ -31,6 +35,7 @@ class ManifestEditorViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val repository = FakeResourceRepository()
+    private val explore = FakeExploreRepository()
     private val sent = mutableListOf<String>()
 
     private fun manifest(replicas: Int, version: String) =
@@ -63,6 +68,7 @@ class ManifestEditorViewModelTest {
             activeCluster = activeClusterOf(dispatcher),
             getEditableManifest = GetEditableManifestUseCase(repository),
             updateManifest = UpdateManifestUseCase(repository),
+            getResourceSchema = GetResourceSchemaUseCase(explore),
             dispatcherProvider = TestDispatcherProvider(dispatcher),
         )
     }
@@ -98,6 +104,30 @@ class ManifestEditorViewModelTest {
         assertEquals(listOf("7"), sent)
         assertTrue(viewModel.uiState.value.isOutdated)
         assertEquals(edited, viewModel.uiState.value.root)
+    }
+
+    @Test
+    fun `the schema of the kind reaches the editor`() = runTest(dispatcher) {
+        val schema = SchemaNode(SchemaType.OBJECT)
+        explore.schemaResult = Result.Success(schema)
+
+        val viewModel = editor(manifest(1, "8"))
+        advanceUntilIdle()
+
+        assertEquals(schema, viewModel.uiState.value.schema)
+    }
+
+    @Test
+    fun `an object can be edited without a schema`() = runTest(dispatcher) {
+        explore.schemaResult = Result.Error(AppError.Network("offline"))
+
+        val viewModel = editor(manifest(1, "8"))
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(null, state.schema)
+        assertEquals(null, state.errorMessage)
+        assertEquals(false, state.isLoading || state.loadFailed)
     }
 
     @Test

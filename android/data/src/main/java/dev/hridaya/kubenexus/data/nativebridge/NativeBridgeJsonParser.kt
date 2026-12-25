@@ -4,6 +4,8 @@ import dev.hridaya.kubenexus.domain.clusters.ClusterHealth
 import dev.hridaya.kubenexus.domain.explore.APIResource
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.domain.explore.ResourceField
+import dev.hridaya.kubenexus.domain.explore.SchemaNode
+import dev.hridaya.kubenexus.domain.explore.SchemaType
 import org.json.JSONArray
 import org.json.JSONObject
 import javax.inject.Inject
@@ -117,6 +119,67 @@ internal class NativeBridgeJsonParser @Inject constructor() {
         kind: String,
         nowMillis: Long,
     ): ResourceExplain? {
+        val (definition, gvk) = definitionByGVK(definitions, group, version, kind) ?: return null
+        return buildExplainFromDefinition(
+            definition,
+            gvk.optString("kind"),
+            gvk.optString("group"),
+            gvk.optString("version"),
+            nowMillis,
+        )
+    }
+
+    /**
+     * The whole tree of fields of one kind, or null when the schema does not define it.
+     *
+     * shortcut: the tree keeps all of [definitions] in memory for as long as it is used; copy
+     * out only the definitions the kind reaches if editing runs short of memory on large clusters.
+     */
+    fun findSchema(
+        definitions: JSONObject,
+        group: String,
+        version: String,
+        kind: String,
+    ): SchemaNode? = definitionByGVK(definitions, group, version, kind)
+        ?.let { (definition, _) -> schemaNode(definition, definitions) }
+
+    private fun schemaNode(property: JSONObject, definitions: JSONObject): SchemaNode {
+        val target = property.optString("\$ref").takeIf { it.isNotEmpty() }
+            ?.let { definitions.optJSONObject(it.removePrefix("#/definitions/")) ?: JSONObject() }
+            ?: property
+        val properties = target.optJSONObject("properties")
+        val type = when {
+            target.optString("format") == "int-or-string" ||
+                    target.optBoolean("x-kubernetes-int-or-string") -> SchemaType.INTEGER_OR_TEXT
+
+            properties != null -> SchemaType.OBJECT
+            else -> SCHEMA_TYPES[target.optString("type")] ?: SchemaType.ANY
+        }
+        return SchemaNode(
+            type = type,
+            description = property.optString("description")
+                .ifEmpty { target.optString("description") },
+            choices = target.optJSONArray("enum")?.toStringList().orEmpty()
+                .takeIf { type == SchemaType.TEXT }.orEmpty(),
+            fields = {
+                properties?.sortedKeys().orEmpty().mapNotNull { name ->
+                    properties?.optJSONObject(name)?.let { name to schemaNode(it, definitions) }
+                }.toMap()
+            },
+            items = {
+                (target.optJSONObject("items") ?: target.optJSONObject("additionalProperties"))
+                    ?.let { schemaNode(it, definitions) }
+            },
+        )
+    }
+
+    /** The definition of a kind, with the entry of its GVK list that matched. */
+    private fun definitionByGVK(
+        definitions: JSONObject,
+        group: String,
+        version: String,
+        kind: String,
+    ): Pair<JSONObject, JSONObject>? {
         if (kind.isBlank()) return null
 
         for (key in definitions.sortedKeys()) {
@@ -128,13 +191,7 @@ internal class NativeBridgeJsonParser @Inject constructor() {
                     gvk.optString("group").equals(group, ignoreCase = true) &&
                     gvk.optString("version").equals(version, ignoreCase = true)
                 ) {
-                    return buildExplainFromDefinition(
-                        definition,
-                        gvk.optString("kind"),
-                        gvk.optString("group"),
-                        gvk.optString("version"),
-                        nowMillis,
-                    )
+                    return definition to gvk
                 }
             }
         }
@@ -211,5 +268,16 @@ internal class NativeBridgeJsonParser @Inject constructor() {
             stringList.add(getString(index))
         }
         return stringList
+    }
+
+    private companion object {
+        val SCHEMA_TYPES = mapOf(
+            "string" to SchemaType.TEXT,
+            "integer" to SchemaType.INTEGER,
+            "number" to SchemaType.NUMBER,
+            "boolean" to SchemaType.BOOLEAN,
+            "object" to SchemaType.OBJECT,
+            "array" to SchemaType.LIST,
+        )
     }
 }

@@ -231,6 +231,7 @@ fun ManifestEditorScreen(
                         Identity(uiState.root)
                         JsonTree(
                             root = uiState.root,
+                            schema = uiState.schema,
                             onChange = { onAction(ManifestEditorUiAction.Changed(it)) },
                         )
                     }

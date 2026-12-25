@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.presentation.resources.edit
 
+import dev.hridaya.kubenexus.domain.explore.SchemaNode
 import dev.hridaya.kubenexus.presentation.common.FieldChange
 import dev.hridaya.kubenexus.presentation.common.UiText
 import kotlinx.serialization.json.JsonObject
@@ -7,6 +8,8 @@ import kotlinx.serialization.json.JsonObject
 data class ManifestEditorUiState(
     val kindName: String,
     val root: JsonObject = JsonObject(emptyMap()),
+    /** What the cluster says the kind can hold, or null while, or if, that is not known. */
+    val schema: SchemaNode? = null,
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     val loadFailed: Boolean = false,

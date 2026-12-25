@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.data.nativebridge
 
+import dev.hridaya.kubenexus.domain.explore.SchemaType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -139,6 +140,54 @@ class NativeBridgeJsonParserTest {
         assertNull(parser.parseDefinitions(""))
         assertNull(parser.parseDefinitions("   "))
         assertNull(parser.parseDefinitions("""{"paths":{}}"""))
+    }
+
+    @Test
+    fun `findSchema follows references, lists, maps and a schema that contains itself`() {
+        val definitions = parser.parseDefinitions(
+            """
+            {"definitions": {
+              "Widget": {
+                "x-kubernetes-group-version-kind": [{"group": "acme.io", "version": "v1", "kind": "Widget"}],
+                "properties": {
+                  "spec": {"description": "What to run", "${'$'}ref": "#/definitions/Spec"},
+                  "gone": {"${'$'}ref": "#/definitions/Missing"}
+                }
+              },
+              "Spec": {
+                "description": "A spec",
+                "type": "object",
+                "properties": {
+                  "policy": {"type": "string", "enum": ["Always", "Never"]},
+                  "count": {"type": "integer", "format": "int32"},
+                  "port": {"${'$'}ref": "#/definitions/IntOrString"},
+                  "share": {"x-kubernetes-int-or-string": true},
+                  "labels": {"type": "object", "additionalProperties": {"type": "string"}},
+                  "nested": {"type": "array", "items": {"${'$'}ref": "#/definitions/Spec"}}
+                }
+              },
+              "IntOrString": {"type": "string", "format": "int-or-string"}
+            }}
+            """.trimIndent(),
+        )!!
+
+        val widget = parser.findSchema(definitions, "acme.io", "v1", "Widget")!!
+        val spec = widget.child("spec")!!
+
+        assertEquals(SchemaType.OBJECT, widget.type)
+        assertEquals("What to run", spec.description)
+        assertEquals(listOf("Always", "Never"), spec.child("policy")?.choices)
+        assertEquals(SchemaType.INTEGER, spec.child("count")?.type)
+        assertEquals(SchemaType.INTEGER_OR_TEXT, spec.child("port")?.type)
+        assertEquals(SchemaType.INTEGER_OR_TEXT, spec.child("share")?.type)
+        assertEquals(SchemaType.TEXT, spec.child("labels")?.child("app")?.type)
+        assertEquals(
+            SchemaType.INTEGER,
+            spec.child("nested")?.child("0")?.child("nested")?.child("3")?.child("count")?.type,
+        )
+        assertEquals(SchemaType.ANY, widget.child("gone")?.type)
+        assertNull(spec.child("unheardOf"))
+        assertNull(parser.findSchema(definitions, "acme.io", "v2", "Widget"))
     }
 
     @Test

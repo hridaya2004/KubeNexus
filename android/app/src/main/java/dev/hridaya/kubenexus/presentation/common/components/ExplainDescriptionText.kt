@@ -1,4 +1,4 @@
-package dev.hridaya.kubenexus.presentation.explore.components
+package dev.hridaya.kubenexus.presentation.common.components
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text

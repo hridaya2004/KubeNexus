@@ -11,6 +11,7 @@ import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
+import dev.hridaya.kubenexus.domain.explore.GetResourceSchemaUseCase
 import dev.hridaya.kubenexus.domain.resources.EditableManifest
 import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.GetEditableManifestUseCase
@@ -42,6 +43,7 @@ class ManifestEditorViewModel @AssistedInject constructor(
     activeCluster: ActiveCluster,
     private val getEditableManifest: GetEditableManifestUseCase,
     private val updateManifest: UpdateManifestUseCase,
+    private val getResourceSchema: GetResourceSchemaUseCase,
     private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
 
@@ -67,6 +69,15 @@ class ManifestEditorViewModel @AssistedInject constructor(
 
     init {
         load()
+        loadSchema()
+    }
+
+    /** Editing works without the schema, so a failure is not worth reporting. */
+    private fun loadSchema() {
+        viewModelScope.launch(dispatcherProvider.main) {
+            val schema = getResourceSchema(clusterId, kind.type)
+            if (schema is Result.Success) _uiState.update { it.copy(schema = schema.data) }
+        }
     }
 
     fun onAction(action: ManifestEditorUiAction) {
