@@ -114,7 +114,7 @@ fun ManageClusterCard(
                             MaterialTheme.typography.titleMedium
                         },
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = TextOverflow.MiddleEllipsis,
                     )
                     CompositionLocalProvider(
                         LocalContentColor provides

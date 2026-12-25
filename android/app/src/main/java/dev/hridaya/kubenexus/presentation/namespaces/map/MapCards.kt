@@ -143,7 +143,7 @@ internal fun ExpandedGroupFrame(group: MapGroup, onClick: () -> Unit, modifier: 
                         text = group.main.row.name,
                         style = MaterialTheme.typography.titleSmall,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = TextOverflow.MiddleEllipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     Icon(AppIcons.Outlined.ExpandLess, contentDescription = null)

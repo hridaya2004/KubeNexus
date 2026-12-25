@@ -81,7 +81,7 @@ fun ResourceCard(
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.MiddleEllipsis,
                 )
                 row.details.forEach { detail -> DetailLine(detail) }
                 FooterLine(row = row, showNamespace = showNamespace)

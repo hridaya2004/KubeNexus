@@ -61,7 +61,7 @@ fun <D : Any> DetailScaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             MediumFlexibleTopAppBar(
-                title = { Text(text = name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(text = name, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
                 subtitle = { if (namespace.isNotBlank()) Text(text = namespace) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {

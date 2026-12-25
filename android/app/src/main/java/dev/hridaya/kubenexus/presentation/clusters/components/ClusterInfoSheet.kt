@@ -87,7 +87,7 @@ internal fun ClusterInfoContent(state: ClusterInfoUiState, modifier: Modifier = 
             text = state.cluster.name,
             style = MaterialTheme.typography.titleLarge,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.MiddleEllipsis,
         )
         val info = state.info
         when {
@@ -176,7 +176,7 @@ private fun NodeCard(node: NodeInfo) {
                 text = node.name,
                 style = MaterialTheme.typography.titleSmall.copy(fontFamily = FontFamily.Monospace),
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.MiddleEllipsis,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (node.ready) {
