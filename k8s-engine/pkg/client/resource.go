@@ -246,6 +246,21 @@ func (c *Client) DeleteResource(gvr *GroupVersionResource, namespace, name strin
 // Pass an empty namespace to use the manifest's own metadata.namespace;
 // a non-empty namespace overrides it.
 func (c *Client) CreateResource(gvr *GroupVersionResource, namespace, manifest string) (string, error) {
+	return c.createResource(gvr, namespace, manifest, metav1.CreateOptions{})
+}
+
+// CheckResource asks the API server whether CreateResource would succeed, without
+// creating anything. It is stricter: a field the kind does not have is an error
+// here, where creating would drop it silently.
+func (c *Client) CheckResource(gvr *GroupVersionResource, namespace, manifest string) error {
+	_, err := c.createResource(gvr, namespace, manifest, metav1.CreateOptions{
+		DryRun:          []string{metav1.DryRunAll},
+		FieldValidation: metav1.FieldValidationStrict,
+	})
+	return err
+}
+
+func (c *Client) createResource(gvr *GroupVersionResource, namespace, manifest string, opts metav1.CreateOptions) (string, error) {
 	if c == nil || c.dynamic == nil {
 		return "", fmt.Errorf("client is not configured")
 	}
@@ -302,9 +317,9 @@ func (c *Client) CreateResource(gvr *GroupVersionResource, namespace, manifest s
 	var created *unstructured.Unstructured
 	name := obj.GetName()
 	if ns == "" {
-		created, err = c.dynamic.Resource(resource).Create(ctx, obj, metav1.CreateOptions{})
+		created, err = c.dynamic.Resource(resource).Create(ctx, obj, opts)
 	} else {
-		created, err = c.dynamic.Resource(resource).Namespace(ns).Create(ctx, obj, metav1.CreateOptions{})
+		created, err = c.dynamic.Resource(resource).Namespace(ns).Create(ctx, obj, opts)
 	}
 	if err != nil {
 		return "", fmt.Errorf("creating %s %q: %w", resource.String(), name, err)

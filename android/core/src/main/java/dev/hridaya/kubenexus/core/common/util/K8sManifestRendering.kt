@@ -13,7 +13,7 @@ package dev.hridaya.kubenexus.core.common.util
  * read as anything else; otherwise it is double-quoted. A Deployment named `yes`
  * or a namespace `123` therefore stays a string.
  */
-fun renderK8sManifest(manifest: Map<String, Any>): String =
+fun renderK8sManifest(manifest: Map<String, Any?>): String =
     buildString { appendMap(manifest, indent = 0) }.trimEnd('\n') + "\n"
 
 private fun StringBuilder.appendMap(map: Map<*, *>, indent: Int) {

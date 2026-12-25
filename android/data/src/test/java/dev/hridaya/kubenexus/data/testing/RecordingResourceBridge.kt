@@ -45,6 +45,7 @@ internal class RecordingResourceBridge : FakeKubeNexusNativeBridge() {
 
     /** Answers creates in order; the last answer repeats once they run out. */
     var createResults: List<Result<String>> = listOf(Result.Success("{}"))
+    var checkResult: Result<Unit> = Result.Success(Unit)
     var errorToThrow: Throwable? = null
 
     override fun listResources(
@@ -98,6 +99,12 @@ internal class RecordingResourceBridge : FakeKubeNexusNativeBridge() {
             createResults.getOrElse(index) { createResults.last() }
         }
     }
+
+    override fun checkResource(
+        rawKubeconfig: String,
+        type: ResourceType,
+        manifest: String,
+    ): Result<Unit> = record(Call("check", rawKubeconfig, type, manifest = manifest)) { checkResult }
 
     override fun deleteResource(
         rawKubeconfig: String,

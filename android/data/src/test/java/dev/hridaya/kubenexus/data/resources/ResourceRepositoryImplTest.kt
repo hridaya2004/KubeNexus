@@ -613,6 +613,21 @@ class ResourceRepositoryImplTest {
     }
 
     @Test
+    fun `checking a manifest reports the first refusal and creates nothing`() =
+        runTest(testDispatcher) {
+            givenCluster()
+            val manifest = "$DEPLOYMENT_MANIFEST\n---\n$SERVICE_MANIFEST"
+
+            assertEquals(Result.Success(Unit), repository.checkCreate(CLUSTER, manifest))
+            assertEquals(listOf("check", "check"), bridge.calls.map { it.operation })
+
+            bridge.calls.clear()
+            bridge.checkResult = Result.Error(AppError.Validation("unknown field"))
+            assertEquals(bridge.checkResult, repository.checkCreate(CLUSTER, manifest))
+            assertEquals(listOf("check"), bridge.calls.map { it.operation })
+        }
+
+    @Test
     fun `create fails when the cluster id is unknown`() = runTest(testDispatcher) {
         val result = repository.create("missing", SERVICE_MANIFEST)
 

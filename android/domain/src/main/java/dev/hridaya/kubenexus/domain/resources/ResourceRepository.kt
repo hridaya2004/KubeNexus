@@ -93,6 +93,12 @@ interface ResourceRepository {
     suspend fun create(clusterId: String?, manifest: String): Result<Unit>
 
     /**
+     * The first reason the cluster has to refuse an object in [manifest], without creating any.
+     * Unlike [create], it also refuses a field that the kind does not have.
+     */
+    suspend fun checkCreate(clusterId: String?, manifest: String): Result<Unit>
+
+    /**
      * Applies [mergePatch], a JSON merge patch (RFC 7386), to one object: a key set to null
      * is removed, any other key is set, and the rest of the object is left as it is.
      */

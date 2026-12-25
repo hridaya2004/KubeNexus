@@ -349,6 +349,9 @@
     <!-- create -->
     <string name="create_apply">Apply</string>
     <string name="create_applying">Applying</string>
+    <string name="create_all_fields">All fields</string>
+    <string name="create_cluster_check">Cluster check: %1$s</string>
+    <string name="create_configure_named">Configure the %1$s</string>
     <string name="create_configure_the_service">Configure the service</string>
     <string name="create_configure_the_workload">Configure the workload</string>
     <string name="create_container_port">Container port</string>

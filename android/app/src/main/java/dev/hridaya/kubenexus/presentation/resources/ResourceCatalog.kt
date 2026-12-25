@@ -3,7 +3,6 @@ package dev.hridaya.kubenexus.presentation.resources
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.hridaya.kubenexus.R
-import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceType
 import dev.hridaya.kubenexus.presentation.common.UiText
@@ -41,31 +40,31 @@ object ResourceCatalog {
             resources = listOf(
                 PodsPresentation,
                 DeploymentsPresentation,
-                readOnly(
+                GenericPresentation(
                     ResourceKinds.ReplicaSets,
                     "ReplicaSets",
                     uiText(R.string.resources_maintain_a_stable_set_of),
                     AppIcons.Outlined.Widgets
                 ),
-                readOnly(
+                GenericPresentation(
                     ResourceKinds.StatefulSets,
                     "StatefulSets",
                     uiText(R.string.resources_pods_with_stable_identity_and),
                     AppIcons.Outlined.Dns
                 ),
-                readOnly(
+                GenericPresentation(
                     ResourceKinds.DaemonSets,
                     "DaemonSets",
                     uiText(R.string.resources_one_pod_on_every_node),
                     AppIcons.Outlined.Hub
                 ),
-                readOnly(
+                GenericPresentation(
                     ResourceKinds.Jobs,
                     "Jobs",
                     uiText(R.string.resources_run_pods_to_completion),
                     AppIcons.Outlined.Work
                 ),
-                readOnly(
+                GenericPresentation(
                     ResourceKinds.CronJobs,
                     "CronJobs",
                     uiText(R.string.resources_jobs_on_a_schedule),
@@ -77,7 +76,7 @@ object ResourceCatalog {
             title = NETWORKING,
             resources = listOf(
                 ServicesPresentation,
-                readOnly(
+                GenericPresentation(
                     ResourceKinds.Ingresses,
                     "Ingresses",
                     uiText(R.string.resources_http_routes_into_services),
@@ -105,7 +104,7 @@ object ResourceCatalog {
         ResourceGroup(
             title = R.string.resources_storage,
             resources = listOf(
-                readOnly(
+                GenericPresentation(
                     ResourceKinds.PersistentVolumeClaims,
                     "PersistentVolumeClaims",
                     uiText(R.string.resources_storage_requested_by_pods),
@@ -116,7 +115,7 @@ object ResourceCatalog {
         ResourceGroup(
             title = R.string.common_cluster,
             resources = listOf(
-                readOnly(
+                GenericPresentation(
                     ResourceKinds.Namespaces,
                     "Namespaces",
                     uiText(R.string.resources_open_one_to_see_everything),
@@ -125,16 +124,6 @@ object ResourceCatalog {
             ),
         ),
     )
-
-    /** A kind listed and described through the generic screens but not created from the app. */
-    private fun readOnly(kind: GenericKind, title: String, description: UiText, icon: ImageVector) =
-        GenericPresentation(
-            kind = kind,
-            title = title,
-            description = description,
-            icon = icon,
-            creatable = false
-        )
 
     val all: List<ResourcePresentation<*>> = groups.flatMap { it.resources }
 

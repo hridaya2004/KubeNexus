@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -187,6 +188,30 @@ func TestCreateResource_CreatesFromManifest(t *testing.T) {
 				t.Errorf("CreateResource() =\n%s\nwant verbatim server response:\n%s", got, want)
 			}
 		})
+	}
+}
+
+func TestCheckResource_OnlyAsks(t *testing.T) {
+	var query url.Values
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		query = r.URL.Query()
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, createdDeploymentJSON)
+	}))
+	t.Cleanup(srv.Close)
+	c, err := newClientFromConfig(&rest.Config{Host: srv.URL}, 15*time.Second)
+	if err != nil {
+		t.Fatalf("newClientFromConfig() error = %v", err)
+	}
+
+	if err := c.CheckResource(NewGroupVersionResource("apps", "v1", "deployments"), "default", nginxDeploymentYAML); err != nil {
+		t.Fatalf("CheckResource() error = %v", err)
+	}
+	if got := query.Get("dryRun"); got != "All" {
+		t.Errorf("dryRun = %q, want All", got)
+	}
+	if got := query.Get("fieldValidation"); got != "Strict" {
+		t.Errorf("fieldValidation = %q, want Strict", got)
 	}
 }
 

@@ -29,8 +29,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.create.CreateDraft
 import dev.hridaya.kubenexus.domain.create.DeploymentDraft
+import dev.hridaya.kubenexus.domain.create.ManifestDraft
 import dev.hridaya.kubenexus.domain.create.PodDraft
 import dev.hridaya.kubenexus.domain.create.ServiceDraft
+import dev.hridaya.kubenexus.domain.create.startDraft
+import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.components.AnimatedPresence
 import dev.hridaya.kubenexus.presentation.common.components.ErrorBanner
@@ -41,6 +44,7 @@ import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
 import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.create.components.CreateNamespaceDialog
 import dev.hridaya.kubenexus.presentation.create.components.DeploymentFields
+import dev.hridaya.kubenexus.presentation.create.components.ManifestFields
 import dev.hridaya.kubenexus.presentation.create.components.PodFields
 import dev.hridaya.kubenexus.presentation.create.components.ReviewFields
 import dev.hridaya.kubenexus.presentation.create.components.ServiceFields
@@ -140,6 +144,9 @@ private fun CreateResourceScreen(
                 description = when {
                     uiState.step == CreateStep.REVIEW -> stringResource(R.string.create_review_the_manifest)
                     uiState.draft is ServiceDraft -> stringResource(R.string.create_configure_the_service)
+                    uiState.draft is ManifestDraft ->
+                        stringResource(R.string.create_configure_named, uiState.draft.kind)
+
                     else -> stringResource(R.string.create_configure_the_workload)
                 },
             )
@@ -192,6 +199,9 @@ private fun DraftFields(
     when (draft) {
         is PodDraft -> PodFields(draft, errors, onChange, namespacePicker)
         is ServiceDraft -> ServiceFields(draft, errors, onChange, namespacePicker)
+        is ManifestDraft ->
+            ManifestFields(draft, errors, uiState.schema, onChange, namespacePicker)
+
         is DeploymentDraft -> DeploymentFields(draft, errors, onChange, namespacePicker)
     }
 }
@@ -211,6 +221,10 @@ private fun CreateServicePreview() = ScreenPreview(
 private fun CreateDeploymentPreview() = ScreenPreview(
     DeploymentDraft(name = "my-web-app", image = "nginx:1.27", serviceType = ServiceDraft.NODE_PORT),
 )
+
+@Preview(showBackground = true)
+@Composable
+private fun CreateIngressPreview() = ScreenPreview(startDraft(ResourceKinds.Ingresses.type))
 
 @Preview(showBackground = true)
 @Composable

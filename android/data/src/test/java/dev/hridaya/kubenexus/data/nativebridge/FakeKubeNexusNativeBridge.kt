@@ -54,6 +54,12 @@ internal open class FakeKubeNexusNativeBridge : KubeNexusNativeBridge {
         manifest: String,
     ): Result<String> = Result.Success(manifest)
 
+    override fun checkResource(
+        rawKubeconfig: String,
+        type: ResourceType,
+        manifest: String,
+    ): Result<Unit> = Result.Success(Unit)
+
     override fun patchResource(
         rawKubeconfig: String,
         type: ResourceType,

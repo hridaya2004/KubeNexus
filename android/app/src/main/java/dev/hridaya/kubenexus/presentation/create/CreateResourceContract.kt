@@ -1,6 +1,7 @@
 package dev.hridaya.kubenexus.presentation.create
 
 import dev.hridaya.kubenexus.domain.create.CreateDraft
+import dev.hridaya.kubenexus.domain.explore.SchemaNode
 import dev.hridaya.kubenexus.presentation.common.UiText
 
 /** The two steps of the flow: fill in the form, then review the manifest. */
@@ -18,6 +19,8 @@ data class NewNamespaceUiState(
 
 data class CreateResourceUiState(
     val draft: CreateDraft,
+    /** What the cluster says the kind can hold, or null while, or if, that is not known. */
+    val schema: SchemaNode? = null,
     /** The cluster the object will land on. */
     val clusterName: String? = null,
     val namespaces: List<String> = emptyList(),

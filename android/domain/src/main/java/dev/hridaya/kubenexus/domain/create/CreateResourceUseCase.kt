@@ -22,6 +22,10 @@ class CreateResourceUseCase @Inject constructor(
         return Result.Success(draft.manifest())
     }
 
+    /** What the cluster would answer to [manifest], without creating anything. */
+    suspend fun check(clusterId: String?, manifest: String): Result<Unit> =
+        resourceRepository.checkCreate(clusterId, manifest)
+
     /** Applies the reviewed [manifest]. */
     suspend operator fun invoke(clusterId: String?, manifest: String): Result<Unit> =
         resourceRepository.create(clusterId, manifest)

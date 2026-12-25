@@ -212,6 +212,15 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
             clientFor(rawKubeconfig).createResource(identifierOf(type), "", manifest)
         }
 
+    override fun checkResource(
+        rawKubeconfig: String,
+        type: ResourceType,
+        manifest: String,
+    ): Result<Unit> =
+        nativeCatching("Failed to check ${type.kind} from native client") {
+            clientFor(rawKubeconfig).checkResource(identifierOf(type), "", manifest)
+        }
+
     override fun patchResource(
         rawKubeconfig: String,
         type: ResourceType,

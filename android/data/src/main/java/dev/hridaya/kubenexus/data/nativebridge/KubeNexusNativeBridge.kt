@@ -112,6 +112,13 @@ internal interface KubeNexusNativeBridge {
         manifest: String,
     ): Result<String>
 
+    /** Has the API server validate [manifest] as [createResource] would send it, creating nothing. */
+    fun checkResource(
+        rawKubeconfig: String,
+        type: ResourceType,
+        manifest: String,
+    ): Result<Unit>
+
     /**
      * Applies [mergePatch], a JSON merge patch (RFC 7386), to one object of [type] and returns
      * the updated object as JSON. A key set to null in the patch is removed from the object.

@@ -381,22 +381,16 @@ internal class ResourceRepositoryImpl @Inject constructor(
     }
 
     override suspend fun create(clusterId: String?, manifest: String): Result<Unit> =
-        ManifestParser.parse(manifest).flatMap { documents ->
-            val types = documents.map { document ->
-                codecs.typeOf(document.apiVersion, document.kind)
-                    ?: return@flatMap Result.Error(
-                        AppError.Validation("Creating '${document.kind}' (${document.apiVersion}) is not supported"),
-                    )
-            }
+        withTypedDocuments(manifest) { documents ->
             clusterCalls.run(clusterId, "Failed to create resources") { cluster ->
-                for ((index, pair) in documents.zip(types).withIndex()) {
+                for ((index, pair) in documents.withIndex()) {
                     val (document, type) = pair
                     val created =
                         nativeBridge.createResource(cluster.kubeconfig, type, document.text)
                     if (created is Result.Error && index > 0) {
                         return@run Result.Error(
                             AppError.Unknown(
-                                "Created ${documents.take(index).joinToString { it.label }}, " +
+                                "Created ${documents.take(index).joinToString { it.first.label }}, " +
                                         "but ${document.label} failed: ${created.error.message}",
                             ),
                         )
@@ -406,6 +400,31 @@ internal class ResourceRepositoryImpl @Inject constructor(
                 Result.Success(Unit)
             }
         }
+
+    override suspend fun checkCreate(clusterId: String?, manifest: String): Result<Unit> =
+        withTypedDocuments(manifest) { documents ->
+            clusterCalls.run(clusterId, "Failed to check the manifest") { cluster ->
+                documents.firstNotNullOfOrNull { (document, type) ->
+                    nativeBridge.checkResource(cluster.kubeconfig, type, document.text) as? Result.Error
+                } ?: Result.Success(Unit)
+            }
+        }
+
+    /** Hands [use] each document of [manifest] with the resource it is one of. */
+    private suspend fun withTypedDocuments(
+        manifest: String,
+        use: suspend (List<Pair<ManifestDocument, ResourceType>>) -> Result<Unit>,
+    ): Result<Unit> = ManifestParser.parse(manifest).flatMap { documents ->
+        use(
+            documents.map { document ->
+                val type = codecs.typeOf(document.apiVersion, document.kind)
+                    ?: return@flatMap Result.Error(
+                        AppError.Validation("Creating '${document.kind}' (${document.apiVersion}) is not supported"),
+                    )
+                document to type
+            },
+        )
+    }
 
     /**
      * Events are a separate, field-selected list. Failing to load them must not

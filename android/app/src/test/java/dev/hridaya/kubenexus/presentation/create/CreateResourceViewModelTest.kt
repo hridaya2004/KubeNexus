@@ -7,10 +7,15 @@ import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
 import dev.hridaya.kubenexus.domain.create.CreateDraft
 import dev.hridaya.kubenexus.domain.create.CreateResourceUseCase
 import dev.hridaya.kubenexus.domain.create.PodDraft
+import dev.hridaya.kubenexus.domain.create.startDraft
+import dev.hridaya.kubenexus.domain.explore.GetResourceSchemaUseCase
+import dev.hridaya.kubenexus.domain.explore.SchemaNode
+import dev.hridaya.kubenexus.domain.explore.SchemaType
 import dev.hridaya.kubenexus.domain.namespaces.CreateNamespaceUseCase
 import dev.hridaya.kubenexus.domain.namespaces.GetNamespacesUseCase
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
+import dev.hridaya.kubenexus.domain.testing.FakeExploreRepository
 import dev.hridaya.kubenexus.domain.testing.FakeNamespaceRepository
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
@@ -43,6 +48,7 @@ class CreateResourceViewModelTest {
     private val cluster = FakeClusterRepository.DEFAULT_CLUSTER
     private val resources = FakeResourceRepository()
     private val namespaces = FakeNamespaceRepository(listOf("default", "team-a"))
+    private val explore = FakeExploreRepository()
     private val activeCluster =
         activeClusterOf(testDispatcher, resources = resources, namespaces = namespaces)
 
@@ -60,17 +66,19 @@ class CreateResourceViewModelTest {
 
     private fun flowTest(
         draft: CreateDraft = PodDraft(),
+        blank: CreateDraft = PodDraft(),
         block: suspend TestScope.(CreateResourceViewModel) -> Unit,
     ) = runTest(testDispatcher) {
         val viewModel = CreateResourceViewModel(
-            blank = PodDraft(),
+            blank = blank,
             activeCluster = activeCluster,
             getNamespaces = GetNamespacesUseCase(namespaces),
             createNewNamespace = CreateNamespaceUseCase(namespaces),
             createResource = CreateResourceUseCase(resources),
+            getResourceSchema = GetResourceSchemaUseCase(explore),
             dispatcherProvider = TestDispatcherProvider(testDispatcher),
         )
-        if (draft != PodDraft()) viewModel.onAction(CreateResourceUiAction.DraftChanged(draft))
+        if (draft != blank) viewModel.onAction(CreateResourceUiAction.DraftChanged(draft))
         advanceUntilIdle()
         block(viewModel)
         viewModel.viewModelScope.cancel()
@@ -151,6 +159,50 @@ class CreateResourceViewModelTest {
 
         assertEquals(listOf<Any>(ResourceKinds.Pods), resources.syncCalls.map { it.kind })
     }
+
+    @Test
+    fun `any kind is created from its starter, with the schema to edit it by`() {
+        val schema = SchemaNode(SchemaType.OBJECT)
+        explore.schemaResult = Result.Success(schema)
+        val blank = startDraft(ResourceKinds.Jobs.type)
+        val job = blank.named("backup").answer(blank.questions.single(), "busybox")
+        flowTest(job, blank) { viewModel ->
+            assertEquals(schema, viewModel.uiState.value.schema)
+
+            viewModel.onAction(CreateResourceUiAction.PreviewSubmitted)
+            viewModel.onAction(CreateResourceUiAction.ApplySubmitted)
+            advanceUntilIdle()
+
+            assertEquals(listOf(job.manifest()), resources.createCalls.map { it.manifest })
+        }
+    }
+
+    @Test
+    fun `what the cluster would refuse is shown in the review, which can still be applied`() =
+        flowTest(filledIn) { viewModel ->
+            resources.checkResult = Result.Error(AppError.Validation("unknown field"))
+            viewModel.onAction(CreateResourceUiAction.PreviewSubmitted)
+            advanceUntilIdle()
+
+            assertEquals(CreateStep.REVIEW, viewModel.uiState.value.step)
+            assertEquals("Cluster check: unknown field", viewModel.uiState.value.errorMessage?.english)
+            assertTrue(resources.createCalls.isEmpty())
+
+            viewModel.onAction(CreateResourceUiAction.ApplySubmitted)
+            advanceUntilIdle()
+            assertEquals(1, resources.createCalls.size)
+        }
+
+    @Test
+    fun `an answer about a manifest that has since changed is dropped`() =
+        flowTest(filledIn) { viewModel ->
+            resources.checkResult = Result.Error(AppError.Validation("unknown field"))
+            viewModel.onAction(CreateResourceUiAction.PreviewSubmitted)
+            viewModel.onAction(CreateResourceUiAction.BackToFormClicked)
+            advanceUntilIdle()
+
+            assertNull(viewModel.uiState.value.errorMessage)
+        }
 
     @Test
     fun `an emptied manifest is not applied`() = flowTest(filledIn) { viewModel ->

@@ -12,6 +12,7 @@ import dev.hridaya.kubenexus.domain.argocd.ManagedResource
 import dev.hridaya.kubenexus.domain.create.DeploymentDraft
 import dev.hridaya.kubenexus.domain.create.PodDraft
 import dev.hridaya.kubenexus.domain.create.ServiceDraft
+import dev.hridaya.kubenexus.domain.create.startDraft
 import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
@@ -51,6 +52,8 @@ import dev.hridaya.kubenexus.presentation.services.detail.ServiceDetailViewModel
 private val PODS = ResourceKinds.Pods.type.key
 private val NAMESPACES = ResourceKinds.Namespaces.type.key
 private val DEPLOYMENTS = ResourceKinds.Deployments.type.key
+private val CONFIG_MAPS = ResourceKinds.ConfigMaps.type.key
+private val SECRETS = ResourceKinds.Secrets.type.key
 private val SERVICES = ResourceKinds.Services.type.key
 
 /**
@@ -229,17 +232,20 @@ internal fun CreateResourceDestination(
         PODS -> CreateResourceRoute(PodDraft(), onDismiss, modifier)
         DEPLOYMENTS -> CreateResourceRoute(DeploymentDraft(), onDismiss, modifier)
         SERVICES -> CreateResourceRoute(ServiceDraft(), onDismiss, modifier)
-        else -> {
-            val presentation = ResourceCatalog.of(screen.typeKey) as? GenericPresentation
-                ?: error("No create screen is registered for '${screen.typeKey}'")
-            DataObjectEditorDestination(
-                kind = presentation.kind,
-                editNamespace = null,
-                editName = null,
-                onDismiss = onDismiss,
-                modifier = modifier,
-            )
-        }
+        // A Secret must stay out of the generic form, which shows every value in its review.
+        CONFIG_MAPS, SECRETS -> DataObjectEditorDestination(
+            kind = if (screen.typeKey == SECRETS) ResourceKinds.Secrets else ResourceKinds.ConfigMaps,
+            editNamespace = null,
+            editName = null,
+            onDismiss = onDismiss,
+            modifier = modifier,
+        )
+
+        else -> CreateResourceRoute(
+            startDraft(ResourceCatalog.of(screen.typeKey).kind.type),
+            onDismiss,
+            modifier,
+        )
     }
 }
 

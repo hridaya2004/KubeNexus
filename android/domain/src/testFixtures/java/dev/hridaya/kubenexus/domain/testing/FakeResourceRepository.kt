@@ -62,6 +62,7 @@ class FakeResourceRepository : ResourceRepository {
     var onSync: suspend (SyncCall) -> Result<Unit> = { syncResult }
     var deleteResult: Result<Unit> = Result.Success(Unit)
     var createResult: Result<Unit> = Result.Success(Unit)
+    var checkResult: Result<Unit> = Result.Success(Unit)
     var patchResult: Result<Unit> = Result.Success(Unit)
 
     val syncCalls = mutableListOf<SyncCall>()
@@ -152,6 +153,8 @@ class FakeResourceRepository : ResourceRepository {
         createCalls += CreateCall(clusterId, manifest)
         return createResult
     }
+
+    override suspend fun checkCreate(clusterId: String?, manifest: String): Result<Unit> = checkResult
 
     override suspend fun patch(
         clusterId: String?,
