@@ -274,7 +274,7 @@
     <string name="argocd_verified">Verified</string>
     <string name="argocd_waiting_for_google_play">Waiting for Google Play</string>
     <string name="argocd_waiting_for_the_browser">Waiting for the browser</string>
-    <string name="argocd_watch_sync_and_roll_back_applications">Watch, sync and roll back applications. Tap to install from Google Play.</string>
+    <string name="argocd_install_from_google_play">Install from Google Play</string>
     <string name="argocd_what_a_sync_would_change">What a sync would change</string>
     <string name="argocd_your_password_is_not_stored">Your password is not stored, only the session it opens.</string>
 

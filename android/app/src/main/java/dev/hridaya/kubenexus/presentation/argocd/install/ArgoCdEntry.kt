@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
@@ -74,9 +75,8 @@ private fun ArgoCdCard(install: ArgoCdInstall?, onClick: () -> Unit) {
     ResourcePreferenceCard(
         title = stringResource(R.string.argocd_argo_cd),
         subtitle = when (install) {
-            null -> stringResource(R.string.common_watch_sync_and_roll_back)
-            ArgoCdInstall.NotInstalled ->
-                stringResource(R.string.argocd_watch_sync_and_roll_back_applications)
+            null, ArgoCdInstall.NotInstalled ->
+                stringResource(R.string.common_watch_sync_and_roll_back)
 
             ArgoCdInstall.Waiting -> stringResource(R.string.argocd_waiting_for_google_play)
             is ArgoCdInstall.Downloading -> stringResource(
@@ -95,10 +95,16 @@ private fun ArgoCdCard(install: ArgoCdInstall?, onClick: () -> Unit) {
                 modifier = Modifier.size(40.dp),
             )
         },
-        trailingIcon = when (install) {
-            null -> AppIcons.AutoMirrored.Filled.KeyboardArrowRight
-            ArgoCdInstall.RestartNeeded -> AppIcons.Outlined.RestartAlt
-            else -> AppIcons.Outlined.FileDownload
+        trailing = {
+            when (install) {
+                null -> Icon(AppIcons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                ArgoCdInstall.NotInstalled -> Icon(
+                    AppIcons.Outlined.FileDownload,
+                    contentDescription = stringResource(R.string.argocd_install_from_google_play),
+                )
+                ArgoCdInstall.RestartNeeded -> Icon(AppIcons.Outlined.RestartAlt, contentDescription = null)
+                is ArgoCdInstall.Running -> Unit
+            }
         },
         footer = (install as? ArgoCdInstall.Running)?.let { { InstallProgress(it) } },
         onClick = onClick,
