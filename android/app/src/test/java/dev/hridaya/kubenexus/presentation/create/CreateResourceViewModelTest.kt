@@ -141,7 +141,7 @@ class CreateResourceViewModelTest {
         advanceUntilIdle()
 
         assertEquals(
-            listOf(FakeResourceRepository.CreateCall(cluster.id, edited)),
+            listOf(FakeResourceRepository.CreateCall(cluster.id, edited, ResourceKinds.Pods.type)),
             resources.createCalls,
         )
         assertEquals(
@@ -177,6 +177,7 @@ class CreateResourceViewModelTest {
             advanceUntilIdle()
 
             assertEquals(listOf(job.manifest()), resources.createCalls.map { it.manifest })
+            assertEquals(ResourceKinds.Jobs.type, resources.createCalls.single().formType)
         }
     }
 
@@ -203,7 +204,7 @@ class CreateResourceViewModelTest {
             viewModel.onAction(CreateResourceUiAction.ApplySubmitted)
             advanceUntilIdle()
 
-            assertEquals(widgets, resources.createCalls.single().customType)
+            assertEquals(widgets, resources.createCalls.single().formType)
             assertTrue(resources.createCalls.single().manifest.endsWith("spec:\n  size: 3\n"))
         }
     }

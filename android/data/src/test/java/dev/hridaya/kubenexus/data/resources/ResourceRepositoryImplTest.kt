@@ -52,6 +52,16 @@ class ResourceRepositoryImplTest {
     private fun givenCluster() =
         clusterDao.seed(id = CLUSTER, rawKubeconfig = encryptor.encrypt(KUBECONFIG))
 
+    @Test
+    fun `a kind without a codec is created as the form's type`() = runTest(testDispatcher) {
+        givenCluster()
+        val manifest = "apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: backup\n"
+
+        assertTrue(repository.create(CLUSTER, manifest) is Result.Error)
+        repository.create(CLUSTER, manifest, ResourceKinds.CronJobs.type).getOrThrow()
+        repository.checkCreate(CLUSTER, manifest, ResourceKinds.CronJobs.type).getOrThrow()
+    }
+
     // region events and pods
 
     @Test

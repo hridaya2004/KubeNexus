@@ -58,7 +58,7 @@ class CreateResourceViewModel @AssistedInject constructor(
     private val _effects = Channel<CreateResourceUiEffect>(Channel.BUFFERED)
     val effects: Flow<CreateResourceUiEffect> = _effects.receiveAsFlow()
 
-    private val customType = blank.type.takeUnless { blank.hasStarter }
+    private val formType = blank.type
     private var check: Job? = null
 
     init {
@@ -140,7 +140,7 @@ class CreateResourceViewModel @AssistedInject constructor(
     private fun checkOnCluster(manifest: String) {
         check?.cancel()
         check = viewModelScope.launch(dispatcherProvider.main) {
-            val result = createResource.check(cluster?.id, manifest, customType)
+            val result = createResource.check(cluster?.id, manifest, formType)
             if (result is Result.Error) _uiState.update {
                 it.copy(errorMessage = uiText(R.string.create_cluster_check, result.error.message))
             }
@@ -171,7 +171,7 @@ class CreateResourceViewModel @AssistedInject constructor(
         _uiState.update { it.copy(isSubmitting = true, errorMessage = null) }
         viewModelScope.launch(dispatcherProvider.main) {
             val kind = state.draft.kind
-            when (val result = createResource(cluster?.id, state.reviewedYaml, customType)) {
+            when (val result = createResource(cluster?.id, state.reviewedYaml, formType)) {
                 is Result.Success -> {
                     val message = uiText(R.string.common_created, kind, state.draft.name)
                     _effects.send(CreateResourceUiEffect.Created(message))

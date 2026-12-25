@@ -27,13 +27,13 @@ class CreateResourceUseCase @Inject constructor(
     suspend fun check(
         clusterId: String?,
         manifest: String,
-        customType: ResourceType? = null,
-    ): Result<Unit> = resourceRepository.checkCreate(clusterId, manifest, customType)
+        formType: ResourceType? = null,
+    ): Result<Unit> = resourceRepository.checkCreate(clusterId, manifest, formType)
 
     /** Applies the reviewed [manifest]. */
     suspend operator fun invoke(
         clusterId: String?,
         manifest: String,
-        customType: ResourceType? = null,
-    ): Result<Unit> = resourceRepository.create(clusterId, manifest, customType)
+        formType: ResourceType? = null,
+    ): Result<Unit> = resourceRepository.create(clusterId, manifest, formType)
 }

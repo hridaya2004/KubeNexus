@@ -88,13 +88,13 @@ interface ResourceRepository {
     /**
      * Creates every object in [manifest] (YAML or JSON, one or more documents),
      * each in the namespace its own metadata names. The kind of each document is
-     * read from the manifest; creation stops at the first failure. [customType] is accepted
-     * besides the kinds the app models.
+     * read from the manifest; creation stops at the first failure. Kinds without
+     * a screen of their own are only accepted as the [formType], the kind the form was for.
      */
     suspend fun create(
         clusterId: String?,
         manifest: String,
-        customType: ResourceType? = null,
+        formType: ResourceType? = null,
     ): Result<Unit>
 
     /**
@@ -104,7 +104,7 @@ interface ResourceRepository {
     suspend fun checkCreate(
         clusterId: String?,
         manifest: String,
-        customType: ResourceType? = null,
+        formType: ResourceType? = null,
     ): Result<Unit>
 
     /**
