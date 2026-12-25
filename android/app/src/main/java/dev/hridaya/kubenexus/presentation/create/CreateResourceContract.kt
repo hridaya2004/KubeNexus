@@ -1,6 +1,6 @@
 package dev.hridaya.kubenexus.presentation.create
 
-import dev.hridaya.kubenexus.domain.create.CreateDraft
+import dev.hridaya.kubenexus.domain.create.ManifestDraft
 import dev.hridaya.kubenexus.domain.explore.SchemaNode
 import dev.hridaya.kubenexus.presentation.common.UiText
 
@@ -18,7 +18,7 @@ data class NewNamespaceUiState(
 )
 
 data class CreateResourceUiState(
-    val draft: CreateDraft,
+    val draft: ManifestDraft,
     /** What the cluster says the kind can hold, or null while, or if, that is not known. */
     val schema: SchemaNode? = null,
     /** Whether what to ask for is still being read from the cluster. */
@@ -38,7 +38,7 @@ data class CreateResourceUiState(
 )
 
 sealed interface CreateResourceUiAction {
-    data class DraftChanged(val draft: CreateDraft) : CreateResourceUiAction
+    data class DraftChanged(val draft: ManifestDraft) : CreateResourceUiAction
     data object PreviewSubmitted : CreateResourceUiAction
     data object BackToFormClicked : CreateResourceUiAction
     data class ReviewedYamlChanged(val value: String) : CreateResourceUiAction

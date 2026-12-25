@@ -50,7 +50,4 @@ internal fun numberError(label: String, text: String, range: IntRange): String? 
     }
 }
 
-internal fun choiceError(label: String, choice: String, choices: List<String>): String? =
-    if (choice in choices) null else "$label must be one of ${choices.joinToString()}"
-
 private const val TOO_LONG = "Must be ${K8sNames.MAX_LABEL_LENGTH} characters or fewer"

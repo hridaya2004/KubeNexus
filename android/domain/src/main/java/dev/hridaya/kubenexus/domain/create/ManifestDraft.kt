@@ -1,10 +1,13 @@
 package dev.hridaya.kubenexus.domain.create
 
+import dev.hridaya.kubenexus.core.common.util.K8sNames
 import dev.hridaya.kubenexus.core.common.util.renderK8sManifest
+import dev.hridaya.kubenexus.domain.common.PORTS
 import dev.hridaya.kubenexus.domain.common.fieldErrors
 import dev.hridaya.kubenexus.domain.common.imageError
 import dev.hridaya.kubenexus.domain.common.nameError
 import dev.hridaya.kubenexus.domain.common.namespaceError
+import dev.hridaya.kubenexus.domain.common.numberError
 import dev.hridaya.kubenexus.domain.explore.SchemaType
 import dev.hridaya.kubenexus.domain.explore.read
 import dev.hridaya.kubenexus.domain.resources.ResourceType
@@ -13,6 +16,11 @@ import dev.hridaya.kubenexus.domain.resources.ResourceType
 data class Question(val path: List<String>, val type: SchemaType) {
     /** What an error about it is filed under. */
     val field: String get() = path.joinToString("/")
+
+    /** Whether it can only be a port's number, unlike a target port, which may be a name. */
+    internal val isPort: Boolean
+        get() = type == SchemaType.INTEGER &&
+                (path.last() == "port" || path.takeLast(2) == listOf("port", "number"))
 
     /**
      * The value [text] stands for, or [text] itself while it is none. A fraction counts only
@@ -32,13 +40,14 @@ data class ManifestDraft(
     val questions: List<Question>,
     /** Where the object's name is repeated, such as in a selector and the label it selects. */
     private val namePaths: List<List<String>>,
-) : CreateDraft {
+) {
 
-    override val kind get() = type.kind
-    override val name get() = root.leaf(NAME)?.toString().orEmpty()
-    override val namespace get() = root.leaf(NAMESPACE)?.toString().orEmpty()
+    /** The kind as Kubernetes spells it, such as "Pod". */
+    val kind: String get() = type.kind
+    val name: String get() = root.leaf(NAME)?.toString().orEmpty()
+    val namespace: String get() = root.leaf(NAMESPACE)?.toString().orEmpty()
 
-    override fun inNamespace(namespace: String) = copy(root = root.with(NAMESPACE, namespace))
+    fun inNamespace(namespace: String) = copy(root = root.with(NAMESPACE, namespace))
 
     /** Renames the object, and what repeated its name unless that was changed by hand. */
     fun named(name: String): ManifestDraft {
@@ -58,7 +67,11 @@ data class ManifestDraft(
         root = root.with(question.path, question.read(text)),
     )
 
-    override fun validate(requireAll: Boolean) = fieldErrors(requireAll) {
+    /**
+     * One message per invalid field: "name", "namespace" or a question's own. With [requireAll]
+     * false, fields that are still empty are not reported.
+     */
+    fun validate(requireAll: Boolean = true): Map<String, String> = fieldErrors(requireAll) {
         check("name", name, ::nameError)
         if (type.namespaced) check("namespace", namespace, ::namespaceError)
         for (question in questions) {
@@ -66,6 +79,11 @@ data class ManifestDraft(
             check(question.field, answer) {
                 when {
                     it.isBlank() -> "This is required"
+                    question.isPort -> numberError("Port", it, PORTS)
+                    "selector" in question.path && !K8sNames.isValidLabelValue(it) ->
+                        "Use up to ${K8sNames.MAX_LABEL_LENGTH} letters, numbers, '-', '_' or '.', " +
+                                "starting and ending with a letter or number"
+
                     question.type == SchemaType.INTEGER && question.read(it) is String ->
                         "Must be a whole number"
 
@@ -79,7 +97,8 @@ data class ManifestDraft(
         }
     }
 
-    override fun manifest() = renderK8sManifest(root)
+    /** The YAML to review and apply. Only for a draft without errors. */
+    fun manifest(): String = renderK8sManifest(root)
 
     private companion object {
         val NAME = listOf("metadata", "name")

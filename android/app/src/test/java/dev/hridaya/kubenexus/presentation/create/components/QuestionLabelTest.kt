@@ -24,6 +24,10 @@ class QuestionLabelTest {
             ),
         )
         assertEquals(
+            listOf("Selector app", "Port", "Target port"),
+            labels("spec/selector/app", "spec/ports/0/port", "spec/ports/0/targetPort"),
+        )
+        assertEquals(
             listOf("Client key", "Server key"),
             labels("spec/client/key", "spec/server/key"),
         )

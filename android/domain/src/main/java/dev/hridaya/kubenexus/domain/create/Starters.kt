@@ -20,6 +20,18 @@ private val NUMBER: Any? = null
  * becomes a question of the create form, so a kind needs nothing more than an entry here.
  */
 private val STARTERS: Map<ResourceType, Map<String, Any?>> = mapOf(
+    ResourceKinds.Pods.type to mapOf("spec" to podSpec()),
+    ResourceKinds.Deployments.type to spec(
+        "replicas" to 1,
+        "selector" to SELECTOR,
+        "template" to podTemplate(),
+    ),
+    // Pods made in the app carry their owner's name as this label.
+    ResourceKinds.Services.type to spec(
+        "selector" to mapOf("app" to TEXT),
+        "ports" to listOf(mapOf("port" to NUMBER, "targetPort" to NUMBER)),
+        "type" to "ClusterIP",
+    ),
     ResourceKinds.ReplicaSets.type to spec(
         "replicas" to 1,
         "selector" to SELECTOR,
@@ -72,8 +84,11 @@ private fun spec(vararg fields: Pair<String, Any?>): Map<String, Any?> =
 
 private fun podTemplate(vararg fields: Pair<String, Any?>): Map<String, Any?> = mapOf(
     "metadata" to mapOf("labels" to mapOf("app" to NAME)),
-    "spec" to podSpec(name = NAME, image = TEXT, port = "") + fields,
+    "spec" to podSpec() + fields,
 )
+
+private fun podSpec(): Map<String, Any?> =
+    mapOf("containers" to listOf(mapOf("name" to NAME, "image" to TEXT)))
 
 /** Whether the kind has a starter of its own, rather than one made by [withRequired]. */
 val ManifestDraft.hasStarter: Boolean get() = type in STARTERS

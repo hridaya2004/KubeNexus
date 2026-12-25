@@ -4,10 +4,8 @@ import androidx.lifecycle.viewModelScope
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
-import dev.hridaya.kubenexus.domain.create.CreateDraft
 import dev.hridaya.kubenexus.domain.create.CreateResourceUseCase
 import dev.hridaya.kubenexus.domain.create.ManifestDraft
-import dev.hridaya.kubenexus.domain.create.PodDraft
 import dev.hridaya.kubenexus.domain.create.startDraft
 import dev.hridaya.kubenexus.domain.explore.GetResourceSchemaUseCase
 import dev.hridaya.kubenexus.domain.explore.SchemaNode
@@ -54,7 +52,10 @@ class CreateResourceViewModelTest {
     private val activeCluster =
         activeClusterOf(testDispatcher, resources = resources, namespaces = namespaces)
 
-    private val filledIn = PodDraft(name = "web-app", namespace = "team-a", image = "nginx:1.27")
+    private val pod = startDraft(ResourceKinds.Pods.type)
+    private val image = pod.questions.single()
+    private val filledIn =
+        pod.named("web-app").inNamespace("team-a").answer(image, "nginx:1.27")
 
     @Before
     fun setUp() {
@@ -67,8 +68,8 @@ class CreateResourceViewModelTest {
     }
 
     private fun flowTest(
-        draft: CreateDraft = PodDraft(),
-        blank: CreateDraft = PodDraft(),
+        draft: ManifestDraft = pod,
+        blank: ManifestDraft = pod,
         block: suspend TestScope.(CreateResourceViewModel) -> Unit,
     ) = runTest(testDispatcher) {
         val viewModel = CreateResourceViewModel(
@@ -90,7 +91,7 @@ class CreateResourceViewModelTest {
     fun `the form starts empty and names the cluster and its namespaces`() = flowTest { viewModel ->
         val state = viewModel.uiState.value
 
-        assertEquals(PodDraft(namespace = "default"), state.draft)
+        assertEquals(pod, state.draft)
         assertEquals(cluster.name, state.clusterName)
         assertEquals(listOf("default", "team-a"), state.namespaces)
         assertEquals(CreateStep.FORM, state.step)
@@ -101,21 +102,21 @@ class CreateResourceViewModelTest {
     fun `empty fields are reported from the first preview on`() = flowTest { viewModel ->
         viewModel.onAction(CreateResourceUiAction.PreviewSubmitted)
 
-        assertEquals(setOf("name", "image"), viewModel.uiState.value.fieldErrors.keys)
+        assertEquals(setOf("name", image.field), viewModel.uiState.value.fieldErrors.keys)
         assertEquals("Fix the highlighted fields to continue", viewModel.uiState.value.errorMessage?.english)
         assertEquals(CreateStep.FORM, viewModel.uiState.value.step)
 
-        viewModel.onAction(CreateResourceUiAction.DraftChanged(PodDraft(name = "web-app")))
-        assertEquals(setOf("image"), viewModel.uiState.value.fieldErrors.keys)
+        viewModel.onAction(CreateResourceUiAction.DraftChanged(pod.named("web-app")))
+        assertEquals(setOf(image.field), viewModel.uiState.value.fieldErrors.keys)
     }
 
     @Test
     fun `what was typed is checked at once and kept while it is wrong`() {
-        val invalid = PodDraft(name = "Invalid_Name", image = "my image", containerPort = "abc")
+        val invalid = pod.named("Invalid_Name").answer(image, "my image")
         flowTest(invalid) { viewModel ->
             assertEquals(invalid, viewModel.uiState.value.draft)
             assertEquals(
-                setOf("name", "image", "containerPort"),
+                setOf("name", image.field),
                 viewModel.uiState.value.fieldErrors.keys,
             )
 
@@ -191,7 +192,7 @@ class CreateResourceViewModelTest {
             Result.Success(SchemaNode(SchemaType.OBJECT, fields = { mapOf("spec" to spec) }))
         val blank = startDraft(widgets)
         flowTest(blank.named("w"), blank) { viewModel ->
-            val draft = viewModel.uiState.value.draft as ManifestDraft
+            val draft = viewModel.uiState.value.draft
             assertFalse(viewModel.uiState.value.isLoadingFields)
             assertEquals("w", draft.name)
 
@@ -302,7 +303,7 @@ class CreateResourceViewModelTest {
         val state = viewModel.uiState.value
         assertNull(state.newNamespace)
         assertEquals(listOf("default", "team-a", "team-b"), state.namespaces)
-        assertEquals(filledIn.copy(namespace = "team-b"), state.draft)
+        assertEquals(filledIn.inNamespace("team-b"), state.draft)
         assertEquals(
             "Namespace created",
             (viewModel.effects.first() as CreateResourceUiEffect.NamespaceCreated).message.english,

@@ -27,11 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.R
-import dev.hridaya.kubenexus.domain.create.CreateDraft
-import dev.hridaya.kubenexus.domain.create.DeploymentDraft
 import dev.hridaya.kubenexus.domain.create.ManifestDraft
-import dev.hridaya.kubenexus.domain.create.PodDraft
-import dev.hridaya.kubenexus.domain.create.ServiceDraft
 import dev.hridaya.kubenexus.domain.create.startDraft
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
@@ -43,11 +39,8 @@ import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrol
 import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
 import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.create.components.CreateNamespaceDialog
-import dev.hridaya.kubenexus.presentation.create.components.DeploymentFields
 import dev.hridaya.kubenexus.presentation.create.components.ManifestFields
-import dev.hridaya.kubenexus.presentation.create.components.PodFields
 import dev.hridaya.kubenexus.presentation.create.components.ReviewFields
-import dev.hridaya.kubenexus.presentation.create.components.ServiceFields
 import dev.hridaya.kubenexus.presentation.create.components.StepHeader
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
@@ -56,7 +49,7 @@ import dev.hridaya.kubenexus.ui.theme.appBarColors
 /** Creates an object of the kind that [blank] is an empty draft of, then closes. */
 @Composable
 internal fun CreateResourceRoute(
-    blank: CreateDraft,
+    blank: ManifestDraft,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -141,13 +134,9 @@ private fun CreateResourceScreen(
         ) {
             StepHeader(
                 step = uiState.step.ordinal + 1,
-                description = when {
-                    uiState.step == CreateStep.REVIEW -> stringResource(R.string.create_review_the_manifest)
-                    uiState.draft is ServiceDraft -> stringResource(R.string.create_configure_the_service)
-                    uiState.draft is ManifestDraft ->
-                        stringResource(R.string.create_configure_named, uiState.draft.kind)
-
-                    else -> stringResource(R.string.create_configure_the_workload)
+                description = when (uiState.step) {
+                    CreateStep.FORM -> stringResource(R.string.create_configure_named, uiState.draft.kind)
+                    CreateStep.REVIEW -> stringResource(R.string.create_review_the_manifest)
                 },
             )
             AnimatedPresence(uiState.errorMessage?.text()) { message ->
@@ -186,60 +175,36 @@ private fun DraftFields(
 ) {
     val draft = uiState.draft
     val errors = uiState.fieldErrors
-    val onChange: (CreateDraft) -> Unit = { onAction(CreateResourceUiAction.DraftChanged(it)) }
-    val namespacePicker: @Composable () -> Unit = {
-        NamespacePicker(
-            selectedNamespace = draft.namespace,
-            namespaceError = errors["namespace"],
-            availableNamespaces = uiState.namespaces,
-            onSelectNamespace = { onChange(draft.inNamespace(it)) },
-            onCreateNamespaceClick = { onAction(CreateResourceUiAction.CreateNamespaceClicked) },
-        )
-    }
-    when (draft) {
-        is PodDraft -> PodFields(draft, errors, onChange, namespacePicker)
-        is ServiceDraft -> ServiceFields(draft, errors, onChange, namespacePicker)
-        is ManifestDraft ->
-            ManifestFields(
-                draft = draft,
-                errors = errors,
-                schema = uiState.schema,
-                isLoading = uiState.isLoadingFields,
-                onChange = onChange,
-                namespacePicker = namespacePicker,
+    val onChange: (ManifestDraft) -> Unit = { onAction(CreateResourceUiAction.DraftChanged(it)) }
+    ManifestFields(
+        draft = draft,
+        errors = errors,
+        schema = uiState.schema,
+        isLoading = uiState.isLoadingFields,
+        onChange = onChange,
+        namespacePicker = {
+            NamespacePicker(
+                selectedNamespace = draft.namespace,
+                namespaceError = errors["namespace"],
+                availableNamespaces = uiState.namespaces,
+                onSelectNamespace = { onChange(draft.inNamespace(it)) },
+                onCreateNamespaceClick = { onAction(CreateResourceUiAction.CreateNamespaceClicked) },
             )
-
-        is DeploymentDraft -> DeploymentFields(draft, errors, onChange, namespacePicker)
-    }
+        },
+    )
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun CreatePodPreview() = ScreenPreview(PodDraft(name = "my-pod", image = "nginx:1.27"))
-
-@Preview(showBackground = true)
-@Composable
-private fun CreateServicePreview() = ScreenPreview(
-    ServiceDraft(name = "my-service", selectorApp = "my-web-app", port = "80", targetPort = "8080"),
-)
-
-@Preview(showBackground = true)
-@Composable
-private fun CreateDeploymentPreview() = ScreenPreview(
-    DeploymentDraft(name = "my-web-app", image = "nginx:1.27", serviceType = ServiceDraft.NODE_PORT),
-)
-
-@Preview(showBackground = true)
-@Composable
-private fun CreateIngressPreview() = ScreenPreview(startDraft(ResourceKinds.Ingresses.type))
+private fun CreateServicePreview() = ScreenPreview(startDraft(ResourceKinds.Services.type))
 
 @Preview(showBackground = true)
 @Composable
 private fun ReviewPreview() =
-    ScreenPreview(PodDraft(name = "my-pod", image = "nginx:1.27"), CreateStep.REVIEW)
+    ScreenPreview(startDraft(ResourceKinds.Pods.type).named("my-pod"), CreateStep.REVIEW)
 
 @Composable
-private fun ScreenPreview(draft: CreateDraft, step: CreateStep = CreateStep.FORM) {
+private fun ScreenPreview(draft: ManifestDraft, step: CreateStep = CreateStep.FORM) {
     KubeNexusTheme {
         CreateResourceScreen(
             uiState = CreateResourceUiState(

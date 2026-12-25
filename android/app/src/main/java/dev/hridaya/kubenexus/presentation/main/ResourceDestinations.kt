@@ -9,9 +9,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dev.hridaya.kubenexus.domain.argocd.ManagedResource
-import dev.hridaya.kubenexus.domain.create.DeploymentDraft
-import dev.hridaya.kubenexus.domain.create.PodDraft
-import dev.hridaya.kubenexus.domain.create.ServiceDraft
 import dev.hridaya.kubenexus.domain.create.startDraft
 import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
@@ -46,7 +43,7 @@ import dev.hridaya.kubenexus.presentation.services.detail.ServiceDetailViewModel
  *
  * Every kind is listed by the shared list screen. Kinds with purpose-built
  * detail or create screens (pod logs and exec, deployment scaling, service
- * port-forwarding, guided forms) are routed to them here, and only here.
+ * port-forwarding, the data editor) are routed to them here, and only here.
  */
 
 private val PODS = ResourceKinds.Pods.type.key
@@ -230,9 +227,6 @@ internal fun CreateResourceDestination(
     modifier: Modifier = Modifier,
 ) {
     when (screen.typeKey) {
-        PODS -> CreateResourceRoute(PodDraft(), onDismiss, modifier)
-        DEPLOYMENTS -> CreateResourceRoute(DeploymentDraft(), onDismiss, modifier)
-        SERVICES -> CreateResourceRoute(ServiceDraft(), onDismiss, modifier)
         // A Secret must stay out of the generic form, which shows every value in its review.
         CONFIG_MAPS, SECRETS -> DataObjectEditorDestination(
             kind = if (screen.typeKey == SECRETS) ResourceKinds.Secrets else ResourceKinds.ConfigMaps,

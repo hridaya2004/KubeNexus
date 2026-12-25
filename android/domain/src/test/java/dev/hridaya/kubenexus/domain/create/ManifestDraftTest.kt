@@ -47,6 +47,98 @@ class ManifestDraftTest {
     }
 
     @Test
+    fun `a pod is one container, named and labelled like it`() {
+        assertEquals(
+            """
+            apiVersion: v1
+            kind: Pod
+            metadata:
+              name: nginx
+              namespace: default
+              labels:
+                app: nginx
+            spec:
+              containers:
+                - name: nginx
+                  image: nginx:1.27
+
+            """.trimIndent(),
+            startDraft(ResourceKinds.Pods.type).named("nginx").fill("nginx:1.27").manifest(),
+        )
+    }
+
+    @Test
+    fun `a deployment selects the pods it makes, whatever YAML would make of its name`() {
+        assertEquals(
+            """
+            apiVersion: apps/v1
+            kind: Deployment
+            metadata:
+              name: "yes"
+              namespace: "123"
+              labels:
+                app: "yes"
+            spec:
+              replicas: 1
+              selector:
+                matchLabels:
+                  app: "yes"
+              template:
+                metadata:
+                  labels:
+                    app: "yes"
+                spec:
+                  containers:
+                    - name: "yes"
+                      image: nginx
+
+            """.trimIndent(),
+            startDraft(ResourceKinds.Deployments.type).named("yes").inNamespace("123")
+                .fill("nginx").manifest(),
+        )
+    }
+
+    @Test
+    fun `a service asks which pods to send traffic to, and on which ports`() {
+        assertEquals(
+            """
+            apiVersion: v1
+            kind: Service
+            metadata:
+              name: web
+              namespace: default
+              labels:
+                app: web
+            spec:
+              selector:
+                app: my_app
+              ports:
+                - port: 80
+                  targetPort: 8080
+              type: ClusterIP
+
+            """.trimIndent(),
+            startDraft(ResourceKinds.Services.type).named("web").fill("my_app", "80", "8080").manifest(),
+        )
+    }
+
+    @Test
+    fun `a selector must be a label value and a port a port`() {
+        val service = startDraft(ResourceKinds.Services.type).named("web")
+        val (app, port) = service.questions
+
+        listOf("MyApp", "web.v2", "42-web").forEach {
+            assertEquals(it, emptyMap<String, String>(), service.fill(it, "80", "8080").validate())
+        }
+        assertEquals(setOf(app.field), service.fill("-web", "80", "8080").validate().keys)
+        assertEquals(
+            mapOf(port.field to "Port must be between 1 and 65535"),
+            service.fill("web", "65536", "8080").validate(),
+        )
+        assertEquals(setOf("name", "namespace"), service.named("Web").inNamespace("").fill("web", "80", "8080").validate().keys)
+    }
+
+    @Test
     fun `every blank is required, and nothing else`() {
         val draft = startDraft(ResourceKinds.Ingresses.type)
 
@@ -67,7 +159,7 @@ class ManifestDraftTest {
         val port = draft.questions.last()
 
         assertEquals("http", draft.answerTo(port))
-        assertEquals(mapOf(port.field to "Must be a whole number"), draft.validate())
+        assertEquals(mapOf(port.field to "Port must be a whole number"), draft.validate())
     }
 
     @Test
@@ -94,7 +186,7 @@ class ManifestDraftTest {
     fun `every built-in kind of the generic form has a starter`() {
         val kinds = ResourceKinds.run {
             listOf(
-                ReplicaSets, StatefulSets, DaemonSets, Jobs, CronJobs, Ingresses,
+                Pods, Deployments, Services, ReplicaSets, StatefulSets, DaemonSets, Jobs, CronJobs, Ingresses,
                 PersistentVolumeClaims, Namespaces,
             )
         }

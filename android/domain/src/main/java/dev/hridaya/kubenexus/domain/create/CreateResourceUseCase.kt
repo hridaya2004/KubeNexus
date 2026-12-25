@@ -7,7 +7,7 @@ import dev.hridaya.kubenexus.domain.resources.ResourceType
 import javax.inject.Inject
 
 /**
- * Creates the object that a [CreateDraft] describes, in two steps on purpose: [invoke] takes the
+ * Creates the object that a [ManifestDraft] describes, in two steps on purpose: [invoke] takes the
  * manifest the user reviewed rather than the draft, so the cluster can never receive anything
  * other than what they confirmed.
  */
@@ -15,7 +15,7 @@ class CreateResourceUseCase @Inject constructor(
     private val resourceRepository: ResourceRepository,
 ) {
     /** The manifest of [draft] to review. Only a draft without errors has one. */
-    fun preview(draft: CreateDraft): Result<String> {
+    fun preview(draft: ManifestDraft): Result<String> {
         val errors = draft.validate()
         if (errors.isNotEmpty()) {
             return Result.Error(AppError.Validation(errors.values.first()))

@@ -352,33 +352,19 @@
     <string name="create_all_fields">All fields</string>
     <string name="create_cluster_check">Cluster check: %1$s</string>
     <string name="create_configure_named">Configure the %1$s</string>
-    <string name="create_configure_the_service">Configure the service</string>
-    <string name="create_configure_the_workload">Configure the workload</string>
-    <string name="create_container_port">Container port</string>
-    <string name="create_container_port_optional">Container port (optional)</string>
     <string name="create_couldnt_create_that_namespace">Couldn\'t create that namespace.</string>
     <string name="create_couldnt_create_the">Couldn\'t create the %1$s.</string>
     <string name="create_create_named">Create %1$s</string>
     <string name="create_create_namespace">Create namespace</string>
     <string name="create_creating">Creating</string>
-    <string name="create_expose_with_service">Expose with Service</string>
     <string name="create_fix_the_highlighted_fields_to">Fix the highlighted fields to continue</string>
-    <string name="create_image">Image</string>
-    <string name="create_my_pod">my-pod</string>
-    <string name="create_my_service">my-service</string>
     <string name="create_my_team">my-team</string>
-    <string name="create_my_web_app">my-web-app</string>
     <string name="create_namespace_created">Namespace created</string>
     <string name="create_namespace_name">Namespace name</string>
-    <string name="create_nginx_1_27">nginx:1.27</string>
     <string name="create_on_named">on %1$s</string>
     <string name="create_preview_manifest">Preview manifest</string>
-    <string name="create_replicas">Replicas</string>
     <string name="create_review_the_manifest">Review the manifest</string>
-    <string name="create_selector_app_label">Selector (app label)</string>
-    <string name="create_service_port">Service port</string>
     <string name="create_step_of">Step %1$s of %2$s</string>
-    <string name="create_target_port">Target port</string>
 
     <!-- deployments -->
     <string name="deployments_associated_pods">Associated Pods</string>

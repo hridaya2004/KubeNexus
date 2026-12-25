@@ -123,7 +123,7 @@ internal fun questionLabel(question: Question, all: List<Question>): String {
     fun names(of: Question) = of.path.filter { it.toIntOrNull() == null }
     val names = names(question)
     val last = names.last()
-    val isVague = last == "name" || last == "number" ||
+    val isVague = last == "name" || last == "number" || last == "app" ||
             all.count { names(it).last() == last } > 1
     val owner = names.getOrNull(names.lastIndex - 1)
     return if (isVague && owner != null) {

@@ -10,7 +10,6 @@ import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
-import dev.hridaya.kubenexus.domain.create.CreateDraft
 import dev.hridaya.kubenexus.domain.create.CreateResourceUseCase
 import dev.hridaya.kubenexus.domain.create.ManifestDraft
 import dev.hridaya.kubenexus.domain.create.hasStarter
@@ -36,7 +35,7 @@ import kotlinx.coroutines.launch
  */
 @HiltViewModel(assistedFactory = CreateResourceViewModel.Factory::class)
 class CreateResourceViewModel @AssistedInject constructor(
-    @Assisted blank: CreateDraft,
+    @Assisted blank: ManifestDraft,
     private val activeCluster: ActiveCluster,
     private val getNamespaces: GetNamespacesUseCase,
     private val createNewNamespace: CreateNamespaceUseCase,
@@ -47,7 +46,7 @@ class CreateResourceViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(blank: CreateDraft): CreateResourceViewModel
+        fun create(blank: ManifestDraft): CreateResourceViewModel
     }
 
     private val cluster = activeCluster.state.value.cluster
@@ -59,7 +58,7 @@ class CreateResourceViewModel @AssistedInject constructor(
     private val _effects = Channel<CreateResourceUiEffect>(Channel.BUFFERED)
     val effects: Flow<CreateResourceUiEffect> = _effects.receiveAsFlow()
 
-    private val customType = (blank as? ManifestDraft)?.takeUnless { it.hasStarter }?.type
+    private val customType = blank.type.takeUnless { blank.hasStarter }
     private var check: Job? = null
 
     init {
@@ -68,7 +67,7 @@ class CreateResourceViewModel @AssistedInject constructor(
                 _uiState.update { it.copy(namespaces = names) }
             }
         }
-        if (blank is ManifestDraft) loadSchema(blank)
+        loadSchema(blank)
     }
 
     /** The form works without the schema, so a failure is not worth reporting. */
@@ -77,14 +76,13 @@ class CreateResourceViewModel @AssistedInject constructor(
         viewModelScope.launch(dispatcherProvider.main) {
             val schema = (getResourceSchema(cluster?.id, draft.type) as? Result.Success)?.data
             _uiState.update {
-                val current = it.draft
                 it.copy(
                     schema = schema,
                     isLoadingFields = false,
-                    draft = if (schema != null && current is ManifestDraft && !current.hasStarter) {
-                        current.withRequired(schema)
+                    draft = if (schema != null && !draft.hasStarter) {
+                        it.draft.withRequired(schema)
                     } else {
-                        current
+                        it.draft
                     },
                 )
             }
@@ -123,7 +121,7 @@ class CreateResourceViewModel @AssistedInject constructor(
     }
 
     /** Every edit checks the whole draft, so errors clear as the user types. */
-    private fun CreateResourceUiState.with(draft: CreateDraft) =
+    private fun CreateResourceUiState.with(draft: ManifestDraft) =
         copy(draft = draft, fieldErrors = draft.validate(requireAll = hasSubmitted))
 
     private fun updateNewNamespace(change: (NewNamespaceUiState) -> NewNamespaceUiState?) =
