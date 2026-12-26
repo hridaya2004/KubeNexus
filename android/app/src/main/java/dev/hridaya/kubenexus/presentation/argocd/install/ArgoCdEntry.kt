@@ -88,7 +88,7 @@ private fun ArgoCdCard(install: ArgoCdInstall?, onClick: () -> Unit) {
             ArgoCdInstall.RestartNeeded -> stringResource(R.string.argocd_installed_tap_to_restart_and)
         },
         icon = null,
-        // Never tinted, see legal/TRADEMARK-NOTICE.md.
+        // Never tinted, see docs/legal-compliance.md.
         leading = {
             Image(
                 painter = painterResource(R.drawable.argocd),

@@ -540,7 +540,7 @@ private fun EditableGroup(
     }
 }
 
-/** Never tinted, see legal/TRADEMARK-NOTICE.md. */
+/** Never tinted, see docs/legal-compliance.md. */
 @Composable
 private fun ArgoCdLogo() {
     Image(

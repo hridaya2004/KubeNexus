@@ -282,7 +282,7 @@ private fun LoginHero(onOpenProjectPage: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // The logo may be shown as a link to its project, see legal/TRADEMARK-NOTICE.md.
+            // The logo may be shown as a link to its project, see docs/legal-compliance.md.
             Image(
                 painter = painterResource(R.drawable.argocd),
                 contentDescription = stringResource(R.string.argocd_argo_cd),

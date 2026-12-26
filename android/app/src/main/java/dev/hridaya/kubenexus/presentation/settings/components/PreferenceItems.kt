@@ -115,7 +115,7 @@ fun AboutHero(versionName: String, modifier: Modifier = Modifier) {
             Column {
                 Text(text = "KubeNexus", style = MaterialTheme.typography.headlineSmallEmphasized)
                 // Registered mark of LF Projects, LLC: adjectival use only, never in the product
-                // name. See legal/TRADEMARK-NOTICE.md.
+                // name. See docs/legal-compliance.md.
                 Text(
                     text = stringResource(R.string.settings_client_for_kubernetes_clusters_v, versionName),
                     style = MaterialTheme.typography.bodyMedium,
