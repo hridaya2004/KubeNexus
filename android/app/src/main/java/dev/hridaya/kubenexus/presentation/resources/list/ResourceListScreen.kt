@@ -146,7 +146,7 @@ fun ResourceListScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             ResourceListTopBar(
-                title = presentation.title,
+                presentation = presentation,
                 count = visibleRows.size,
                 isOffline = uiState.isOffline,
                 onNavigateBack = onNavigateBack,
@@ -268,16 +268,17 @@ fun ResourceListScreen(
 
 @Composable
 private fun ResourceListTopBar(
-    title: String,
+    presentation: ResourcePresentation<*>,
     count: Int,
     isOffline: Boolean,
     onNavigateBack: () -> Unit,
     actions: @Composable RowScope.() -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
-    val listed = "$count ${title.lowercase()}"
+    val counted = if (count == 1) presentation.singularTitle else presentation.title
+    val listed = "$count ${counted.lowercase()}"
     MediumFlexibleTopAppBar(
-        title = { Text(text = title) },
+        title = { Text(text = presentation.title) },
         subtitle = {
             Text(
                 text = if (isOffline) stringResource(R.string.resources_offline_named, listed) else listed,
