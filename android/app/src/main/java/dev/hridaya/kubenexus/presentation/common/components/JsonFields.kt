@@ -213,7 +213,7 @@ private fun Fold(block: Block, position: Int, count: Int, openAtFirst: Boolean) 
     val conditions = block.children.filterIsInstance<OutlineRow.Condition>()
     val summary = if (conditions.isNotEmpty()) {
         // Healthy ones are covered by the mark; only those that need a look are named.
-        conditions.filter { it.status != "True" }
+        conditions.filterNot { it.isGood }
             .joinToString { "${it.type}: ${it.status}" }
     } else {
         block.children.filterIsInstance<OutlineRow.Value>()
@@ -233,8 +233,8 @@ private fun Fold(block: Block, position: Int, count: Int, openAtFirst: Boolean) 
         summaryWhenOpen = false,
         openAtFirst = openAtFirst,
         mark = {
-            if (conditions.isNotEmpty() && conditions.all { it.status == "True" }) {
-                StatusMark(isTrue = true, description = stringResource(R.string.common_all_conditions_true))
+            if (conditions.isNotEmpty() && conditions.all { it.isGood }) {
+                StatusMark(isGood = true, description = stringResource(R.string.common_all_conditions_healthy))
             }
         },
     ) {
@@ -244,7 +244,7 @@ private fun Fold(block: Block, position: Int, count: Int, openAtFirst: Boolean) 
 }
 
 /**
- * One status condition. One that is not True starts open, so a problem's message is in view.
+ * One status condition. One that is not as it should be starts open, so its message is in view.
  */
 @Composable
 private fun ConditionFold(
@@ -253,7 +253,6 @@ private fun ConditionFold(
     count: Int,
     keepChevronSpace: Boolean,
 ) {
-    val isTrue = condition.status == "True"
     val changed = remember(condition.changedAt) {
         try {
             DateUtils.getRelativeTimeSpanString(Instant.parse(condition.changedAt).toEpochMilli())
@@ -271,9 +270,9 @@ private fun ConditionFold(
         summary = listOf(condition.status, condition.reason)
             .filter { it.isNotEmpty() }
             .joinToString(" \u00b7 "),
-        openAtFirst = !isTrue,
+        openAtFirst = !condition.isGood,
         expandable = condition.message.isNotEmpty() || changed.isNotEmpty(),
-        mark = { StatusMark(isTrue) },
+        mark = { StatusMark(condition.isGood) },
         keepChevronSpace = keepChevronSpace,
     ) {
         if (condition.message.isNotEmpty()) {
@@ -294,17 +293,20 @@ private fun ConditionFold(
     }
 }
 
+private val OutlineRow.Condition.isGood: Boolean
+    get() = isConditionGood(type, status)
+
 /**
- * Only a True condition gets the success mark: False is healthy for conditions such as
- * Degraded, so it is not painted as an error.
+ * Only a good condition gets the success mark. Another may still be harmless, as a kind can name
+ * its conditions as it likes, so it is not painted as an error.
  */
 @Composable
-private fun StatusMark(isTrue: Boolean, description: String? = null) {
+private fun StatusMark(isGood: Boolean, description: String? = null) {
     Icon(
-        imageVector = if (isTrue) AppIcons.Outlined.CheckCircle else AppIcons.Outlined.ErrorOutline,
+        imageVector = if (isGood) AppIcons.Outlined.CheckCircle else AppIcons.Outlined.ErrorOutline,
         // Null where the status is already read out from the text beside it.
         contentDescription = description,
-        tint = if (isTrue) {
+        tint = if (isGood) {
             LocalStatusColors.current.connected
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant

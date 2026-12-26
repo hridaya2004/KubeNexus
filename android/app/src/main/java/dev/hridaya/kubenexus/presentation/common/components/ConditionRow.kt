@@ -19,7 +19,21 @@ import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import dev.hridaya.kubenexus.ui.theme.statusColors
 
-/** One Kubernetes status condition; the icon says whether it holds. */
+private val NAMES_OF_PROBLEMS =
+    listOf("Fail", "Error", "Pressure", "Unavailable", "Unschedulable", "Degraded", "Stalled", "Disruption")
+
+/**
+ * Whether a condition is as it should be. Most should be True, but one named after a problem,
+ * such as a Job's Failed or a Node's MemoryPressure, should be False. [type] may be spelled as
+ * the page shows it: "Memory pressure".
+ */
+internal fun isConditionGood(type: String, status: String): Boolean {
+    val isProblem = NAMES_OF_PROBLEMS.any { type.contains(it, ignoreCase = true) }
+    val good = if (isProblem) "False" else "True"
+    return status.equals(good, ignoreCase = true)
+}
+
+/** One Kubernetes status condition; the icon says whether it is as it should be. */
 @Composable
 fun ConditionRow(
     type: String,
@@ -28,16 +42,16 @@ fun ConditionRow(
     changedAtMillis: Long?,
     modifier: Modifier = Modifier,
 ) {
-    val isTrue = status.equals("True", ignoreCase = true)
+    val isGood = isConditionGood(type, status)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier.fillMaxWidth(),
     ) {
         Icon(
-            imageVector = if (isTrue) AppIcons.Outlined.CheckCircle else AppIcons.Outlined.ErrorOutline,
+            imageVector = if (isGood) AppIcons.Outlined.CheckCircle else AppIcons.Outlined.ErrorOutline,
             contentDescription = status,
-            tint = if (isTrue) statusColors.connected else MaterialTheme.colorScheme.error,
+            tint = if (isGood) statusColors.connected else MaterialTheme.colorScheme.error,
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(text = type, style = MaterialTheme.typography.bodyLarge)
