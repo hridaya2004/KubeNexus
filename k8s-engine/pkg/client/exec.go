@@ -7,7 +7,6 @@ import (
 	"io"
 	"strings"
 	"sync"
-	"unicode/utf8"
 
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/client-go/kubernetes/scheme"
@@ -21,8 +20,9 @@ import (
 // response, so it stays a purpose-built binding rather than moving to the
 // generic JSON resource methods.
 type ExecCallback interface {
-	OnStdout(data string)
-	OnStderr(data string)
+	// OnStdout and OnStderr deliver raw bytes, which may end in the middle of a character.
+	OnStdout(data []byte)
+	OnStderr(data []byte)
 	// OnCommandNotFound replaces OnError when the container cannot run the command, for
 	// example because its image has no such shell.
 	OnCommandNotFound()
@@ -154,59 +154,15 @@ func (s *ExecSession) Close() error {
 	return nil
 }
 
-// callbackWriter forwards stream output to a string callback.
-//
-// Output arrives in arbitrary chunks, and gomobile converts each string to UTF-16,
-// replacing every invalid byte with U+FFFD. A multi-byte character split across two
-// chunks (box drawing, CJK, emoji) would therefore arrive as replacement characters,
-// so an incomplete trailing sequence is held back until the next chunk completes it.
-// A writer is used by a single stream-copy goroutine, so it needs no locking.
-type callbackWriter struct {
-	fn      func(string)
-	pending []byte
-}
+// callbackWriter hands each chunk of a stream to a callback, which must not keep it.
+type callbackWriter func(data []byte)
 
-func (w *callbackWriter) Write(p []byte) (int, error) {
-	n := len(p)
-	if n == 0 || w.fn == nil {
-		return n, nil
+func (w callbackWriter) Write(p []byte) (int, error) {
+	// gomobile passes an empty slice to Java as null.
+	if len(p) > 0 {
+		w(p)
 	}
-	buf := p
-	if len(w.pending) > 0 {
-		buf = append(w.pending, p...)
-		w.pending = nil
-	}
-	cut := completeUTF8Prefix(buf)
-	if cut < len(buf) {
-		w.pending = append([]byte(nil), buf[cut:]...)
-	}
-	if cut > 0 {
-		w.fn(string(buf[:cut]))
-	}
-	return n, nil
-}
-
-// Flush delivers any held-back bytes. It is called once the stream has ended.
-func (w *callbackWriter) Flush() {
-	if len(w.pending) > 0 && w.fn != nil {
-		w.fn(string(w.pending))
-	}
-	w.pending = nil
-}
-
-// completeUTF8Prefix returns the length of buf without a trailing incomplete UTF-8
-// sequence. Invalid bytes are not held back; only a valid-looking prefix of a
-// multi-byte character at the very end is.
-func completeUTF8Prefix(buf []byte) int {
-	for i := len(buf) - 1; i >= 0 && i >= len(buf)-utf8.UTFMax; i-- {
-		if utf8.RuneStart(buf[i]) {
-			if utf8.FullRune(buf[i:]) {
-				return len(buf)
-			}
-			return i
-		}
-	}
-	return len(buf)
+	return len(p), nil
 }
 
 // shellMetacharacters are the characters that make a command need a shell to run.
@@ -274,12 +230,9 @@ func (c *Client) StartExecSession(namespace, podName, container, command string,
 		session.sizeQueue = newTerminalSizeQueue(sessionCtx.Done())
 	}
 
-	stdoutWriter := &callbackWriter{fn: callback.OnStdout}
-	var stderrCallbackWriter *callbackWriter
 	var stderrWriter io.Writer
 	if !tty {
-		stderrCallbackWriter = &callbackWriter{fn: callback.OnStderr}
-		stderrWriter = stderrCallbackWriter
+		stderrWriter = callbackWriter(callback.OnStderr)
 	}
 
 	go func() {
@@ -293,7 +246,7 @@ func (c *Client) StartExecSession(namespace, podName, container, command string,
 
 		streamOptions := remotecommand.StreamOptions{
 			Stdin:  stdinReader,
-			Stdout: stdoutWriter,
+			Stdout: callbackWriter(callback.OnStdout),
 			Stderr: stderrWriter,
 			Tty:    tty,
 		}
@@ -303,10 +256,6 @@ func (c *Client) StartExecSession(namespace, podName, container, command string,
 			streamOptions.TerminalSizeQueue = session.sizeQueue
 		}
 		err := exec.StreamWithContext(sessionCtx, streamOptions)
-		stdoutWriter.Flush()
-		if stderrCallbackWriter != nil {
-			stderrCallbackWriter.Flush()
-		}
 		if err == nil || sessionCtx.Err() != nil {
 			return
 		}

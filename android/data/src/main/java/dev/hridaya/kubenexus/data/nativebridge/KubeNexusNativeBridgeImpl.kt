@@ -368,9 +368,9 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
     ): Result<TerminalSession> =
         nativeCatching("Failed to start exec session for pod '${container.podName}'") {
             val callback = object : ExecCallback {
-                override fun onStdout(output: String) = listener.onOutput(output)
+                override fun onStdout(data: ByteArray) = listener.onOutput(data)
 
-                override fun onStderr(output: String) = listener.onOutput(output)
+                override fun onStderr(data: ByteArray) = listener.onOutput(data)
 
                 override fun onCommandNotFound() = listener.onCommandNotFound()
 

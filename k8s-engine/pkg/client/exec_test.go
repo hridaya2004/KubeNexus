@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
-	"unicode/utf8"
 
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
@@ -24,16 +24,16 @@ type mockExecCallback struct {
 	done     bool
 }
 
-func (m *mockExecCallback) OnStdout(data string) {
+func (m *mockExecCallback) OnStdout(data []byte) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.stdout = append(m.stdout, data)
+	m.stdout = append(m.stdout, string(data))
 }
 
-func (m *mockExecCallback) OnStderr(data string) {
+func (m *mockExecCallback) OnStderr(data []byte) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.stderr = append(m.stderr, data)
+	m.stderr = append(m.stderr, string(data))
 }
 
 func (m *mockExecCallback) OnCommandNotFound() {
@@ -58,27 +58,6 @@ func (m *mockExecCallback) isDone() bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return m.done
-}
-
-func TestMockExecCallback(t *testing.T) {
-	cb := &mockExecCallback{}
-	cb.OnStdout("line1")
-	cb.OnStderr("line2")
-	cb.OnError("something went wrong")
-	cb.OnDone()
-
-	if len(cb.stdout) != 1 || cb.stdout[0] != "line1" {
-		t.Errorf("stdout = %v", cb.stdout)
-	}
-	if len(cb.stderr) != 1 || cb.stderr[0] != "line2" {
-		t.Errorf("stderr = %v", cb.stderr)
-	}
-	if len(cb.errors) != 1 || cb.errors[0] != "something went wrong" {
-		t.Errorf("errors = %v", cb.errors)
-	}
-	if !cb.isDone() {
-		t.Error("done should be true")
-	}
 }
 
 type mockExecutor struct {
@@ -426,86 +405,17 @@ func TestExecSession_NoSizeQueueWithoutTTY(t *testing.T) {
 	}
 }
 
+// Bytes must arrive unchanged, also where a chunk splits a character or is not UTF-8 at all.
 func TestCallbackWriter(t *testing.T) {
-	var written []string
-	cw := &callbackWriter{
-		fn: func(s string) {
-			written = append(written, s)
-		},
-	}
-
-	n, err := cw.Write([]byte("hello"))
-	if err != nil || n != 5 {
-		t.Errorf("Write() n = %d, err = %v", n, err)
-	}
-	if len(written) != 1 || written[0] != "hello" {
-		t.Errorf("written = %v, want ['hello']", written)
-	}
-
-	n, err = cw.Write([]byte(""))
-	if err != nil || n != 0 {
-		t.Errorf("Write('') n = %d, err = %v", n, err)
-	}
-	if len(written) != 1 {
-		t.Errorf("written length after empty write = %d, want 1", len(written))
-	}
-
-	cwNil := &callbackWriter{fn: nil}
-	_, err = cwNil.Write([]byte("test"))
-	if err != nil {
-		t.Errorf("Write with nil fn error = %v", err)
-	}
-}
-
-// A multi-byte character split across two stream chunks must reach the callback
-// intact rather than as replacement characters.
-func TestCallbackWriter_HoldsBackSplitUTF8(t *testing.T) {
 	var got []string
-	cw := &callbackWriter{fn: func(s string) { got = append(got, s) }}
+	w := callbackWriter(func(data []byte) { got = append(got, string(data)) })
 
-	box := []byte("┌─┐ 界 🙂")
-	for i := range box {
-		if _, err := cw.Write(box[i : i+1]); err != nil {
-			t.Fatalf("Write() error = %v", err)
+	for _, chunk := range []string{"ok\xe7", "", "\x95\x8c\xff"} {
+		if n, err := w.Write([]byte(chunk)); n != len(chunk) || err != nil {
+			t.Errorf("Write(%q) = %d, %v", chunk, n, err)
 		}
 	}
-	cw.Flush()
-
-	joined := strings.Join(got, "")
-	if joined != string(box) {
-		t.Fatalf("callback received %q, want %q", joined, string(box))
-	}
-	for _, chunk := range got {
-		if !utf8.ValidString(chunk) {
-			t.Errorf("chunk %q is not valid UTF-8; gomobile would turn it into U+FFFD", chunk)
-		}
-	}
-}
-
-// Invalid bytes are passed through rather than held back forever.
-func TestCallbackWriter_PassesInvalidBytesThrough(t *testing.T) {
-	var got []string
-	cw := &callbackWriter{fn: func(s string) { got = append(got, s) }}
-
-	if _, err := cw.Write([]byte{'a', 0xff, 'b'}); err != nil {
-		t.Fatalf("Write() error = %v", err)
-	}
-	if len(got) != 1 || got[0] != "a\xffb" {
-		t.Fatalf("got %q, want the chunk delivered unchanged", got)
-	}
-}
-
-// Bytes still held back when the stream ends are delivered by Flush.
-func TestCallbackWriter_FlushDeliversTruncatedTail(t *testing.T) {
-	var got []string
-	cw := &callbackWriter{fn: func(s string) { got = append(got, s) }}
-
-	_, _ = cw.Write([]byte{'o', 'k', 0xe7, 0x95}) // "ok" + first two bytes of 界
-	if len(got) != 1 || got[0] != "ok" {
-		t.Fatalf("before Flush got %q, want [\"ok\"]", got)
-	}
-	cw.Flush()
-	if len(got) != 2 || got[1] != "\xe7\x95" {
-		t.Fatalf("after Flush got %q, want the held-back bytes", got)
+	if want := []string{"ok\xe7", "\x95\x8c\xff"}; !slices.Equal(got, want) {
+		t.Errorf("callback received %q, want %q", got, want)
 	}
 }

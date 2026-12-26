@@ -15,7 +15,8 @@ interface TerminalSession {
 
 /** Receives the events of a [TerminalSession], from a native thread. [onDone] is always last. */
 interface TerminalListener {
-    fun onOutput(text: String)
+    /** Raw terminal output, which may end in the middle of a character. */
+    fun onOutput(bytes: ByteArray)
 
     /** The container cannot run the command, for example because its image has no such shell. */
     fun onCommandNotFound()

@@ -325,14 +325,11 @@ func (c *Client) StartPortForward(
 	ports := []string{fmt.Sprintf("%d:%d", localPort, remotePort)}
 	addresses := []string{"127.0.0.1"}
 
-	errOut := &callbackWriter{
-		fn: func(msg string) {
-			msg = strings.TrimSpace(msg)
-			if msg != "" {
-				f.fireError(msg)
-			}
-		},
-	}
+	errOut := callbackWriter(func(data []byte) {
+		if msg := strings.TrimSpace(string(data)); msg != "" {
+			f.fireError(msg)
+		}
+	})
 
 	// A PortForwarder serves one tunnel connection; reconnecting needs a fresh one.
 	newForwarder := func(ready chan struct{}) (*portforward.PortForwarder, error) {

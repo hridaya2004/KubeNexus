@@ -11,6 +11,7 @@ import dev.hridaya.kubenexus.domain.pods.TerminalSession
 import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.pods.components.terminal.GhosttyTerminalEngine
+import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -96,7 +97,7 @@ internal class PodTerminalController(
         // Why the shell ended, or null if it does not exist. Completed from native callback threads.
         val ended = CompletableDeferred<UiText?>()
         // Held until the probe passes, so a failed shell's error never reaches the grid.
-        val probeOutput = StringBuilder()
+        val probeOutput = ByteArrayOutputStream()
         var isLive = false
 
         val sessionResult = startExecSession(
@@ -104,10 +105,10 @@ internal class PodTerminalController(
             container = ContainerRef(namespace, podName, container),
             command = command,
             listener = object : TerminalListener {
-                override fun onOutput(text: String) {
+                override fun onOutput(bytes: ByteArray) {
                     if (attempt != terminalAttempt) return
                     synchronized(probeOutput) {
-                        if (isLive) engine.feedRemoteOutput(text) else probeOutput.append(text)
+                        if (isLive) engine.feedRemoteOutput(bytes) else probeOutput.write(bytes)
                     }
                 }
 
@@ -141,7 +142,7 @@ internal class PodTerminalController(
             engine.attachSession(session)
             synchronized(probeOutput) {
                 isLive = true
-                if (probeOutput.isNotEmpty()) engine.feedRemoteOutput(probeOutput.toString())
+                engine.feedRemoteOutput(probeOutput.toByteArray())
             }
             state.update {
                 it.copy(isTerminalActive = true, activeShellCommand = command.substringAfterLast('/'))
