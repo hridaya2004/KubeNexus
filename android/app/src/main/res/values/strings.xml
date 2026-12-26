@@ -530,8 +530,8 @@
         <item quantity="one">%1$s object</item>
         <item quantity="other">%1$s objects</item>
     </plurals>
-    <string name="namespaces_objects_in_kinds">%1$s objects in %2$s kinds</string>
-    <string name="namespaces_objects_kinds_didnt_refresh">%1$s objects · %2$s kinds didn\'t refresh</string>
+    <string name="namespaces_objects_in_kinds">%1$s in %2$s</string>
+    <string name="namespaces_objects_kinds_didnt_refresh">%1$s · %2$s didn\'t refresh</string>
     <plurals name="namespaces_show_kinds_count">
         <item quantity="one">Show %1$s kind</item>
         <item quantity="other">Show %1$s kinds</item>

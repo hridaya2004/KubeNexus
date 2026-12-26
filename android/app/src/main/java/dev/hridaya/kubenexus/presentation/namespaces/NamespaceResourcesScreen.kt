@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.presentation.namespaces
 
+import androidx.annotation.PluralsRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -113,14 +114,14 @@ fun NamespaceResourcesScreen(
                             uiState.isLoading -> stringResource(R.string.common_loading_ellipsis)
                             uiState.failedKinds > 0 -> stringResource(
                                 R.string.namespaces_objects_kinds_didnt_refresh,
-                                uiState.objectCount,
-                                uiState.failedKinds,
+                                countOf(R.plurals.namespaces_objects_count, uiState.objectCount),
+                                countOf(R.plurals.namespaces_kinds_count, uiState.failedKinds),
                             )
 
                             else -> stringResource(
                                 R.string.namespaces_objects_in_kinds,
-                                uiState.objectCount,
-                                uiState.sections.size,
+                                countOf(R.plurals.namespaces_objects_count, uiState.objectCount),
+                                countOf(R.plurals.namespaces_kinds_count, uiState.sections.size),
                             )
                         },
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -263,13 +264,17 @@ fun NamespaceResourcesScreen(
 }
 
 @Composable
+private fun countOf(@PluralsRes counted: Int, count: Int): String =
+    pluralStringResource(counted, count, count)
+
+@Composable
 private fun NamespaceSection.summary(): String {
-    val objects = pluralStringResource(R.plurals.namespaces_objects_count, rows.size, rows.size)
+    val objects = countOf(R.plurals.namespaces_objects_count, rows.size)
     val unwell = rows.count { it.status?.needsAttention == true }
     return if (unwell == 0) {
         objects
     } else {
-        "$objects, ${pluralStringResource(R.plurals.namespaces_need_attention_count, unwell, unwell)}"
+        "$objects, ${countOf(R.plurals.namespaces_need_attention_count, unwell)}"
     }
 }
 
