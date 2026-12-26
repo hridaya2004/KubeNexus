@@ -48,14 +48,14 @@ fun DescribeTabContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier.fillMaxSize(),
     ) {
-        item(key = "status") {
+        item(key = "status", contentType = "status") {
             Box(Modifier.itemMotion()) {
                 PodStatusCard(details = details)
             }
         }
 
         if (uiState.isConnected) {
-            item(key = "metrics") {
+            item(key = "metrics", contentType = "metrics") {
                 Box(Modifier.itemMotion()) {
                     PodMetricsSection(
                         samples = uiState.metricsSamples,
@@ -68,7 +68,7 @@ fun DescribeTabContent(
         }
 
         if (details.initContainers.isNotEmpty()) {
-            item(key = "init-containers") {
+            item(key = "init-containers", contentType = "init-containers") {
                 ContainersSection(
                     title = stringResource(R.string.pods_init_containers_with_count, details.initContainers.size),
                     containers = details.initContainers,
@@ -81,7 +81,7 @@ fun DescribeTabContent(
             }
         }
 
-        item(key = "containers") {
+        item(key = "containers", contentType = "containers") {
             ContainersSection(
                 title = stringResource(R.string.pods_containers_with_count, details.containers.size),
                 containers = details.containers,
@@ -94,7 +94,7 @@ fun DescribeTabContent(
         }
 
         if (details.conditions.isNotEmpty()) {
-            item(key = "conditions") {
+            item(key = "conditions", contentType = "conditions") {
                 SegmentedListSection(
                     title = stringResource(R.string.common_conditions),
                     modifier = Modifier.itemMotion(),
@@ -107,7 +107,7 @@ fun DescribeTabContent(
         }
 
         if (details.events.isNotEmpty()) {
-            item(key = "events") {
+            item(key = "events", contentType = "events") {
                 SegmentedListSection(title = stringResource(R.string.common_events), modifier = Modifier.itemMotion()) {
                     details.events.forEachIndexed { index, event ->
                         EventCard(event, shape = segmentedShape(index, details.events.size))
@@ -117,7 +117,7 @@ fun DescribeTabContent(
         }
 
         if (details.volumes.isNotEmpty()) {
-            item(key = "volumes") {
+            item(key = "volumes", contentType = "volumes") {
                 SegmentedListSection(
                     title = stringResource(R.string.pods_volumes_with_count, details.volumes.size),
                     modifier = Modifier.itemMotion(),
@@ -128,7 +128,7 @@ fun DescribeTabContent(
         }
 
         if (details.labels.isNotEmpty()) {
-            item(key = "labels") {
+            item(key = "labels", contentType = "labels") {
                 SegmentedListSection(title = stringResource(R.string.common_labels), modifier = Modifier.itemMotion()) {
                     MetadataEntriesCard(details.labels)
                 }
@@ -136,7 +136,7 @@ fun DescribeTabContent(
         }
 
         if (details.annotations.isNotEmpty()) {
-            item(key = "annotations") {
+            item(key = "annotations", contentType = "annotations") {
                 SegmentedListSection(
                     title = stringResource(R.string.common_annotations),
                     modifier = Modifier.itemMotion(),
@@ -146,7 +146,7 @@ fun DescribeTabContent(
             }
         }
 
-        item(key = "delete") {
+        item(key = "delete", contentType = "delete") {
             Box(Modifier.itemMotion()) {
                 DeleteResourceButton(
                     text = stringResource(R.string.pods_delete_pod),

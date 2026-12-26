@@ -146,7 +146,7 @@ private fun HomeCategoriesList(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
-        item(key = "category/Cluster") {
+        item(key = "category/Cluster", contentType = "cluster") {
             ClusterSelectorSection(
                 uiState = clustersState,
                 onAction = onClusterAction,
@@ -154,7 +154,7 @@ private fun HomeCategoriesList(
             )
         }
 
-        item(key = "category/Favourite") {
+        item(key = "category/Favourite", contentType = "favourite") {
             favourites()
         }
     }

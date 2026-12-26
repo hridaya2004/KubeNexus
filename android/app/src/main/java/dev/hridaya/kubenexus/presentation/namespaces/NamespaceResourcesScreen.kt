@@ -324,7 +324,7 @@ private fun NamespaceEvents(
                 }
             }
         }
-        itemsIndexed(shown) { index, event ->
+        itemsIndexed(shown, contentType = { _, _ -> "event" }) { index, event ->
             EventCard(event, shape = segmentedShape(index, shown.size), showObject = true)
         }
     }

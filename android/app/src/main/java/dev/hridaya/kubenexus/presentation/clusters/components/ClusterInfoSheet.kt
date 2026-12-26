@@ -116,13 +116,13 @@ internal fun ClusterInfoContent(state: ClusterInfoUiState, modifier: Modifier = 
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(bottom = 16.dp),
             ) {
-                item(key = "summary") {
+                item(key = "summary", contentType = "summary") {
                     Box(Modifier.itemMotion()) {
                         ClusterSummary(info)
                     }
                 }
                 if (!info.hasMetrics) {
-                    item(key = "no-metrics") {
+                    item(key = "no-metrics", contentType = "no-metrics") {
                         Box(Modifier.itemMotion()) {
                             Text(
                                 text = stringResource(R.string.clusters_usage_unavailable_cant_reach_a),
@@ -132,7 +132,7 @@ internal fun ClusterInfoContent(state: ClusterInfoUiState, modifier: Modifier = 
                         }
                     }
                 }
-                items(info.nodes, key = { it.name }) {
+                items(info.nodes, key = { it.name }, contentType = { "node" }) {
                     Box(Modifier.itemMotion()) {
                         NodeCard(it)
                     }
