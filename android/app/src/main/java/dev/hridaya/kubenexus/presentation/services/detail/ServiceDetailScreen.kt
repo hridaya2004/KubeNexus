@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumExtendedFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -25,8 +26,10 @@ import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
 import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.domain.resources.ServiceDetails
 import dev.hridaya.kubenexus.domain.resources.ServicePortDetail
+import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.aboveSnackbar
 import dev.hridaya.kubenexus.presentation.common.components.AnimatedPresence
+import dev.hridaya.kubenexus.presentation.common.components.DeleteResourceButton
 import dev.hridaya.kubenexus.presentation.common.components.MetadataEntriesCard
 import dev.hridaya.kubenexus.presentation.common.components.ObjectMetadataCard
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedListSection
@@ -35,10 +38,12 @@ import dev.hridaya.kubenexus.presentation.portforward.ForwardedPortsSection
 import dev.hridaya.kubenexus.presentation.portforward.PortForwardUiState
 import dev.hridaya.kubenexus.presentation.portforward.sessions.PortForwardSessionsUiAction
 import dev.hridaya.kubenexus.presentation.portforward.sessions.PortForwardSessionsViewModel
+import dev.hridaya.kubenexus.presentation.resources.DeleteResourceDialog
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailScaffold
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailState
 import dev.hridaya.kubenexus.presentation.resources.detail.EventsAccordion
 import dev.hridaya.kubenexus.presentation.resources.detail.PodsAccordion
+import dev.hridaya.kubenexus.presentation.resources.kinds.ServicesPresentation
 import dev.hridaya.kubenexus.presentation.services.detail.components.ServiceExternalIpsCard
 import dev.hridaya.kubenexus.presentation.services.detail.components.ServiceOverviewCard
 import dev.hridaya.kubenexus.presentation.services.detail.components.ServicePortForwardDialog
@@ -64,6 +69,15 @@ fun ServiceDetailRoute(
             )
         },
     )
+    val messenger = LocalAppMessenger.current
+    LaunchedEffect(viewModel.effects) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                ServiceDetailUiEffect.NavigateBack -> onNavigateBack()
+                is ServiceDetailUiEffect.ShowSnackbar -> messenger.show(effect.message)
+            }
+        }
+    }
     val portForwardUiState by servicePortForwardViewModel.uiState.collectAsStateWithLifecycle()
     val portForwardSessionsViewModel: PortForwardSessionsViewModel = hiltViewModel()
     val requestNotificationPermission = rememberNotificationPermissionRequest()
@@ -136,6 +150,13 @@ fun ServiceDetailScreen(
                     onRetry = { onAction(ServiceDetailUiAction.LoadEvents) },
                 )
             },
+            end = {
+                DeleteResourceButton(
+                    text = stringResource(R.string.resources_delete_named, ServicesPresentation.singularTitle),
+                    onClick = { onAction(ServiceDetailUiAction.ShowDeleteDialog(true)) },
+                    enabled = !uiState.isDeleting,
+                )
+            },
         ) {
             PodsAccordion(
                 pods = detail.pods,
@@ -154,6 +175,16 @@ fun ServiceDetailScreen(
             onDismiss = { onAction(ServiceDetailUiAction.ShowPortForwardDialog(false)) },
         )
     }
+
+    if (uiState.showsDeleteDialog) {
+        DeleteResourceDialog(
+            presentation = ServicesPresentation,
+            name = uiState.serviceName,
+            namespace = uiState.namespace,
+            onConfirm = { onAction(ServiceDetailUiAction.ConfirmDelete) },
+            onDismiss = { onAction(ServiceDetailUiAction.ShowDeleteDialog(false)) },
+        )
+    }
 }
 
 @Composable
@@ -164,6 +195,7 @@ private fun ServiceDetailContent(
     forwards: List<ActivePortForwardSession> = emptyList(),
     onPortForwardAction: (PortForwardSessionsUiAction) -> Unit = {},
     events: @Composable () -> Unit,
+    end: @Composable () -> Unit,
     pods: @Composable () -> Unit,
 ) {
     Column(
@@ -222,6 +254,8 @@ private fun ServiceDetailContent(
         )
 
         events()
+
+        end()
     }
 }
 

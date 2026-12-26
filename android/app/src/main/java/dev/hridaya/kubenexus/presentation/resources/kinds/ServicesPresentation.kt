@@ -18,6 +18,7 @@ object ServicesPresentation : ResourcePresentation<ServiceSummary> {
     override val title = "Services"
     override val description = uiText(R.string.resources_stable_network_endpoints_for_pods)
     override val icon: ImageVector = AppIcons.Outlined.Dns
+    override val isDeletable = true
 
     override fun row(item: ServiceSummary) = ResourceRow(
         id = item.id,

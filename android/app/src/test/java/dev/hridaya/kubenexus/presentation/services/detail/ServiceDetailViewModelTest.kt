@@ -1,21 +1,25 @@
 package dev.hridaya.kubenexus.presentation.services.detail
 
 import androidx.lifecycle.viewModelScope
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
 import dev.hridaya.kubenexus.domain.clusters.Cluster
+import dev.hridaya.kubenexus.domain.resources.DeleteResourceUseCase
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ServiceDetails
 import dev.hridaya.kubenexus.domain.resources.ServicePortDetail
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailState
 import dev.hridaya.kubenexus.presentation.testing.detailLoadersOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -84,16 +88,44 @@ class ServiceDetailViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): ServiceDetailViewModel = ServiceDetailViewModel(
-        serviceName = "web",
-        namespace = "default",
-        detailLoaders = detailLoadersOf(
-            testDispatcher,
-            resources,
-            activeClusterOf(testDispatcher, fakeClusterRepository),
-        ),
-        dispatcherProvider = testDispatcherProvider,
-    )
+    private fun createViewModel(): ServiceDetailViewModel {
+        val activeCluster = activeClusterOf(testDispatcher, fakeClusterRepository)
+        return ServiceDetailViewModel(
+            serviceName = "web",
+            namespace = "default",
+            activeCluster = activeCluster,
+            detailLoaders = detailLoadersOf(testDispatcher, resources, activeCluster),
+            deleteResource = DeleteResourceUseCase(resources),
+            dispatcherProvider = testDispatcherProvider,
+        )
+    }
+
+    @Test
+    fun `a deleted service closes its page`() = runTest(testDispatcher) {
+        val viewModel = createViewModel()
+
+        repeat(2) { viewModel.onAction(ServiceDetailUiAction.ConfirmDelete) }
+        advanceUntilIdle()
+
+        assertEquals(ResourceKinds.Services, resources.deleteCalls.single().kind)
+        assertEquals(
+            ServiceDetailUiEffect.ShowSnackbar(uiText(R.string.resources_deleted_named, "web")),
+            viewModel.effects.first(),
+        )
+        assertEquals(ServiceDetailUiEffect.NavigateBack, viewModel.effects.first())
+    }
+
+    @Test
+    fun `a service that cannot be deleted says why`() = runTest(testDispatcher) {
+        resources.deleteResult = Result.Error(AppError.Network("forbidden"))
+        val viewModel = createViewModel()
+
+        viewModel.onAction(ServiceDetailUiAction.ConfirmDelete)
+        advanceUntilIdle()
+
+        assertEquals(ServiceDetailUiEffect.ShowSnackbar(uiText("forbidden")), viewModel.effects.first())
+        assertFalse(viewModel.uiState.value.isDeleting)
+    }
 
     @Test
     fun `shows the service with its events`() =
