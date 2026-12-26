@@ -17,7 +17,7 @@ import dev.hridaya.kubenexus.domain.resources.ObjectStatus
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import kotlinx.serialization.KSerializer
 
-/** A generic kind whose list also says how each object is doing. */
+/** A generic kind that also says how each object is doing. */
 internal class StatusCodec<Dto : KubeObjectDto>(
     kind: GenericKind,
     serializer: KSerializer<Dto>,
@@ -32,7 +32,7 @@ internal class StatusCodec<Dto : KubeObjectDto>(
         dto.metadata.toGenericSummary(namespaceOf(dto)).copy(status = statusOf(dto))
 
     override fun toDetails(objectJson: String, events: List<EventDto>): GenericObjectDetails =
-        generic.toDetails(objectJson, events)
+        generic.toDetails(objectJson, events).copy(status = decodeObject(objectJson).summary.status)
 
     companion object {
 

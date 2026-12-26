@@ -60,5 +60,13 @@ val ObjectStatus.detail: RowDetail?
         is ObjectStatus.Claim -> size?.let { RowDetail(it) }
     }
 
+/** How much of the wanted Pods are there, or null where there is no number to reach. */
+val ObjectStatus.progress: Float?
+    get() = when (this) {
+        is ObjectStatus.Replicas -> if (desired > 0) ready.toFloat() / desired else 0f
+        is ObjectStatus.Job -> completions?.takeIf { it > 0 }?.let { succeeded.toFloat() / it }
+        is ObjectStatus.Schedule, is ObjectStatus.Claim -> null
+    }
+
 private val ObjectStatus.Replicas.health: DeploymentHealth
     get() = DeploymentHealth.of(desired, ready, available = ready)

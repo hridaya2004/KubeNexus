@@ -172,6 +172,7 @@ private fun GenericDetailContent(
             .padding(bottom = 24.dp + bottomInset),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        details.status?.let { ObjectStatusCard(it, details.creationTimestampMillis) }
         related()
         details.type?.let { type ->
             Text(

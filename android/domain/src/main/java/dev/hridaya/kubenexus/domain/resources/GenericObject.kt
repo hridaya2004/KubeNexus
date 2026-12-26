@@ -40,6 +40,7 @@ data class GenericObjectDetails(
     val isSensitive: Boolean,
     /** The object's fields beyond metadata and data, such as a custom resource's spec and status, as JSON. */
     val fields: String? = null,
+    val status: ObjectStatus? = null,
 )
 
 /**

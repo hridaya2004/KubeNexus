@@ -28,6 +28,16 @@ class StatusCodecTest {
     }
 
     @Test
+    fun `an object's page tells the same as its row`() {
+        val json = """{"metadata":{"name":"db"},"spec":{"replicas":3},"status":{"readyReplicas":1}}"""
+
+        assertEquals(
+            ObjectStatus.Replicas(ready = 1, desired = 3),
+            StatusCodec.StatefulSets.toDetails(json, emptyList()).status,
+        )
+    }
+
+    @Test
     fun `a job is in the state its conditions say, before what is still running`() {
         fun phaseOf(fields: String) = (StatusCodec.Jobs.statusOf(fields) as ObjectStatus.Job).phase
 
