@@ -27,6 +27,8 @@ data class ResourceRow(
     val createdAtMillis: Long? = null,
     /** Text the search box matches besides [name] and [namespace]. */
     val searchTerms: List<String> = emptyList(),
+    /** The kind of object this row opens, where that is another than the listed one. */
+    val opens: ObjectKind? = null,
 ) {
     fun matches(query: String): Boolean {
         val needle = query.trim()
@@ -35,6 +37,9 @@ data class ResourceRow(
             .any { it.contains(needle, ignoreCase = true) }
     }
 }
+
+@Immutable
+data class ObjectKind(val group: String, val kind: String)
 
 /** One line under a row's name, optionally led by a [label] such as "IP:". */
 @Immutable

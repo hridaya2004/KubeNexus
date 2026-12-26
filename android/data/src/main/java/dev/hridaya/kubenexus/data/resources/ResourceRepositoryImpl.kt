@@ -211,7 +211,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
         clusterCalls.run(clusterId, "Failed to load events") { cluster ->
             nativeBridge.listEvents(cluster.kubeconfig, namespace, type.kind, name)
                 // The server matches on kind and name alone, which another API group may share.
-                .map { json -> newestEvents(json) { groupOf(it.involvedObject.apiVersion) == type.group } }
+                .map { json -> newestEvents(json) { it.involvedObject.group == type.group } }
         }
 
     override suspend fun namespaceEvents(
@@ -219,7 +219,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
         namespace: String,
     ): Result<List<K8sEventSummary>> =
         clusterCalls.run(clusterId, "Failed to load events") { cluster ->
-            nativeBridge.listResources(cluster.kubeconfig, EVENTS, namespace)
+            nativeBridge.listResources(cluster.kubeconfig, ResourceKinds.Events.type, namespace)
                 .map { json -> newestEvents(json) { true }.take(MAX_NAMESPACE_EVENTS) }
         }
 
@@ -329,8 +329,6 @@ internal class ResourceRepositoryImpl @Inject constructor(
             .filter(keep)
             .map { it.toEventSummary() }
             .sortedByDescending { it.lastTimestampMillis ?: 0 }
-
-    private fun groupOf(apiVersion: String) = apiVersion.substringBeforeLast('/', "")
 
     override suspend fun delete(
         clusterId: String?,
@@ -505,7 +503,6 @@ internal class ResourceRepositoryImpl @Inject constructor(
     private class SyncedList(val key: ListKey, val list: LiveList<*>)
 
     private companion object {
-        val EVENTS = ResourceType("", "v1", "events", "Event")
         const val MAX_NAMESPACE_EVENTS = 200
 
         const val TAG = "$APP_LOG_TAG_PREFIX/ResourceRepositoryImpl"

@@ -231,7 +231,7 @@ internal data class NamespaceListDto(
 
 @Serializable
 internal data class EventDto(
-    val metadata: ObjectMetaDto = ObjectMetaDto(),
+    override val metadata: ObjectMetaDto = ObjectMetaDto(),
     val type: String = "Normal",
     val reason: String = "",
     val message: String = "",
@@ -240,14 +240,16 @@ internal data class EventDto(
     val lastTimestamp: String? = null,
     val eventTime: String? = null,
     val involvedObject: InvolvedObjectDto = InvolvedObjectDto(),
-)
+) : KubeObjectDto
 
 @Serializable
 internal data class InvolvedObjectDto(
     val kind: String = "",
     val name: String = "",
     val apiVersion: String = "",
-)
+) {
+    val group: String get() = apiVersion.substringBeforeLast('/', "")
+}
 
 @Serializable
 internal data class EventListDto(

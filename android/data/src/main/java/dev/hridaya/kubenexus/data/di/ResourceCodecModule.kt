@@ -8,6 +8,7 @@ import dagger.multibindings.ElementsIntoSet
 import dagger.multibindings.IntoSet
 import dev.hridaya.kubenexus.data.resources.ResourceCodec
 import dev.hridaya.kubenexus.data.resources.codec.DeploymentCodec
+import dev.hridaya.kubenexus.data.resources.codec.EventCodec
 import dev.hridaya.kubenexus.data.resources.codec.GenericResourceCodec
 import dev.hridaya.kubenexus.data.resources.codec.IngressCodec
 import dev.hridaya.kubenexus.data.resources.codec.PodCodec
@@ -53,5 +54,6 @@ internal object ResourceCodecModule {
         StatusCodec.CronJobs,
         StatusCodec.PersistentVolumeClaims,
         StatusCodec.Nodes,
+        EventCodec,
     )
 }

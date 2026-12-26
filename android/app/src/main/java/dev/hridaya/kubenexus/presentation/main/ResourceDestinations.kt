@@ -23,6 +23,7 @@ import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailRoute
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailTab
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailUiAction
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailViewModel
+import dev.hridaya.kubenexus.presentation.resources.ObjectKind
 import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.detail.GenericDetailRoute
@@ -32,6 +33,7 @@ import dev.hridaya.kubenexus.presentation.resources.edit.DataObjectEditorUiEffec
 import dev.hridaya.kubenexus.presentation.resources.edit.DataObjectEditorViewModel
 import dev.hridaya.kubenexus.presentation.resources.edit.ManifestEditorRoute
 import dev.hridaya.kubenexus.presentation.resources.edit.ManifestEditorViewModel
+import dev.hridaya.kubenexus.presentation.resources.kinds.EventsPresentation
 import dev.hridaya.kubenexus.presentation.resources.kinds.GenericPresentation
 import dev.hridaya.kubenexus.presentation.resources.list.ResourceListRoute
 import dev.hridaya.kubenexus.presentation.resources.list.ResourceListViewModel
@@ -59,16 +61,26 @@ private val SERVICES = ResourceKinds.Services.type.key
  * cluster's API resources are, so the caller shows nothing for that moment.
  */
 private fun List<GenericPresentation>.presentationOf(typeKey: String): ResourcePresentation<*>? =
-    ResourceCatalog.find(typeKey) ?: find { it.key == typeKey }
+    ResourceCatalog.find(typeKey)
+        ?: EventsPresentation.takeIf { it.key == typeKey }
+        ?: find { it.key == typeKey }
 
 /** Where [resource] is shown, or null for a kind the active cluster does not have. */
-internal fun screenOf(resource: ManagedResource, allKinds: List<GenericPresentation>): Screen? {
+internal fun screenOf(resource: ManagedResource, allKinds: List<GenericPresentation>): Screen? =
+    screenOf(ObjectKind(resource.group, resource.kind), resource.namespace, resource.name, allKinds)
+
+private fun screenOf(
+    objectKind: ObjectKind,
+    namespace: String,
+    name: String,
+    allKinds: List<GenericPresentation>,
+): Screen? {
     val type = (ResourceCatalog.all + allKinds).map { it.kind.type }
-        .find { it.group == resource.group && it.kind == resource.kind } ?: return null
+        .find { it.group == objectKind.group && it.kind == objectKind.kind } ?: return null
     return if (type.key == NAMESPACES) {
-        Screen.NamespaceResources(resource.name)
+        Screen.NamespaceResources(name)
     } else {
-        Screen.ResourceDetail(type.key, resource.namespace, resource.name)
+        Screen.ResourceDetail(type.key, if (type.isNamespaced) namespace else "", name)
     }
 }
 
@@ -90,13 +102,18 @@ internal fun ResourceListDestination(
         initialSort = screen.sort,
         onNavigateBack = onNavigateBack,
         onOpenResource = { row ->
-            onOpen(
-                if (screen.typeKey == NAMESPACES) {
-                    Screen.NamespaceResources(row.name)
-                } else {
-                    Screen.ResourceDetail(screen.typeKey, row.namespace, row.name)
-                },
-            )
+            val opened = row.opens
+            if (opened != null) {
+                screenOf(opened, row.namespace, row.name, customResources)?.let(onOpen)
+            } else {
+                onOpen(
+                    if (screen.typeKey == NAMESPACES) {
+                        Screen.NamespaceResources(row.name)
+                    } else {
+                        Screen.ResourceDetail(screen.typeKey, row.namespace, row.name)
+                    },
+                )
+            }
         },
         onOpenLogs = { row ->
             onOpen(Screen.ResourceDetail(screen.typeKey, row.namespace, row.name, shouldOpenLogs = true))

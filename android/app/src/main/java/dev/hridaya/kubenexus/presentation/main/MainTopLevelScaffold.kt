@@ -49,6 +49,7 @@ import dev.hridaya.kubenexus.presentation.home.HomeViewModel
 import dev.hridaya.kubenexus.presentation.home.ResourcesRoute
 import dev.hridaya.kubenexus.presentation.navigation.Destination
 import dev.hridaya.kubenexus.presentation.navigation.Screen
+import dev.hridaya.kubenexus.presentation.resources.kinds.EventsPresentation
 import dev.hridaya.kubenexus.presentation.resources.kinds.PodsPresentation
 import dev.hridaya.kubenexus.presentation.resources.list.ResourceSort
 import dev.hridaya.kubenexus.presentation.settings.SettingsScreen
@@ -201,8 +202,12 @@ internal fun MainTopLevelScaffold(
                         }
 
                         Destination.Explore -> {
+                            val clusters by clustersViewModel.uiState.collectAsStateWithLifecycle()
                             ExploreHubScreen(
                                 onOpenApiResources = { navigation.open(Screen.ApiResources) },
+                                onOpenEvents = {
+                                    navigation.open(Screen.ResourceList(EventsPresentation.key, ResourceSort.Newest))
+                                }.takeIf { clusters.activeCluster != null },
                                 onOpenArgoCd = { navigation.open(Screen.ArgoApplications) },
                             )
                         }

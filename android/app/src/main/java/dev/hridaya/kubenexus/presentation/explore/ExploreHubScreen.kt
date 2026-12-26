@@ -23,6 +23,8 @@ import dev.hridaya.kubenexus.presentation.argocd.install.ArgoCdEntry
 import dev.hridaya.kubenexus.presentation.common.components.ResourcePreferenceCard
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedListSection
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
+import dev.hridaya.kubenexus.presentation.common.text
+import dev.hridaya.kubenexus.presentation.resources.kinds.EventsPresentation
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import dev.hridaya.kubenexus.ui.theme.appBarColors
@@ -31,6 +33,8 @@ import dev.hridaya.kubenexus.ui.theme.appBarColors
 @Composable
 fun ExploreHubScreen(
     onOpenApiResources: () -> Unit,
+    /** Null without a cluster, which has no events. */
+    onOpenEvents: (() -> Unit)?,
     onOpenArgoCd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -64,8 +68,17 @@ fun ExploreHubScreen(
                     subtitle = stringResource(R.string.explore_every_kind_the_cluster_serves),
                     icon = AppIcons.Outlined.Schema,
                     onClick = onOpenApiResources,
-                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
+                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = if (onOpenEvents == null) 1 else 2),
                 )
+                if (onOpenEvents != null) {
+                    ResourcePreferenceCard(
+                        title = EventsPresentation.title,
+                        subtitle = EventsPresentation.description.text(),
+                        icon = EventsPresentation.icon,
+                        onClick = onOpenEvents,
+                        shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
+                    )
+                }
             }
             SegmentedListSection(title = stringResource(R.string.common_integration)) {
                 ArgoCdEntry(onOpen = onOpenArgoCd)
@@ -78,6 +91,6 @@ fun ExploreHubScreen(
 @Composable
 private fun ExploreHubScreenPreview() {
     KubeNexusTheme {
-        ExploreHubScreen(onOpenApiResources = {}, onOpenArgoCd = {})
+        ExploreHubScreen(onOpenApiResources = {}, onOpenEvents = {}, onOpenArgoCd = {})
     }
 }

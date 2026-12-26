@@ -15,6 +15,10 @@ object ResourceKinds {
         ResourceType(group = "", version = "v1", plural = "services", kind = "Service"),
     )
 
+    val Events = ResourceKind<EventSummary, K8sEventSummary>(
+        ResourceType(group = "", version = "v1", plural = "events", kind = "Event"),
+    )
+
     /**
      * Declares a kind shown through the generic summary and details. The data layer pairs it
      * with a generic codec.
