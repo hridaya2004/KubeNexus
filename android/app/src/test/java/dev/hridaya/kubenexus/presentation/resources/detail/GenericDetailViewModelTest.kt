@@ -11,12 +11,16 @@ import dev.hridaya.kubenexus.domain.resources.DataEntry
 import dev.hridaya.kubenexus.domain.resources.DeleteResourceUseCase
 import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.GenericObjectDetails
+import dev.hridaya.kubenexus.domain.resources.ObjectStatus
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
+import dev.hridaya.kubenexus.domain.resources.RestartWorkloadUseCase
+import dev.hridaya.kubenexus.domain.resources.ScaleWorkloadUseCase
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.domain.testing.FakeExploreRepository
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
 import dev.hridaya.kubenexus.presentation.common.uiText
+import dev.hridaya.kubenexus.presentation.resources.ObjectChange
 import dev.hridaya.kubenexus.presentation.testing.detailLoadersOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -71,6 +75,8 @@ class GenericDetailViewModelTest {
         detailLoaders = detailLoadersOf(testDispatcher, resources),
         explainResource = ExplainResourceUseCase(explore),
         deleteResource = DeleteResourceUseCase(resources),
+        scaleWorkload = ScaleWorkloadUseCase(resources),
+        restartWorkload = RestartWorkloadUseCase(resources),
         dispatcherProvider = TestDispatcherProvider(testDispatcher),
     )
 
@@ -143,6 +149,26 @@ class GenericDetailViewModelTest {
             viewModel.effects.first(),
         )
         assertEquals(GenericDetailUiEffect.NavigateBack, viewModel.effects.first())
+    }
+
+    @Test
+    fun `scaling starts from the current count and shows the object again`() = runTest(testDispatcher) {
+        resources.givenDescribe(
+            ResourceKinds.StatefulSets,
+            Result.Success(secret.copy(status = ObjectStatus.Replicas(ready = 2, desired = 3))),
+        )
+        val viewModel = createViewModel(ResourceKinds.StatefulSets)
+        viewModel.onAction(GenericDetailUiAction.Refresh)
+        advanceUntilIdle()
+
+        viewModel.onAction(GenericDetailUiAction.AskToConfirm(ObjectChange.Scale))
+        assertEquals(3, viewModel.uiState.value.scaleInput)
+        viewModel.onAction(GenericDetailUiAction.ScaleInputChanged(5))
+        viewModel.onAction(GenericDetailUiAction.Confirm)
+        advanceUntilIdle()
+
+        assertEquals("""{"spec":{"replicas":5}}""", resources.patchCalls.single().mergePatch)
+        assertEquals(2, resources.describeCalls.size)
     }
 
     @Test

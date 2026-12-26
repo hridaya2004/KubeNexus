@@ -6,6 +6,7 @@ import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.GenericObjectSummary
 import dev.hridaya.kubenexus.domain.resources.ObjectStatus
 import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.resources.ObjectChange
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 
@@ -19,6 +20,8 @@ class GenericPresentation(
     override val title: String,
     override val description: UiText,
     override val icon: ImageVector,
+    /** What else the page of an object offers besides deleting it. */
+    val changes: List<ObjectChange> = emptyList(),
     override val isCreatable: Boolean = true,
     override val isDeletable: Boolean = true,
     @get:StringRes override val deletedWith: Int? = null,

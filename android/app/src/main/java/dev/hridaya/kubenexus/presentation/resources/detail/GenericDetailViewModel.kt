@@ -14,10 +14,14 @@ import dev.hridaya.kubenexus.domain.explore.ExplainResourceUseCase
 import dev.hridaya.kubenexus.domain.resources.DeleteResourceUseCase
 import dev.hridaya.kubenexus.domain.resources.GenericObjectDetails
 import dev.hridaya.kubenexus.domain.resources.GenericObjectSummary
+import dev.hridaya.kubenexus.domain.resources.ObjectStatus
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
+import dev.hridaya.kubenexus.domain.resources.RestartWorkloadUseCase
+import dev.hridaya.kubenexus.domain.resources.ScaleWorkloadUseCase
 import dev.hridaya.kubenexus.domain.resources.canLeadToPods
 import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.uiText
+import dev.hridaya.kubenexus.presentation.resources.ObjectChange
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,6 +41,8 @@ class GenericDetailViewModel @AssistedInject constructor(
     detailLoaders: DetailLoaders,
     private val explainResource: ExplainResourceUseCase,
     private val deleteResource: DeleteResourceUseCase,
+    private val scaleWorkload: ScaleWorkloadUseCase,
+    private val restartWorkload: RestartWorkloadUseCase,
     dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
 
@@ -84,13 +90,33 @@ class GenericDetailViewModel @AssistedInject constructor(
             GenericDetailUiAction.Refresh -> loader.load()
             GenericDetailUiAction.LoadEvents -> loader.loadEvents()
             GenericDetailUiAction.LoadPods -> loader.loadPods()
-            is GenericDetailUiAction.AskToConfirm -> _uiState.update { it.copy(confirming = action.change) }
+            is GenericDetailUiAction.AskToConfirm -> _uiState.update {
+                val replicas = it.detail.details?.status as? ObjectStatus.Replicas
+                it.copy(confirming = action.change, scaleInput = replicas?.desired ?: 1)
+            }
+
+            is GenericDetailUiAction.ScaleInputChanged ->
+                _uiState.update { it.copy(scaleInput = action.replicas) }
+
             GenericDetailUiAction.Dismiss -> _uiState.update { it.copy(confirming = null) }
             GenericDetailUiAction.Confirm -> _uiState.value.confirming?.let(::perform)
         }
     }
 
     private fun perform(change: ObjectChange) = when (change) {
+        ObjectChange.Scale -> {
+            val replicas = _uiState.value.scaleInput
+            mutate(
+                successMessage = uiText(R.string.resources_scaled_to_replicas, name, replicas),
+                afterSuccess = loader::load,
+            ) { clusterId -> scaleWorkload(clusterId, kind, namespace, name, replicas) }
+        }
+
+        ObjectChange.Restart -> mutate(
+            successMessage = uiText(R.string.resources_restarting, name),
+            afterSuccess = loader::load,
+        ) { clusterId -> restartWorkload(clusterId, kind, namespace, name) }
+
         ObjectChange.Delete -> mutate(
             successMessage = uiText(R.string.resources_deleted_named, name),
             afterSuccess = { _effects.send(GenericDetailUiEffect.NavigateBack) },

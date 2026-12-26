@@ -40,12 +40,17 @@ import dev.hridaya.kubenexus.domain.resources.DataEntry
 import dev.hridaya.kubenexus.domain.resources.GenericObjectDetails
 import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
+import dev.hridaya.kubenexus.presentation.common.components.ActionGroup
 import dev.hridaya.kubenexus.presentation.common.components.AnimatedPresence
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.DeleteResourceButton
 import dev.hridaya.kubenexus.presentation.common.components.JsonFields
 import dev.hridaya.kubenexus.presentation.common.components.ObjectMetadataCard
+import dev.hridaya.kubenexus.presentation.common.components.OverflowItem
 import dev.hridaya.kubenexus.presentation.resources.DeleteResourceDialog
+import dev.hridaya.kubenexus.presentation.resources.ObjectChange
+import dev.hridaya.kubenexus.presentation.resources.RestartDialog
+import dev.hridaya.kubenexus.presentation.resources.ScaleDialog
 import dev.hridaya.kubenexus.presentation.resources.kinds.GenericPresentation
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import kotlinx.serialization.SerializationException
@@ -115,6 +120,25 @@ fun GenericDetailScreen(
         GenericDetailContent(
             details = details,
             bottomInset = bottomInset,
+            actions = {
+                AnimatedPresence(Unit.takeIf { uiState.isMutating }) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        AppLoadingIndicator()
+                    }
+                }
+                if (presentation.changes.isNotEmpty()) {
+                    ActionGroup(
+                        presentation.changes.map { change ->
+                            OverflowItem(
+                                label = stringResource(change.label),
+                                icon = change.icon,
+                                onClick = { onAction(GenericDetailUiAction.AskToConfirm(change)) },
+                                isEnabled = !uiState.isMutating,
+                            )
+                        },
+                    )
+                }
+            },
             end = {
                 if (presentation.isDeletable) {
                     DeleteResourceButton(
@@ -125,11 +149,6 @@ fun GenericDetailScreen(
                 }
             },
         ) {
-            AnimatedPresence(Unit.takeIf { uiState.isMutating }) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    AppLoadingIndicator()
-                }
-            }
             EventsAccordion(
                 events = detail.events,
                 onRetry = { onAction(GenericDetailUiAction.LoadEvents) },
@@ -145,6 +164,21 @@ fun GenericDetailScreen(
     }
 
     when (uiState.confirming) {
+        ObjectChange.Scale -> ScaleDialog(
+            kind = presentation.singularTitle,
+            currentReplicas = uiState.scaleInput,
+            onReplicasChanged = { onAction(GenericDetailUiAction.ScaleInputChanged(it)) },
+            onConfirm = { onAction(GenericDetailUiAction.Confirm) },
+            onDismiss = { onAction(GenericDetailUiAction.Dismiss) },
+        )
+
+        ObjectChange.Restart -> RestartDialog(
+            kind = presentation.singularTitle,
+            name = uiState.name,
+            onConfirm = { onAction(GenericDetailUiAction.Confirm) },
+            onDismiss = { onAction(GenericDetailUiAction.Dismiss) },
+        )
+
         ObjectChange.Delete -> DeleteResourceDialog(
             presentation = presentation,
             name = uiState.name,
@@ -161,6 +195,7 @@ fun GenericDetailScreen(
 private fun GenericDetailContent(
     details: GenericObjectDetails,
     bottomInset: Dp,
+    actions: @Composable () -> Unit,
     end: @Composable () -> Unit,
     related: @Composable () -> Unit,
 ) {
@@ -173,6 +208,7 @@ private fun GenericDetailContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         details.status?.let { ObjectStatusCard(it, details.creationTimestampMillis) }
+        actions()
         related()
         details.type?.let { type ->
             Text(

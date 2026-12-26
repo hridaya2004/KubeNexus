@@ -2,6 +2,7 @@ package dev.hridaya.kubenexus.presentation.resources.detail
 
 import dev.hridaya.kubenexus.domain.resources.GenericObjectDetails
 import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.resources.ObjectChange
 
 data class GenericDetailUiState(
     val name: String,
@@ -12,11 +13,9 @@ data class GenericDetailUiState(
     val canShowPods: Boolean = false,
     /** The change the user is asked to confirm, or null while none is. */
     val confirming: ObjectChange? = null,
+    val scaleInput: Int = 1,
     val isMutating: Boolean = false,
 )
-
-/** A change to an object that its page offers. */
-enum class ObjectChange { Delete, }
 
 /** The key/value editor suits a kind with a `data` map; any other kind is edited as JSON. */
 enum class EditMode { DataEntries, Manifest }
@@ -26,6 +25,7 @@ sealed interface GenericDetailUiAction {
     data object LoadEvents : GenericDetailUiAction
     data object LoadPods : GenericDetailUiAction
     data class AskToConfirm(val change: ObjectChange) : GenericDetailUiAction
+    data class ScaleInputChanged(val replicas: Int) : GenericDetailUiAction
     data object Dismiss : GenericDetailUiAction
     data object Confirm : GenericDetailUiAction
 }

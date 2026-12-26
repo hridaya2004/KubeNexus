@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.presentation.common.components
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -25,6 +26,7 @@ fun LargeActionButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     colors: ButtonColors = ButtonDefaults.buttonColors(),
+    interactionSource: MutableInteractionSource? = null,
 ) {
     val height = ButtonDefaults.MediumContainerHeight
     val iconModifier = Modifier.size(ButtonDefaults.iconSizeFor(height))
@@ -34,6 +36,7 @@ fun LargeActionButton(
         colors = colors,
         shapes = ButtonDefaults.shapesFor(height),
         contentPadding = ButtonDefaults.contentPaddingFor(height),
+        interactionSource = interactionSource,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = height),

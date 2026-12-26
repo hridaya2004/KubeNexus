@@ -3,7 +3,6 @@ package dev.hridaya.kubenexus.presentation.deployments.detail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,17 +22,19 @@ import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.DeploymentDetails
 import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
+import dev.hridaya.kubenexus.presentation.common.components.ActionGroup
 import dev.hridaya.kubenexus.presentation.common.components.AnimatedPresence
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.DeleteResourceButton
 import dev.hridaya.kubenexus.presentation.common.components.LargeActionButton
+import dev.hridaya.kubenexus.presentation.common.components.OverflowItem
 import dev.hridaya.kubenexus.presentation.deployments.detail.components.DeploymentDetailsSection
 import dev.hridaya.kubenexus.presentation.deployments.detail.components.DeploymentImagesCard
 import dev.hridaya.kubenexus.presentation.deployments.detail.components.DeploymentPodsSection
 import dev.hridaya.kubenexus.presentation.deployments.detail.components.DeploymentStatusCard
-import dev.hridaya.kubenexus.presentation.deployments.detail.components.RestartDeploymentDialog
-import dev.hridaya.kubenexus.presentation.deployments.detail.components.ScaleDeploymentDialog
 import dev.hridaya.kubenexus.presentation.resources.DeleteResourceDialog
+import dev.hridaya.kubenexus.presentation.resources.RestartDialog
+import dev.hridaya.kubenexus.presentation.resources.ScaleDialog
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailScaffold
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailState
 import dev.hridaya.kubenexus.presentation.resources.kinds.DeploymentsPresentation
@@ -114,24 +115,22 @@ fun DeploymentDetailScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LargeActionButton(
-                    text = stringResource(R.string.deployments_scale),
-                    onClick = { onAction(DeploymentDetailUiAction.OpenScaleDialog) },
-                    icon = AppIcons.Outlined.Tune,
-                    enabled = !uiState.isMutating,
-                    colors = ButtonDefaults.filledTonalButtonColors(),
-                    modifier = Modifier.weight(1f),
-                )
-                LargeActionButton(
-                    text = stringResource(R.string.deployments_restart),
-                    onClick = { onAction(DeploymentDetailUiAction.OpenRestartDialog) },
-                    icon = AppIcons.Outlined.RestartAlt,
-                    enabled = !uiState.isMutating,
-                    colors = ButtonDefaults.filledTonalButtonColors(),
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            ActionGroup(
+                listOf(
+                    OverflowItem(
+                        label = stringResource(R.string.resources_scale),
+                        icon = AppIcons.Outlined.Tune,
+                        onClick = { onAction(DeploymentDetailUiAction.OpenScaleDialog) },
+                        isEnabled = !uiState.isMutating,
+                    ),
+                    OverflowItem(
+                        label = stringResource(R.string.resources_restart),
+                        icon = AppIcons.Outlined.RestartAlt,
+                        onClick = { onAction(DeploymentDetailUiAction.OpenRestartDialog) },
+                        isEnabled = !uiState.isMutating,
+                    ),
+                ),
+            )
 
             DeploymentImagesCard(
                 images = deployment.images,
@@ -160,7 +159,8 @@ fun DeploymentDetailScreen(
     }
 
     if (uiState.showsScaleDialog) {
-        ScaleDeploymentDialog(
+        ScaleDialog(
+            kind = DeploymentsPresentation.singularTitle,
             currentReplicas = uiState.scaleInput,
             onReplicasChanged = { onAction(DeploymentDetailUiAction.ScaleInputChanged(it)) },
             onConfirm = { onAction(DeploymentDetailUiAction.ConfirmScale) },
@@ -169,8 +169,9 @@ fun DeploymentDetailScreen(
     }
 
     if (uiState.showsRestartDialog) {
-        RestartDeploymentDialog(
-            deploymentName = uiState.deploymentName,
+        RestartDialog(
+            kind = DeploymentsPresentation.singularTitle,
+            name = uiState.deploymentName,
             onConfirm = { onAction(DeploymentDetailUiAction.ConfirmRestart) },
             onDismiss = { onAction(DeploymentDetailUiAction.DismissRestartDialog) },
         )

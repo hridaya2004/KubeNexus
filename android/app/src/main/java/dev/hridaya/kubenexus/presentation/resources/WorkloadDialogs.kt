@@ -1,4 +1,4 @@
-package dev.hridaya.kubenexus.presentation.deployments.detail.components
+package dev.hridaya.kubenexus.presentation.resources
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,8 +22,10 @@ import dev.hridaya.kubenexus.ui.icons.AppIcons
 /** Upper bound for the scale dialog, matching the Create Deployment form's limit. */
 private const val MAX_SCALE_REPLICAS = 500
 
+/** Asks how many Pods an object of [kind] should run. */
 @Composable
-internal fun ScaleDeploymentDialog(
+internal fun ScaleDialog(
+    kind: String,
     currentReplicas: Int,
     onReplicasChanged: (Int) -> Unit,
     onConfirm: () -> Unit,
@@ -39,7 +41,7 @@ internal fun ScaleDeploymentDialog(
             )
         },
         title = {
-            Text(text = stringResource(R.string.deployments_scale_deployment))
+            Text(text = stringResource(R.string.resources_scale_named, kind))
         },
         text = {
             Column(
@@ -55,7 +57,7 @@ internal fun ScaleDeploymentDialog(
 
                 if (currentReplicas == 0) {
                     Text(
-                        text = stringResource(R.string.deployments_stops_every_pod),
+                        text = stringResource(R.string.resources_stops_every_pod),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                         textAlign = TextAlign.Center,
@@ -65,7 +67,7 @@ internal fun ScaleDeploymentDialog(
         },
         confirmButton = {
             TextButton(onClick = onConfirm, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(R.string.deployments_scale))
+                Text(stringResource(R.string.resources_scale))
             }
         },
         dismissButton = {
@@ -76,9 +78,11 @@ internal fun ScaleDeploymentDialog(
     )
 }
 
+/** Asks before the Pods of one object of [kind] are replaced. */
 @Composable
-internal fun RestartDeploymentDialog(
-    deploymentName: String,
+internal fun RestartDialog(
+    kind: String,
+    name: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -92,18 +96,18 @@ internal fun RestartDeploymentDialog(
             )
         },
         title = {
-            Text(text = stringResource(R.string.deployments_restart_deployment_question))
+            Text(text = stringResource(R.string.resources_restart_question, kind.lowercase()))
         },
         text = {
             Text(
-                text = deploymentName,
+                text = name,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
         confirmButton = {
             TextButton(onClick = onConfirm, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(R.string.deployments_restart))
+                Text(stringResource(R.string.resources_restart))
             }
         },
         dismissButton = {

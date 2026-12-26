@@ -379,13 +379,6 @@
     <string name="deployments_min_ready_seconds">Min ready seconds</string>
     <string name="deployments_no_pods">No pods</string>
     <string name="deployments_ready">%1$s/%2$s ready</string>
-    <string name="deployments_restart">Restart</string>
-    <string name="deployments_restart_deployment_question">Restart deployment?</string>
-    <string name="deployments_restarting">Restarting \"%1$s\"</string>
-    <string name="deployments_scale">Scale</string>
-    <string name="deployments_scale_deployment">Scale Deployment</string>
-    <string name="deployments_scaled_to_replicas">Scaled \"%1$s\" to %2$s replicas</string>
-    <string name="deployments_stops_every_pod">Stops every pod</string>
     <string name="deployments_strategy">Strategy</string>
     <string name="deployments_updated">Updated</string>
 
@@ -718,12 +711,18 @@
     <string name="resources_ready">%1$s ready</string>
     <string name="resources_ready_restarts">%1$s/%2$s ready • %3$s restarts</string>
     <string name="resources_remove_named">Remove %1$s</string>
+    <string name="resources_restart">Restart</string>
+    <string name="resources_restart_question">Restart %1$s?</string>
+    <string name="resources_restarting">Restarting \"%1$s\"</string>
     <string name="resources_reveal_named">Reveal %1$s</string>
     <string name="resources_reveal_value">Reveal value</string>
     <string name="resources_review_named">Review %1$s</string>
     <string name="resources_run_pods_to_completion">Run Pods to completion</string>
     <string name="resources_running">Running</string>
     <string name="resources_running_not_ready">Running, not ready</string>
+    <string name="resources_scale">Scale</string>
+    <string name="resources_scale_named">Scale %1$s</string>
+    <string name="resources_scaled_to_replicas">Scaled \"%1$s\" to %2$s replicas</string>
     <string name="resources_scaled_to_zero">Scaled to zero</string>
     <string name="resources_scheduled">Scheduled</string>
     <string name="resources_search_all_namespaces">Search all namespaces</string>
@@ -732,6 +731,7 @@
     <string name="resources_sort_named">Sort: %1$s</string>
     <string name="resources_stable_network_endpoints_for_pods">Stable network endpoints for Pods</string>
     <string name="resources_status_with_count">%1$s (%2$s)</string>
+    <string name="resources_stops_every_pod">Stops every pod</string>
     <string name="resources_storage">Storage</string>
     <string name="resources_storage_requested_by_pods">Storage requested by Pods</string>
     <string name="resources_suspended">Suspended</string>

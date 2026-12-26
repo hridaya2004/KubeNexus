@@ -52,6 +52,7 @@ object ResourceCatalog {
                     "StatefulSets",
                     uiText(R.string.resources_pods_with_stable_identity_and),
                     AppIcons.Outlined.Dns,
+                    changes = listOf(ObjectChange.Scale, ObjectChange.Restart),
                     deletedWith = R.string.resources_with_all_its_pods,
                 ),
                 GenericPresentation(
@@ -59,6 +60,7 @@ object ResourceCatalog {
                     "DaemonSets",
                     uiText(R.string.resources_one_pod_on_every_node),
                     AppIcons.Outlined.Hub,
+                    changes = listOf(ObjectChange.Restart),
                     deletedWith = R.string.resources_with_all_its_pods,
                 ),
                 GenericPresentation(

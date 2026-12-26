@@ -143,7 +143,7 @@ class DeploymentDetailViewModel @AssistedInject constructor(
         val targetReplicas = _uiState.value.scaleInput
         mutate(
             closeDialog = { it.copy(showsScaleDialog = false) },
-            successMessage = uiText(R.string.deployments_scaled_to_replicas, deploymentName, targetReplicas),
+            successMessage = uiText(R.string.resources_scaled_to_replicas, deploymentName, targetReplicas),
             afterSuccess = deployment::load,
         ) { clusterId ->
             scaleDeploymentUseCase(clusterId, namespace, deploymentName, targetReplicas)
@@ -153,7 +153,7 @@ class DeploymentDetailViewModel @AssistedInject constructor(
     private fun performRestart() {
         mutate(
             closeDialog = { it.copy(showsRestartDialog = false) },
-            successMessage = uiText(R.string.deployments_restarting, deploymentName),
+            successMessage = uiText(R.string.resources_restarting, deploymentName),
             afterSuccess = deployment::load,
         ) { clusterId ->
             restartDeploymentUseCase(clusterId, namespace, deploymentName)
