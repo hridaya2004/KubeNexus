@@ -702,7 +702,9 @@
     <string name="resources_maintain_a_stable_set_of">Maintain a stable set of replica Pods</string>
     <string name="resources_name_in_namespace">%1$s in %2$s</string>
     <string name="resources_namespace_named">Namespace: %1$s</string>
+    <string name="resources_needs_attention_first">Needs attention first</string>
     <string name="resources_new_named">New %1$s</string>
+    <string name="resources_newest_first">Newest first</string>
     <string name="resources_no_data">No data</string>
     <string name="resources_no_linked_pods_found">No linked pods found</string>
     <string name="resources_no_matching_named">No Matching %1$s</string>
@@ -726,7 +728,9 @@
     <string name="resources_search_all_namespaces">Search all namespaces</string>
     <string name="resources_show_actions">Show actions</string>
     <string name="resources_show_the_pods_it_leads">Show the pods it leads to</string>
+    <string name="resources_sort_named">Sort: %1$s</string>
     <string name="resources_stable_network_endpoints_for_pods">Stable network endpoints for Pods</string>
+    <string name="resources_status_with_count">%1$s (%2$s)</string>
     <string name="resources_storage">Storage</string>
     <string name="resources_storage_requested_by_pods">Storage requested by Pods</string>
     <string name="resources_suspended">Suspended</string>

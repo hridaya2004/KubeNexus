@@ -24,16 +24,6 @@ internal const val GROUP_HEADER = 48f
 /** Never smaller unless asked for, so names stay readable without zooming. */
 internal const val READABLE_SCALE = 0.8f
 
-/** Worst first, so a collapsed group shows the member that needs attention. */
-private val SEVERITY = listOf(
-    StatusTone.Failed,
-    StatusTone.Warning,
-    StatusTone.Pending,
-    StatusTone.Unknown,
-    StatusTone.Healthy,
-    StatusTone.Completed,
-)
-
 @Immutable
 data class MapNode(
     val id: String,
@@ -62,7 +52,7 @@ data class MapGroup(
      * that every rollout leaves behind say nothing about the group.
      */
     val worst: MapNode? = nodes.filter { it.row.status != null && !it.isEmptyReplicaSet }
-        .minByOrNull { SEVERITY.indexOf(it.row.status) }
+        .minByOrNull { checkNotNull(it.row.status) }
 }
 
 @Immutable

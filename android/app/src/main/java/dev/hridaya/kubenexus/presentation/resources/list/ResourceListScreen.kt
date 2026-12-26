@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
@@ -60,6 +62,8 @@ import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceList
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListLoading
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListNoMatch
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListSyncError
+import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceSortMenu
+import dev.hridaya.kubenexus.presentation.resources.list.components.StatusFilterRow
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import dev.hridaya.kubenexus.ui.theme.appBarColors
@@ -107,8 +111,14 @@ fun ResourceListScreen(
     onOpenLogs: (ResourceRow) -> Unit = {},
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
-    val visibleRows = remember(uiState.rows, searchQuery) {
-        uiState.rows.filter { it.matches(searchQuery) }
+    var status by rememberSaveable { mutableStateOf<String?>(null) }
+    var sort by rememberSaveable { mutableStateOf(ResourceSort.Name) }
+    val resources = LocalResources.current
+    val statusOptions = remember(uiState.rows, status, resources) {
+        statusOptions(uiState.rows, status, resources)
+    }
+    val visibleRows = remember(uiState.rows, searchQuery, status, sort, resources) {
+        uiState.rows.arranged(searchQuery, status, sort, resources)
     }
     val refresh = { onAction(ResourceListUiAction.Refresh) }
     val showAllNamespaces = { onAction(ResourceListUiAction.SetNamespaces(emptySet())) }
@@ -140,6 +150,14 @@ fun ResourceListScreen(
                 count = visibleRows.size,
                 isOffline = uiState.isOffline,
                 onNavigateBack = onNavigateBack,
+                actions = {
+                    ResourceSortMenu(
+                        options = ResourceSort.entries
+                            .filter { it != ResourceSort.WorstStatus || statusOptions.isNotEmpty() },
+                        selected = sort,
+                        onSelect = { sort = it },
+                    )
+                },
                 scrollBehavior = scrollBehavior,
             )
         },
@@ -170,6 +188,13 @@ fun ResourceListScreen(
                     onSearch = { searchQuery = it },
                     onAction = onAction,
                 )
+                if (statusOptions.size > 1 || status != null) {
+                    StatusFilterRow(
+                        options = statusOptions,
+                        selected = status,
+                        onSelect = { status = it },
+                    )
+                }
 
                 when {
                     uiState.isLoading -> ResourceListLoading()
@@ -188,7 +213,10 @@ fun ResourceListScreen(
 
                     visibleRows.isEmpty() -> ResourceListNoMatch(
                         title = presentation.title,
-                        onClearSearch = { searchQuery = "" },
+                        onClearSearch = {
+                            searchQuery = ""
+                            status = null
+                        },
                         onSearchAllNamespaces =
                             showAllNamespaces.takeIf { uiState.selectedNamespaces.isNotEmpty() },
                     )
@@ -244,6 +272,7 @@ private fun ResourceListTopBar(
     count: Int,
     isOffline: Boolean,
     onNavigateBack: () -> Unit,
+    actions: @Composable RowScope.() -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
     val listed = "$count ${title.lowercase()}"
@@ -265,6 +294,7 @@ private fun ResourceListTopBar(
                 )
             }
         },
+        actions = actions,
         colors = appBarColors(),
         scrollBehavior = scrollBehavior,
     )
