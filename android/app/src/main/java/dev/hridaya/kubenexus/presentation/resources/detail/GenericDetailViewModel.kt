@@ -19,6 +19,7 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.domain.resources.RestartWorkloadUseCase
 import dev.hridaya.kubenexus.domain.resources.ScaleWorkloadUseCase
 import dev.hridaya.kubenexus.domain.resources.SetCronJobSuspendedUseCase
+import dev.hridaya.kubenexus.domain.resources.SetNodeCordonedUseCase
 import dev.hridaya.kubenexus.domain.resources.StartCronJobUseCase
 import dev.hridaya.kubenexus.domain.resources.canLeadToPods
 import dev.hridaya.kubenexus.presentation.common.UiText
@@ -47,6 +48,7 @@ class GenericDetailViewModel @AssistedInject constructor(
     private val restartWorkload: RestartWorkloadUseCase,
     private val startCronJob: StartCronJobUseCase,
     private val setCronJobSuspended: SetCronJobSuspendedUseCase,
+    private val setNodeCordoned: SetNodeCordonedUseCase,
     dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
 
@@ -138,6 +140,10 @@ class GenericDetailViewModel @AssistedInject constructor(
 
         ObjectChange.Resume -> setSuspended(false)
 
+        ObjectChange.Cordon -> setCordoned(true)
+
+        ObjectChange.Uncordon -> setCordoned(false)
+
         ObjectChange.Delete -> mutate(
             successMessage = { uiText(R.string.resources_deleted_named, name) },
             afterSuccess = { _effects.send(GenericDetailUiEffect.NavigateBack) },
@@ -150,6 +156,13 @@ class GenericDetailViewModel @AssistedInject constructor(
         },
         afterSuccess = loader::load,
     ) { clusterId -> setCronJobSuspended(clusterId, namespace, name, isSuspended) }
+
+    private fun setCordoned(isCordoned: Boolean) = mutate(
+        successMessage = {
+            uiText(if (isCordoned) R.string.resources_cordoned_named else R.string.resources_uncordoned_named, name)
+        },
+        afterSuccess = loader::load,
+    ) { clusterId -> setNodeCordoned(clusterId, name, isCordoned) }
 
     /** Runs one change to the object, says how it went and, on success, runs [afterSuccess]. */
     private fun <T> mutate(

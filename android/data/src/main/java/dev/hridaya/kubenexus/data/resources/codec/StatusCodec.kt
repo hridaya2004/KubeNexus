@@ -6,6 +6,7 @@ import dev.hridaya.kubenexus.data.source.remote.dto.DaemonSetDto
 import dev.hridaya.kubenexus.data.source.remote.dto.EventDto
 import dev.hridaya.kubenexus.data.source.remote.dto.JobDto
 import dev.hridaya.kubenexus.data.source.remote.dto.KubeObjectDto
+import dev.hridaya.kubenexus.data.source.remote.dto.NodeDto
 import dev.hridaya.kubenexus.data.source.remote.dto.ReplicatedDto
 import dev.hridaya.kubenexus.data.source.remote.dto.VolumeClaimDto
 import dev.hridaya.kubenexus.domain.resources.ClaimPhase
@@ -60,6 +61,15 @@ internal class StatusCodec<Dto : KubeObjectDto>(
                     size = it.status.capacity.storage ?: it.spec.resources.requests.storage,
                 )
             }
+
+        val Nodes = StatusCodec(ResourceKinds.Nodes, NodeDto.serializer()) {
+            ObjectStatus.Node(
+                isReady = it.isReady,
+                isSchedulable = !it.spec.unschedulable,
+                roles = it.roles,
+                version = it.status.nodeInfo.kubeletVersion,
+            )
+        }
 
         private fun replicasOf(dto: ReplicatedDto) =
             ObjectStatus.Replicas(dto.status.readyReplicas, dto.spec.replicas)

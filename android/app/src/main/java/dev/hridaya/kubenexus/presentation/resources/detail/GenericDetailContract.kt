@@ -17,10 +17,20 @@ data class GenericDetailUiState(
     val scaleInput: Int = 1,
     val isMutating: Boolean = false,
 ) {
-    /** The changes to offer of [all], which for a suspended CronJob is to resume it. */
+    /** The changes to offer of [all], with what is already done to the object replaced by its undoing. */
     fun offered(all: List<ObjectChange>): List<ObjectChange> {
-        val isSuspended = (detail.details?.status as? ObjectStatus.Schedule)?.isSuspended == true
-        return if (isSuspended) all.map { if (it == ObjectChange.Suspend) ObjectChange.Resume else it } else all
+        val status = detail.details?.status
+        return all.map { change ->
+            when {
+                change == ObjectChange.Suspend && status is ObjectStatus.Schedule && status.isSuspended ->
+                    ObjectChange.Resume
+
+                change == ObjectChange.Cordon && status is ObjectStatus.Node && !status.isSchedulable ->
+                    ObjectChange.Uncordon
+
+                else -> change
+            }
+        }
     }
 }
 

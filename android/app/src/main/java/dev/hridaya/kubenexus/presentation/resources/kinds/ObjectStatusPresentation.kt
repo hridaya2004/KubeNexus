@@ -29,6 +29,12 @@ val ObjectStatus.tone: StatusTone
             ClaimPhase.Lost -> StatusTone.Failed
             ClaimPhase.Unknown -> StatusTone.Unknown
         }
+
+        is ObjectStatus.Node -> when {
+            !isReady -> StatusTone.Failed
+            !isSchedulable -> StatusTone.Unknown
+            else -> StatusTone.Healthy
+        }
     }
 
 val ObjectStatus.label: UiText
@@ -44,6 +50,20 @@ val ObjectStatus.label: UiText
         }
 
         is ObjectStatus.Claim -> uiText(phase.name)
+
+        is ObjectStatus.Node -> when {
+            !isReady -> uiText(R.string.resources_not_ready)
+            !isSchedulable -> uiText(R.string.resources_cordoned)
+            else -> uiText(R.string.common_ready)
+        }
+    }
+
+/** A word the row shows beside the status, for what its shape alone does not tell. */
+val ObjectStatus.badge: UiText?
+    get() = when (this) {
+        is ObjectStatus.Schedule -> label.takeIf { isSuspended }
+        is ObjectStatus.Node -> if (isSchedulable) roles.firstOrNull()?.let(::uiText) else label
+        is ObjectStatus.Replicas, is ObjectStatus.Job, is ObjectStatus.Claim -> null
     }
 
 /** What the status adds in numbers; null when it has none to give. */
@@ -58,6 +78,8 @@ val ObjectStatus.detail: RowDetail?
         is ObjectStatus.Schedule -> RowDetail(cron, isMonospace = true)
 
         is ObjectStatus.Claim -> size?.let { RowDetail(it) }
+
+        is ObjectStatus.Node -> RowDetail(version)
     }
 
 /** How much of the wanted Pods are there, or null where there is no number to reach. */
@@ -65,7 +87,7 @@ val ObjectStatus.progress: Float?
     get() = when (this) {
         is ObjectStatus.Replicas -> if (desired > 0) ready.toFloat() / desired else 0f
         is ObjectStatus.Job -> completions?.takeIf { it > 0 }?.let { succeeded.toFloat() / it }
-        is ObjectStatus.Schedule, is ObjectStatus.Claim -> null
+        is ObjectStatus.Schedule, is ObjectStatus.Claim, is ObjectStatus.Node -> null
     }
 
 private val ObjectStatus.Replicas.health: DeploymentHealth

@@ -29,6 +29,10 @@ class ObjectStatusPresentationTest {
                 Triple(StatusTone.Unknown, "Suspended", "0 2 * * *"),
             ObjectStatus.Claim(ClaimPhase.Pending, "1Gi") to Triple(StatusTone.Pending, "Pending", "1Gi"),
             ObjectStatus.Claim(ClaimPhase.Lost, null) to Triple(StatusTone.Failed, "Lost", null),
+            ObjectStatus.Node(isReady = true, isSchedulable = false, listOf("worker"), "v1.35.0") to
+                Triple(StatusTone.Unknown, "Cordoned", "v1.35.0"),
+            ObjectStatus.Node(isReady = false, isSchedulable = false, emptyList(), "v1.35.0") to
+                Triple(StatusTone.Failed, "Not ready", "v1.35.0"),
         )
 
         assertEquals(expected, expected.mapValues { (status, _) -> status.shown() })

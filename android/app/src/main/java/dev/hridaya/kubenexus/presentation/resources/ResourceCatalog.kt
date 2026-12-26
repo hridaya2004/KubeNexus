@@ -131,6 +131,15 @@ object ResourceCatalog {
                     AppIcons.Outlined.Folder,
                     isDeletable = false,
                 ),
+                GenericPresentation(
+                    ResourceKinds.Nodes,
+                    "Nodes",
+                    uiText(R.string.resources_machines_that_run_the_pods),
+                    AppIcons.Outlined.Router,
+                    changes = listOf(ObjectChange.Cordon),
+                    isCreatable = false,
+                    isDeletable = false,
+                ),
             ),
         ),
     )

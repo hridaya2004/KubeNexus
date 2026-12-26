@@ -52,5 +52,6 @@ internal object ResourceCodecModule {
         StatusCodec.Jobs,
         StatusCodec.CronJobs,
         StatusCodec.PersistentVolumeClaims,
+        StatusCodec.Nodes,
     )
 }

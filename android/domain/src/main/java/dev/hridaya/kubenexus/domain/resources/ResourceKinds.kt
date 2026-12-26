@@ -40,6 +40,16 @@ object ResourceKinds {
         ),
     )
 
+    val Nodes = generic(
+        ResourceType(
+            group = "",
+            version = "v1",
+            plural = "nodes",
+            kind = "Node",
+            isNamespaced = false,
+        ),
+    )
+
     val ReplicaSets = generic(
         ResourceType(group = "apps", version = "v1", plural = "replicasets", kind = "ReplicaSet"),
     )

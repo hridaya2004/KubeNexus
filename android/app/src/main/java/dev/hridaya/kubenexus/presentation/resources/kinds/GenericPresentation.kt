@@ -33,7 +33,7 @@ class GenericPresentation(
         namespace = item.namespace,
         status = item.status?.tone,
         statusLabel = item.status?.label,
-        badge = item.status?.label.takeIf { (item.status as? ObjectStatus.Schedule)?.isSuspended == true },
+        badge = item.status?.badge,
         details = listOfNotNull(item.status?.detail),
         createdAtMillis = item.creationTimestampMillis,
         searchTerms = listOfNotNull((item.status as? ObjectStatus.Schedule)?.cron),

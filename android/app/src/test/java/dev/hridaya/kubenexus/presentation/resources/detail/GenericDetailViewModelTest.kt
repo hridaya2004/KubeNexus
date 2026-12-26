@@ -16,6 +16,7 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.RestartWorkloadUseCase
 import dev.hridaya.kubenexus.domain.resources.ScaleWorkloadUseCase
 import dev.hridaya.kubenexus.domain.resources.SetCronJobSuspendedUseCase
+import dev.hridaya.kubenexus.domain.resources.SetNodeCordonedUseCase
 import dev.hridaya.kubenexus.domain.resources.StartCronJobUseCase
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.domain.testing.FakeExploreRepository
@@ -81,6 +82,7 @@ class GenericDetailViewModelTest {
         restartWorkload = RestartWorkloadUseCase(resources),
         startCronJob = StartCronJobUseCase(resources),
         setCronJobSuspended = SetCronJobSuspendedUseCase(resources),
+        setNodeCordoned = SetNodeCordonedUseCase(resources),
         dispatcherProvider = TestDispatcherProvider(testDispatcher),
     )
 
@@ -201,6 +203,34 @@ class GenericDetailViewModelTest {
             GenericDetailUiEffect.ShowSnackbar(uiText(R.string.resources_started_job, "db-1")),
             viewModel.effects.first(),
         )
+    }
+
+    @Test
+    fun `cordoning a node keeps pods off it`() = runTest(testDispatcher) {
+        val viewModel = createViewModel(ResourceKinds.Nodes)
+
+        viewModel.onAction(GenericDetailUiAction.Choose(ObjectChange.Cordon))
+        advanceUntilIdle()
+
+        assertEquals("""{"spec":{"unschedulable":true}}""", resources.patchCalls.single().mergePatch)
+    }
+
+    @Test
+    fun `a cordoned node is offered to be uncordoned, at once`() = runTest(testDispatcher) {
+        val node = ObjectStatus.Node(isReady = true, isSchedulable = false, roles = emptyList(), version = "v1")
+        resources.givenDescribe(ResourceKinds.Nodes, Result.Success(secret.copy(status = node)))
+        val viewModel = createViewModel(ResourceKinds.Nodes)
+        viewModel.onAction(GenericDetailUiAction.Refresh)
+        advanceUntilIdle()
+        assertEquals(
+            listOf(ObjectChange.Uncordon),
+            viewModel.uiState.value.offered(listOf(ObjectChange.Cordon)),
+        )
+
+        viewModel.onAction(GenericDetailUiAction.Choose(ObjectChange.Uncordon))
+        advanceUntilIdle()
+
+        assertEquals("""{"spec":{"unschedulable":false}}""", resources.patchCalls.single().mergePatch)
     }
 
     @Test

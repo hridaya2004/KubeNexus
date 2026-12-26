@@ -194,7 +194,12 @@ fun GenericDetailScreen(
             onDismiss = { onAction(GenericDetailUiAction.Dismiss) },
         )
 
-        ObjectChange.Suspend, ObjectChange.Resume, null -> Unit
+        ObjectChange.Suspend,
+        ObjectChange.Resume,
+        ObjectChange.Cordon,
+        ObjectChange.Uncordon,
+        null,
+        -> Unit
     }
 }
 

@@ -659,6 +659,9 @@
     <string name="resources_configuration_data_for_pods">Configuration data for Pods</string>
     <string name="resources_container_instances_and_workload_state">Container instances and workload state</string>
     <string name="resources_copy_name">Copy name</string>
+    <string name="resources_cordon">Cordon</string>
+    <string name="resources_cordoned">Cordoned</string>
+    <string name="resources_cordoned_named">Cordoned \"%1$s\"</string>
     <string name="resources_could_not_read_the">Could not read the %1$s</string>
     <string name="resources_couldnt_delete">Couldn\'t delete %1$s: %2$s</string>
     <string name="resources_couldnt_load">Couldn\'t load</string>
@@ -695,6 +698,7 @@
     <string name="resources_kinds_of_gateway_the_cluster">Kinds of Gateway the cluster offers</string>
     <string name="resources_live_updates_paused">Live updates paused · %1$s</string>
     <string name="resources_looking">Looking…</string>
+    <string name="resources_machines_that_run_the_pods">Machines that run the Pods</string>
     <string name="resources_maintain_a_stable_set_of">Maintain a stable set of replica Pods</string>
     <string name="resources_name_in_namespace">%1$s in %2$s</string>
     <string name="resources_namespace_named">Namespace: %1$s</string>
@@ -705,6 +709,7 @@
     <string name="resources_no_linked_pods_found">No linked pods found</string>
     <string name="resources_no_matching_named">No Matching %1$s</string>
     <string name="resources_no_named">No %1$s</string>
+    <string name="resources_not_ready">Not ready</string>
     <string name="resources_of_namespaces_didnt_refresh">%1$s of %2$s namespaces didn\'t refresh</string>
     <string name="resources_offline_named">Offline · %1$s</string>
     <string name="resources_one_pod_on_every_node">One Pod on every node</string>
@@ -751,6 +756,8 @@
     <string name="resources_tls_routing_by_server_name">TLS routing by server name</string>
     <string name="resources_type_named">Type: %1$s</string>
     <string name="resources_udp_routing_into_services">UDP routing into Services</string>
+    <string name="resources_uncordon">Uncordon</string>
+    <string name="resources_uncordoned_named">Uncordoned \"%1$s\"</string>
     <string name="resources_with_all_its_jobs">with all its jobs</string>
     <string name="resources_with_all_its_pods">with all its pods</string>
     <string name="resources_with_its_data_unless_the">with its data, unless the volume is set to be kept</string>

@@ -10,10 +10,19 @@ internal data class NodeListDto(val items: List<NodeDto> = emptyList())
 
 @Serializable
 internal data class NodeDto(
-    val metadata: ObjectMetaDto = ObjectMetaDto(),
+    override val metadata: ObjectMetaDto = ObjectMetaDto(),
     val spec: NodeSpecDto = NodeSpecDto(),
     val status: NodeStatusDto = NodeStatusDto(),
-)
+) : KubeObjectDto {
+    val roles: List<String>
+        get() = metadata.labels.keys
+            .filter { it.startsWith(ROLE_LABEL_PREFIX) }
+            .map { it.removePrefix(ROLE_LABEL_PREFIX) }
+            .sorted()
+
+    val isReady: Boolean
+        get() = status.conditions.any { it.type == "Ready" && it.status == "True" }
+}
 
 @Serializable
 internal data class NodeSpecDto(val unschedulable: Boolean = false)
@@ -90,11 +99,8 @@ internal fun buildClusterInfo(nodesJson: String, metricsJson: String?, podsJson:
             val allocatable = node.status.allocatable
             NodeInfo(
                 name = node.metadata.name,
-                roles = node.metadata.labels.keys
-                    .filter { it.startsWith(ROLE_LABEL_PREFIX) }
-                    .map { it.removePrefix(ROLE_LABEL_PREFIX) }
-                    .sorted(),
-                isReady = node.status.conditions.any { it.type == "Ready" && it.status == "True" },
+                roles = node.roles,
+                isReady = node.isReady,
                 isSchedulable = !node.spec.unschedulable,
                 pressures = node.status.conditions
                     .filter { it.type in PRESSURE_CONDITIONS && it.status == "True" }

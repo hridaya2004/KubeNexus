@@ -12,6 +12,14 @@ sealed interface ObjectStatus {
 
     /** [size] is what the volume holds once bound, and what was asked for until then. */
     data class Claim(val phase: ClaimPhase, val size: String?) : ObjectStatus
+
+    /** A Node that is not [isSchedulable] keeps its Pods but takes no new ones. */
+    data class Node(
+        val isReady: Boolean,
+        val isSchedulable: Boolean,
+        val roles: List<String>,
+        val version: String,
+    ) : ObjectStatus
 }
 
 enum class JobPhase { Pending, Running, Suspended, Complete, Failed }

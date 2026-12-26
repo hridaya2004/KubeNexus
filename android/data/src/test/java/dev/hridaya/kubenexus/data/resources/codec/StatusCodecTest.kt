@@ -68,6 +68,24 @@ class StatusCodecTest {
     }
 
     @Test
+    fun `a node tells its roles, its version and whether it takes pods`() {
+        val node = StatusCodec.Nodes.decodeObject(
+            """
+            {"metadata":{"name":"n1","labels":{"node-role.kubernetes.io/control-plane":"true","a":"b"}},
+             "spec":{"unschedulable":true},
+             "status":{"conditions":[{"type":"MemoryPressure","status":"False"},{"type":"Ready","status":"True"}],
+               "nodeInfo":{"kubeletVersion":"v1.35.0"}}}
+            """.trimIndent(),
+        ).summary
+
+        assertEquals("", node.namespace)
+        assertEquals(
+            ObjectStatus.Node(isReady = true, isSchedulable = false, listOf("control-plane"), "v1.35.0"),
+            node.status,
+        )
+    }
+
+    @Test
     fun `a claim shows what it asked for until it holds something`() {
         val spec = """"spec":{"resources":{"requests":{"storage":"1Gi"}}}"""
 
