@@ -4,11 +4,15 @@ import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.testing.FakeNetworkMonitor
 import dev.hridaya.kubenexus.domain.resources.GenericObjectDetails
+import dev.hridaya.kubenexus.domain.resources.GenericObjectSummary
+import dev.hridaya.kubenexus.domain.resources.ObjectLinks
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.presentation.testing.detailLoadersOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -112,6 +116,31 @@ class DetailLoaderTest {
         assertEquals(2, resources.eventsReads)
         assertEquals(2, resources.podsReads)
     }
+
+    @Test
+    fun `a followed object is read again when its row changes, without a sign of loading`() =
+        runTest(dispatcher) {
+            fun givenRow(links: ObjectLinks) = resources.givenCached(
+                ResourceKinds.Secrets,
+                listOf(GenericObjectSummary("default_db", "db", "default", 1000L, links)),
+            )
+            given(Result.Success(old))
+            givenRow(ObjectLinks())
+            val loader = loader()
+            loader.load()
+            backgroundScope.launch { loader.follow() }
+            runCurrent()
+            given(Result.Success(new))
+            assertEquals(old, loader.state.value.details)
+
+            val shown = mutableListOf<DetailState<GenericObjectDetails>>()
+            backgroundScope.launch { loader.state.toList(shown) }
+            givenRow(ObjectLinks(uid = "changed"))
+            runCurrent()
+
+            assertEquals(new, shown.last().details)
+            assertTrue(shown.none { it.isLoading })
+        }
 
     @Test
     fun `events and pods are read only when they are shown, and pods once`() = runTest(dispatcher) {

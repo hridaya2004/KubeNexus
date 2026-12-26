@@ -24,6 +24,7 @@ import dev.hridaya.kubenexus.domain.resources.StartCronJobUseCase
 import dev.hridaya.kubenexus.domain.resources.canLeadToPods
 import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.uiText
+import dev.hridaya.kubenexus.presentation.common.whileSubscribed
 import dev.hridaya.kubenexus.presentation.resources.ObjectChange
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -89,6 +90,7 @@ class GenericDetailViewModel @AssistedInject constructor(
         viewModelScope.launch(dispatcherProvider.main) {
             loader.state.collect { detail -> _uiState.update { it.copy(detail = detail) } }
         }
+        viewModelScope.launch(dispatcherProvider.main) { _uiState.whileSubscribed { loader.follow() } }
     }
 
     fun onAction(action: GenericDetailUiAction) {

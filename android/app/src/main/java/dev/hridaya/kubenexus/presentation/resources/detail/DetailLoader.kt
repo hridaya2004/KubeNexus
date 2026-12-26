@@ -8,6 +8,9 @@ import dev.hridaya.kubenexus.domain.resources.DescribeResourceUseCase
 import dev.hridaya.kubenexus.domain.resources.GetEventsUseCase
 import dev.hridaya.kubenexus.domain.resources.GetRelatedPodsUseCase
 import dev.hridaya.kubenexus.domain.resources.K8sEventSummary
+import dev.hridaya.kubenexus.domain.resources.KubeObjectSummary
+import dev.hridaya.kubenexus.domain.resources.NamespaceScope
+import dev.hridaya.kubenexus.domain.resources.ObserveResourcesUseCase
 import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.presentation.common.onReconnected
@@ -17,6 +20,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -44,6 +50,7 @@ fun <D : Any> DetailState<D>.after(result: Result<D>): DetailState<D> = when (re
 class DetailLoaders @Inject constructor(
     private val activeCluster: ActiveCluster,
     private val describeResource: DescribeResourceUseCase,
+    private val observeResources: ObserveResourcesUseCase,
     private val getEvents: GetEventsUseCase,
     private val getRelatedPods: GetRelatedPodsUseCase,
     private val networkMonitor: NetworkMonitor,
@@ -69,6 +76,7 @@ class DetailLoaders @Inject constructor(
         onLoaded,
         activeCluster,
         describeResource,
+        observeResources,
         getEvents,
         getRelatedPods,
         networkMonitor,
@@ -91,6 +99,7 @@ class DetailLoader<D : Any> internal constructor(
     private val onLoaded: suspend (clusterId: String?, details: D) -> Unit,
     private val activeCluster: ActiveCluster,
     private val describeResource: DescribeResourceUseCase,
+    private val observeResources: ObserveResourcesUseCase,
     private val getEvents: GetEventsUseCase,
     private val getRelatedPods: GetRelatedPodsUseCase,
     networkMonitor: NetworkMonitor,
@@ -98,6 +107,9 @@ class DetailLoader<D : Any> internal constructor(
 ) {
     private val _state = MutableStateFlow(DetailState<D>())
     val state: StateFlow<DetailState<D>> = _state.asStateFlow()
+
+    /** The object's row when [follow] last saw it. */
+    private var followed: KubeObjectSummary? = null
 
     private var loadJob: Job? = null
     private var eventsJob: Job? = null
@@ -109,9 +121,35 @@ class DetailLoader<D : Any> internal constructor(
 
     /** Reads the object, its events and, once they were asked for, its pods. */
     fun load() {
+        _state.update { it.copy(isLoading = true) }
+        read()
+    }
+
+    /**
+     * Reads the object again each time its row in the cluster's list changes, for as long as this
+     * is collected. The first row is only where to start from, as [load] has read that.
+     *
+     * shortcut: this lists and watches the object's whole namespace; have the engine select it by
+     * name if that gets costly.
+     */
+    suspend fun follow() {
+        observeResources(activeCluster.id(), kind, NamespaceScope.of(namespace))
+            .map { items -> items.find { it.name == name } }
+            .distinctUntilChanged()
+            .conflate()
+            .collect { row ->
+                val before = followed
+                if (row != null) followed = row
+                if (before != null && row != before) {
+                    read()
+                    loadJob?.join()
+                }
+            }
+    }
+
+    private fun read() {
         if (shouldLoadEvents) loadEvents()
         if (podsJob != null) readPods()
-        _state.update { it.copy(isLoading = true) }
         loadJob?.cancel()
         loadJob = scope.launch(dispatcherProvider.main) {
             val clusterId = activeCluster.id()

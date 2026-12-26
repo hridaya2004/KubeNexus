@@ -7,6 +7,7 @@ import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
 import dev.hridaya.kubenexus.domain.resources.DescribeResourceUseCase
 import dev.hridaya.kubenexus.domain.resources.GetEventsUseCase
 import dev.hridaya.kubenexus.domain.resources.GetRelatedPodsUseCase
+import dev.hridaya.kubenexus.domain.resources.ObserveResourcesUseCase
 import dev.hridaya.kubenexus.domain.resources.ResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailLoaders
@@ -21,6 +22,7 @@ fun detailLoadersOf(
 ) = DetailLoaders(
     activeCluster = activeCluster,
     describeResource = DescribeResourceUseCase(resources),
+    observeResources = ObserveResourcesUseCase(resources),
     getEvents = GetEventsUseCase(resources),
     getRelatedPods = GetRelatedPodsUseCase(resources),
     networkMonitor = network,

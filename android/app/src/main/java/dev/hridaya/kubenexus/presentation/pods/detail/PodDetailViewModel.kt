@@ -19,6 +19,7 @@ import dev.hridaya.kubenexus.domain.pods.StartExecSessionUseCase
 import dev.hridaya.kubenexus.domain.resources.DeleteResourceUseCase
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.presentation.common.uiText
+import dev.hridaya.kubenexus.presentation.common.whileSubscribed
 import dev.hridaya.kubenexus.presentation.logs.LogReader
 import dev.hridaya.kubenexus.presentation.logs.LogSource
 import dev.hridaya.kubenexus.presentation.pods.components.terminal.GhosttyTerminalEngine
@@ -109,6 +110,7 @@ class PodDetailViewModel @AssistedInject constructor(
         observeNetwork()
         observeClusterStatus()
         pod.load()
+        viewModelScope.launch(dispatcherProvider.main) { _uiState.whileSubscribed { pod.follow() } }
     }
 
     /**

@@ -13,6 +13,7 @@ import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
 import dev.hridaya.kubenexus.domain.resources.DeleteResourceUseCase
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.presentation.common.uiText
+import dev.hridaya.kubenexus.presentation.common.whileSubscribed
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailLoaders
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -65,6 +66,7 @@ class ServiceDetailViewModel @AssistedInject constructor(
         viewModelScope.launch(dispatcherProvider.main) {
             service.state.collect { detail -> _uiState.update { it.copy(detail = detail) } }
         }
+        viewModelScope.launch(dispatcherProvider.main) { _uiState.whileSubscribed { service.follow() } }
         service.load()
     }
 
