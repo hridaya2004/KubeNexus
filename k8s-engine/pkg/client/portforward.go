@@ -14,7 +14,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/portforward"
 	"k8s.io/client-go/transport/spdy"
@@ -231,7 +230,6 @@ func generateHandleID() (string, error) {
 // already bound or in use, client construction fails, the initial dial fails, or the
 // tunnel is not up within the client timeout. On error the local port is released.
 func (c *Client) StartPortForward(
-	kubeconfig string,
 	namespace string,
 	podName string,
 	localPort int32,
@@ -268,33 +266,8 @@ func (c *Client) StartPortForward(
 	}
 	_ = testLn.Close()
 
-	// Prepare kubernetes client configuration.
-	var config *rest.Config
-	var clientset *kubernetes.Clientset
-
-	timeout := defaultTimeout
-	if c != nil && c.timeout > 0 {
-		timeout = c.timeout
-	}
-
-	if strings.TrimSpace(kubeconfig) != "" {
-		cfg, parseErr := restConfigFromKubeconfig([]byte(kubeconfig))
-		if parseErr != nil {
-			return "", parseErr
-		}
-		cfg.Timeout = timeout
-		cs, csErr := kubernetes.NewForConfig(cfg)
-		if csErr != nil {
-			return "", fmt.Errorf("creating clientset: %w", csErr)
-		}
-		config = cfg
-		clientset = cs
-	} else {
-		if c == nil || c.config == nil || c.clientset == nil {
-			return "", fmt.Errorf("client is not configured and kubeconfig is empty")
-		}
-		config = c.config
-		clientset = c.clientset
+	if c.clientset == nil {
+		return "", fmt.Errorf("client is not configured")
 	}
 
 	handleID, err := generateHandleID()
@@ -311,14 +284,14 @@ func (c *Client) StartPortForward(
 		return "", err
 	}
 
-	req := clientset.CoreV1().RESTClient().Post().
+	req := c.clientset.CoreV1().RESTClient().Post().
 		Resource("pods").
 		Namespace(ns).
 		Name(pod).
 		SubResource("portforward")
 
 	dialerFactory := defaultPortForwardDialerFactory
-	if c != nil && c.portForwardDialerFactory != nil {
+	if c.portForwardDialerFactory != nil {
 		dialerFactory = c.portForwardDialerFactory
 	}
 
@@ -333,7 +306,7 @@ func (c *Client) StartPortForward(
 
 	// A PortForwarder serves one tunnel connection; reconnecting needs a fresh one.
 	newForwarder := func(ready chan struct{}) (*portforward.PortForwarder, error) {
-		dialer, err := dialerFactory(config, http.MethodPost, req.URL())
+		dialer, err := dialerFactory(c.config, http.MethodPost, req.URL())
 		if err != nil {
 			return nil, fmt.Errorf("creating port forward dialer: %w", err)
 		}
@@ -382,7 +355,7 @@ func (c *Client) StartPortForward(
 		f.fireStopped(forwardErr.Error())
 	}()
 
-	startTimer := time.NewTimer(timeout)
+	startTimer := time.NewTimer(c.timeout)
 	defer startTimer.Stop()
 
 	select {
@@ -405,7 +378,7 @@ func (c *Client) StartPortForward(
 			// as the dial returns, and free the port now so the user can retry.
 			f.stop()
 			globalRegistry.remove(handleID)
-			return "", fmt.Errorf("port forward to %s/%s did not connect within %v", ns, pod, timeout)
+			return "", fmt.Errorf("port forward to %s/%s did not connect within %v", ns, pod, c.timeout)
 		}
 		if f.currentState() == stateFailedToStart {
 			globalRegistry.remove(handleID)
@@ -493,9 +466,9 @@ func (f *activeForwarder) runUntilStopped(
 // forwarder was stopped or its connection closed cleanly.
 var errForwardEnded = errors.New("port forward ended")
 
-// StopPortForward terminates an active port-forward session by handle ID.
-// Returns an error if the handle ID is empty or not found in the active registry.
-func (c *Client) StopPortForward(handleID string) error {
+// StopPortForward terminates an active port-forward session by handle ID, whichever client
+// started it. Returns an error if the handle ID is empty or not found in the active registry.
+func StopPortForward(handleID string) error {
 	id := strings.TrimSpace(handleID)
 	if id == "" {
 		return fmt.Errorf("handle id is required")

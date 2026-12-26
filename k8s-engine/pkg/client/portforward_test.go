@@ -283,7 +283,7 @@ func TestStartPortForward_InvalidArgs(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			handle, err := c.StartPortForward("", tt.namespace, tt.podName, tt.localPort, tt.remotePort, tt.cb)
+			handle, err := c.StartPortForward(tt.namespace, tt.podName, tt.localPort, tt.remotePort, tt.cb)
 			if err == nil {
 				t.Fatalf("expected error containing %q, got nil handle=%q", tt.wantErrMsg, handle)
 			}
@@ -295,14 +295,9 @@ func TestStartPortForward_UnconfiguredClient(t *testing.T) {
 	c := &Client{}
 	cb := newMockPortForwardCallback()
 
-	_, err := c.StartPortForward("", "default", "pod-1", 8080, 80, cb)
+	_, err := c.StartPortForward("default", "pod-1", 8080, 80, cb)
 	if err == nil {
-		t.Fatal("expected error with unconfigured client and empty kubeconfig, got nil")
-	}
-
-	_, err = c.StartPortForward("invalid-yaml-kubeconfig", "default", "pod-1", 8080, 80, cb)
-	if err == nil {
-		t.Fatal("expected error with invalid kubeconfig string, got nil")
+		t.Fatal("expected error with unconfigured client, got nil")
 	}
 }
 
@@ -322,7 +317,7 @@ func TestStartPortForward_PortAlreadyInUseOnOS(t *testing.T) {
 		_ = ln.Close()
 	}()
 
-	_, err = c.StartPortForward("", "default", "my-pod", port, 80, cb)
+	_, err = c.StartPortForward("default", "my-pod", port, 80, cb)
 	if err == nil {
 		t.Fatal("expected error when port is in use on OS, got nil")
 	}
@@ -339,14 +334,14 @@ func TestStartPortForward_DialErrorSynchronous(t *testing.T) {
 	cb := newMockPortForwardCallback()
 	port := findFreePort(t)
 
-	_, err := c.StartPortForward("", "default", "my-pod", port, 80, cb)
+	_, err := c.StartPortForward("default", "my-pod", port, 80, cb)
 	if err == nil {
 		t.Fatal("expected synchronous error on dial failure, got nil")
 	}
 
 	// Verify port was not left reserved in globalRegistry
 	port2 := port
-	_, err2 := c.StartPortForward("", "default", "my-pod", port2, 80, cb)
+	_, err2 := c.StartPortForward("default", "my-pod", port2, 80, cb)
 	if err2 == nil {
 		t.Fatal("expected dial error again, got nil")
 	}
@@ -357,7 +352,7 @@ func TestStartPortForward_LifecycleStartAndStop(t *testing.T) {
 	cb := newMockPortForwardCallback()
 	port := findFreePort(t)
 
-	handleID, err := c.StartPortForward("", "default", "my-pod", port, 80, cb)
+	handleID, err := c.StartPortForward("default", "my-pod", port, 80, cb)
 	if err != nil {
 		t.Fatalf("StartPortForward failed: %v", err)
 	}
@@ -379,7 +374,7 @@ func TestStartPortForward_LifecycleStartAndStop(t *testing.T) {
 	}
 
 	// Stopping the forwarder
-	if err := c.StopPortForward(handleID); err != nil {
+	if err := StopPortForward(handleID); err != nil {
 		t.Fatalf("StopPortForward failed: %v", err)
 	}
 
@@ -394,7 +389,7 @@ func TestStartPortForward_LifecycleStartAndStop(t *testing.T) {
 	}
 
 	// Second stop should return error (unknown session)
-	if err := c.StopPortForward(handleID); err == nil {
+	if err := StopPortForward(handleID); err == nil {
 		t.Error("second StopPortForward expected error for unknown session, got nil")
 	}
 }
@@ -405,40 +400,38 @@ func TestStartPortForward_DoubleLocalPortRejection(t *testing.T) {
 	cb2 := newMockPortForwardCallback()
 	port := findFreePort(t)
 
-	handle1, err := c.StartPortForward("", "default", "pod-1", port, 80, cb1)
+	handle1, err := c.StartPortForward("default", "pod-1", port, 80, cb1)
 	if err != nil {
 		t.Fatalf("StartPortForward #1 failed: %v", err)
 	}
 	defer func() {
-		_ = c.StopPortForward(handle1)
+		_ = StopPortForward(handle1)
 	}()
 
 	// Attempting to start another forward on the same localPort
-	_, err = c.StartPortForward("", "default", "pod-2", port, 8080, cb2)
+	_, err = c.StartPortForward("default", "pod-2", port, 8080, cb2)
 	if err == nil {
 		t.Fatal("expected synchronous error for duplicate localPort, got nil")
 	}
 
 	// Stop #1 and verify we can now start on the same port
-	if err := c.StopPortForward(handle1); err != nil {
+	if err := StopPortForward(handle1); err != nil {
 		t.Fatalf("StopPortForward #1 failed: %v", err)
 	}
 
-	handle2, err := c.StartPortForward("", "default", "pod-2", port, 8080, cb2)
+	handle2, err := c.StartPortForward("default", "pod-2", port, 8080, cb2)
 	if err != nil {
 		t.Fatalf("StartPortForward #2 after stop failed: %v", err)
 	}
-	_ = c.StopPortForward(handle2)
+	_ = StopPortForward(handle2)
 }
 
 func TestStopPortForward_UnknownID(t *testing.T) {
-	c := newTestClientWithMockDialer(t, nil)
-
-	if err := c.StopPortForward("non-existent-id"); err == nil {
+	if err := StopPortForward("non-existent-id"); err == nil {
 		t.Fatal("expected error for non-existent-id, got nil")
 	}
 
-	if err := c.StopPortForward("  "); err == nil {
+	if err := StopPortForward("  "); err == nil {
 		t.Fatal("expected error for empty id, got nil")
 	}
 }
@@ -460,7 +453,7 @@ func TestStartPortForward_ReconnectsAfterConnectionLost(t *testing.T) {
 	cb := newMockPortForwardCallback()
 	port := findFreePort(t)
 
-	handleID, err := c.StartPortForward("", "default", "my-pod", port, 80, cb)
+	handleID, err := c.StartPortForward("default", "my-pod", port, 80, cb)
 	if err != nil {
 		t.Fatalf("StartPortForward failed: %v", err)
 	}
@@ -483,7 +476,7 @@ func TestStartPortForward_ReconnectsAfterConnectionLost(t *testing.T) {
 		t.Errorf("errors = %q, want a reconnecting notice", errs)
 	}
 
-	if err := c.StopPortForward(handleID); err != nil {
+	if err := StopPortForward(handleID); err != nil {
 		t.Fatalf("StopPortForward after reconnect failed: %v", err)
 	}
 	select {
@@ -516,7 +509,7 @@ func TestStartPortForward_StopsWhenRedialsKeepFailing(t *testing.T) {
 	cb := newMockPortForwardCallback()
 	port := findFreePort(t)
 
-	handleID, err := c.StartPortForward("", "default", "my-pod", port, 80, cb)
+	handleID, err := c.StartPortForward("default", "my-pod", port, 80, cb)
 	if err != nil {
 		t.Fatalf("StartPortForward failed: %v", err)
 	}
@@ -538,7 +531,7 @@ func TestStartPortForward_StopsWhenRedialsKeepFailing(t *testing.T) {
 	}
 	mu.Unlock()
 
-	if err := c.StopPortForward(handleID); err == nil {
+	if err := StopPortForward(handleID); err == nil {
 		t.Error("expected StopPortForward to fail after the forward gave up, got nil")
 	}
 }
@@ -558,7 +551,7 @@ func TestStopPortForward_DuringReconnectWait(t *testing.T) {
 	cb := newMockPortForwardCallback()
 	port := findFreePort(t)
 
-	handleID, err := c.StartPortForward("", "default", "my-pod", port, 80, cb)
+	handleID, err := c.StartPortForward("default", "my-pod", port, 80, cb)
 	if err != nil {
 		t.Fatalf("StartPortForward failed: %v", err)
 	}
@@ -570,7 +563,7 @@ func TestStopPortForward_DuringReconnectWait(t *testing.T) {
 		return len(errs) > 0
 	})
 
-	if err := c.StopPortForward(handleID); err != nil {
+	if err := StopPortForward(handleID); err != nil {
 		t.Fatalf("StopPortForward failed: %v", err)
 	}
 	select {
@@ -597,7 +590,7 @@ func TestStartPortForward_ConcurrentForwards(t *testing.T) {
 	for i := 0; i < count; i++ {
 		port := findFreePort(t)
 		cb := newMockPortForwardCallback()
-		handle, err := c.StartPortForward("", "default", fmt.Sprintf("pod-%d", i), port, 80, cb)
+		handle, err := c.StartPortForward("default", fmt.Sprintf("pod-%d", i), port, 80, cb)
 		if err != nil {
 			t.Fatalf("concurrent start %d failed: %v", i, err)
 		}
@@ -619,7 +612,7 @@ func TestStartPortForward_ConcurrentForwards(t *testing.T) {
 		wg.Add(1)
 		go func(h string) {
 			defer wg.Done()
-			if err := c.StopPortForward(h); err != nil {
+			if err := StopPortForward(h); err != nil {
 				t.Errorf("StopPortForward(%s) error = %v", h, err)
 			}
 		}(s.handle)
@@ -633,13 +626,6 @@ func TestStartPortForward_ConcurrentForwards(t *testing.T) {
 			t.Fatalf("session %d stopped timeout", i)
 		}
 	}
-}
-
-// TODO: Network-level port forwarding tests against a live cluster.
-// These tests require a running Kubernetes cluster, a live Pod listening on a target port,
-// and end-to-end TCP traffic forwarding verification from localhost to the pod.
-func TestStartPortForward_LiveCluster_NetworkLevel_TODO(t *testing.T) {
-	t.Skip("skipping network-level test requiring a live Kubernetes cluster")
 }
 
 // A dial that never completes (TCP accepted, TLS never finishes) must not block
@@ -669,7 +655,7 @@ func TestStartPortForward_StalledDialTimesOutAndFreesPort(t *testing.T) {
 	port := findFreePort(t)
 
 	started := time.Now()
-	_, err := c.StartPortForward("", "default", "my-pod", port, 80, cb)
+	_, err := c.StartPortForward("default", "my-pod", port, 80, cb)
 	if err == nil {
 		t.Fatal("StartPortForward() with a stalled dial error = nil, want a timeout")
 	}
@@ -678,11 +664,11 @@ func TestStartPortForward_StalledDialTimesOutAndFreesPort(t *testing.T) {
 	}
 
 	// The port must be free for an immediate retry.
-	handleID, err := c.StartPortForward("", "default", "my-pod", port, 80, cb)
+	handleID, err := c.StartPortForward("default", "my-pod", port, 80, cb)
 	if err != nil {
 		t.Fatalf("retry on the same port error = %v, want the port to have been released", err)
 	}
-	if err := c.StopPortForward(handleID); err != nil {
+	if err := StopPortForward(handleID); err != nil {
 		t.Errorf("StopPortForward() error = %v", err)
 	}
 }
@@ -698,7 +684,7 @@ func TestStartPortForward_FailedStartDeliversNoCallbacks(t *testing.T) {
 	c := newTestClientWithMockDialer(t, dialer)
 	cb := newMockPortForwardCallback()
 
-	if _, err := c.StartPortForward("", "default", "my-pod", findFreePort(t), 80, cb); err == nil {
+	if _, err := c.StartPortForward("default", "my-pod", findFreePort(t), 80, cb); err == nil {
 		t.Fatal("StartPortForward() error = nil, want the dial failure")
 	}
 	time.Sleep(50 * time.Millisecond) // give a stray callback time to arrive
@@ -708,35 +694,5 @@ func TestStartPortForward_FailedStartDeliversNoCallbacks(t *testing.T) {
 	if cb.readyCalled || cb.stoppedCalled || len(cb.errors) != 0 {
 		t.Errorf("callbacks after a failed start: ready=%v stopped=%v errors=%v",
 			cb.readyCalled, cb.stoppedCalled, cb.errors)
-	}
-}
-
-// StartPortForward applies the same kubeconfig restrictions as NewClient.
-func TestStartPortForward_RejectsExecPluginKubeconfig(t *testing.T) {
-	c := newTestClientWithMockDialer(t, nil)
-	kubeconfig := `
-apiVersion: v1
-kind: Config
-clusters:
-- cluster:
-    server: https://127.0.0.1:6443
-  name: c
-contexts:
-- context:
-    cluster: c
-    user: u
-  name: c
-current-context: c
-users:
-- name: u
-  user:
-    exec:
-      apiVersion: client.authentication.k8s.io/v1
-      command: sh
-      interactiveMode: Never
-`
-	_, err := c.StartPortForward(kubeconfig, "default", "my-pod", findFreePort(t), 80, newMockPortForwardCallback())
-	if err == nil {
-		t.Fatal("StartPortForward(exec plugin kubeconfig) error = nil, want a refusal")
 	}
 }

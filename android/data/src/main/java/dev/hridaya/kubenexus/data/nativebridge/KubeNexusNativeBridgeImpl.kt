@@ -33,7 +33,6 @@ import dev.hridaya.kubenexus.domain.resources.ResourceType
 import go.Seq
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -69,13 +68,6 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
     @Volatile
     private var isInitialized = false
     private val initLock = Any()
-
-    /**
-     * Most recently started port-forward client. Tunnels live in a process-wide
-     * Go registry, so any bound instance can stop them by handle; remembering
-     * one here spares every layer above from threading kubeconfig back down.
-     */
-    private val lastPortForwardClient = AtomicReference<Client_?>(null)
 
     /**
      * Cached Go clients keyed by a digest of the kubeconfig.
@@ -399,12 +391,6 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
         listener: PortForwardListener,
     ): Result<String> =
         nativeCatching("Failed to start port-forward for pod '$podName'") {
-            // Wired like the exec family: the tunnel hangs off the cached
-            // client that holds the parsed kubeconfig and TLS config. Ports go
-            // in as Kotlin Int; the Go side declares them int32. The binding
-            // takes the kubeconfig explicitly even though the client already
-            // carries it, matching the generated Go signature.
-            val nativeClient = clientFor(rawKubeconfig)
             // gomobile binds the Go interface as client.PortForwardCallback with
             // camelCase methods; adapt our listener rather than leaking the
             // binding type upward.
@@ -421,26 +407,13 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
                     listener.onPortForwardStopped(handleID.orEmpty(), reason.orEmpty())
                 }
             }
-            nativeClient
-                .also { lastPortForwardClient.set(it) }
-                .startPortForward(
-                    rawKubeconfig,
-                    namespace,
-                    podName,
-                    localPort,
-                    remotePort,
-                    callback,
-                )
+            clientFor(rawKubeconfig)
+                .startPortForward(namespace, podName, localPort, remotePort, callback)
         }
 
     override fun stopPortForward(handleId: String): Result<Unit> =
         nativeCatching("Failed to stop port-forward '$handleId'") {
-            // Tunnels are registered process-wide on the Go side, so ANY bound
-            // client can stop them by handle; remembering the most recent one
-            // spares every layer above from threading kubeconfig back down.
-            val client = lastPortForwardClient.get()
-                ?: return@nativeCatching
-            client.stopPortForward(handleId)
+            Client.stopPortForward(handleId)
         }
 
     override fun ping(rawKubeconfig: String): Result<String> =
