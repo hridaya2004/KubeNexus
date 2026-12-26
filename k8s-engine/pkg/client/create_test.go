@@ -398,18 +398,9 @@ func TestCreateResource_Validation(t *testing.T) {
 }
 
 func TestCreateResource_UnconfiguredClient(t *testing.T) {
-	configured := &Client{timeout: defaultTimeout}
-	var unconfigured *Client
-
-	for name, c := range map[string]*Client{"nil receiver": unconfigured, "zero dynamic client": configured} {
-		t.Run(name, func(t *testing.T) {
-			_, err := c.CreateResource(podsResource, "default", nginxDeploymentYAML)
-			if err == nil {
-				t.Fatal("CreateResource() on unconfigured client expected error, got nil")
-			}
-			if !strings.Contains(err.Error(), "client is not configured") {
-				t.Errorf("error = %q, want to contain %q", err, "client is not configured")
-			}
-		})
+	c := &Client{timeout: defaultTimeout}
+	_, err := c.CreateResource(podsResource, "default", nginxDeploymentYAML)
+	if err == nil || !strings.Contains(err.Error(), "client is not configured") {
+		t.Errorf("CreateResource() error = %v, want %q", err, "client is not configured")
 	}
 }

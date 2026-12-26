@@ -2,6 +2,8 @@
 package client
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"net/url"
 	"strings"
@@ -56,34 +58,22 @@ type Client struct {
 	portForwardDialerFactory portForwardDialerFactoryFunc
 }
 
-// NewClient creates a Client from raw kubeconfig YAML string.
+// NewClient creates a Client from kubeconfig YAML.
 func NewClient(kubeconfigYAML string) (*Client, error) {
-	return NewClientFromBytes([]byte(kubeconfigYAML))
-}
-
-// NewClientFromBytes creates a Client from raw kubeconfig YAML byte slice.
-func NewClientFromBytes(data []byte) (*Client, error) {
-	return NewClientWithOptions(data, 30)
-}
-
-// NewClientWithOptions creates a Client with a custom timeout in seconds.
-func NewClientWithOptions(data []byte, timeoutSeconds int64) (*Client, error) {
-	if len(data) == 0 {
-		return nil, fmt.Errorf("kubeconfig data cannot be empty")
+	if kubeconfigYAML == "" {
+		return nil, errors.New("kubeconfig data cannot be empty")
 	}
-
-	config, err := restConfigFromKubeconfig(data)
+	config, err := restConfigFromKubeconfig([]byte(kubeconfigYAML))
 	if err != nil {
 		return nil, err
 	}
+	config.Timeout = defaultTimeout
+	return newClientFromConfig(config, defaultTimeout)
+}
 
-	timeout := defaultTimeout
-	if timeoutSeconds > 0 {
-		timeout = time.Duration(timeoutSeconds) * time.Second
-	}
-	config.Timeout = timeout
-
-	return newClientFromConfig(config, timeout)
+// requestContext bounds a call that is not a stream.
+func (c *Client) requestContext() (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.Background(), c.timeout)
 }
 
 // newClientFromConfig builds the typed and dynamic clients from a prepared

@@ -94,51 +94,6 @@ func TestListOptions_ToK8s_NilReceiver(t *testing.T) {
 	}
 }
 
-func TestNewDeleteOptions_DefersToServer(t *testing.T) {
-	opts := NewDeleteOptions()
-	if opts.GracePeriodSeconds != -1 {
-		t.Errorf("GracePeriodSeconds = %d, want -1 to defer to the server", opts.GracePeriodSeconds)
-	}
-
-	got := opts.toK8s()
-	if got.GracePeriodSeconds != nil {
-		t.Errorf("GracePeriodSeconds = %v, want nil", *got.GracePeriodSeconds)
-	}
-	if got.PropagationPolicy != nil {
-		t.Errorf("PropagationPolicy = %v, want nil", *got.PropagationPolicy)
-	}
-}
-
-// A grace period of zero means "delete immediately" and is meaningfully
-// different from unset, so it must survive as a non-nil pointer.
-func TestDeleteOptions_ToK8s_ZeroGraceIsImmediate(t *testing.T) {
-	got := (&DeleteOptions{GracePeriodSeconds: 0}).toK8s()
-	if got.GracePeriodSeconds == nil {
-		t.Fatal("GracePeriodSeconds is nil, want pointer to 0 for immediate deletion")
-	}
-	if *got.GracePeriodSeconds != 0 {
-		t.Errorf("*GracePeriodSeconds = %d, want 0", *got.GracePeriodSeconds)
-	}
-}
-
-func TestDeleteOptions_ToK8s_PropagationPolicy(t *testing.T) {
-	got := (&DeleteOptions{GracePeriodSeconds: -1, PropagationPolicy: "Foreground"}).toK8s()
-	if got.PropagationPolicy == nil {
-		t.Fatal("PropagationPolicy is nil")
-	}
-	if *got.PropagationPolicy != metav1.DeletePropagationForeground {
-		t.Errorf("*PropagationPolicy = %q, want Foreground", *got.PropagationPolicy)
-	}
-}
-
-func TestDeleteOptions_ToK8s_NilReceiver(t *testing.T) {
-	var opts *DeleteOptions
-	got := opts.toK8s()
-	if got.GracePeriodSeconds != nil || got.PropagationPolicy != nil {
-		t.Errorf("nil.toK8s() = %+v, want zero value", got)
-	}
-}
-
 func TestGroupVersionResource_Validate(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -277,7 +232,7 @@ func TestGenericMethods_UnconfiguredClient(t *testing.T) {
 	if _, err := c.GetJSON(gvr, "default", "nginx"); err == nil {
 		t.Error("GetJSON() on unconfigured client expected error, got nil")
 	}
-	if err := c.DeleteResource(gvr, "default", "nginx", nil); err == nil {
+	if err := c.DeleteResource(gvr, "default", "nginx"); err == nil {
 		t.Error("DeleteResource() on unconfigured client expected error, got nil")
 	}
 	if _, err := c.EventsForJSON("default", "Pod", "nginx"); err == nil {
@@ -292,7 +247,7 @@ func TestGenericMethods_ArgumentValidation(t *testing.T) {
 	if _, err := c.GetJSON(podsResource, "default", ""); err == nil {
 		t.Error("GetJSON() with empty name expected error, got nil")
 	}
-	if err := c.DeleteResource(podsResource, "default", "  ", nil); err == nil {
+	if err := c.DeleteResource(podsResource, "default", "  "); err == nil {
 		t.Error("DeleteResource() with blank name expected error, got nil")
 	}
 	if _, err := c.ListJSON(NewGroupVersionResource("", "", "pods"), "", nil); err == nil {

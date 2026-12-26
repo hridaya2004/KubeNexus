@@ -1,4 +1,3 @@
-// Package client provides health check capabilities for Kubernetes clusters.
 package client
 
 import (
@@ -17,112 +16,91 @@ type ClusterHealth struct {
 	StatusMessage string `json:"statusMessage"`
 }
 
-// Ping checks cluster connectivity and health endpoints, returning a descriptive summary.
-func (c *Client) Ping() (string, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), c.timeout)
-	defer cancel()
-
-	var versionStr string
-	if ver, err := c.clientset.Discovery().ServerVersion(); err == nil && ver != nil {
-		versionStr = ver.GitVersion
+// probe returns nil when the health endpoint answers "ok".
+func (c *Client) probe(ctx context.Context, endpoint string) error {
+	data, err := c.clientset.Discovery().RESTClient().Get().AbsPath("/" + endpoint).DoRaw(ctx)
+	if err != nil {
+		return err
 	}
-
-	readyzData, readyzErr := c.clientset.Discovery().RESTClient().Get().AbsPath("/readyz").DoRaw(ctx)
-	if readyzErr == nil && strings.TrimSpace(string(readyzData)) == "ok" {
-		if versionStr != "" {
-			return fmt.Sprintf("Cluster ready & healthy (Kubernetes %s)", versionStr), nil
-		}
-		return "Cluster ready & healthy (readyz OK)", nil
+	if strings.TrimSpace(string(data)) != "ok" {
+		return fmt.Errorf("/%s did not answer ok", endpoint)
 	}
-
-	livezData, livezErr := c.clientset.Discovery().RESTClient().Get().AbsPath("/livez").DoRaw(ctx)
-	if livezErr == nil && strings.TrimSpace(string(livezData)) == "ok" {
-		if versionStr != "" {
-			return fmt.Sprintf("Cluster live & responding (Kubernetes %s)", versionStr), nil
-		}
-		return "Cluster live & responding (livez OK)", nil
-	}
-
-	healthzData, healthzErr := c.clientset.Discovery().RESTClient().Get().AbsPath("/healthz").DoRaw(ctx)
-	if healthzErr == nil && strings.TrimSpace(string(healthzData)) == "ok" {
-		if versionStr != "" {
-			return fmt.Sprintf("Cluster healthy (Kubernetes %s)", versionStr), nil
-		}
-		return "Cluster healthy (healthz OK)", nil
-	}
-
-	if versionStr != "" {
-		return fmt.Sprintf("API Server reachable (Kubernetes %s)", versionStr), nil
-	}
-
-	if readyzErr != nil {
-		return "", fmt.Errorf("health check failed: %w", readyzErr)
-	}
-	if livezErr != nil {
-		return "", fmt.Errorf("health check failed: %w", livezErr)
-	}
-	if healthzErr != nil {
-		return "", fmt.Errorf("health check failed: %w", healthzErr)
-	}
-	return "", fmt.Errorf("cluster is unreachable")
+	return nil
 }
 
-// CheckHealthJSON returns detailed health status and version as a JSON string.
-func (c *Client) CheckHealthJSON() (string, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), c.timeout)
+// Ping checks cluster connectivity and health endpoints, returning a descriptive summary.
+func (c *Client) Ping() (string, error) {
+	ctx, cancel := c.requestContext()
 	defer cancel()
 
-	var health ClusterHealth
-	// firstErr keeps the reason when nothing answers, so a TLS failure or a 401 is not
-	// reported the same way as a cluster that is down.
+	var version string
+	if info, err := c.clientset.Discovery().ServerVersion(); err == nil {
+		version = info.GitVersion
+	}
+
 	var firstErr error
-	noteErr := func(err error) {
+	for _, check := range []struct{ endpoint, summary string }{
+		{"readyz", "Cluster ready & healthy"},
+		{"livez", "Cluster live & responding"},
+		{"healthz", "Cluster healthy"},
+	} {
+		err := c.probe(ctx, check.endpoint)
+		if err == nil {
+			if version != "" {
+				return fmt.Sprintf("%s (Kubernetes %s)", check.summary, version), nil
+			}
+			return fmt.Sprintf("%s (%s OK)", check.summary, check.endpoint), nil
+		}
 		if firstErr == nil {
 			firstErr = err
 		}
 	}
 
-	if ver, err := c.clientset.Discovery().ServerVersion(); err == nil && ver != nil {
-		health.ServerVersion = ver.GitVersion
-	} else if err != nil {
-		noteErr(err)
+	if version != "" {
+		return fmt.Sprintf("API Server reachable (Kubernetes %s)", version), nil
 	}
+	return "", fmt.Errorf("health check failed: %w", firstErr)
+}
 
-	if livezData, err := c.clientset.Discovery().RESTClient().Get().AbsPath("/livez").DoRaw(ctx); err == nil {
-		health.Livez = strings.TrimSpace(string(livezData)) == "ok"
-	} else {
-		noteErr(err)
+// CheckHealthJSON returns detailed health status and version as a JSON string.
+func (c *Client) CheckHealthJSON() (string, error) {
+	ctx, cancel := c.requestContext()
+	defer cancel()
+
+	var health ClusterHealth
+	// The first error says why nothing answers, so a TLS failure or a 401 is not reported the
+	// same way as a cluster that is down.
+	info, firstErr := c.clientset.Discovery().ServerVersion()
+	if firstErr == nil {
+		health.ServerVersion = info.GitVersion
 	}
-
-	if readyzData, err := c.clientset.Discovery().RESTClient().Get().AbsPath("/readyz").DoRaw(ctx); err == nil {
-		health.Readyz = strings.TrimSpace(string(readyzData)) == "ok"
-	} else {
-		noteErr(err)
+	healthy := func(endpoint string) bool {
+		err := c.probe(ctx, endpoint)
+		if firstErr == nil {
+			firstErr = err
+		}
+		return err == nil
 	}
+	health.Livez = healthy("livez")
+	health.Readyz = healthy("readyz")
+	health.Healthz = healthy("healthz")
 
-	if healthzData, err := c.clientset.Discovery().RESTClient().Get().AbsPath("/healthz").DoRaw(ctx); err == nil {
-		health.Healthz = strings.TrimSpace(string(healthzData)) == "ok"
-	} else {
-		noteErr(err)
-	}
-
-	if health.Readyz {
+	switch {
+	case health.Readyz:
 		health.StatusMessage = "Ready"
-	} else if health.Livez {
+	case health.Livez:
 		health.StatusMessage = "Live (not ready)"
-	} else if health.Healthz {
+	case health.Healthz:
 		health.StatusMessage = "Healthy"
-	} else if health.ServerVersion != "" {
+	case health.ServerVersion != "":
 		health.StatusMessage = "Reachable"
-	} else if firstErr != nil {
+	default:
 		health.StatusMessage = "Unhealthy: " + firstErr.Error()
-	} else {
-		health.StatusMessage = "Unhealthy"
 	}
 
-	bytes, err := json.Marshal(health)
+	data, err := json.Marshal(health)
 	if err != nil {
-		return "", fmt.Errorf("marshaling health json: %w", err)
+		return "", fmt.Errorf("marshaling health: %w", err)
 	}
-	return string(bytes), nil
+	return string(data), nil
 }

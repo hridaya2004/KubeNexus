@@ -7,48 +7,11 @@ import (
 	"k8s.io/client-go/rest"
 )
 
-func TestNewClient_Empty(t *testing.T) {
-	_, err := NewClient("")
-	if err == nil {
-		t.Fatal("NewClient('') expected error, got nil")
-	}
-}
-
-func TestNewClientFromBytes_Invalid(t *testing.T) {
-	_, err := NewClientFromBytes([]byte("invalid-kubeconfig-yaml"))
-	if err == nil {
-		t.Fatal("NewClientFromBytes(invalid) expected error, got nil")
-	}
-}
-
-func TestNewClientWithOptions(t *testing.T) {
-	tests := []struct {
-		name       string
-		data       []byte
-		timeoutSec int64
-		wantErr    bool
-	}{
-		{
-			name:       "empty data",
-			data:       nil,
-			timeoutSec: 10,
-			wantErr:    true,
-		},
-		{
-			name:       "invalid data",
-			data:       []byte("not valid yaml"),
-			timeoutSec: 10,
-			wantErr:    true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			_, err := NewClientWithOptions(tt.data, tt.timeoutSec)
-			if (err != nil) != tt.wantErr {
-				t.Errorf("NewClientWithOptions() error = %v, wantErr %v", err, tt.wantErr)
-			}
-		})
+func TestNewClient_RejectsUnusableKubeconfig(t *testing.T) {
+	for _, kubeconfig := range []string{"", "not valid yaml"} {
+		if _, err := NewClient(kubeconfig); err == nil {
+			t.Errorf("NewClient(%q) error = nil, want a refusal", kubeconfig)
+		}
 	}
 }
 

@@ -9,7 +9,6 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/watch"
-	"k8s.io/client-go/dynamic"
 )
 
 // WatchCallback receives the events of a watch started by StartWatch.
@@ -47,17 +46,9 @@ func (c *Client) StartWatch(gvr *GroupVersionResource, namespace, resourceVersio
 	if callback == nil {
 		return nil, fmt.Errorf("callback cannot be nil")
 	}
-	if c == nil || c.streamingDynamic == nil {
-		return nil, fmt.Errorf("client is not configured")
-	}
-	resource, err := gvr.validate()
+	target, resource, err := resolve(c.streamingDynamic, gvr)
 	if err != nil {
 		return nil, err
-	}
-
-	var target dynamic.ResourceInterface = c.streamingDynamic.Resource(resource)
-	if namespace != "" {
-		target = c.streamingDynamic.Resource(resource).Namespace(namespace)
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -67,10 +58,10 @@ func (c *Client) StartWatch(gvr *GroupVersionResource, namespace, resourceVersio
 		defer callback.OnDone()
 		defer cancel()
 
-		stream, err := target.Watch(ctx, opts)
+		stream, err := target.Namespace(namespace).Watch(ctx, opts)
 		if err != nil {
 			if ctx.Err() == nil {
-				callback.OnError(fmt.Sprintf("watching %s: %v", resource.String(), err))
+				callback.OnError(fmt.Sprintf("watching %s: %v", resource, err))
 			}
 			return
 		}
@@ -85,21 +76,20 @@ func (c *Client) StartWatch(gvr *GroupVersionResource, namespace, resourceVersio
 					return
 				}
 				if event.Type == watch.Error {
-					callback.OnError(fmt.Sprintf("watching %s: %v", resource.String(), apierrors.FromObject(event.Object)))
+					callback.OnError(fmt.Sprintf("watching %s: %v", resource, apierrors.FromObject(event.Object)))
 					return
 				}
 				obj, ok := event.Object.(*unstructured.Unstructured)
 				if !ok {
-					callback.OnError(fmt.Sprintf("watching %s: unexpected object %T", resource.String(), event.Object))
+					callback.OnError(fmt.Sprintf("watching %s: unexpected object %T", resource, event.Object))
 					return
 				}
-				stripManagedFields(obj)
-				data, err := obj.MarshalJSON()
+				data, err := objectJSON(obj)
 				if err != nil {
-					callback.OnError(fmt.Sprintf("marshaling %s event: %v", resource.String(), err))
+					callback.OnError(fmt.Sprintf("watching %s: %v", resource, err))
 					return
 				}
-				callback.OnEvent(strings.ToUpper(string(event.Type)), string(data))
+				callback.OnEvent(strings.ToUpper(string(event.Type)), data)
 			}
 		}
 	}()

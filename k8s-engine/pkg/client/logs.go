@@ -50,7 +50,7 @@ func (s *LogStream) Cancel() {
 // the end of the logs. At most the newest 8 MiB is returned; when older output is
 // dropped the result starts with a notice line saying so.
 func (c *Client) LogsWithTail(namespace, podName, container string, tailLines int64) (string, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), c.timeout)
+	ctx, cancel := c.requestContext()
 	defer cancel()
 
 	opts := &corev1.PodLogOptions{}

@@ -234,7 +234,7 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
         name: String,
     ): Result<Unit> =
         nativeCatching("Failed to delete ${type.kind} '$name' from native client") {
-            clientFor(rawKubeconfig).deleteResource(identifierOf(type), namespace, name, null)
+            clientFor(rawKubeconfig).deleteResource(identifierOf(type), namespace, name)
         }
 
     override fun listEvents(

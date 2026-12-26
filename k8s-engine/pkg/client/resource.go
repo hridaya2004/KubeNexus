@@ -3,7 +3,6 @@ package client
 import (
 	"bufio"
 	"bytes"
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,6 +15,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
 	utilyaml "k8s.io/apimachinery/pkg/util/yaml"
+	"k8s.io/client-go/dynamic"
 	"sigs.k8s.io/yaml"
 )
 
@@ -74,36 +74,6 @@ func (o *ListOptions) toK8s() metav1.ListOptions {
 	return out
 }
 
-// DeleteOptions mirrors the bindable subset of metav1.DeleteOptions.
-type DeleteOptions struct {
-	// GracePeriodSeconds is the duration in seconds before the object is deleted.
-	// A negative value leaves the decision to the server.
-	GracePeriodSeconds int64
-	// PropagationPolicy is one of "", "Orphan", "Background" or "Foreground".
-	PropagationPolicy string
-}
-
-// NewDeleteOptions returns delete options that defer entirely to the server.
-func NewDeleteOptions() *DeleteOptions {
-	return &DeleteOptions{GracePeriodSeconds: -1}
-}
-
-func (o *DeleteOptions) toK8s() metav1.DeleteOptions {
-	if o == nil {
-		return metav1.DeleteOptions{}
-	}
-	out := metav1.DeleteOptions{}
-	if o.GracePeriodSeconds >= 0 {
-		grace := o.GracePeriodSeconds
-		out.GracePeriodSeconds = &grace
-	}
-	if o.PropagationPolicy != "" {
-		policy := metav1.DeletionPropagation(o.PropagationPolicy)
-		out.PropagationPolicy = &policy
-	}
-	return out
-}
-
 // GroupVersionResource identifies a resource for the generic access methods.
 // Group is empty for core types such as pods and namespaces.
 //
@@ -139,6 +109,19 @@ func (g *GroupVersionResource) validate() (schema.GroupVersionResource, error) {
 	}, nil
 }
 
+// resolve returns the client for a resource, and the name errors give it. An empty namespace on
+// the client means all namespaces, or a cluster-scoped resource.
+func resolve(client dynamic.Interface, gvr *GroupVersionResource) (dynamic.NamespaceableResourceInterface, string, error) {
+	if client == nil {
+		return nil, "", fmt.Errorf("client is not configured")
+	}
+	resource, err := gvr.validate()
+	if err != nil {
+		return nil, "", err
+	}
+	return client.Resource(resource), resource.String(), nil
+}
+
 // ListJSON lists any resource and returns the verbatim Kubernetes list object as
 // JSON, so every field the API server returns reaches Kotlin, including labels,
 // annotations and nested lists that Gomobile cannot express as native types.
@@ -147,25 +130,17 @@ func (g *GroupVersionResource) validate() (schema.GroupVersionResource, error) {
 // resources. managedFields are stripped from every item because they routinely
 // account for most of a response body and nothing on the client reads them.
 func (c *Client) ListJSON(gvr *GroupVersionResource, namespace string, opts *ListOptions) (string, error) {
-	if c == nil || c.dynamic == nil {
-		return "", fmt.Errorf("client is not configured")
-	}
-	resource, err := gvr.validate()
+	target, resource, err := resolve(c.dynamic, gvr)
 	if err != nil {
 		return "", err
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), c.timeout)
+	ctx, cancel := c.requestContext()
 	defer cancel()
 
-	var list *unstructured.UnstructuredList
-	if namespace == "" {
-		list, err = c.dynamic.Resource(resource).List(ctx, opts.toK8s())
-	} else {
-		list, err = c.dynamic.Resource(resource).Namespace(namespace).List(ctx, opts.toK8s())
-	}
+	list, err := target.Namespace(namespace).List(ctx, opts.toK8s())
 	if err != nil {
-		return "", fmt.Errorf("listing %s: %w", resource.String(), err)
+		return "", fmt.Errorf("listing %s: %w", resource, err)
 	}
 
 	for i := range list.Items {
@@ -174,17 +149,14 @@ func (c *Client) ListJSON(gvr *GroupVersionResource, namespace string, opts *Lis
 
 	data, err := list.MarshalJSON()
 	if err != nil {
-		return "", fmt.Errorf("marshaling %s list: %w", resource.String(), err)
+		return "", fmt.Errorf("marshaling %s list: %w", resource, err)
 	}
 	return string(data), nil
 }
 
 // GetJSON fetches a single object by name and returns it verbatim as JSON.
 func (c *Client) GetJSON(gvr *GroupVersionResource, namespace, name string) (string, error) {
-	if c == nil || c.dynamic == nil {
-		return "", fmt.Errorf("client is not configured")
-	}
-	resource, err := gvr.validate()
+	target, resource, err := resolve(c.dynamic, gvr)
 	if err != nil {
 		return "", err
 	}
@@ -192,35 +164,20 @@ func (c *Client) GetJSON(gvr *GroupVersionResource, namespace, name string) (str
 		return "", fmt.Errorf("name is required")
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), c.timeout)
+	ctx, cancel := c.requestContext()
 	defer cancel()
 
-	var obj *unstructured.Unstructured
-	if namespace == "" {
-		obj, err = c.dynamic.Resource(resource).Get(ctx, name, metav1.GetOptions{})
-	} else {
-		obj, err = c.dynamic.Resource(resource).Namespace(namespace).Get(ctx, name, metav1.GetOptions{})
-	}
+	obj, err := target.Namespace(namespace).Get(ctx, name, metav1.GetOptions{})
 	if err != nil {
-		return "", fmt.Errorf("getting %s %q: %w", resource.String(), name, err)
+		return "", fmt.Errorf("getting %s %q: %w", resource, name, err)
 	}
 
-	stripManagedFields(obj)
-
-	data, err := obj.MarshalJSON()
-	if err != nil {
-		return "", fmt.Errorf("marshaling %s %q: %w", resource.String(), name, err)
-	}
-	return string(data), nil
+	return objectJSON(obj)
 }
 
-// DeleteResource deletes any object by name. Pass nil options to accept the
-// server defaults.
-func (c *Client) DeleteResource(gvr *GroupVersionResource, namespace, name string, opts *DeleteOptions) error {
-	if c == nil || c.dynamic == nil {
-		return fmt.Errorf("client is not configured")
-	}
-	resource, err := gvr.validate()
+// DeleteResource deletes any object by name, with the server's default grace period.
+func (c *Client) DeleteResource(gvr *GroupVersionResource, namespace, name string) error {
+	target, resource, err := resolve(c.dynamic, gvr)
 	if err != nil {
 		return err
 	}
@@ -228,16 +185,12 @@ func (c *Client) DeleteResource(gvr *GroupVersionResource, namespace, name strin
 		return fmt.Errorf("name is required")
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), c.timeout)
+	ctx, cancel := c.requestContext()
 	defer cancel()
 
-	if namespace == "" {
-		err = c.dynamic.Resource(resource).Delete(ctx, name, opts.toK8s())
-	} else {
-		err = c.dynamic.Resource(resource).Namespace(namespace).Delete(ctx, name, opts.toK8s())
-	}
+	err = target.Namespace(namespace).Delete(ctx, name, metav1.DeleteOptions{})
 	if err != nil {
-		return fmt.Errorf("deleting %s %q: %w", resource.String(), name, err)
+		return fmt.Errorf("deleting %s %q: %w", resource, name, err)
 	}
 	return nil
 }
@@ -261,10 +214,7 @@ func (c *Client) CheckResource(gvr *GroupVersionResource, namespace, manifest st
 }
 
 func (c *Client) createResource(gvr *GroupVersionResource, namespace, manifest string, opts metav1.CreateOptions) (string, error) {
-	if c == nil || c.dynamic == nil {
-		return "", fmt.Errorf("client is not configured")
-	}
-	resource, err := gvr.validate()
+	target, resource, err := resolve(c.dynamic, gvr)
 	if err != nil {
 		return "", err
 	}
@@ -311,27 +261,16 @@ func (c *Client) createResource(gvr *GroupVersionResource, namespace, manifest s
 		ns = obj.GetNamespace()
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), c.timeout)
+	ctx, cancel := c.requestContext()
 	defer cancel()
 
-	var created *unstructured.Unstructured
 	name := obj.GetName()
-	if ns == "" {
-		created, err = c.dynamic.Resource(resource).Create(ctx, obj, opts)
-	} else {
-		created, err = c.dynamic.Resource(resource).Namespace(ns).Create(ctx, obj, opts)
-	}
+	created, err := target.Namespace(ns).Create(ctx, obj, opts)
 	if err != nil {
-		return "", fmt.Errorf("creating %s %q: %w", resource.String(), name, err)
+		return "", fmt.Errorf("creating %s %q: %w", resource, name, err)
 	}
 
-	stripManagedFields(created)
-
-	data, err = created.MarshalJSON()
-	if err != nil {
-		return "", fmt.Errorf("marshaling %s %q: %w", resource.String(), name, err)
-	}
-	return string(data), nil
+	return objectJSON(created)
 }
 
 // countManifestObjects returns how many non-empty YAML documents manifest holds.
@@ -377,10 +316,7 @@ func DeploymentsResource() *GroupVersionResource {
 
 // PatchResource applies a JSON merge patch to any object by name and returns the updated object as JSON.
 func (c *Client) PatchResource(gvr *GroupVersionResource, namespace, name, patchJSON string) (string, error) {
-	if c == nil || c.dynamic == nil {
-		return "", fmt.Errorf("client is not configured")
-	}
-	resource, err := gvr.validate()
+	target, resource, err := resolve(c.dynamic, gvr)
 	if err != nil {
 		return "", err
 	}
@@ -391,26 +327,15 @@ func (c *Client) PatchResource(gvr *GroupVersionResource, namespace, name, patch
 		return "", fmt.Errorf("patch is required")
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), c.timeout)
+	ctx, cancel := c.requestContext()
 	defer cancel()
 
-	var patched *unstructured.Unstructured
-	if namespace == "" {
-		patched, err = c.dynamic.Resource(resource).Patch(ctx, name, types.MergePatchType, []byte(patchJSON), strictPatch)
-	} else {
-		patched, err = c.dynamic.Resource(resource).Namespace(namespace).Patch(ctx, name, types.MergePatchType, []byte(patchJSON), strictPatch)
-	}
+	patched, err := target.Namespace(namespace).Patch(ctx, name, types.MergePatchType, []byte(patchJSON), strictPatch)
 	if err != nil {
-		return "", fmt.Errorf("patching %s %q: %w", resource.String(), name, err)
+		return "", fmt.Errorf("patching %s %q: %w", resource, name, err)
 	}
 
-	stripManagedFields(patched)
-
-	data, err := patched.MarshalJSON()
-	if err != nil {
-		return "", fmt.Errorf("marshaling patched %s %q: %w", resource.String(), name, err)
-	}
-	return string(data), nil
+	return objectJSON(patched)
 }
 
 // ScaleDeployment updates the replica count for an apps/v1 Deployment in namespace.
@@ -418,25 +343,22 @@ func (c *Client) PatchResource(gvr *GroupVersionResource, namespace, name, patch
 // It patches the scale subresource, as kubectl scale does, so it works for users
 // whose role grants deployments/scale without full patch rights on deployments.
 func (c *Client) ScaleDeployment(namespace, name string, replicas int64) error {
-	if c == nil || c.dynamic == nil {
-		return fmt.Errorf("client is not configured")
-	}
 	if replicas < 0 {
 		return fmt.Errorf("replicas cannot be negative")
 	}
 	if strings.TrimSpace(namespace) == "" || strings.TrimSpace(name) == "" {
 		return fmt.Errorf("namespace and name are required")
 	}
-	resource, err := DeploymentsResource().validate()
+	target, _, err := resolve(c.dynamic, DeploymentsResource())
 	if err != nil {
 		return err
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), c.timeout)
+	ctx, cancel := c.requestContext()
 	defer cancel()
 
 	patchJSON := fmt.Sprintf(`{"spec":{"replicas":%d}}`, replicas)
-	_, err = c.dynamic.Resource(resource).Namespace(namespace).
+	_, err = target.Namespace(namespace).
 		Patch(ctx, name, types.MergePatchType, []byte(patchJSON), metav1.PatchOptions{}, "scale")
 	if err != nil {
 		return fmt.Errorf("scaling deployment %q: %w", name, err)
@@ -464,6 +386,16 @@ func (c *Client) EventsForJSON(namespace, involvedKind, involvedName string) (st
 		),
 	}
 	return c.ListJSON(EventsResource(), namespace, opts)
+}
+
+// objectJSON is how every object reaches Android: verbatim, without its managedFields.
+func objectJSON(obj *unstructured.Unstructured) (string, error) {
+	stripManagedFields(obj)
+	data, err := obj.MarshalJSON()
+	if err != nil {
+		return "", fmt.Errorf("marshaling %s %q: %w", obj.GetKind(), obj.GetName(), err)
+	}
+	return string(data), nil
 }
 
 // stripManagedFields removes the server-side apply bookkeeping that inflates

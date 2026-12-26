@@ -1,7 +1,6 @@
 package client
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -30,7 +29,7 @@ func (c *Client) ListAPIResourcesJSON() (string, error) {
 // OpenAPISchemaJSON returns the cluster's OpenAPI v2 schema document verbatim
 // from /openapi/v2. The document is large; cache it per cluster.
 func (c *Client) OpenAPISchemaJSON() (string, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), c.timeout)
+	ctx, cancel := c.requestContext()
 	defer cancel()
 
 	data, err := c.clientset.Discovery().RESTClient().Get().
