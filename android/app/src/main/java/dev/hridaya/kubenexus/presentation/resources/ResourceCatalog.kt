@@ -75,6 +75,7 @@ object ResourceCatalog {
                     "CronJobs",
                     uiText(R.string.resources_jobs_on_a_schedule),
                     AppIcons.Outlined.Schedule,
+                    changes = listOf(ObjectChange.RunNow, ObjectChange.Suspend),
                     deletedWith = R.string.resources_with_all_its_jobs,
                 ),
             ),

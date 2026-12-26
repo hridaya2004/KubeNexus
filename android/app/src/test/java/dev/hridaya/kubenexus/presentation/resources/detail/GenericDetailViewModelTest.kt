@@ -15,6 +15,8 @@ import dev.hridaya.kubenexus.domain.resources.ObjectStatus
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.RestartWorkloadUseCase
 import dev.hridaya.kubenexus.domain.resources.ScaleWorkloadUseCase
+import dev.hridaya.kubenexus.domain.resources.SetCronJobSuspendedUseCase
+import dev.hridaya.kubenexus.domain.resources.StartCronJobUseCase
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.domain.testing.FakeExploreRepository
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
@@ -77,6 +79,8 @@ class GenericDetailViewModelTest {
         deleteResource = DeleteResourceUseCase(resources),
         scaleWorkload = ScaleWorkloadUseCase(resources),
         restartWorkload = RestartWorkloadUseCase(resources),
+        startCronJob = StartCronJobUseCase(resources),
+        setCronJobSuspended = SetCronJobSuspendedUseCase(resources),
         dispatcherProvider = TestDispatcherProvider(testDispatcher),
     )
 
@@ -136,7 +140,7 @@ class GenericDetailViewModelTest {
     @Test
     fun `an object is deleted once confirmed, and its page closes`() = runTest(testDispatcher) {
         val viewModel = createViewModel()
-        viewModel.onAction(GenericDetailUiAction.AskToConfirm(ObjectChange.Delete))
+        viewModel.onAction(GenericDetailUiAction.Choose(ObjectChange.Delete))
         assertTrue(resources.deleteCalls.isEmpty())
 
         repeat(2) { viewModel.onAction(GenericDetailUiAction.Confirm) }
@@ -161,7 +165,7 @@ class GenericDetailViewModelTest {
         viewModel.onAction(GenericDetailUiAction.Refresh)
         advanceUntilIdle()
 
-        viewModel.onAction(GenericDetailUiAction.AskToConfirm(ObjectChange.Scale))
+        viewModel.onAction(GenericDetailUiAction.Choose(ObjectChange.Scale))
         assertEquals(3, viewModel.uiState.value.scaleInput)
         viewModel.onAction(GenericDetailUiAction.ScaleInputChanged(5))
         viewModel.onAction(GenericDetailUiAction.Confirm)
@@ -172,10 +176,38 @@ class GenericDetailViewModelTest {
     }
 
     @Test
+    fun `a cron job is suspended or resumed at once, but asks before it runs`() = runTest(testDispatcher) {
+        val schedule = ObjectStatus.Schedule("0 3 * * *", isSuspended = true, runningJobs = 0)
+        resources.givenDescribe(ResourceKinds.CronJobs, Result.Success(secret.copy(status = schedule)))
+        val viewModel = createViewModel(ResourceKinds.CronJobs)
+        viewModel.onAction(GenericDetailUiAction.Refresh)
+        advanceUntilIdle()
+        assertEquals(
+            listOf(ObjectChange.RunNow, ObjectChange.Resume),
+            viewModel.uiState.value.offered(listOf(ObjectChange.RunNow, ObjectChange.Suspend)),
+        )
+
+        viewModel.onAction(GenericDetailUiAction.Choose(ObjectChange.Resume))
+        advanceUntilIdle()
+        assertEquals("""{"spec":{"suspend":false}}""", resources.patchCalls.single().mergePatch)
+        viewModel.effects.first()
+
+        resources.startCronJobResult = Result.Success("db-1")
+        viewModel.onAction(GenericDetailUiAction.Choose(ObjectChange.RunNow))
+        assertEquals(ObjectChange.RunNow, viewModel.uiState.value.confirming)
+        viewModel.onAction(GenericDetailUiAction.Confirm)
+        advanceUntilIdle()
+        assertEquals(
+            GenericDetailUiEffect.ShowSnackbar(uiText(R.string.resources_started_job, "db-1")),
+            viewModel.effects.first(),
+        )
+    }
+
+    @Test
     fun `a refused deletion says why and stays on the page`() = runTest(testDispatcher) {
         resources.deleteResult = Result.Error(AppError.Network("forbidden"))
         val viewModel = createViewModel()
-        viewModel.onAction(GenericDetailUiAction.AskToConfirm(ObjectChange.Delete))
+        viewModel.onAction(GenericDetailUiAction.Choose(ObjectChange.Delete))
         viewModel.onAction(GenericDetailUiAction.Confirm)
         advanceUntilIdle()
 

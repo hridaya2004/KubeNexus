@@ -18,6 +18,8 @@ import dev.hridaya.kubenexus.domain.resources.ObjectStatus
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.domain.resources.RestartWorkloadUseCase
 import dev.hridaya.kubenexus.domain.resources.ScaleWorkloadUseCase
+import dev.hridaya.kubenexus.domain.resources.SetCronJobSuspendedUseCase
+import dev.hridaya.kubenexus.domain.resources.StartCronJobUseCase
 import dev.hridaya.kubenexus.domain.resources.canLeadToPods
 import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.uiText
@@ -43,6 +45,8 @@ class GenericDetailViewModel @AssistedInject constructor(
     private val deleteResource: DeleteResourceUseCase,
     private val scaleWorkload: ScaleWorkloadUseCase,
     private val restartWorkload: RestartWorkloadUseCase,
+    private val startCronJob: StartCronJobUseCase,
+    private val setCronJobSuspended: SetCronJobSuspendedUseCase,
     dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
 
@@ -90,10 +94,7 @@ class GenericDetailViewModel @AssistedInject constructor(
             GenericDetailUiAction.Refresh -> loader.load()
             GenericDetailUiAction.LoadEvents -> loader.loadEvents()
             GenericDetailUiAction.LoadPods -> loader.loadPods()
-            is GenericDetailUiAction.AskToConfirm -> _uiState.update {
-                val replicas = it.detail.details?.status as? ObjectStatus.Replicas
-                it.copy(confirming = action.change, scaleInput = replicas?.desired ?: 1)
-            }
+            is GenericDetailUiAction.Choose -> choose(action.change)
 
             is GenericDetailUiAction.ScaleInputChanged ->
                 _uiState.update { it.copy(scaleInput = action.replicas) }
@@ -103,31 +104,58 @@ class GenericDetailViewModel @AssistedInject constructor(
         }
     }
 
+    private fun choose(change: ObjectChange) {
+        if (change.needsNoQuestion) {
+            perform(change)
+            return
+        }
+        _uiState.update {
+            val replicas = it.detail.details?.status as? ObjectStatus.Replicas
+            it.copy(confirming = change, scaleInput = replicas?.desired ?: 1)
+        }
+    }
+
     private fun perform(change: ObjectChange) = when (change) {
         ObjectChange.Scale -> {
             val replicas = _uiState.value.scaleInput
             mutate(
-                successMessage = uiText(R.string.resources_scaled_to_replicas, name, replicas),
+                successMessage = { uiText(R.string.resources_scaled_to_replicas, name, replicas) },
                 afterSuccess = loader::load,
             ) { clusterId -> scaleWorkload(clusterId, kind, namespace, name, replicas) }
         }
 
         ObjectChange.Restart -> mutate(
-            successMessage = uiText(R.string.resources_restarting, name),
+            successMessage = { uiText(R.string.resources_restarting, name) },
             afterSuccess = loader::load,
         ) { clusterId -> restartWorkload(clusterId, kind, namespace, name) }
 
+        ObjectChange.RunNow -> mutate(
+            successMessage = { job -> uiText(R.string.resources_started_job, job) },
+            afterSuccess = loader::load,
+        ) { clusterId -> startCronJob(clusterId, namespace, name) }
+
+        ObjectChange.Suspend -> setSuspended(true)
+
+        ObjectChange.Resume -> setSuspended(false)
+
         ObjectChange.Delete -> mutate(
-            successMessage = uiText(R.string.resources_deleted_named, name),
+            successMessage = { uiText(R.string.resources_deleted_named, name) },
             afterSuccess = { _effects.send(GenericDetailUiEffect.NavigateBack) },
         ) { clusterId -> deleteResource(clusterId, kind, namespace, name) }
     }
 
+    private fun setSuspended(isSuspended: Boolean) = mutate(
+        successMessage = {
+            uiText(if (isSuspended) R.string.resources_suspended_named else R.string.resources_resumed_named, name)
+        },
+        afterSuccess = loader::load,
+    ) { clusterId -> setCronJobSuspended(clusterId, namespace, name, isSuspended) }
+
     /** Runs one change to the object, says how it went and, on success, runs [afterSuccess]. */
-    private fun mutate(
-        successMessage: UiText,
+    private fun <T> mutate(
+        successMessage: (T) -> UiText,
         afterSuccess: suspend () -> Unit,
-        call: suspend (clusterId: String?) -> Result<*>,
+        call: suspend (clusterId: String?) -> Result<T>,
     ) {
         if (_uiState.value.isMutating) return
         _uiState.update { it.copy(confirming = null, isMutating = true) }
@@ -136,7 +164,7 @@ class GenericDetailViewModel @AssistedInject constructor(
             _uiState.update { it.copy(isMutating = false) }
             when (result) {
                 is Result.Success -> {
-                    _effects.send(GenericDetailUiEffect.ShowSnackbar(successMessage))
+                    _effects.send(GenericDetailUiEffect.ShowSnackbar(successMessage(result.data)))
                     afterSuccess()
                 }
 

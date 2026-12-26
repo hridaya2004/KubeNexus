@@ -31,6 +31,7 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceType
 import dev.hridaya.kubenexus.domain.resources.podIntermediates
+import java.time.Instant
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -351,6 +352,19 @@ internal class ResourceRepositoryImpl @Inject constructor(
         clusterCalls.run(clusterId, "Failed to update ${kind.type.kind} '$name'") { cluster ->
             nativeBridge.patchResource(cluster.kubeconfig, kind.type, namespace, name, mergePatch)
                 .map { }
+        }
+
+    override suspend fun startCronJob(clusterId: String?, namespace: String, name: String): Result<String> =
+        clusterCalls.run(clusterId, "Failed to run CronJob '$name'") { cluster ->
+            // The controller names its Jobs in the same form, so the name stays within the limit.
+            val jobName = "$name-${Instant.now().epochSecond}"
+            nativeBridge.getResource(cluster.kubeconfig, ResourceKinds.CronJobs.type, namespace, name)
+                .flatMap { json ->
+                    jobOfCronJob(json, jobName)
+                        ?.let { nativeBridge.createResource(cluster.kubeconfig, ResourceKinds.Jobs.type, it) }
+                        ?: Result.Error(AppError.Unknown("Could not read the object the cluster returned"))
+                }
+                .map { jobName }
         }
 
     override suspend fun editableManifest(

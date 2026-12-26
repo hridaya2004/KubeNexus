@@ -68,6 +68,7 @@ class FakeResourceRepository : ResourceRepository {
     var createResult: Result<Unit> = Result.Success(Unit)
     var checkResult: Result<Unit> = Result.Success(Unit)
     var patchResult: Result<Unit> = Result.Success(Unit)
+    var startCronJobResult: Result<String> = Result.Success("started")
 
     val syncCalls = mutableListOf<SyncCall>()
     val listCalls = mutableListOf<ListCall>()
@@ -185,6 +186,9 @@ class FakeResourceRepository : ResourceRepository {
         cache.getOrPut(kind) { MutableStateFlow(emptyList()) }
 
     var manifestResult: Result<EditableManifest> = Result.Success(EditableManifest("{}", ""))
+
+    override suspend fun startCronJob(clusterId: String?, namespace: String, name: String): Result<String> =
+        startCronJobResult
 
     override suspend fun editableManifest(
         clusterId: String?,

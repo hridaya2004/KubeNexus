@@ -50,6 +50,7 @@ import dev.hridaya.kubenexus.presentation.common.components.OverflowItem
 import dev.hridaya.kubenexus.presentation.resources.DeleteResourceDialog
 import dev.hridaya.kubenexus.presentation.resources.ObjectChange
 import dev.hridaya.kubenexus.presentation.resources.RestartDialog
+import dev.hridaya.kubenexus.presentation.resources.RunNowDialog
 import dev.hridaya.kubenexus.presentation.resources.ScaleDialog
 import dev.hridaya.kubenexus.presentation.resources.kinds.GenericPresentation
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -128,11 +129,11 @@ fun GenericDetailScreen(
                 }
                 if (presentation.changes.isNotEmpty()) {
                     ActionGroup(
-                        presentation.changes.map { change ->
+                        uiState.offered(presentation.changes).map { change ->
                             OverflowItem(
                                 label = stringResource(change.label),
                                 icon = change.icon,
-                                onClick = { onAction(GenericDetailUiAction.AskToConfirm(change)) },
+                                onClick = { onAction(GenericDetailUiAction.Choose(change)) },
                                 isEnabled = !uiState.isMutating,
                             )
                         },
@@ -143,7 +144,7 @@ fun GenericDetailScreen(
                 if (presentation.isDeletable) {
                     DeleteResourceButton(
                         text = stringResource(R.string.resources_delete_named, presentation.singularTitle),
-                        onClick = { onAction(GenericDetailUiAction.AskToConfirm(ObjectChange.Delete)) },
+                        onClick = { onAction(GenericDetailUiAction.Choose(ObjectChange.Delete)) },
                         enabled = !uiState.isMutating,
                     )
                 }
@@ -179,6 +180,12 @@ fun GenericDetailScreen(
             onDismiss = { onAction(GenericDetailUiAction.Dismiss) },
         )
 
+        ObjectChange.RunNow -> RunNowDialog(
+            name = uiState.name,
+            onConfirm = { onAction(GenericDetailUiAction.Confirm) },
+            onDismiss = { onAction(GenericDetailUiAction.Dismiss) },
+        )
+
         ObjectChange.Delete -> DeleteResourceDialog(
             presentation = presentation,
             name = uiState.name,
@@ -187,7 +194,7 @@ fun GenericDetailScreen(
             onDismiss = { onAction(GenericDetailUiAction.Dismiss) },
         )
 
-        null -> Unit
+        ObjectChange.Suspend, ObjectChange.Resume, null -> Unit
     }
 }
 

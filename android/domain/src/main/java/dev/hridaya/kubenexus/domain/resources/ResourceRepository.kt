@@ -119,6 +119,9 @@ interface ResourceRepository {
         mergePatch: String,
     ): Result<Unit>
 
+    /** Creates a Job from the template of CronJob [name] and returns the Job's name. */
+    suspend fun startCronJob(clusterId: String?, namespace: String, name: String): Result<String>
+
     /**
      * The object as editable JSON. Fails for a sensitive kind, whose values must not be shown
      * as one document.

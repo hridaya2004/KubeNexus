@@ -80,8 +80,32 @@ internal fun ScaleDialog(
 
 /** Asks before the Pods of one object of [kind] are replaced. */
 @Composable
-internal fun RestartDialog(
-    kind: String,
+internal fun RestartDialog(kind: String, name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    ConfirmDialog(
+        change = ObjectChange.Restart,
+        question = stringResource(R.string.resources_restart_question, kind.lowercase()),
+        name = name,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+    )
+}
+
+/** Asks before CronJob [name] starts a Job outside its schedule. */
+@Composable
+internal fun RunNowDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    ConfirmDialog(
+        change = ObjectChange.RunNow,
+        question = stringResource(R.string.resources_run_now_question),
+        name = name,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+    )
+}
+
+@Composable
+private fun ConfirmDialog(
+    change: ObjectChange,
+    question: String,
     name: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
@@ -90,13 +114,13 @@ internal fun RestartDialog(
         onDismissRequest = onDismiss,
         icon = {
             Icon(
-                imageVector = AppIcons.Outlined.RestartAlt,
+                imageVector = change.icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
             )
         },
         title = {
-            Text(text = stringResource(R.string.resources_restart_question, kind.lowercase()))
+            Text(text = question)
         },
         text = {
             Text(
@@ -107,7 +131,7 @@ internal fun RestartDialog(
         },
         confirmButton = {
             TextButton(onClick = onConfirm, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(R.string.resources_restart))
+                Text(stringResource(change.label))
             }
         },
         dismissButton = {
