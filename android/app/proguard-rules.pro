@@ -4,7 +4,8 @@
 -keep class go.** { *; }
 -keep class client.** { *; }
 -keep class argocd.** { *; }
--keepclasseswithmembernames class * {
+# Registered by name in ghostty_bridge.c, which fails to load if one is missing.
+-keep class dev.hridaya.kubenexus.core.terminal.GhosttyBridge {
     native <methods>;
 }
 

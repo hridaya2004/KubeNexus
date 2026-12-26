@@ -542,9 +542,7 @@ static uint8_t *buildTextSnapshot(Terminal *term, size_t *out_size) {
     return snapshot->data;
 }
 
-#define JNI(name) Java_dev_hridaya_kubenexus_core_terminal_GhosttyBridge_##name
-
-JNIEXPORT jlong JNICALL JNI(nativeCreate)(JNIEnv *env, jobject thiz, jint cols, jint rows, jint max_scrollback) {
+static jlong nativeCreate(JNIEnv *env, jobject thiz, jint cols, jint rows, jint max_scrollback) {
     (void)env;
     (void)thiz;
     Terminal *term = createTerminal(cols, rows, max_scrollback);
@@ -556,14 +554,14 @@ JNIEXPORT jlong JNICALL JNI(nativeCreate)(JNIEnv *env, jobject thiz, jint cols, 
     return (jlong)(uintptr_t)term;
 }
 
-JNIEXPORT void JNICALL JNI(nativeDestroy)(JNIEnv *env, jobject thiz, jlong handle) {
+static void nativeDestroy(JNIEnv *env, jobject thiz, jlong handle) {
     (void)env;
     (void)thiz;
     Terminal *term = fromHandle(handle);
     if (term && registryRemove(term)) destroyTerminal(term);
 }
 
-JNIEXPORT void JNICALL JNI(nativeWriteRemote)(JNIEnv *env, jobject thiz, jlong handle, jbyteArray data) {
+static void nativeWriteRemote(JNIEnv *env, jobject thiz, jlong handle, jbyteArray data) {
     (void)thiz;
     Terminal *term = fromHandle(handle);
     if (!term || !data) return;
@@ -576,7 +574,7 @@ JNIEXPORT void JNICALL JNI(nativeWriteRemote)(JNIEnv *env, jobject thiz, jlong h
     ghostty_render_state_update(term->render_state, term->terminal);
 }
 
-JNIEXPORT void JNICALL JNI(nativeResize)(JNIEnv *env, jobject thiz, jlong handle, jint cols, jint rows, jint cell_width,
+static void nativeResize(JNIEnv *env, jobject thiz, jlong handle, jint cols, jint rows, jint cell_width,
                                          jint cell_height) {
     (void)env;
     (void)thiz;
@@ -599,7 +597,7 @@ JNIEXPORT void JNICALL JNI(nativeResize)(JNIEnv *env, jobject thiz, jlong handle
     ghostty_render_state_update(term->render_state, term->terminal);
 }
 
-JNIEXPORT void JNICALL JNI(nativeScroll)(JNIEnv *env, jobject thiz, jlong handle, jint delta, jfloat x, jfloat y) {
+static void nativeScroll(JNIEnv *env, jobject thiz, jlong handle, jint delta, jfloat x, jfloat y) {
     (void)env;
     (void)thiz;
     Terminal *term = fromHandle(handle);
@@ -655,7 +653,7 @@ JNIEXPORT void JNICALL JNI(nativeScroll)(JNIEnv *env, jobject thiz, jlong handle
     ghostty_render_state_update(term->render_state, term->terminal);
 }
 
-JNIEXPORT jobject JNICALL JNI(nativeSnapshot)(JNIEnv *env, jobject thiz, jlong handle) {
+static jobject nativeSnapshot(JNIEnv *env, jobject thiz, jlong handle) {
     (void)thiz;
     Terminal *term = fromHandle(handle);
     size_t size = 0;
@@ -664,7 +662,7 @@ JNIEXPORT jobject JNICALL JNI(nativeSnapshot)(JNIEnv *env, jobject thiz, jlong h
     return (*env)->NewDirectByteBuffer(env, buffer, (jlong)size);
 }
 
-JNIEXPORT jbyteArray JNICALL JNI(nativeEncodeKey)(JNIEnv *env, jobject thiz, jlong handle, jint key, jint codepoint,
+static jbyteArray nativeEncodeKey(JNIEnv *env, jobject thiz, jlong handle, jint key, jint codepoint,
                                                   jint mods, jint action, jstring utf8_jstring) {
     (void)thiz;
     Terminal *term = fromHandle(handle);
@@ -698,7 +696,7 @@ JNIEXPORT jbyteArray JNICALL JNI(nativeEncodeKey)(JNIEnv *env, jobject thiz, jlo
     return jniBytes(env, buf, written);
 }
 
-JNIEXPORT jbyteArray JNICALL JNI(nativeEncodePaste)(JNIEnv *env, jobject thiz, jlong handle, jstring data_jstring) {
+static jbyteArray nativeEncodePaste(JNIEnv *env, jobject thiz, jlong handle, jstring data_jstring) {
     (void)thiz;
     Terminal *term = fromHandle(handle);
     if (!term || !data_jstring) return jniEmptyBytes(env);
@@ -732,7 +730,7 @@ JNIEXPORT jbyteArray JNICALL JNI(nativeEncodePaste)(JNIEnv *env, jobject thiz, j
     return array;
 }
 
-JNIEXPORT void JNICALL JNI(nativeSetMouseEncodingSize)(JNIEnv *env, jobject thiz, jlong handle, jint screen_width,
+static void nativeSetMouseEncodingSize(JNIEnv *env, jobject thiz, jlong handle, jint screen_width,
                                                        jint screen_height, jint cell_width, jint cell_height,
                                                        jint padding_top, jint padding_bottom, jint padding_left,
                                                        jint padding_right) {
@@ -752,7 +750,7 @@ JNIEXPORT void JNICALL JNI(nativeSetMouseEncodingSize)(JNIEnv *env, jobject thiz
     ghostty_mouse_encoder_set(term->mouse_encoder, GHOSTTY_MOUSE_ENCODER_OPT_SIZE, &size);
 }
 
-JNIEXPORT jbyteArray JNICALL JNI(nativeDrainPtyWrites)(JNIEnv *env, jobject thiz, jlong handle) {
+static jbyteArray nativeDrainPtyWrites(JNIEnv *env, jobject thiz, jlong handle) {
     (void)thiz;
     Terminal *term = fromHandle(handle);
     if (!term || term->pty_writes.len == 0) return jniEmptyBytes(env);
@@ -761,6 +759,29 @@ JNIEXPORT jbyteArray JNICALL JNI(nativeDrainPtyWrites)(JNIEnv *env, jobject thiz
     return out;
 }
 
+JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *reserved) {
+    (void)reserved;
+    JNIEnv *env = NULL;
+    if ((*vm)->GetEnv(vm, (void **)&env, JNI_VERSION_1_6) != JNI_OK) return JNI_ERR;
+    jclass bridge = (*env)->FindClass(env, "dev/hridaya/kubenexus/core/terminal/GhosttyBridge");
+    if (!bridge) return JNI_ERR;
+    static const JNINativeMethod methods[] = {
+        {"nativeCreate", "(III)J", (void *)nativeCreate},
+        {"nativeDestroy", "(J)V", (void *)nativeDestroy},
+        {"nativeWriteRemote", "(J[B)V", (void *)nativeWriteRemote},
+        {"nativeResize", "(JIIII)V", (void *)nativeResize},
+        {"nativeScroll", "(JIFF)V", (void *)nativeScroll},
+        {"nativeSnapshot", "(J)Ljava/nio/ByteBuffer;", (void *)nativeSnapshot},
+        {"nativeEncodeKey", "(JIIIILjava/lang/String;)[B", (void *)nativeEncodeKey},
+        {"nativeEncodePaste", "(JLjava/lang/String;)[B", (void *)nativeEncodePaste},
+        {"nativeSetMouseEncodingSize", "(JIIIIIIII)V", (void *)nativeSetMouseEncodingSize},
+        {"nativeDrainPtyWrites", "(J)[B", (void *)nativeDrainPtyWrites},
+    };
+    if ((*env)->RegisterNatives(env, bridge, methods, sizeof(methods) / sizeof(methods[0])) != JNI_OK) return JNI_ERR;
+    return JNI_VERSION_1_6;
+}
+
+// Bionic has neither of these, which Ghostty's shared memory images need to link.
 int shm_open(const char *name, int oflag, unsigned int mode) {
     (void)name;
     (void)oflag;

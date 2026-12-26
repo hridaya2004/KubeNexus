@@ -1,15 +1,16 @@
 package dev.hridaya.kubenexus.core.terminal
 
+import android.util.Log
 import java.nio.ByteBuffer
 
 class GhosttyBridge {
     companion object {
-        private val loadError: Throwable? = runCatching {
-            System.loadLibrary("ghostty_jni")
-        }.exceptionOrNull()
+        private val isLibraryLoaded = runCatching { System.loadLibrary("ghostty_jni") }
+            .onFailure { Log.e("KubeNexus/GhosttyBridge", "Could not load the terminal library", it) }
+            .isSuccess
     }
 
-    fun isLoaded(): Boolean = loadError == null
+    fun isLoaded(): Boolean = isLibraryLoaded
 
     external fun nativeCreate(cols: Int, rows: Int, maxScrollback: Int): Long
     external fun nativeDestroy(handle: Long)

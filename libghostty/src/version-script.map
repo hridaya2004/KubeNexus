@@ -1,8 +1,6 @@
 {
   global:
-    Java_*;
-    shm_open;
-    shm_unlink;
+    JNI_OnLoad;
   local:
     *;
 };
