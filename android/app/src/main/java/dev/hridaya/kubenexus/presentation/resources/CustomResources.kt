@@ -65,6 +65,8 @@ fun genericPresentations(apiResources: List<ApiResource>): List<GenericPresentat
                 description = gateway?.description ?: uiText(resource.name),
                 icon = gateway?.icon ?: AppIcons.Outlined.Extension,
                 isCreatable = "create" in resource.verbs,
+                // Of the built-in kinds, only those in the catalog: a Node or a definition takes much with it.
+                isDeletable = "delete" in resource.verbs && resource.group !in BUILT_IN_API_GROUPS,
             )
         }
         .toList()

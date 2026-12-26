@@ -48,7 +48,7 @@ interface ResourcePresentation<Summary : KubeObjectSummary> : Favourite {
     val hasLogs: Boolean
         get() = false
 
-    /** Whether the app can delete this kind. */
+    /** Whether the app offers to delete an object of this kind. */
     val isDeletable: Boolean
         get() = false
 

@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.presentation.resources.detail
 
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
@@ -7,14 +8,19 @@ import dev.hridaya.kubenexus.domain.explore.ExplainResourceUseCase
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.domain.explore.ResourceField
 import dev.hridaya.kubenexus.domain.resources.DataEntry
+import dev.hridaya.kubenexus.domain.resources.DeleteResourceUseCase
 import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.GenericObjectDetails
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
+import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.domain.testing.FakeExploreRepository
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
+import dev.hridaya.kubenexus.domain.testing.activeClusterOf
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.testing.detailLoadersOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -22,7 +28,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -59,8 +67,10 @@ class GenericDetailViewModelTest {
         kind = kind,
         namespace = "default",
         name = "db",
+        activeCluster = activeClusterOf(testDispatcher, FakeClusterRepository(emptyList())),
         detailLoaders = detailLoadersOf(testDispatcher, resources),
         explainResource = ExplainResourceUseCase(explore),
+        deleteResource = DeleteResourceUseCase(resources),
         dispatcherProvider = TestDispatcherProvider(testDispatcher),
     )
 
@@ -115,6 +125,36 @@ class GenericDetailViewModelTest {
         advanceUntilIdle()
 
         assertEquals(EditMode.Manifest, viewModel.uiState.value.editMode)
+    }
+
+    @Test
+    fun `an object is deleted once confirmed, and its page closes`() = runTest(testDispatcher) {
+        val viewModel = createViewModel()
+        viewModel.onAction(GenericDetailUiAction.AskToConfirm(ObjectChange.Delete))
+        assertTrue(resources.deleteCalls.isEmpty())
+
+        repeat(2) { viewModel.onAction(GenericDetailUiAction.Confirm) }
+        advanceUntilIdle()
+
+        assertEquals(ResourceKinds.Secrets, resources.deleteCalls.single().kind)
+        assertEquals("db", resources.deleteCalls.single().name)
+        assertEquals(
+            GenericDetailUiEffect.ShowSnackbar(uiText(R.string.resources_deleted_named, "db")),
+            viewModel.effects.first(),
+        )
+        assertEquals(GenericDetailUiEffect.NavigateBack, viewModel.effects.first())
+    }
+
+    @Test
+    fun `a refused deletion says why and stays on the page`() = runTest(testDispatcher) {
+        resources.deleteResult = Result.Error(AppError.Network("forbidden"))
+        val viewModel = createViewModel()
+        viewModel.onAction(GenericDetailUiAction.AskToConfirm(ObjectChange.Delete))
+        viewModel.onAction(GenericDetailUiAction.Confirm)
+        advanceUntilIdle()
+
+        assertEquals(GenericDetailUiEffect.ShowSnackbar(uiText("forbidden")), viewModel.effects.first())
+        assertFalse(viewModel.uiState.value.isMutating)
     }
 
     @Test

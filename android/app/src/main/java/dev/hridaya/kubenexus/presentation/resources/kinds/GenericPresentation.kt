@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.presentation.resources.kinds
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.GenericObjectSummary
@@ -19,6 +20,8 @@ class GenericPresentation(
     override val description: UiText,
     override val icon: ImageVector,
     override val isCreatable: Boolean = true,
+    override val isDeletable: Boolean = true,
+    @get:StringRes override val deletedWith: Int? = null,
 ) : ResourcePresentation<GenericObjectSummary> {
 
     override fun row(item: GenericObjectSummary) = ResourceRow(

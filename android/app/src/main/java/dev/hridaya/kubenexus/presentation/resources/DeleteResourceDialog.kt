@@ -40,7 +40,11 @@ fun DeleteResourceDialog(
         text = {
             Text(
                 text = listOfNotNull(
-                    stringResource(R.string.resources_name_in_namespace, name, namespace),
+                    if (namespace.isBlank()) {
+                        name
+                    } else {
+                        stringResource(R.string.resources_name_in_namespace, name, namespace)
+                    },
                     presentation.deletedWith?.let { stringResource(it) },
                 ).joinToString(),
                 style = MaterialTheme.typography.bodyMedium,

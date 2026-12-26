@@ -198,6 +198,7 @@ internal fun ResourceDetailDestination(
                 },
             )
             GenericDetailRoute(
+                presentation = presentation,
                 viewModel = viewModel,
                 onNavigateBack = onNavigateBack,
                 onOpenPod = { pod ->

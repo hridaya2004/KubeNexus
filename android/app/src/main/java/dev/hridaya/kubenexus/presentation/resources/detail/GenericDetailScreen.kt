@@ -39,8 +39,14 @@ import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.DataEntry
 import dev.hridaya.kubenexus.domain.resources.GenericObjectDetails
 import dev.hridaya.kubenexus.domain.resources.Pod
+import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
+import dev.hridaya.kubenexus.presentation.common.components.AnimatedPresence
+import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
+import dev.hridaya.kubenexus.presentation.common.components.DeleteResourceButton
 import dev.hridaya.kubenexus.presentation.common.components.JsonFields
 import dev.hridaya.kubenexus.presentation.common.components.ObjectMetadataCard
+import dev.hridaya.kubenexus.presentation.resources.DeleteResourceDialog
+import dev.hridaya.kubenexus.presentation.resources.kinds.GenericPresentation
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -48,6 +54,7 @@ import kotlinx.serialization.json.JsonObject
 
 @Composable
 fun GenericDetailRoute(
+    presentation: GenericPresentation,
     viewModel: GenericDetailViewModel,
     onNavigateBack: () -> Unit,
     onEdit: (asManifest: Boolean) -> Unit,
@@ -55,8 +62,18 @@ fun GenericDetailRoute(
     onOpenPod: (Pod) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val messenger = LocalAppMessenger.current
     LaunchedEffect(viewModel) { viewModel.onAction(GenericDetailUiAction.Refresh) }
+    LaunchedEffect(viewModel.effects) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                GenericDetailUiEffect.NavigateBack -> onNavigateBack()
+                is GenericDetailUiEffect.ShowSnackbar -> messenger.show(effect.message)
+            }
+        }
+    }
     GenericDetailScreen(
+        presentation = presentation,
         uiState = uiState,
         onAction = viewModel::onAction,
         onNavigateBack = onNavigateBack,
@@ -68,6 +85,7 @@ fun GenericDetailRoute(
 
 @Composable
 fun GenericDetailScreen(
+    presentation: GenericPresentation,
     uiState: GenericDetailUiState,
     onAction: (GenericDetailUiAction) -> Unit,
     onNavigateBack: () -> Unit,
@@ -94,7 +112,24 @@ fun GenericDetailScreen(
             }
         },
     ) { details, bottomInset ->
-        GenericDetailContent(details, bottomInset) {
+        GenericDetailContent(
+            details = details,
+            bottomInset = bottomInset,
+            end = {
+                if (presentation.isDeletable) {
+                    DeleteResourceButton(
+                        text = stringResource(R.string.resources_delete_named, presentation.singularTitle),
+                        onClick = { onAction(GenericDetailUiAction.AskToConfirm(ObjectChange.Delete)) },
+                        enabled = !uiState.isMutating,
+                    )
+                }
+            },
+        ) {
+            AnimatedPresence(Unit.takeIf { uiState.isMutating }) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    AppLoadingIndicator()
+                }
+            }
             EventsAccordion(
                 events = detail.events,
                 onRetry = { onAction(GenericDetailUiAction.LoadEvents) },
@@ -108,12 +143,25 @@ fun GenericDetailScreen(
             }
         }
     }
+
+    when (uiState.confirming) {
+        ObjectChange.Delete -> DeleteResourceDialog(
+            presentation = presentation,
+            name = uiState.name,
+            namespace = uiState.namespace,
+            onConfirm = { onAction(GenericDetailUiAction.Confirm) },
+            onDismiss = { onAction(GenericDetailUiAction.Dismiss) },
+        )
+
+        null -> Unit
+    }
 }
 
 @Composable
 private fun GenericDetailContent(
     details: GenericObjectDetails,
     bottomInset: Dp,
+    end: @Composable () -> Unit,
     related: @Composable () -> Unit,
 ) {
     Column(
@@ -141,6 +189,7 @@ private fun GenericDetailContent(
             annotations = details.annotations,
             modifier = Modifier.fillMaxWidth(),
         )
+        end()
     }
 }
 

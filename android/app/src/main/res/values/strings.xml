@@ -674,6 +674,7 @@
     <string name="resources_data_with_count">Data (%1$s)</string>
     <string name="resources_declarative_updates_for_pods_and">Declarative updates for Pods and ReplicaSets</string>
     <string name="resources_degraded">Degraded</string>
+    <string name="resources_delete_named">Delete %1$s</string>
     <string name="resources_delete_question">Delete %1$s?</string>
     <string name="resources_deleted_named">Deleted %1$s</string>
     <string name="resources_deleting">Deleting</string>
@@ -741,7 +742,9 @@
     <string name="resources_tls_routing_by_server_name">TLS routing by server name</string>
     <string name="resources_type_named">Type: %1$s</string>
     <string name="resources_udp_routing_into_services">UDP routing into Services</string>
+    <string name="resources_with_all_its_jobs">with all its jobs</string>
     <string name="resources_with_all_its_pods">with all its pods</string>
+    <string name="resources_with_its_data_unless_the">with its data, unless the volume is set to be kept</string>
     <string name="resources_workloads">Workloads</string>
     <string name="resources_your_edits_have_not_been">Your edits have not been saved.</string>
 

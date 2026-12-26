@@ -45,6 +45,19 @@ class CustomResourcesTest {
     }
 
     @Test
+    fun `only custom resources can be deleted, not the built-in kinds beside them`() {
+        val deletable = genericPresentations(
+            listOf(
+                api("nodes", "Node", "v1", namespaced = false, verbs = verbs + "delete"),
+                api("applications", "Application", "argoproj.io/v1alpha1", verbs = verbs + "delete"),
+                api("reports", "Report", "example.com/v1"),
+            ),
+        ).filter { it.isDeletable }
+
+        assertEquals(listOf("Application"), deletable.map { it.title })
+    }
+
+    @Test
     fun `a resource from another group becomes a custom resource, even without a stored group and version`() {
         val presentation = customResourcePresentations(
             listOf(api("applications", "Application", "argoproj.io/v1alpha1", namespaced = true)),

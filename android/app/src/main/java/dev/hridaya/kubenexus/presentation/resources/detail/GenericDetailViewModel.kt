@@ -6,16 +6,24 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
+import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
 import dev.hridaya.kubenexus.domain.explore.ExplainResourceUseCase
+import dev.hridaya.kubenexus.domain.resources.DeleteResourceUseCase
 import dev.hridaya.kubenexus.domain.resources.GenericObjectDetails
 import dev.hridaya.kubenexus.domain.resources.GenericObjectSummary
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.domain.resources.canLeadToPods
+import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.common.uiText
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -23,10 +31,12 @@ import kotlinx.coroutines.launch
 @HiltViewModel(assistedFactory = GenericDetailViewModel.Factory::class)
 class GenericDetailViewModel @AssistedInject constructor(
     @Assisted private val kind: ResourceKind<GenericObjectSummary, GenericObjectDetails>,
-    @Assisted("namespace") namespace: String,
-    @Assisted("name") name: String,
+    @Assisted("namespace") private val namespace: String,
+    @Assisted("name") private val name: String,
+    private val activeCluster: ActiveCluster,
     detailLoaders: DetailLoaders,
     private val explainResource: ExplainResourceUseCase,
+    private val deleteResource: DeleteResourceUseCase,
     dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
 
@@ -48,6 +58,9 @@ class GenericDetailViewModel @AssistedInject constructor(
             ),
         )
     val uiState: StateFlow<GenericDetailUiState> = _uiState.asStateFlow()
+
+    private val _effects = Channel<GenericDetailUiEffect>(Channel.BUFFERED)
+    val effects: Flow<GenericDetailUiEffect> = _effects.receiveAsFlow()
 
     private var isSchemaChecked = false
 
@@ -71,6 +84,39 @@ class GenericDetailViewModel @AssistedInject constructor(
             GenericDetailUiAction.Refresh -> loader.load()
             GenericDetailUiAction.LoadEvents -> loader.loadEvents()
             GenericDetailUiAction.LoadPods -> loader.loadPods()
+            is GenericDetailUiAction.AskToConfirm -> _uiState.update { it.copy(confirming = action.change) }
+            GenericDetailUiAction.Dismiss -> _uiState.update { it.copy(confirming = null) }
+            GenericDetailUiAction.Confirm -> _uiState.value.confirming?.let(::perform)
+        }
+    }
+
+    private fun perform(change: ObjectChange) = when (change) {
+        ObjectChange.Delete -> mutate(
+            successMessage = uiText(R.string.resources_deleted_named, name),
+            afterSuccess = { _effects.send(GenericDetailUiEffect.NavigateBack) },
+        ) { clusterId -> deleteResource(clusterId, kind, namespace, name) }
+    }
+
+    /** Runs one change to the object, says how it went and, on success, runs [afterSuccess]. */
+    private fun mutate(
+        successMessage: UiText,
+        afterSuccess: suspend () -> Unit,
+        call: suspend (clusterId: String?) -> Result<*>,
+    ) {
+        if (_uiState.value.isMutating) return
+        _uiState.update { it.copy(confirming = null, isMutating = true) }
+        viewModelScope.launch {
+            val result = call(activeCluster.id())
+            _uiState.update { it.copy(isMutating = false) }
+            when (result) {
+                is Result.Success -> {
+                    _effects.send(GenericDetailUiEffect.ShowSnackbar(successMessage))
+                    afterSuccess()
+                }
+
+                is Result.Error ->
+                    _effects.send(GenericDetailUiEffect.ShowSnackbar(uiText(result.error.message)))
+            }
         }
     }
 
