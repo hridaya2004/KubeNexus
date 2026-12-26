@@ -31,7 +31,6 @@ import dev.hridaya.kubenexus.domain.logcat.LogcatEntry
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.LogUploadConfirmDialog
-import dev.hridaya.kubenexus.presentation.common.share.AppClipboard
 import dev.hridaya.kubenexus.presentation.common.share.LogExporter
 import dev.hridaya.kubenexus.presentation.logcat.components.LogcatEmptyState
 import dev.hridaya.kubenexus.presentation.logcat.components.LogcatLogList
@@ -69,7 +68,12 @@ fun LogcatRoute(
                 }
 
                 is LogcatUiEffect.CopyToClipboard -> {
-                    AppClipboard.copy(context, effect.label.resolve(resources), effect.text, sensitive = true)
+                    LogExporter.copyToClipboard(
+                        context,
+                        messenger,
+                        effect.text,
+                        effect.label.resolve(resources),
+                    )
                 }
             }
         }

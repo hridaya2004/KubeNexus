@@ -84,6 +84,7 @@
     <string name="common_no_active_cluster">No active cluster</string>
     <string name="common_no_app_on_this_device">No app on this device can open %1$s</string>
     <string name="common_no_logs_to_export">No logs to export</string>
+    <string name="common_too_much_to_copy">Too much to copy. Share it as a file instead.</string>
     <string name="common_no_namespaces_found">No namespaces found</string>
     <string name="common_no_namespaces_match">No namespaces match \"%1$s\"</string>
     <string name="common_no_recent_events">No recent events</string>

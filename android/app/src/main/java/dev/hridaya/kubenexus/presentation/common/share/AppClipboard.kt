@@ -5,6 +5,7 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.PersistableBundle
+import android.os.TransactionTooLargeException
 
 /**
  * Copies text to the system clipboard.
@@ -15,13 +16,21 @@ import android.os.PersistableBundle
  */
 object AppClipboard {
 
-    fun copy(context: Context, label: String, text: String, sensitive: Boolean) {
+    /** Returns false if [text] is more than Android can hand to the clipboard, about 1 MB. */
+    @Suppress("TooGenericExceptionCaught") // ClipboardManager wraps the cause in a plain RuntimeException.
+    fun copy(context: Context, label: String, text: String, sensitive: Boolean): Boolean {
         val clip = ClipData.newPlainText(label, text)
         if (sensitive) {
             clip.description.extras = PersistableBundle().apply {
                 putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
             }
         }
-        context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
+        return try {
+            context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
+            true
+        } catch (e: RuntimeException) {
+            if (e.cause !is TransactionTooLargeException) throw e
+            false
+        }
     }
 }

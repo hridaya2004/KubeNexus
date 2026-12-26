@@ -181,6 +181,7 @@ private fun LogViewerContent(
                                 LogExport.COPY ->
                                     LogExporter.copyToClipboard(
                                         context,
+                                        messenger,
                                         text,
                                         resources.getString(R.string.logs_pod_logs),
                                     )

@@ -88,7 +88,7 @@ object LogExporter {
 
     /** Copies the link of an upload and offers to share it. */
     fun shareLink(context: Context, messenger: AppMessenger, url: String, subject: String) {
-        copyToClipboard(context, url, context.getString(R.string.common_pastebin_url), sensitive = false)
+        copyToClipboard(context, messenger, url, context.getString(R.string.common_pastebin_url), sensitive = false)
         messenger.show(context.getString(R.string.common_uploaded_link_copied, url), long = true)
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
@@ -122,10 +122,13 @@ object LogExporter {
      */
     fun copyToClipboard(
         context: Context,
+        messenger: AppMessenger,
         text: String,
         label: String = context.getString(R.string.common_logs),
         sensitive: Boolean = true,
     ) {
-        AppClipboard.copy(context, label, text, sensitive)
+        if (!AppClipboard.copy(context, label, text, sensitive)) {
+            messenger.show(context.getString(R.string.common_too_much_to_copy), long = true)
+        }
     }
 }
