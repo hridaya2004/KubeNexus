@@ -473,6 +473,8 @@
     <string name="logs_export_failed_named">Export failed: %1$s</string>
     <string name="logs_fetch_all_logs">Fetch all logs</string>
     <string name="logs_fetch_logs">Fetch logs</string>
+    <string name="logs_fetch_previous_logs">Fetch logs from before restart</string>
+    <string name="logs_from_before_the_last_restart">From before the last restart</string>
     <string name="logs_go_to_latest_log">Go to latest log</string>
     <string name="logs_live_logs">LIVE LOGS</string>
     <string name="logs_loading_logs">Loading logs</string>

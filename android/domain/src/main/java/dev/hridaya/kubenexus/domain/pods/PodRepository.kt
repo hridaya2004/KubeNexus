@@ -16,11 +16,12 @@ interface PodRepository {
         podName: String,
     ): Result<PodMetricSample?>
 
-    /** The newest [tailLines] lines that [container] wrote. */
+    /** The newest [tailLines] lines that [container] wrote, or if [isPrevious], its run before the last restart. */
     suspend fun getPodLogs(
         clusterId: String?,
         container: ContainerRef,
         tailLines: Long,
+        isPrevious: Boolean,
     ): Result<String>
 
     /**

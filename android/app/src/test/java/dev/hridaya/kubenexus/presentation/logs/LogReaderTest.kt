@@ -84,6 +84,18 @@ class LogReaderTest {
     }
 
     @Test
+    fun `the run before the last restart is read when asked for, and said to be that`() = readerTest { logs ->
+        found = Result.Success(listOf(app))
+        pods.onFetch = { Result.Success("panic") }
+        logs.onAction(LogsUiAction.FetchPrevious)
+        settle()
+
+        assertTrue(pods.fetches.single().isPrevious)
+        assertEquals(listOf("[app] panic"), logs.state.value.lines)
+        assertEquals(listOf("From before the last restart"), logs.state.value.notices.map { it.english })
+    }
+
+    @Test
     fun `nothing to read is said, and so is why it could not be found out`() = readerTest { logs ->
         found = Result.Success(emptyList())
         logs.fetch()

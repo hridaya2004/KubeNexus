@@ -202,11 +202,12 @@ internal interface KubeNexusNativeBridge {
         name: String,
     ): Result<Unit>
 
-    /** Fetches the newest [tailLines] lines of a container's logs. */
+    /** Fetches the newest [tailLines] lines of a container, or of its run before the last restart. */
     fun getPodLogs(
         rawKubeconfig: String,
         container: ContainerRef,
         tailLines: Long,
+        isPrevious: Boolean,
     ): Result<String>
 
     /**

@@ -97,6 +97,7 @@ class LogReader @AssistedInject constructor(
     fun onAction(action: LogsUiAction) {
         when (action) {
             is LogsUiAction.Fetch -> fetch(action.shouldFetchAll)
+            is LogsUiAction.FetchPrevious -> fetch(all = true, previous = true)
             is LogsUiAction.ToggleStream ->
                 if (_state.value.isStreaming) stopStreaming() else startStreaming()
 
@@ -138,7 +139,7 @@ class LogReader @AssistedInject constructor(
         if (hasReturned && isInUse) fetch()
     }
 
-    private fun fetch(all: Boolean = false) {
+    private fun fetch(all: Boolean = false, previous: Boolean = false) {
         readJob?.cancel()
         _state.update { it.copy(notices = emptyList(), isLoading = true, isStreaming = false) }
         readJob = scope.launch(dispatcherProvider.main) {
@@ -146,7 +147,7 @@ class LogReader @AssistedInject constructor(
             val found = findSources(clusterId)
             val tail = tailFor(found, all)
             val logs = found
-                .map { async { getPodLogs(clusterId, it.container, tail) } }
+                .map { async { getPodLogs(clusterId, it.container, tail, previous) } }
                 .awaitAll()
             val lines = found.zip(logs).flatMap { (source, log) ->
                 log.onError { addNotice(uiText(R.string.logs_error_reading_logs_untagged, source.tag, it.message)) }
@@ -162,6 +163,7 @@ class LogReader @AssistedInject constructor(
                     isLoading = false,
                 )
             }
+            if (previous && lines.isNotEmpty()) addNotice(uiText(R.string.logs_from_before_the_last_restart))
         }
     }
 

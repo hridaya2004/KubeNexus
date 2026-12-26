@@ -19,6 +19,9 @@ data class LogsUiState(
 sealed interface LogsUiAction {
     /** Reads the newest lines, or as many as the view can hold if [shouldFetchAll]. */
     data class Fetch(val shouldFetchAll: Boolean = false) : LogsUiAction
+
+    /** Reads what the containers wrote before they last restarted. */
+    data object FetchPrevious : LogsUiAction
     data object ToggleStream : LogsUiAction
     data object Clear : LogsUiAction
     data class Upload(val provider: LogPasteProvider, val text: String) : LogsUiAction

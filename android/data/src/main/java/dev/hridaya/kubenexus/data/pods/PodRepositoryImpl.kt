@@ -38,12 +38,13 @@ internal class PodRepositoryImpl @Inject constructor(
         clusterId: String?,
         container: ContainerRef,
         tailLines: Long,
+        isPrevious: Boolean,
     ): Result<String> =
         clusterCalls.run(
             clusterId,
             "Failed to fetch logs for pod '${container.podName}'",
         ) { cluster ->
-            nativeBridge.getPodLogs(cluster.kubeconfig, container, tailLines)
+            nativeBridge.getPodLogs(cluster.kubeconfig, container, tailLines, isPrevious)
         }
 
     override fun streamPodLogs(

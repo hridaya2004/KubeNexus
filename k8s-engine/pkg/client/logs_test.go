@@ -195,3 +195,18 @@ func TestReadTail(t *testing.T) {
 		}
 	})
 }
+
+func TestLogsWithTail_AsksForThePreviousRun(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = fmt.Fprintf(w, "previous=%s", r.URL.Query().Get("previous"))
+	}))
+	defer server.Close()
+	c := newTestClientWithTimeout(t, server.URL, time.Second)
+
+	for previous, want := range map[bool]string{true: "previous=true", false: "previous="} {
+		got, err := c.LogsWithTail("default", "pod-1", "", 0, previous)
+		if err != nil || got != want {
+			t.Errorf("LogsWithTail(previous=%t) = %q, %v; want %q", previous, got, err, want)
+		}
+	}
+}

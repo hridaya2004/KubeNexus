@@ -49,11 +49,14 @@ func (s *LogStream) Cancel() {
 // If tailLines is greater than zero, output is limited to that many lines from
 // the end of the logs. At most the newest 8 MiB is returned; when older output is
 // dropped the result starts with a notice line saying so.
-func (c *Client) LogsWithTail(namespace, podName, container string, tailLines int64) (string, error) {
+//
+// If previous is true, the logs are those of the container's run before its last restart,
+// and it is an error for there to be none.
+func (c *Client) LogsWithTail(namespace, podName, container string, tailLines int64, previous bool) (string, error) {
 	ctx, cancel := c.requestContext()
 	defer cancel()
 
-	opts := &corev1.PodLogOptions{}
+	opts := &corev1.PodLogOptions{Previous: previous}
 	if container != "" {
 		opts.Container = container
 	}

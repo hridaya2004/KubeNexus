@@ -14,7 +14,11 @@ import kotlinx.coroutines.flow.onStart
 
 /** Every container answers with logs, and with every shell that is not in [missingShells]. */
 internal class FakePodRepository : PodRepository {
-    data class LogRequest(val container: ContainerRef, val tailLines: Long)
+    data class LogRequest(
+        val container: ContainerRef,
+        val tailLines: Long,
+        val isPrevious: Boolean = false,
+    )
 
     class FakeSession(private val listener: TerminalListener) : TerminalSession {
         var isClosed = false
@@ -70,8 +74,9 @@ internal class FakePodRepository : PodRepository {
         clusterId: String?,
         container: ContainerRef,
         tailLines: Long,
+        isPrevious: Boolean,
     ): Result<String> {
-        fetches += LogRequest(container, tailLines)
+        fetches += LogRequest(container, tailLines, isPrevious)
         return onFetch(container)
     }
 

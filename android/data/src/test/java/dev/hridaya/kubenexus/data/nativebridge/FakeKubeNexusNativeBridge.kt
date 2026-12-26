@@ -117,6 +117,7 @@ internal open class FakeKubeNexusNativeBridge : KubeNexusNativeBridge {
         rawKubeconfig: String,
         container: ContainerRef,
         tailLines: Long,
+        isPrevious: Boolean,
     ): Result<String> = Result.Success("")
 
     override fun streamPodLogs(

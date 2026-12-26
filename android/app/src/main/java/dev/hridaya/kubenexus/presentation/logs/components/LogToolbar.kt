@@ -107,6 +107,12 @@ internal fun LogToolbar(
                     isEnabled = canFetch,
                 ),
                 OverflowItem(
+                    label = stringResource(R.string.logs_fetch_previous_logs),
+                    icon = AppIcons.Outlined.History,
+                    onClick = { onAction(LogsUiAction.FetchPrevious) },
+                    isEnabled = canFetch,
+                ),
+                OverflowItem(
                     stringResource(R.string.logs_copy_all),
                     AppIcons.Outlined.ContentCopy,
                     { onExport(LogExport.COPY) },

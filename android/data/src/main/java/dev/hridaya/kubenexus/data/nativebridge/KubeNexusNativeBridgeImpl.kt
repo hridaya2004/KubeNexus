@@ -318,6 +318,7 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
         rawKubeconfig: String,
         container: ContainerRef,
         tailLines: Long,
+        isPrevious: Boolean,
     ): Result<String> =
         nativeCatching("Failed to getPodLogs for '${container.podName}' from native client") {
             clientFor(rawKubeconfig).logsWithTail(
@@ -325,6 +326,7 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
                 container.podName,
                 container.container.orEmpty(),
                 tailLines,
+                isPrevious,
             )
         }
 

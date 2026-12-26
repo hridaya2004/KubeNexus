@@ -42,7 +42,7 @@ class PodRepositoryImplTest {
         runTest(testDispatcher) {
             givenCluster()
 
-            val result = repository.getPodLogs(CLUSTER, NGINX, tailLines = 50)
+            val result = repository.getPodLogs(CLUSTER, NGINX, tailLines = 50, isPrevious = false)
 
             assertEquals(Result.Success("log line"), result)
             assertEquals(Triple(KUBECONFIG, NGINX, 50L), bridge.lastLogsRequest)
@@ -137,6 +137,7 @@ class PodRepositoryImplTest {
             rawKubeconfig: String,
             container: ContainerRef,
             tailLines: Long,
+            isPrevious: Boolean,
         ): Result<String> {
             lastLogsRequest = Triple(rawKubeconfig, container, tailLines)
             return Result.Success("log line")
