@@ -97,11 +97,11 @@ val ManifestDraft.hasStarter: Boolean get() = type in STARTERS
 fun startDraft(type: ResourceType): ManifestDraft {
     val metadata = buildMap {
         put("name", NAME)
-        if (type.namespaced) put("namespace", K8sNames.DEFAULT_NAMESPACE)
+        if (type.isNamespaced) put("namespace", K8sNames.DEFAULT_NAMESPACE)
         put("labels", mapOf("app" to NAME))
     }
     val starter = mapOf("apiVersion" to type.apiVersion, "kind" to type.kind, "metadata" to metadata) +
-            STARTERS[type].orEmpty()
+        STARTERS[type].orEmpty()
     val leaves = starter.leaves()
     val namePaths = leaves.filter { it.second == NAME }.map { it.first }
     return ManifestDraft(

@@ -40,7 +40,7 @@ class KubeconfigParserTest {
         assertEquals("minikube", parsed.userName)
         assertEquals("default", parsed.namespace)
         assertEquals("LS0tLS1CRUdJTi...", parsed.certificateAuthorityData)
-        assertEquals(false, parsed.insecureSkipTlsVerify)
+        assertEquals(false, parsed.shouldSkipTlsVerify)
     }
 
     @Test
@@ -62,7 +62,7 @@ class KubeconfigParserTest {
         """.trimIndent()
 
         val parsed = KubeconfigParser.parse(insecureKubeconfig)
-        assertEquals(true, parsed.insecureSkipTlsVerify)
+        assertEquals(true, parsed.shouldSkipTlsVerify)
         assertEquals(null, parsed.certificateAuthorityData)
     }
 
@@ -95,7 +95,7 @@ class KubeconfigParserTest {
         assertEquals("prod-cluster", parsed.clusterName)
         assertEquals("https://10.0.0.2:6443", parsed.serverUrl)
         assertEquals("cHJvZC1jYS1kYXRh", parsed.certificateAuthorityData)
-        assertEquals(false, parsed.insecureSkipTlsVerify)
+        assertEquals(false, parsed.shouldSkipTlsVerify)
     }
 
     @Test
@@ -124,17 +124,20 @@ class KubeconfigParserTest {
     // Cluster, context and user entries sharing names is the norm (kind, EKS, GKE). The
     // stored identity must be the one clientcmd connects to, whatever the entry order.
     private fun sharedNamesKubeconfig(order: List<String>, current: String): String {
-        fun cluster(n: String) = "- cluster:\n    server: https://$n.example:6443\n  name: $n"
-        fun context(n: String) =
-            "- context:\n    cluster: $n\n    namespace: $n-ns\n    user: $n-user\n  name: $n"
+        fun cluster(name: String) = "- cluster:\n    server: https://$name.example:6443\n  name: $name"
+        fun context(name: String) =
+            "- context:\n    cluster: $name\n    namespace: $name-ns\n    user: $name-user\n  name: $name"
 
-        fun user(n: String) = "- name: $n-user\n  user:\n    token: $n-token"
+        fun user(name: String) = "- name: $name-user\n  user:\n    token: $name-token"
         return buildString {
             appendLine("apiVersion: v1")
             appendLine("kind: Config")
-            appendLine("clusters:"); order.forEach { appendLine(cluster(it)) }
-            appendLine("contexts:"); order.forEach { appendLine(context(it)) }
-            appendLine("users:"); order.forEach { appendLine(user(it)) }
+            appendLine("clusters:")
+            order.forEach { appendLine(cluster(it)) }
+            appendLine("contexts:")
+            order.forEach { appendLine(context(it)) }
+            appendLine("users:")
+            order.forEach { appendLine(user(it)) }
             appendLine("current-context: $current")
         }
     }
@@ -178,7 +181,7 @@ class KubeconfigParserTest {
         assertEquals("https://c1.example:6443", parsed.serverUrl)
         assertEquals("ctx", parsed.contextName)
         assertEquals("u1", parsed.userName)
-        assertEquals(true, parsed.insecureSkipTlsVerify)
+        assertEquals(true, parsed.shouldSkipTlsVerify)
     }
 
     @Test
@@ -239,12 +242,12 @@ class KubeconfigParserTest {
 
         assertEquals(
             "minikube",
-            KubeconfigParser.parse(padded("x", Cluster.MAX_KUBECONFIG_BYTES)).clusterName
+            KubeconfigParser.parse(padded("x", Cluster.MAX_KUBECONFIG_BYTES)).clusterName,
         )
 
         listOf(
             padded("x", Cluster.MAX_KUBECONFIG_BYTES + 1),
-            padded("é", Cluster.MAX_KUBECONFIG_BYTES + 2)
+            padded("é", Cluster.MAX_KUBECONFIG_BYTES + 2),
         ).forEach { oversized ->
             val error = runCatching { KubeconfigParser.parse(oversized) }.exceptionOrNull()
 

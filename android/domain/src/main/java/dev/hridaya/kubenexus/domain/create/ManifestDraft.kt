@@ -20,7 +20,7 @@ data class Question(val path: List<String>, val type: SchemaType) {
     /** Whether it can only be a port's number, unlike a target port, which may be a name. */
     internal val isPort: Boolean
         get() = type == SchemaType.INTEGER &&
-                (path.last() == "port" || path.takeLast(2) == listOf("port", "number"))
+            (path.last() == "port" || path.takeLast(2) == listOf("port", "number"))
 
     /**
      * The value [text] stands for, or [text] itself while it is none. A fraction counts only
@@ -73,7 +73,7 @@ data class ManifestDraft(
      */
     fun validate(requireAll: Boolean = true): Map<String, String> = fieldErrors(requireAll) {
         check("name", name, ::nameError)
-        if (type.namespaced) check("namespace", namespace, ::namespaceError)
+        if (type.isNamespaced) check("namespace", namespace, ::namespaceError)
         for (question in questions) {
             val answer = answerTo(question) ?: continue
             check(question.field, answer) {
@@ -82,7 +82,7 @@ data class ManifestDraft(
                     question.isPort -> numberError("Port", it, PORTS)
                     "selector" in question.path && !K8sNames.isValidLabelValue(it) ->
                         "Use up to ${K8sNames.MAX_LABEL_LENGTH} letters, numbers, '-', '_' or '.', " +
-                                "starting and ending with a letter or number"
+                            "starting and ending with a letter or number"
 
                     question.type == SchemaType.INTEGER && question.read(it) is String ->
                         "Must be a whole number"

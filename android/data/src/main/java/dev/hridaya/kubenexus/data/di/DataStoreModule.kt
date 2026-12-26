@@ -15,10 +15,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.data.argocd.ArgoCdPreferences
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import java.io.File
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -32,19 +32,17 @@ internal object DataStoreModule {
     fun providePreferencesDataStore(
         @ApplicationContext context: Context,
         dispatcherProvider: DispatcherProvider,
-    ): DataStore<Preferences> {
-        return PreferenceDataStoreFactory.create(
-            corruptionHandler = ReplaceFileCorruptionHandler {
-                emptyPreferences()
-            },
-            migrations = listOf(
-                SharedPreferencesMigration(context, LEGACY_THEME_PREFS_NAME),
-                SharedPreferencesMigration(context, PREFERENCES_NAME),
-            ),
-            scope = CoroutineScope(dispatcherProvider.io + SupervisorJob()),
-            produceFile = { context.preferencesDataStoreFile(PREFERENCES_NAME) },
-        )
-    }
+    ): DataStore<Preferences> = PreferenceDataStoreFactory.create(
+        corruptionHandler = ReplaceFileCorruptionHandler {
+            emptyPreferences()
+        },
+        migrations = listOf(
+            SharedPreferencesMigration(context, LEGACY_THEME_PREFS_NAME),
+            SharedPreferencesMigration(context, PREFERENCES_NAME),
+        ),
+        scope = CoroutineScope(dispatcherProvider.io + SupervisorJob()),
+        produceFile = { context.preferencesDataStoreFile(PREFERENCES_NAME) },
+    )
 
     @Provides
     @Singleton

@@ -25,7 +25,7 @@ sealed interface Screen : NavKey {
         val namespace: String,
         val name: String,
         /** Open the logs of a pod or a deployment. */
-        val openLogs: Boolean = false,
+        val shouldOpenLogs: Boolean = false,
     ) : Screen
 
     @Serializable
@@ -37,7 +37,7 @@ sealed interface Screen : NavKey {
         val namespace: String,
         val name: String,
         /** Edit the whole object as JSON instead of its `data` entries. */
-        val asManifest: Boolean = false,
+        val shouldEditAsManifest: Boolean = false,
     ) : Screen
 
     /** Everything inside one namespace, grouped by kind. */
@@ -72,7 +72,8 @@ val Screen.isClusterBound: Boolean
         is Screen.NamespaceResources,
         is Screen.ResourceDetail,
         is Screen.CreateResource,
-        is Screen.EditResource -> true
+        is Screen.EditResource,
+            -> true
 
         Screen.TopLevel,
         Screen.ManageClusters,
@@ -80,5 +81,6 @@ val Screen.isClusterBound: Boolean
         Screen.ArgoApplications,
         is Screen.ArgoApplication,
         Screen.Logcat,
-        Screen.OpenSourceLicenses -> false
+        Screen.OpenSourceLicenses,
+            -> false
     }

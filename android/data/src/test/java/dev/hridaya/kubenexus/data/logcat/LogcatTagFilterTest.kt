@@ -27,7 +27,7 @@ class LogcatTagFilterTest {
             "Choreographer",
             "InsetsController",
             "System.err",
-            ""
+            "",
         )
             .forEach { assertFalse(it, isKubeNexusLog(it)) }
     }

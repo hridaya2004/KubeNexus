@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ImplicitDefaultLocale:English.kt:EnglishContext.&lt;no name provided&gt;$english(id).format(*formatArgs)</ID>
+    <ID>ImplicitDefaultLocale:English.kt:english(id).format(*args.toTypedArray())</ID>
+    <ID>UseCheckOrError:FlowBatchingTest.kt:FlowBatchingTest$throw IllegalStateException("stream closed")</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -64,26 +64,26 @@ internal fun SyncDialog(
                 OptionRow(
                     label = stringResource(R.string.argocd_prune),
                     description = stringResource(R.string.argocd_delete_what_the_source_no),
-                    checked = options.prune,
-                    onCheckedChange = { onOptionsChange(options.copy(prune = it)) },
+                    checked = options.shouldPrune,
+                    onCheckedChange = { onOptionsChange(options.copy(shouldPrune = it)) },
                 )
                 OptionRow(
                     label = stringResource(R.string.argocd_force),
                     description = stringResource(R.string.argocd_delete_and_recreate_what_cannot),
-                    checked = options.force,
-                    onCheckedChange = { onOptionsChange(options.copy(force = it)) },
+                    checked = options.shouldForce,
+                    onCheckedChange = { onOptionsChange(options.copy(shouldForce = it)) },
                 )
                 OptionRow(
                     label = stringResource(R.string.argocd_dry_run),
                     description = stringResource(R.string.argocd_only_try_it_changing_nothing),
-                    checked = options.dryRun,
-                    onCheckedChange = { onOptionsChange(options.copy(dryRun = it)) },
+                    checked = options.isDryRun,
+                    onCheckedChange = { onOptionsChange(options.copy(isDryRun = it)) },
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = withConfirmHaptic(onConfirm), shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(if (options.dryRun) R.string.argocd_try else R.string.argocd_sync))
+                Text(stringResource(if (options.isDryRun) R.string.argocd_try else R.string.argocd_sync))
             }
         },
         dismissButton = {

@@ -33,7 +33,7 @@ class ClusterMapperTest {
         assertEquals("Production", domain.name)
         assertEquals("https://k8s.example.com:6443", domain.serverUrl)
         assertEquals(true, domain.isActive)
-        assertFalse(domain.credentialsUnavailable)
+        assertFalse(domain.areCredentialsUnavailable)
     }
 
     @Test
@@ -74,7 +74,7 @@ class ClusterMapperTest {
         assertTrue(entity.rawKubeconfig.startsWith("enc:v1:"))
         assertEquals(plainKubeconfig, encryptor.decrypt(entity.rawKubeconfig))
 
-        assertFalse(entity.toDomain(encryptor).credentialsUnavailable)
+        assertFalse(entity.toDomain(encryptor).areCredentialsUnavailable)
     }
 
     @Test
@@ -90,7 +90,7 @@ class ClusterMapperTest {
                 createdAt = 0L,
             )
             .toDomain(NoOpKubeconfigEncryptor)
-            .skipsTlsVerify
+            .shouldSkipTlsVerify
 
         assertTrue(skips(true))
         assertFalse(skips(false))
@@ -120,7 +120,7 @@ class ClusterMapperTest {
 
         val cluster = entity.toDomain(unreadable)
 
-        assertTrue(cluster.credentialsUnavailable)
+        assertTrue(cluster.areCredentialsUnavailable)
         assertEquals("prod", cluster.name)
     }
 }

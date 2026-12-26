@@ -8,7 +8,7 @@ class TerminalModifiersTest {
 
     @Test
     fun `ctrl maps letters and punctuation to their control codes`() {
-        val ctrl = TerminalModifiers(ctrl = true)
+        val ctrl = TerminalModifiers(hasCtrl = true)
 
         assertEquals("\u0003", ctrl.apply('c'))
         assertEquals("\u0003", ctrl.apply('C'))
@@ -20,13 +20,13 @@ class TerminalModifiersTest {
 
     @Test
     fun `alt prefixes escape, combined with ctrl when both are armed`() {
-        assertEquals("\u001Bx", TerminalModifiers(alt = true).apply('x'))
-        assertEquals("\u001B\u0002", TerminalModifiers(ctrl = true, alt = true).apply('b'))
+        assertEquals("\u001Bx", TerminalModifiers(hasAlt = true).apply('x'))
+        assertEquals("\u001B\u0002", TerminalModifiers(hasCtrl = true, hasAlt = true).apply('b'))
     }
 
     @Test
     fun `characters without a control code are sent as typed`() {
-        assertEquals("1", TerminalModifiers(ctrl = true).apply('1'))
+        assertEquals("1", TerminalModifiers(hasCtrl = true).apply('1'))
         assertNull(TerminalModifiers.controlCode('é'))
     }
 

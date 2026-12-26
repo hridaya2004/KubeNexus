@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 data class TileColors(val container: Color, val content: Color)
 
 @Composable
-fun defaultTileColors() = TileColors(
+fun defaultTileColors(): TileColors = TileColors(
     MaterialTheme.colorScheme.secondaryContainer,
     MaterialTheme.colorScheme.onSecondaryContainer,
 )
@@ -70,9 +70,9 @@ fun HeroCard(
  */
 @Composable
 fun iconShape(interactionSource: InteractionSource, held: Boolean = false): Shape {
-    val pressed by interactionSource.collectIsPressedAsState()
+    val isPressed by interactionSource.collectIsPressedAsState()
     val cornerPercent by animateIntAsState(
-        targetValue = if (pressed || held) 30 else 50,
+        targetValue = if (isPressed || held) 30 else 50,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "icon_shape",
     )
@@ -102,7 +102,7 @@ fun IconTile(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(size * 0.55f)
+                modifier = Modifier.size(size * 0.55f),
             )
         }
     }
@@ -122,7 +122,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 @Immutable
-data class Fact(val label: String, val value: String, val monospace: Boolean = false)
+data class Fact(val label: String, val value: String, val isMonospace: Boolean = false)
 
 /**
  * Labelled values in as many equal columns as fit at [minColumnWidth], which grows with the font
@@ -147,7 +147,7 @@ fun FactGrid(facts: List<Fact>, modifier: Modifier = Modifier, minColumnWidth: D
                 Text(
                     text = fact.value,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontFamily = if (fact.monospace) FontFamily.Monospace else null,
+                    fontFamily = if (fact.isMonospace) FontFamily.Monospace else null,
                 )
             }
         }

@@ -112,13 +112,13 @@ fun HomeRoute(
                 onRemoveFavourite = {
                     favouritesViewModel.onAction(
                         FavouritesUiAction.RemoveFavourite(
-                            it
-                        )
+                            it,
+                        ),
                     )
                 },
                 onMoveFavourite = { presentation, toIndex ->
                     favouritesViewModel.onAction(
-                        FavouritesUiAction.MoveFavourite(presentation, toIndex)
+                        FavouritesUiAction.MoveFavourite(presentation, toIndex),
                     )
                 },
             )
@@ -217,7 +217,7 @@ fun HomeScreen(
         TopAppBarDefaults.LargeFlexibleAppBarWithSubtitleExpandedHeight,
     )
     val listState = rememberLazyListState()
-    val fabVisible = listState.rememberFabVisible()
+    val isFabVisible = listState.rememberFabVisible()
     OnTabReselect {
         listState.animateScrollToItem(0)
     }
@@ -234,7 +234,7 @@ fun HomeScreen(
                         if (activePortForwardCount != null) {
                             IconButton(
                                 onClick = onOpenPortForwardSessions,
-                                shapes = IconButtonDefaults.shapes()
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
                                 BadgedBox(
                                     badge = {
@@ -260,8 +260,7 @@ fun HomeScreen(
                     scrollBehavior = scrollBehavior,
                 )
             },
-
-            ) { innerPadding ->
+        ) { innerPadding ->
             RefreshableBox(
                 isRefreshing = uiState.isRefreshing,
                 onRefresh = { onAction(HomeUiAction.RefreshWorkloads) },
@@ -287,7 +286,7 @@ fun HomeScreen(
         }
 
         AnimatedVisibility(
-            visible = uiState.showFabMenu,
+            visible = uiState.showsFabMenu,
             enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
             exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
         ) {
@@ -307,8 +306,8 @@ fun HomeScreen(
                 contentAlignment = Alignment.BottomEnd,
             ) {
                 CreateFabMenu(
-                    expanded = uiState.showFabMenu,
-                    visible = fabVisible,
+                    expanded = uiState.showsFabMenu,
+                    visible = isFabVisible,
                     onExpandedChange = { expanded ->
                         onAction(if (expanded) HomeUiAction.OpenFabMenu else HomeUiAction.DismissFabMenu)
                     },
@@ -343,7 +342,7 @@ private fun HomeScreenPreview() {
                         userName = "admin",
                         namespace = "default",
                         isActive = true,
-                    )
+                    ),
                 ),
             ),
             onAction = {},

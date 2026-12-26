@@ -42,7 +42,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.HandleBack
-import dev.hridaya.kubenexus.presentation.common.share.ClipboardHelper
+import dev.hridaya.kubenexus.presentation.common.share.AppClipboard
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailUiAction
 import dev.hridaya.kubenexus.presentation.pods.detail.PodDetailUiState
 import dev.hridaya.kubenexus.presentation.pods.detail.components.ContainerPicker
@@ -97,8 +97,10 @@ fun GhosttyTerminalView(
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .imePadding(),
     ) {
-        val containers = (uiState.podDetails?.initContainers.orEmpty() +
-                uiState.podDetails?.containers.orEmpty()).distinctBy { it.name }
+        val containers = (
+            uiState.podDetails?.initContainers.orEmpty() +
+                uiState.podDetails?.containers.orEmpty()
+            ).distinctBy { it.name }
         if (containers.size > 1) {
             ContainerPicker(
                 containers = containers,
@@ -129,15 +131,15 @@ fun GhosttyTerminalView(
                 } else {
                     extractSelectionText(
                         snap,
-                        0 until (snap.cols * snap.rows)
+                        0 until (snap.cols * snap.rows),
                     )
                 }
                 if (!copiedText.isNullOrBlank()) {
-                    ClipboardHelper.copy(
+                    AppClipboard.copy(
                         context,
                         resources.getString(R.string.pods_terminal_output),
                         copiedText,
-                        sensitive = true
+                        sensitive = true,
                     )
                 }
             }
@@ -164,7 +166,7 @@ fun GhosttyTerminalView(
                         .weight(1f)
                         .background(GhosttyBg),
                 ) {
-                    val showPlaceholder = if (uiState.isTerminalActive) {
+                    val showsPlaceholder = if (uiState.isTerminalActive) {
                         false
                     } else {
                         remember(snapshot) {
@@ -175,7 +177,7 @@ fun GhosttyTerminalView(
                     if (uiState.isTerminalActive) {
                         TerminalKeyboardInput(
                             onInput = { keystrokes ->
-                                if (modifiers.any && keystrokes.length == 1 && keystrokes != "\u007F") {
+                                if (modifiers.hasAny && keystrokes.length == 1 && keystrokes != "\u007F") {
                                     // A character typed with CTRL or ALT armed releases the modifiers.
                                     engine.sendText(modifiers.apply(keystrokes[0]))
                                     modifiers = TerminalModifiers()
@@ -190,7 +192,7 @@ fun GhosttyTerminalView(
                         )
                     }
 
-                    if (showPlaceholder) {
+                    if (showsPlaceholder) {
                         TerminalDetachedPlaceholder(
                             isOnline = uiState.isOnline,
                             modifier = Modifier.fillMaxSize(),
@@ -227,9 +229,9 @@ fun GhosttyTerminalView(
                     this@terminal.AnimatedVisibility(
                         visible = !isImeVisible,
                         enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                                slideInVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it },
+                            slideInVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it },
                         exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                                slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it },
+                            slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it },
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .padding(bottom = 8.dp),

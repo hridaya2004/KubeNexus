@@ -29,7 +29,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import kotlinx.coroutines.launch
@@ -55,7 +55,7 @@ fun ExploreSearchInput(
                 ) {
                     Icon(
                         AppIcons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.explore_close_search)
+                        contentDescription = stringResource(R.string.explore_close_search),
                     )
                 }
             } else {
@@ -66,7 +66,7 @@ fun ExploreSearchInput(
             if (textState.text.isNotEmpty()) {
                 IconButton(
                     onClick = { textState.clearText() },
-                    shapes = IconButtonDefaults.shapes()
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(AppIcons.Outlined.Clear, contentDescription = stringResource(R.string.common_clear_search))
                 }
@@ -80,9 +80,9 @@ fun ExploreSearchView(
     searchBarState: SearchBarState,
     textState: TextFieldState,
     query: String,
-    results: List<APIResource>,
+    results: List<ApiResource>,
     listState: LazyListState,
-    onSelect: (APIResource) -> Unit,
+    onSelect: (ApiResource) -> Unit,
 ) {
     ExpandedFullScreenSearchBar(
         state = searchBarState,
@@ -115,8 +115,9 @@ fun ExploreSearchView(
             ) {
                 itemsIndexed(
                     results,
-                    key = { _, it -> "${it.groupVersion}/${it.name}" }) { index, resource ->
-                    APIResourceCard(
+                    key = { _, resource -> "${resource.groupVersion}/${resource.name}" },
+                ) { index, resource ->
+                    ApiResourceCard(
                         shape = segmentedShape(index, results.size),
                         resource = resource,
                         onClick = { onSelect(resource) },

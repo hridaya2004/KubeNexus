@@ -61,7 +61,7 @@ class ServiceDetailViewModel @AssistedInject constructor(
             ServiceDetailUiAction.LoadPods -> service.loadPods()
             ServiceDetailUiAction.LoadEvents -> service.loadEvents()
             is ServiceDetailUiAction.ShowPortForwardDialog -> _uiState.update {
-                it.copy(showPortForwardDialog = action.show)
+                it.copy(showsPortForwardDialog = action.shouldShow)
             }
         }
     }

@@ -10,7 +10,7 @@ data class LogcatUiState(
     val filteredLogs: List<LogcatEntry> = emptyList(),
     val searchQuery: String = "",
     val selectedLogLevel: LogLevel? = null,
-    val autoScroll: Boolean = true,
+    val isAutoScrolling: Boolean = true,
     val isPaused: Boolean = false,
     val isLoading: Boolean = true,
     val isSearchExpanded: Boolean = false,
@@ -36,8 +36,8 @@ sealed interface LogcatUiAction {
     data class CopyLogEntry(val entry: LogcatEntry) : LogcatUiAction
 }
 
-sealed interface LogcatUiEvent {
-    data class ShowMessage(val message: UiText) : LogcatUiEvent
-    data class ShareText(val text: String) : LogcatUiEvent
-    data class CopyToClipboard(val text: String, val label: UiText) : LogcatUiEvent
+sealed interface LogcatUiEffect {
+    data class ShowMessage(val message: UiText) : LogcatUiEffect
+    data class ShareText(val text: String) : LogcatUiEffect
+    data class CopyToClipboard(val text: String, val label: UiText) : LogcatUiEffect
 }

@@ -1,0 +1,20 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:TerminalSnapshot.kt:TerminalSnapshot$override fun equals: Boolean</ID>
+    <ID>LongMethod:KeyMapper.kt:KeyMapper$fun map: MappedKey?</ID>
+    <ID>LongMethod:TerminalSnapshot.kt:TerminalSnapshot.Companion$fun fromByteBuffer: TerminalSnapshot</ID>
+    <ID>LongParameterList:GhosttyBridge.kt:GhosttyBridge$external fun nativeEncodeKey: ByteArray?</ID>
+    <ID>LongParameterList:GhosttyBridge.kt:GhosttyBridge$external fun nativeSetMouseEncodingSize</ID>
+    <ID>LoopWithTooManyJumpStatements:TerminalSnapshot.kt:TerminalSnapshot.Companion$for</ID>
+    <ID>MagicNumber:KeyMapper.kt:KeyMapper$3</ID>
+    <ID>MagicNumber:TerminalSnapshot.kt:TerminalSnapshot.Companion$0xFF</ID>
+    <ID>MagicNumber:TerminalSnapshot.kt:TerminalSnapshot.Companion$16</ID>
+    <ID>MagicNumber:TerminalSnapshot.kt:TerminalSnapshot.Companion$24</ID>
+    <ID>MagicNumber:TerminalSnapshot.kt:TerminalSnapshot.Companion$3</ID>
+    <ID>MagicNumber:TerminalSnapshot.kt:TerminalSnapshot.Companion$4</ID>
+    <ID>MagicNumber:TerminalSnapshot.kt:TerminalSnapshot.Companion$8</ID>
+    <ID>UnusedVariable:TerminalSnapshot.kt:TerminalSnapshot.Companion$record</ID>
+  </CurrentIssues>
+</SmellBaseline>

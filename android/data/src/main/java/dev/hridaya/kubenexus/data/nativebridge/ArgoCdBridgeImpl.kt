@@ -42,8 +42,8 @@ internal class ArgoCdBridgeImpl @Inject constructor(
             } else {
                 ArgoCdSignInOptions(
                     ssoLabel = options.ssoLabel.ifEmpty { null },
-                    ssoForWebOnly = options.ssoForWebOnly,
-                    password = options.password,
+                    isSsoForWebOnly = options.ssoForWebOnly,
+                    hasPassword = options.password,
                 )
             }
         }

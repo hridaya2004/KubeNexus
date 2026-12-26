@@ -145,7 +145,7 @@ fun ServiceDetailScreen(
         }
     }
 
-    if (uiState.showPortForwardDialog && detail.details != null) {
+    if (uiState.showsPortForwardDialog && detail.details != null) {
         ServicePortForwardDialog(
             service = detail.details,
             uiState = portForwardUiState,

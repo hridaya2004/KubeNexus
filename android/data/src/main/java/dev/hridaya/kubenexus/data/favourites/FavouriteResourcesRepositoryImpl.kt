@@ -8,13 +8,13 @@ import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.data.source.local.readablePreferences
 import dev.hridaya.kubenexus.domain.favourites.FavouriteResourcesRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Stored as one comma-separated preference; defaults to the kinds Home used to list. */
 @Singleton
@@ -23,12 +23,10 @@ internal class FavouriteResourcesRepositoryImpl @Inject constructor(
     private val dispatcherProvider: DispatcherProvider,
 ) : FavouriteResourcesRepository {
 
-    override fun getFavouritesStream(): Flow<List<String>> {
-        return dataStore.readablePreferences
-            .map { preferences -> preferences.favourites() }
-            .distinctUntilChanged()
-            .flowOn(dispatcherProvider.io)
-    }
+    override fun getFavouritesStream(): Flow<List<String>> = dataStore.readablePreferences
+        .map { preferences -> preferences.favourites() }
+        .distinctUntilChanged()
+        .flowOn(dispatcherProvider.io)
 
     override suspend fun addFavourite(typeKey: String) {
         requireStorable(typeKey)

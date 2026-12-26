@@ -121,7 +121,7 @@ class ClustersViewModelTest {
     @Test
     fun `cluster information loads into its sheet, which can be closed`() =
         runTest(testDispatcher) {
-            val info = ClusterInfo(emptyList(), metricsAvailable = true)
+            val info = ClusterInfo(emptyList(), hasMetrics = true)
             clusters.infoResult = Result.Success(info)
 
             viewModel.onAction(ClustersUiAction.ShowInfo(FakeClusterRepository.DEFAULT_CLUSTER))
@@ -167,19 +167,22 @@ class ClustersViewModelTest {
         viewModel.onAction(ClustersUiAction.ClearCachedData)
 
         assertEquals("Cached cluster data cleared", viewModel.messages.first().english)
-        assertTrue(clusters.cacheCleared)
+        assertTrue(clusters.wasCacheCleared)
         assertEquals(before, clusters.clustersFlow.value)
     }
 
     private fun usageOf(cpuUsed: Double, metrics: Boolean = true) =
-        Result.Success(ClusterInfo(listOf(testNode(cpuUsed, 4.0)), metricsAvailable = metrics))
+        Result.Success(ClusterInfo(listOf(testNode(cpuUsed, 4.0)), hasMetrics = metrics))
 
     private fun shownUsage() = state.usage.map { it.percent }
 
     @Test
     fun `usage loads when the app opens and again on refresh`() = runTest(testDispatcher) {
         // Real refreshes take time, so the connection visibly goes through connecting.
-        resources.onSync = { delay(100); Result.Success(Unit) }
+        resources.onSync = {
+            delay(100)
+            Result.Success(Unit)
+        }
         clusters.infoResult = usageOf(1.0)
         useClusters(activeId = "a")
         advanceUntilIdle()

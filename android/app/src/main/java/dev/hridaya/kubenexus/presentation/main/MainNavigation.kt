@@ -22,7 +22,7 @@ internal class MainNavigation(
     showPortForwards: MutableState<Boolean>,
 ) {
     var currentDestination by currentDestination
-    var showPortForwards by showPortForwards
+    var showsPortForwards by showPortForwards
 
     fun open(screen: Screen) {
         backStack.add(screen)
@@ -48,7 +48,7 @@ internal class MainNavigation(
 
     fun showTabs() {
         backStack.removeAll { it != Screen.TopLevel }
-        showPortForwards = false
+        showsPortForwards = false
     }
 
     fun showHome() {

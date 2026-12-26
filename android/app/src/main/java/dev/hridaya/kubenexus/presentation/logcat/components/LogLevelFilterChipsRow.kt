@@ -47,11 +47,13 @@ fun LogLevelFilterChipsRow(
             label = {
                 Text(
                     stringResource(R.string.logcat_all_with_count, logCount),
-                    style = (if (selectedLogLevel == null) {
-                        MaterialTheme.typography.labelMediumEmphasized
-                    } else {
-                        MaterialTheme.typography.labelMedium
-                    }).copy(fontFamily = FontFamily.Monospace),
+                    style = (
+                        if (selectedLogLevel == null) {
+                            MaterialTheme.typography.labelMediumEmphasized
+                        } else {
+                            MaterialTheme.typography.labelMedium
+                        }
+                        ).copy(fontFamily = FontFamily.Monospace),
                 )
             },
         )
@@ -75,11 +77,13 @@ fun LogLevelFilterChipsRow(
                 label = {
                     Text(
                         "${level.code} ($levelCount)",
-                        style = (if (selectedLogLevel == level) {
-                            MaterialTheme.typography.labelMediumEmphasized
-                        } else {
-                            MaterialTheme.typography.labelMedium
-                        }).copy(fontFamily = FontFamily.Monospace),
+                        style = (
+                            if (selectedLogLevel == level) {
+                                MaterialTheme.typography.labelMediumEmphasized
+                            } else {
+                                MaterialTheme.typography.labelMedium
+                            }
+                            ).copy(fontFamily = FontFamily.Monospace),
                     )
                 },
                 icon = {

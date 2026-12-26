@@ -38,13 +38,13 @@ internal object ManifestParser {
                 return invalid(
                     "The manifest is not valid YAML: ${
                         e.message?.lineSequence()?.firstOrNull().orEmpty()
-                    }"
+                    }",
                 )
             } catch (e: RuntimeException) {
                 return invalid(
                     "The manifest could not be read: ${
                         e.message?.lineSequence()?.firstOrNull().orEmpty()
-                    }"
+                    }",
                 )
             } catch (e: StackOverflowError) {
                 return invalid("The manifest is nested too deeply to read")
@@ -62,9 +62,13 @@ internal object ManifestParser {
                 else -> return invalid("Each document in the manifest must be an object")
             }
         }
-        return if (documents.isEmpty()) invalid("The manifest is empty") else Result.Success(
-            documents
-        )
+        return if (documents.isEmpty()) {
+            invalid("The manifest is empty")
+        } else {
+            Result.Success(
+                documents,
+            )
+        }
     }
 
     private fun invalid(message: String): Result<Nothing> =

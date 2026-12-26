@@ -7,6 +7,7 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
+import java.io.IOException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,7 +25,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActiveClusterTest {
@@ -81,7 +81,7 @@ class ActiveClusterTest {
 
     @Test
     fun `a cluster that is not ready is disconnected`() = runTest(dispatcher) {
-        clusters.healthResult = Result.Success(ClusterHealth(livez = true, readyz = false))
+        clusters.healthResult = Result.Success(ClusterHealth(isLive = true, isReady = false))
         save(activeId = "a")
         advanceUntilIdle()
 
@@ -158,7 +158,10 @@ class ActiveClusterTest {
     @Test
     fun `a slow refresh of the previous cluster says nothing about the new one`() =
         runTest(dispatcher) {
-            resources.onSync = { delay(10_000L); down }
+            resources.onSync = {
+                delay(10_000L)
+                down
+            }
             save(activeId = "a")
             runCurrent()
             val refresh = async { active.refresh() }
@@ -201,7 +204,7 @@ class ActiveClusterTest {
         clusters.healthResult = down
         save(activeId = "a")
         advanceUntilIdle()
-        clusters.healthResult = Result.Success(ClusterHealth(livez = true, readyz = true))
+        clusters.healthResult = Result.Success(ClusterHealth(isLive = true, isReady = true))
         clusters.healthDelayMs = 100L
 
         active.recheck()
@@ -213,7 +216,10 @@ class ActiveClusterTest {
 
     @Test
     fun `a refresh finishes after the screen that asked for it closed`() = runTest(dispatcher) {
-        resources.onSync = { delay(100L); Result.Success(Unit) }
+        resources.onSync = {
+            delay(100L)
+            Result.Success(Unit)
+        }
         save(activeId = "a")
         advanceUntilIdle()
 

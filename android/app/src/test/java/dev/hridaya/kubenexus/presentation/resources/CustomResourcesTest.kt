@@ -1,6 +1,6 @@
 package dev.hridaya.kubenexus.presentation.resources
 
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.presentation.testing.english
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import org.junit.Assert.assertEquals
@@ -20,11 +20,11 @@ class CustomResourcesTest {
         verbs: List<String> = this.verbs,
         group: String = "",
         version: String = "",
-    ) = APIResource(
+    ) = ApiResource(
         name = name,
         kind = kind,
         groupVersion = groupVersion,
-        namespaced = namespaced,
+        isNamespaced = namespaced,
         verbs = verbs,
         group = group,
         version = version,
@@ -57,7 +57,7 @@ class CustomResourcesTest {
         assertEquals("Application", type.kind)
         assertEquals("Application", presentation.title)
         assertEquals("applications", presentation.description.english)
-        assertFalse(presentation.creatable)
+        assertFalse(presentation.isCreatable)
     }
 
     @Test
@@ -66,7 +66,7 @@ class CustomResourcesTest {
             listOf(api("widgets", "Widget", "example.com/v1", verbs = verbs + "create")),
         ).single()
 
-        assertTrue(presentation.creatable)
+        assertTrue(presentation.isCreatable)
     }
 
     @Test
@@ -77,12 +77,12 @@ class CustomResourcesTest {
                     "clusterissuers",
                     "ClusterIssuer",
                     "cert-manager.io/v1",
-                    namespaced = false
-                )
+                    namespaced = false,
+                ),
             ),
         ).single().kind.type
 
-        assertFalse(type.namespaced)
+        assertFalse(type.isNamespaced)
     }
 
     @Test
@@ -114,7 +114,9 @@ class CustomResourcesTest {
             listOf("Gateway", "HTTPRoute"),
             networking.resources.takeLast(2).map { it.kind.type.kind },
         )
-        assertTrue(discovered.filter { it.isGatewayApi }
-            .none { it.icon == AppIcons.Outlined.Extension })
+        assertTrue(
+            discovered.filter { it.isGatewayApi }
+                .none { it.icon == AppIcons.Outlined.Extension },
+        )
     }
 }

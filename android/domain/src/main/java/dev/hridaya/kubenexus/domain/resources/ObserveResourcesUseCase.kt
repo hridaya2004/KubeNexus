@@ -1,7 +1,7 @@
 package dev.hridaya.kubenexus.domain.resources
 
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Observes the live list of one resource kind: emits once the cluster has been

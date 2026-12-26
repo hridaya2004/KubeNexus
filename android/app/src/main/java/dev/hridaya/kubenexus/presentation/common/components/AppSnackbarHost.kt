@@ -21,7 +21,7 @@ fun AppSnackbarHost(messenger: AppMessenger, modifier: Modifier = Modifier) {
         messenger.messages.collectLatest { message ->
             hostState.showSnackbar(
                 message = message.text.resolve(resources),
-                duration = if (message.long) SnackbarDuration.Long else SnackbarDuration.Short,
+                duration = if (message.isLong) SnackbarDuration.Long else SnackbarDuration.Short,
             )
         }
     }

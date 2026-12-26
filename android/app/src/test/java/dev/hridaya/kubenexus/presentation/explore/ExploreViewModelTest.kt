@@ -2,9 +2,9 @@ package dev.hridaya.kubenexus.presentation.explore
 
 import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
 import dev.hridaya.kubenexus.domain.clusters.Cluster
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.explore.ExplainResourceUseCase
-import dev.hridaya.kubenexus.domain.explore.GetAPIResourcesUseCase
+import dev.hridaya.kubenexus.domain.explore.GetApiResourcesUseCase
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.domain.explore.ResourceField
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
@@ -38,17 +38,17 @@ class ExploreViewModelTest {
         fakeClusterRepository = FakeClusterRepository(emptyList())
         fakeExploreRepository = FakeExploreRepository(
             listOf(
-                APIResource(name = "pods", kind = "Pod", groupVersion = "v1", shortNames = listOf("po")),
-                APIResource(
+                ApiResource(name = "pods", kind = "Pod", groupVersion = "v1", shortNames = listOf("po")),
+                ApiResource(
                     name = "deployments",
                     kind = "Deployment",
                     group = "apps",
                     groupVersion = "apps/v1",
                     shortNames = listOf("deploy"),
                 ),
-                APIResource(
+                ApiResource(
                     name = "nodes",
-                    namespaced = false,
+                    isNamespaced = false,
                     kind = "Node",
                     groupVersion = "v1",
                     shortNames = listOf("no"),
@@ -58,7 +58,7 @@ class ExploreViewModelTest {
 
         viewModel = ExploreViewModel(
             activeCluster = activeClusterOf(testDispatcher, fakeClusterRepository),
-            getAPIResources = GetAPIResourcesUseCase(fakeExploreRepository),
+            getApiResources = GetApiResourcesUseCase(fakeExploreRepository),
             explainResource = ExplainResourceUseCase(fakeExploreRepository),
             dispatcherProvider = testDispatcherProvider,
         )
@@ -124,7 +124,7 @@ class ExploreViewModelTest {
         viewModel.onAction(ExploreUiAction.SelectCategory(ExploreCategory.Namespaced))
         var state = viewModel.uiState.value
         assertEquals(2, state.filteredResources.size)
-        assertTrue(state.filteredResources.all { it.namespaced })
+        assertTrue(state.filteredResources.all { it.isNamespaced })
 
         viewModel.onAction(ExploreUiAction.SelectCategory(ExploreCategory.Cluster))
         state = viewModel.uiState.value
@@ -137,7 +137,7 @@ class ExploreViewModelTest {
         runTest(testDispatcher) {
             advanceUntilIdle()
 
-            val podResource = APIResource(name = "pods", kind = "Pod", groupVersion = "v1")
+            val podResource = ApiResource(name = "pods", kind = "Pod", groupVersion = "v1")
             viewModel.onAction(ExploreUiAction.SelectResource(podResource))
             advanceUntilIdle()
 
@@ -247,7 +247,7 @@ class ExploreViewModelTest {
             )
             fakeExploreRepository.cachedExplain = cachedExplain
 
-            val podResource = APIResource(name = "pods", kind = "Pod", groupVersion = "v1")
+            val podResource = ApiResource(name = "pods", kind = "Pod", groupVersion = "v1")
             viewModel.onAction(ExploreUiAction.SelectResource(podResource))
             advanceUntilIdle()
 
@@ -278,12 +278,12 @@ class ExploreViewModelTest {
             val gate = CompletableDeferred<Unit>()
             fakeExploreRepository.fetchGate = gate
             fakeExploreRepository.fetchResultOverride = listOf(
-                APIResource(
+                ApiResource(
                     name = "prodonlies",
                     singularName = "prodonly",
-                    namespaced = true,
+                    isNamespaced = true,
                     kind = "ProdOnly",
-                    groupVersion = "v1"
+                    groupVersion = "v1",
                 ),
             )
             viewModel.onAction(ExploreUiAction.Refresh)

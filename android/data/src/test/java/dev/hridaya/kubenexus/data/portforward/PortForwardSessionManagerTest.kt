@@ -115,15 +115,15 @@ class PortForwardSessionManagerTest {
     @Test
     fun `the foreground service is needed while a forward is still dialing`() =
         runTest(testDispatcher) {
-            var neededWhileDialing = false
+            var wasNeededWhileDialing = false
             bridge.onStart = {
                 testDispatcher.scheduler.advanceUntilIdle()
-                neededWhileDialing = manager.isForwarding.value
+                wasNeededWhileDialing = manager.isForwarding.value
             }
 
             forward("nginx", 8080)
 
-            assertTrue(neededWhileDialing)
+            assertTrue(wasNeededWhileDialing)
             advanceUntilIdle()
             assertTrue(manager.isForwarding.value)
 
@@ -191,7 +191,8 @@ class PortForwardSessionManagerTest {
 
             assertEquals(
                 listOf("pod not found", "time limit"),
-                manager.sessions.value.map { it.message })
+                manager.sessions.value.map { it.message },
+            )
 
             manager.dismiss("pf-1")
             assertEquals("pf-2", manager.sessions.value.single().handleId)

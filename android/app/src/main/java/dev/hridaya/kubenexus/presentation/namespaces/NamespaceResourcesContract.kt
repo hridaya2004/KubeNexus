@@ -28,7 +28,7 @@ data class NamespaceResourcesUiState(
     val view: NamespaceView = NamespaceView.Resources,
     /** Null while loading. */
     val events: Result<List<K8sEventSummary>>? = null,
-    val warningsOnly: Boolean = false,
+    val showsWarningsOnly: Boolean = false,
     val isLoadingEvents: Boolean = false,
     val map: ResourceMapUiState = ResourceMapUiState(),
 ) {
@@ -51,7 +51,7 @@ enum class NamespaceView(@param:StringRes val label: Int) {
 sealed interface NamespaceResourcesUiAction {
     data object Refresh : NamespaceResourcesUiAction
     data class ShowView(val view: NamespaceView) : NamespaceResourcesUiAction
-    data class ShowWarningsOnly(val warningsOnly: Boolean) : NamespaceResourcesUiAction
+    data class ShowWarningsOnly(val showsWarningsOnly: Boolean) : NamespaceResourcesUiAction
 
     /** Expands or collapses a group on the map. */
     data class ToggleGroup(val id: String) : NamespaceResourcesUiAction
@@ -63,5 +63,5 @@ sealed interface NamespaceResourcesUiAction {
     data class HideKinds(val keys: Set<String>) : NamespaceResourcesUiAction
 
     /** Leaves superseded ReplicaSets off the map, or shows them again. */
-    data class ShowLatestOnly(val latestOnly: Boolean) : NamespaceResourcesUiAction
+    data class ShowLatestOnly(val showsLatestOnly: Boolean) : NamespaceResourcesUiAction
 }

@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.data.source.remote.dto
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
@@ -25,7 +26,8 @@ internal data class ArgoApplicationSpecDto(
 
 @Serializable
 internal data class ArgoSourceDto(
-    val repoURL: String = "",
+    @SerialName("repoURL")
+    val repoUrl: String = "",
     val path: String = "",
     val chart: String = "",
     val targetRevision: String = "",

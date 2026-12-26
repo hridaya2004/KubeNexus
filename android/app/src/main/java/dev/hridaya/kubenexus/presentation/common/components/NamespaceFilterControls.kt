@@ -48,7 +48,7 @@ fun NamespaceFilterButton(
         selected.size == 1 -> stringResource(R.string.common_namespace_filter_named, first)
         else -> stringResource(R.string.common_namespace_filter_and_more, first, selected.size - 1)
     }
-    val active = selected.isNotEmpty()
+    val isActive = selected.isNotEmpty()
 
     FilledTonalIconButton(
         onClick = onOpenPicker,
@@ -57,12 +57,12 @@ fun NamespaceFilterButton(
             pressedShape = IconButtonDefaults.mediumPressedShape,
         ),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
-            containerColor = if (active) {
+            containerColor = if (isActive) {
                 MaterialTheme.colorScheme.primaryContainer
             } else {
                 MaterialTheme.colorScheme.secondaryContainer
             },
-            contentColor = if (active) {
+            contentColor = if (isActive) {
                 MaterialTheme.colorScheme.onPrimaryContainer
             } else {
                 MaterialTheme.colorScheme.onSecondaryContainer
@@ -81,7 +81,7 @@ fun NamespaceFilterButton(
     ) {
         BadgedBox(
             badge = {
-                if (active) {
+                if (isActive) {
                     Badge(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -122,7 +122,7 @@ fun NamespaceChipRow(
                 NamespaceChip(
                     label = stringResource(R.string.common_all),
                     isSelected = selected.isEmpty(),
-                    onClick = onClearSelection
+                    onClick = onClearSelection,
                 )
             }
         }

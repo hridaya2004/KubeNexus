@@ -14,9 +14,9 @@ data class Cluster(
      * The stored credentials exist but can no longer be decrypted on this device, e.g. the
      * Keystore key was lost. The cluster has to be added again.
      */
-    val credentialsUnavailable: Boolean = false,
+    val areCredentialsUnavailable: Boolean = false,
     /** The kubeconfig says to accept any certificate from the server. */
-    val skipsTlsVerify: Boolean = false,
+    val shouldSkipTlsVerify: Boolean = false,
 ) {
     companion object {
         /**

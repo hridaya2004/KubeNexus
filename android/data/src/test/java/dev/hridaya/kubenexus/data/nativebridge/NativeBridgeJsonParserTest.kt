@@ -24,14 +24,14 @@ class NativeBridgeJsonParserTest {
     private fun definitions(fixture: String) = parser.parseDefinitions(loadFixture(fixture))!!
 
     @Test
-    fun `parseAPIResources returns empty list for blank input`() {
-        assertTrue(parser.parseAPIResources("").isEmpty())
-        assertTrue(parser.parseAPIResources("   ").isEmpty())
+    fun `parseApiResources returns empty list for blank input`() {
+        assertTrue(parser.parseApiResources("").isEmpty())
+        assertTrue(parser.parseApiResources("   ").isEmpty())
     }
 
     @Test
-    fun `parseAPIResources splits groupVersion, dedupes and sorts core first`() {
-        val resources = parser.parseAPIResources(loadFixture("api-resources.json"))
+    fun `parseApiResources splits groupVersion, dedupes and sorts core first`() {
+        val resources = parser.parseApiResources(loadFixture("api-resources.json"))
 
         assertEquals(4, resources.size)
 
@@ -47,28 +47,28 @@ class NativeBridgeJsonParserTest {
         assertEquals("", corePods.group)
         assertEquals("v1", corePods.version)
         assertEquals("pod", corePods.singularName)
-        assertTrue(corePods.namespaced)
+        assertTrue(corePods.isNamespaced)
         assertEquals(listOf("po"), corePods.shortNames)
         assertEquals(listOf("all"), corePods.categories)
 
         val nodes = resources.first { it.name == "nodes" }
-        assertFalse(nodes.namespaced)
+        assertFalse(nodes.isNamespaced)
         assertEquals("Node", nodes.kind)
     }
 
     @Test
-    fun `parseAPIResources hides entries without verbs`() {
+    fun `parseApiResources hides entries without verbs`() {
         val payload =
             """[{"groupVersion":"v1","resources":[{"name":"ghosts","kind":"Ghost","verbs":[]}]}]"""
 
-        assertTrue(parser.parseAPIResources(payload).isEmpty())
+        assertTrue(parser.parseApiResources(payload).isEmpty())
     }
 
     @Test
-    fun `parseAPIResources drops repeated entries within a group version`() {
+    fun `parseApiResources drops repeated entries within a group version`() {
         val payload = loadFixture("api-resources-duplicates.json")
 
-        assertEquals(1, parser.parseAPIResources(payload).size)
+        assertEquals(1, parser.parseApiResources(payload).size)
     }
 
     @Test
@@ -91,11 +91,11 @@ class NativeBridgeJsonParserTest {
         )
         val status = pod.fields.first { it.name == "status" }
         assertEquals("PodStatus", status.type)
-        assertFalse(status.required)
-        assertTrue(pod.fields.first { it.name == "apiVersion" }.required)
+        assertFalse(status.isRequired)
+        assertTrue(pod.fields.first { it.name == "apiVersion" }.isRequired)
         assertEquals(
             "integer (int64)",
-            pod.fields.first { it.name == "terminationGracePeriodSeconds" }.type
+            pod.fields.first { it.name == "terminationGracePeriodSeconds" }.type,
         )
 
         val podsPlural = parser.findDefinition(schema, "pods", "v1", NOW)!!
@@ -103,10 +103,10 @@ class NativeBridgeJsonParserTest {
     }
 
     @Test
-    fun `findDefinitionByGVK matches exact GVK regardless of pluralization`() {
+    fun `findDefinitionByGvk matches exact GVK regardless of pluralization`() {
         val schema = definitions("openapi-schema-test.json")
 
-        val policy = parser.findDefinitionByGVK(schema, "kyverno.io", "v1", "Policy", NOW)
+        val policy = parser.findDefinitionByGvk(schema, "kyverno.io", "v1", "Policy", NOW)
         assertEquals("Policy", policy?.kind)
         assertEquals("Kyverno policy rule set.", policy?.description)
 
@@ -196,10 +196,10 @@ class NativeBridgeJsonParserTest {
     fun `a definition the schema lacks is null`() {
         val definitions = definitions("openapi-pod-schema.json")
 
-        assertNull(parser.findDefinitionByGVK(definitions, "acme.io", "v1", "Widget", NOW))
+        assertNull(parser.findDefinitionByGvk(definitions, "acme.io", "v1", "Widget", NOW))
         assertNull(parser.findDefinition(definitions, "widgets", "acme.io/v1", NOW))
         // A blank kind cannot be resolved by GVK.
-        assertNull(parser.findDefinitionByGVK(definitions, "", "v1", "", NOW))
+        assertNull(parser.findDefinitionByGvk(definitions, "", "v1", "", NOW))
     }
 
     private companion object {

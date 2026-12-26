@@ -22,8 +22,8 @@ interface ResourcePresentation<Summary : KubeObjectSummary> : Favourite {
     override val key: String
         get() = kind.type.key
 
-    val namespaced: Boolean
-        get() = kind.type.namespaced
+    val isNamespaced: Boolean
+        get() = kind.type.isNamespaced
 
     /** Plural, as used for screen titles: "Services". */
     override val title: String
@@ -41,7 +41,7 @@ interface ResourcePresentation<Summary : KubeObjectSummary> : Favourite {
      * Whether the app can create this kind. The shared screens offer "add" only when it can;
      * a kind without a create screen is listed and described but not created.
      */
-    val creatable: Boolean
+    val isCreatable: Boolean
         get() = true
 
     /** Whether the list offers to open an object's logs. */
@@ -49,7 +49,7 @@ interface ResourcePresentation<Summary : KubeObjectSummary> : Favourite {
         get() = false
 
     /** Whether the app can delete this kind. */
-    val deletable: Boolean
+    val isDeletable: Boolean
         get() = false
 
     /** What goes with a deleted object, for the question asked first: "with all its pods". */

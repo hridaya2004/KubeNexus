@@ -201,13 +201,13 @@ private fun DescribeTabContentPreview() {
                     ContainerDetail(
                         name = "nginx",
                         image = "nginx:alpine",
-                        ready = true,
+                        isReady = true,
                         restartCount = 0,
                         state = "Running",
-                    )
+                    ),
                 ),
                 conditions = listOf(
-                    PodConditionDetail(type = "Ready", status = "True")
+                    PodConditionDetail(type = "Ready", status = "True"),
                 ),
                 events = emptyList(),
             ),

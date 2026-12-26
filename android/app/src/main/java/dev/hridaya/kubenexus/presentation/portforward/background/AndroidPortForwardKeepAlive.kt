@@ -20,7 +20,7 @@ class AndroidPortForwardKeepAlive @Inject constructor(
         try {
             ContextCompat.startForegroundService(
                 context,
-                Intent(context, PortForwardService::class.java)
+                Intent(context, PortForwardService::class.java),
             )
         } catch (e: Exception) {
             // IllegalStateException / ForegroundServiceStartNotAllowedException: the tunnel

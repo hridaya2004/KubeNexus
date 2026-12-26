@@ -121,7 +121,7 @@ internal fun ClusterInfoContent(state: ClusterInfoUiState, modifier: Modifier = 
                         ClusterSummary(info)
                     }
                 }
-                if (!info.metricsAvailable) {
+                if (!info.hasMetrics) {
                     item(key = "no-metrics") {
                         Box(Modifier.itemMotion()) {
                             Text(
@@ -145,7 +145,7 @@ internal fun ClusterInfoContent(state: ClusterInfoUiState, modifier: Modifier = 
 @Composable
 private fun ClusterSummary(info: ClusterInfo) {
     val nodes = info.nodes
-    val ready = nodes.count { it.ready }
+    val ready = nodes.count { it.isReady }
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         modifier = Modifier.fillMaxWidth(),
@@ -180,7 +180,7 @@ private fun NodeCard(node: NodeInfo) {
                 overflow = TextOverflow.MiddleEllipsis,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (node.ready) {
+                if (node.isReady) {
                     Tag(
                         stringResource(R.string.common_ready),
                         statusColors.successContainer,
@@ -193,7 +193,7 @@ private fun NodeCard(node: NodeInfo) {
                         MaterialTheme.colorScheme.onErrorContainer,
                     )
                 }
-                if (!node.schedulable) {
+                if (!node.isSchedulable) {
                     Tag(
                         stringResource(R.string.clusters_cordoned),
                         statusColors.warningContainer,
@@ -293,8 +293,8 @@ private fun ClusterInfoContentPreview() {
                         NodeInfo(
                             name = "cp-1",
                             roles = listOf("control-plane"),
-                            ready = true,
-                            schedulable = true,
+                            isReady = true,
+                            isSchedulable = true,
                             pressures = emptyList(),
                             kubeletVersion = "v1.30.0",
                             osImage = "Ubuntu 24.04",
@@ -309,7 +309,7 @@ private fun ClusterInfoContentPreview() {
                             podCapacity = 110,
                         ),
                     ),
-                    metricsAvailable = true,
+                    hasMetrics = true,
                 ),
             ),
         )

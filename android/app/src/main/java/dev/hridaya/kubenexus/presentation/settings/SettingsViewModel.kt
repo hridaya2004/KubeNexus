@@ -7,11 +7,11 @@ import dev.hridaya.kubenexus.domain.logs.DetectLogPasteServerUseCase
 import dev.hridaya.kubenexus.domain.logs.LogPasteSettings
 import dev.hridaya.kubenexus.domain.logs.ObserveLogPasteSettingsUseCase
 import dev.hridaya.kubenexus.domain.logs.SaveLogPasteSettingsUseCase
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -24,7 +24,7 @@ class SettingsViewModel @Inject constructor(
         observeLogPasteSettings().stateIn(
             viewModelScope,
             SharingStarted.Eagerly,
-            LogPasteSettings.DEFAULT
+            LogPasteSettings.DEFAULT,
         )
 
     suspend fun detectLogPasteServer(host: String) = detectServer(host)

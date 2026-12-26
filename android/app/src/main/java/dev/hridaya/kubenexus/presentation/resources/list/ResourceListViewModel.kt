@@ -74,11 +74,11 @@ class ResourceListViewModel @AssistedInject constructor(
     }
 
     private val clusterId = activeCluster.state.value.cluster?.id
-    private val namespaced = presentation.namespaced
+    private val isNamespaced = presentation.isNamespaced
 
     /** A cluster-scoped kind has no namespaces, so the cluster's selection never applies to it. */
     private val selection: Flow<Set<String>> =
-        if (namespaced) {
+        if (isNamespaced) {
             observeNamespaceFilter(clusterId).map { it.selected }.distinctUntilChanged()
         } else {
             flowOf(emptySet())
@@ -122,7 +122,7 @@ class ResourceListViewModel @AssistedInject constructor(
 
             is ResourceListUiAction.SetShowSystemNamespaces ->
                 viewModelScope.launch(dispatcherProvider.main) {
-                    setShowSystemNamespaces(clusterId, action.show)
+                    setShowSystemNamespaces(clusterId, action.shouldShow)
                 }
         }
     }
@@ -145,12 +145,12 @@ class ResourceListViewModel @AssistedInject constructor(
     private fun observeFilter() {
         viewModelScope.launch(dispatcherProvider.main) {
             observeNamespaceFilter(clusterId).collect { filter ->
-                val selected = if (namespaced) filter.selected else emptySet()
+                val selected = if (isNamespaced) filter.selected else emptySet()
                 _uiState.update {
                     it.copy(
                         selectedNamespaces = selected,
                         pinnedNamespaces = filter.pinned,
-                        showSystemNamespaces = filter.showSystem,
+                        showsSystemNamespaces = filter.showsSystem,
                     )
                 }
             }
@@ -222,7 +222,7 @@ class ResourceListViewModel @AssistedInject constructor(
     private fun sync() {
         syncJob?.cancel()
         syncJob = viewModelScope.launch(dispatcherProvider.main) {
-            _uiState.update { it.copy(isSyncing = true, syncFailed = false) }
+            _uiState.update { it.copy(isSyncing = true, hasSyncFailed = false) }
             val selected = selection.first()
             val scopes =
                 selected.sorted().map(NamespaceScope::Only).ifEmpty { listOf(NamespaceScope.All) }
@@ -231,7 +231,7 @@ class ResourceListViewModel @AssistedInject constructor(
             _uiState.update {
                 it.copy(
                     isSyncing = false,
-                    syncFailed = failures > 0,
+                    hasSyncFailed = failures > 0,
                     failedSyncCount = failures,
                 )
             }

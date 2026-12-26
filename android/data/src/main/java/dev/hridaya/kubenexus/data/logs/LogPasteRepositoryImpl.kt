@@ -12,8 +12,14 @@ import dev.hridaya.kubenexus.domain.logs.LogPasteProvider
 import dev.hridaya.kubenexus.domain.logs.LogPasteRepository
 import dev.hridaya.kubenexus.domain.logs.LogPasteSettings
 import dev.hridaya.kubenexus.domain.logs.PasteApi
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
+import java.util.UUID
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -22,13 +28,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
-import java.util.UUID
-import javax.inject.Inject
 
 /** What one upload sends, and how the paste's URL is read from the answer. */
 internal class PasteRequest(
@@ -114,7 +113,7 @@ internal class LogPasteRepositoryImpl @Inject constructor(
         return withContext(dispatcherProvider.io) {
             send(
                 provider.host,
-                request(provider, content)
+                request(provider, content),
             )
         }
     }
@@ -181,8 +180,8 @@ internal class LogPasteRepositoryImpl @Inject constructor(
             frontPage: () -> String,
         ): PasteApi? {
             val isPinnwand = lexers.first in 200..299 &&
-                    runCatching { Json.parseToJsonElement(lexers.second) is JsonObject }
-                        .getOrDefault(false)
+                runCatching { Json.parseToJsonElement(lexers.second) is JsonObject }
+                    .getOrDefault(false)
             if (isPinnwand) return PasteApi.PINNWAND
             if (dpasteStatus() == HttpURLConnection.HTTP_BAD_METHOD) return PasteApi.DPASTE
             val page = frontPage()
@@ -199,7 +198,7 @@ internal class LogPasteRepositoryImpl @Inject constructor(
                     url = "https://${provider.host}/api/",
                     contentType = "application/x-www-form-urlencoded; charset=utf-8",
                     body = "format=url&lexer=_text&expires=$EXPIRES_SECONDS&content=" +
-                            URLEncoder.encode(content, "UTF-8"),
+                        URLEncoder.encode(content, "UTF-8"),
                     linkOf = { it.trim() },
                 )
 
@@ -210,13 +209,13 @@ internal class LogPasteRepositoryImpl @Inject constructor(
                         url = "https://${provider.host}/",
                         contentType = "multipart/form-data; boundary=$boundary",
                         body = "--$boundary\r\n" +
-                                "Content-Disposition: form-data; name=\"expires_in\"\r\n\r\n" +
-                                "$EXPIRES_SECONDS\r\n" +
-                                "--$boundary\r\n" +
-                                "Content-Disposition: form-data; name=\"file\"; filename=\"log.txt\"\r\n" +
-                                "Content-Type: text/plain; charset=utf-8\r\n\r\n" +
-                                "$content\r\n" +
-                                "--$boundary--\r\n",
+                            "Content-Disposition: form-data; name=\"expires_in\"\r\n\r\n" +
+                            "$EXPIRES_SECONDS\r\n" +
+                            "--$boundary\r\n" +
+                            "Content-Disposition: form-data; name=\"file\"; filename=\"log.txt\"\r\n" +
+                            "Content-Type: text/plain; charset=utf-8\r\n\r\n" +
+                            "$content\r\n" +
+                            "--$boundary--\r\n",
                         linkOf = { it.trim() },
                     )
                 }

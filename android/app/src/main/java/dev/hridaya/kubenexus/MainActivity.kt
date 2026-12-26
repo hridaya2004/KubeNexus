@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus
 
+import android.R as AndroidR
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
@@ -37,9 +38,9 @@ import dev.hridaya.kubenexus.ui.theme.LocalOnThemeModeChange
 import dev.hridaya.kubenexus.ui.theme.LocalThemeMode
 import dev.hridaya.kubenexus.ui.theme.applyToSystem
 import dev.hridaya.kubenexus.ui.theme.isDark
+import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -61,7 +62,7 @@ class MainActivity : ComponentActivity() {
     private var launchRequest by mutableStateOf<LaunchRequest?>(null)
 
     @Volatile
-    private var themeLoaded = false
+    private var isThemeLoaded = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,13 +80,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             val loadedSettings by themeSettings.collectAsStateWithLifecycle(initialValue = null)
             val stored = loadedSettings ?: return@setContent
-            SideEffect { themeLoaded = true }
+            SideEffect { isThemeLoaded = true }
 
             // A new choice applies straight away and is saved in the background, rather than
             // waiting for the preferences write to finish before the screen changes.
             var themeMode by rememberSaveable(stored.mode) { mutableStateOf(stored.mode) }
-            var amoledDark by rememberSaveable(stored.amoledDark) { mutableStateOf(stored.amoledDark) }
-            var dynamicColor by rememberSaveable(stored.dynamicColor) { mutableStateOf(stored.dynamicColor) }
+            var isAmoledDark by rememberSaveable(stored.isAmoledDark) { mutableStateOf(stored.isAmoledDark) }
+            var isDynamicColor by rememberSaveable(stored.isDynamicColor) { mutableStateOf(stored.isDynamicColor) }
 
             // The activity is not recreated on uiMode changes, so the bar icons follow the
             // app theme from here.
@@ -99,21 +100,21 @@ class MainActivity : ComponentActivity() {
                     newMode.applyToSystem(this@MainActivity)
                     lifecycleScope.launch { setThemeMode(newMode) }
                 },
-                LocalAmoledDark provides amoledDark,
+                LocalAmoledDark provides isAmoledDark,
                 LocalOnAmoledDarkChange provides { newAmoled ->
-                    amoledDark = newAmoled
+                    isAmoledDark = newAmoled
                     lifecycleScope.launch { setAmoledDark(newAmoled) }
                 },
-                LocalDynamicColor provides dynamicColor,
+                LocalDynamicColor provides isDynamicColor,
                 LocalOnDynamicColorChange provides { newDynamic ->
-                    dynamicColor = newDynamic
+                    isDynamicColor = newDynamic
                     lifecycleScope.launch { setDynamicColor(newDynamic) }
                 },
             ) {
                 KubeNexusTheme(
                     themeMode = themeMode,
-                    amoledDark = amoledDark,
-                    dynamicColor = dynamicColor,
+                    amoledDark = isAmoledDark,
+                    dynamicColor = isDynamicColor,
                 ) {
                     MainScreen(
                         clustersViewModel = clustersViewModel,
@@ -146,14 +147,14 @@ class MainActivity : ComponentActivity() {
      */
     private fun keepSystemSplashWhileLoading() {
         val startedAt = SystemClock.uptimeMillis()
-        val content: View = findViewById(android.R.id.content)
+        val content: View = findViewById(AndroidR.id.content)
         content.viewTreeObserver.addOnPreDrawListener(
             object : ViewTreeObserver.OnPreDrawListener {
                 override fun onPreDraw(): Boolean {
-                    val ready = (themeLoaded && !clustersViewModel.uiState.value.isLoading) ||
-                            SystemClock.uptimeMillis() - startedAt > MAX_SPLASH_MS
-                    if (ready) content.viewTreeObserver.removeOnPreDrawListener(this)
-                    return ready
+                    val isReady = (isThemeLoaded && !clustersViewModel.uiState.value.isLoading) ||
+                        SystemClock.uptimeMillis() - startedAt > MAX_SPLASH_MS
+                    if (isReady) content.viewTreeObserver.removeOnPreDrawListener(this)
+                    return isReady
                 }
             },
         )

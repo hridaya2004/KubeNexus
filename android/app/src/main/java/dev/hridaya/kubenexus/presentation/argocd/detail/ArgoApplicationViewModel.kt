@@ -141,7 +141,7 @@ class ArgoApplicationViewModel @AssistedInject constructor(
         val options = _uiState.value.syncOptions ?: return
         _uiState.update { it.copy(syncOptions = null) }
         val message =
-            if (options.dryRun) {
+            if (options.isDryRun) {
                 uiText(R.string.argocd_trying_a_sync_of, id.name)
             } else {
                 uiText(R.string.argocd_syncing_application, id.name)

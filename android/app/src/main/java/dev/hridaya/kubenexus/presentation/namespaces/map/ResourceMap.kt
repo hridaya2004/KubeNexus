@@ -66,7 +66,7 @@ data class ResourceMapUiState(
     val kinds: List<ResourceGroup> = emptyList(),
     val hiddenKinds: Set<String> = emptySet(),
     /** Leaves out the ReplicaSets that a newer one has replaced. */
-    val latestOnly: Boolean = false,
+    val showsLatestOnly: Boolean = false,
     /** Titles of the kinds the cluster would not list, whose connections are missing. */
     val missingKinds: List<String> = emptyList(),
     val expandedGroups: Set<String> = emptySet(),
@@ -119,7 +119,7 @@ internal fun buildMap(
 
 internal data class PlacedNode(val node: MapNode, val bounds: Rect)
 
-internal data class PlacedGroup(val group: MapGroup, val bounds: Rect, val expanded: Boolean)
+internal data class PlacedGroup(val group: MapGroup, val bounds: Rect, val isExpanded: Boolean)
 
 /** An edge from the right of one card to the left of another. */
 internal data class PlacedEdge(val edge: ResourceEdge, val start: Offset, val end: Offset)
@@ -153,8 +153,11 @@ internal fun placeMap(groups: List<MapGroup>, expanded: Set<String>, maxWidth: F
             rowHeight = 0f
         }
         val bounds = Rect(corner, size)
-        if (group.isSingle) nodes += PlacedNode(group.main, bounds)
-        else placedGroups += PlacedGroup(group, bounds, isExpanded)
+        if (group.isSingle) {
+            nodes += PlacedNode(group.main, bounds)
+        } else {
+            placedGroups += PlacedGroup(group, bounds, isExpanded)
+        }
         if (isExpanded) {
             val inside = corner + Offset(GROUP_PADDING, GROUP_HEADER)
             val cards = group.layout.cards.mapValues { (_, card) -> card.translate(inside) }

@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.clusters.ErrorDialogData
 import dev.hridaya.kubenexus.presentation.common.needsLocalNetworkPermission
-import dev.hridaya.kubenexus.presentation.common.share.ClipboardHelper
+import dev.hridaya.kubenexus.presentation.common.share.AppClipboard
 import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -45,14 +45,14 @@ import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 fun ErrorDialog(
     data: ErrorDialogData,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val resources = LocalResources.current
     val context = LocalContext.current
     val verticalScrollState = rememberScrollState()
     val horizontalScrollState = rememberScrollState()
     // The trace names the server that could not be reached.
-    val localNetworkDenied by produceState(initialValue = false, data) {
+    val isLocalNetworkDenied by produceState(initialValue = false, data) {
         value = context.needsLocalNetworkPermission(data.rawErrorTrace)
     }
 
@@ -77,7 +77,7 @@ fun ErrorDialog(
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = if (localNetworkDenied) {
+                    text = if (isLocalNetworkDenied) {
                         "${data.errorMessage.text()} ${stringResource(R.string.clusters_if_this_cluster_is_on)}"
                     } else {
                         data.errorMessage.text()
@@ -119,11 +119,11 @@ fun ErrorDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    ClipboardHelper.copy(
+                    AppClipboard.copy(
                         context,
                         resources.getString(R.string.clusters_error_details),
                         data.rawErrorTrace,
-                        sensitive = true
+                        sensitive = true,
                     )
                 },
                 shapes = ButtonDefaults.shapes(),

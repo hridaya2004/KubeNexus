@@ -47,5 +47,5 @@ internal abstract class JsonResourceCodec<ListDto : KubeObjectDto, Summary : Kub
 
     /** Namespaced objects missing a namespace live in "default", as on the API server. */
     protected fun namespaceOf(dto: ListDto): String =
-        if (kind.type.namespaced) dto.metadata.namespaceOrDefault else ""
+        if (kind.type.isNamespaced) dto.metadata.namespaceOrDefault else ""
 }

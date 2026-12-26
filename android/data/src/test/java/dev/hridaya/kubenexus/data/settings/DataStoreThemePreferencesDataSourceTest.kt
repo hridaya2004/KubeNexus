@@ -3,6 +3,7 @@ package dev.hridaya.kubenexus.data.settings
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
 import dev.hridaya.kubenexus.domain.settings.ThemeMode
+import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -13,7 +14,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DataStoreThemePreferencesDataSourceTest {
@@ -48,8 +48,8 @@ class DataStoreThemePreferencesDataSourceTest {
 
     @Test
     fun `default amoled dark is false`() = testScope.runTest {
-        val amoled = dataSource.getAmoledDarkStream().first()
-        assertEquals(false, amoled)
+        val isAmoled = dataSource.getAmoledDarkStream().first()
+        assertEquals(false, isAmoled)
     }
 
     @Test
@@ -66,12 +66,12 @@ class DataStoreThemePreferencesDataSourceTest {
     @Test
     fun `setAmoledDark persists and emits new amoled setting`() = testScope.runTest {
         dataSource.setAmoledDark(true)
-        val amoled = dataSource.getAmoledDarkStream().first()
-        assertEquals(true, amoled)
+        val isAmoled = dataSource.getAmoledDarkStream().first()
+        assertEquals(true, isAmoled)
 
         dataSource.setAmoledDark(false)
-        val amoledFalse = dataSource.getAmoledDarkStream().first()
-        assertEquals(false, amoledFalse)
+        val isAmoledAfterDisabling = dataSource.getAmoledDarkStream().first()
+        assertEquals(false, isAmoledAfterDisabling)
     }
 
     @Test

@@ -83,7 +83,8 @@ class ServicePortForwardViewModelTest {
             annotations = emptyMap(),
         )
         resources.givenList(
-            ResourceKinds.Pods, Result.Success(
+            ResourceKinds.Pods,
+            Result.Success(
                 listOf(
                     Pod(
                         id = "1",
@@ -93,8 +94,8 @@ class ServicePortForwardViewModelTest {
                         readyContainers = 1,
                         totalContainers = 1,
                     ),
-                )
-            )
+                ),
+            ),
         )
 
         viewModel.start(service, localPort = 3000, servicePort = 80)

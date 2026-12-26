@@ -29,7 +29,7 @@ data class ArgoCdLoginUiState(
         get() = LoginMethod.entries.filter {
             when (it) {
                 LoginMethod.Sso -> options?.ssoLabel != null
-                LoginMethod.Password -> options?.password == true
+                LoginMethod.Password -> options?.hasPassword == true
                 LoginMethod.Token -> options != null
             }
         }
@@ -43,6 +43,7 @@ sealed interface ArgoCdLoginUiAction {
     data class UsernameChanged(val username: String) : ArgoCdLoginUiAction
     data class PasswordChanged(val password: String) : ArgoCdLoginUiAction
     data class TokenChanged(val token: String) : ArgoCdLoginUiAction
+
     /** Checks the server and how to sign in to it, and once that is known signs in. */
     data object Submit : ArgoCdLoginUiAction
 

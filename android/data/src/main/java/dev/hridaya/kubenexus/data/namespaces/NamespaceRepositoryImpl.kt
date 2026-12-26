@@ -11,11 +11,11 @@ import dev.hridaya.kubenexus.data.source.local.dao.NamespaceDao
 import dev.hridaya.kubenexus.data.source.local.entity.NamespaceEntity
 import dev.hridaya.kubenexus.domain.namespaces.Namespace
 import dev.hridaya.kubenexus.domain.namespaces.NamespaceRepository
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 
 internal class NamespaceRepositoryImpl @Inject constructor(
     private val clusterCalls: ClusterCallRunner,

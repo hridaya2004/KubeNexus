@@ -88,7 +88,7 @@ class PodDetailViewModel @AssistedInject constructor(
     /** The selected container's logs. */
     val logs = logReaders.create(viewModelScope) {
         // Logs opened from the list are asked for before the pod's containers are known.
-        val ready = _uiState.first { it.selectedContainer != null || !it.detail.isLoading }
+        val ready = _uiState.first { state -> state.selectedContainer != null || !state.detail.isLoading }
         Result.Success(listOf(LogSource(ContainerRef(namespace, podName, ready.selectedContainer))))
     }
 
@@ -247,7 +247,7 @@ class PodDetailViewModel @AssistedInject constructor(
             }
 
             is PodDetailUiAction.ShowDeleteDialog -> {
-                _uiState.update { it.copy(showDeleteConfirmDialog = action.show) }
+                _uiState.update { it.copy(showsDeleteConfirmDialog = action.shouldShow) }
             }
 
             is PodDetailUiAction.ConfirmDeletePod -> {
@@ -270,7 +270,7 @@ class PodDetailViewModel @AssistedInject constructor(
                     _uiState.update {
                         it.copy(
                             isDeletingPod = false,
-                            showDeleteConfirmDialog = false,
+                            showsDeleteConfirmDialog = false,
                         )
                     }
                     _effects.send(PodDetailUiEffect.ShowMessage(uiText(R.string.pods_pod_deleted, podName)))
@@ -281,7 +281,7 @@ class PodDetailViewModel @AssistedInject constructor(
                     _uiState.update {
                         it.copy(
                             isDeletingPod = false,
-                            showDeleteConfirmDialog = false,
+                            showsDeleteConfirmDialog = false,
                         )
                     }
                     _effects.send(

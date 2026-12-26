@@ -5,35 +5,35 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import dev.hridaya.kubenexus.data.source.local.entity.APIResourceEntity
+import dev.hridaya.kubenexus.data.source.local.entity.ApiResourceEntity
 import dev.hridaya.kubenexus.data.source.local.entity.SyncMetadataEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-internal interface APIResourceDao {
+internal interface ApiResourceDao {
 
     @Query("SELECT * FROM api_resources WHERE clusterId = :clusterId ORDER BY `group` ASC, name ASC, groupVersion ASC")
-    fun getAPIResourcesStream(clusterId: String): Flow<List<APIResourceEntity>>
+    fun getApiResourcesStream(clusterId: String): Flow<List<ApiResourceEntity>>
 
     @Query("SELECT * FROM api_resources WHERE clusterId = :clusterId ORDER BY `group` ASC, name ASC, groupVersion ASC")
-    suspend fun getAPIResourcesList(clusterId: String): List<APIResourceEntity>
+    suspend fun getApiResourcesList(clusterId: String): List<ApiResourceEntity>
 
     @Query("SELECT id FROM api_resources WHERE clusterId = :clusterId")
     suspend fun getResourceIdsForCluster(clusterId: String): List<String>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAPIResources(resources: List<APIResourceEntity>)
+    suspend fun insertApiResources(resources: List<ApiResourceEntity>)
 
     @Query("DELETE FROM api_resources WHERE clusterId = :clusterId")
-    suspend fun deleteAPIResourcesForCluster(clusterId: String)
+    suspend fun deleteApiResourcesForCluster(clusterId: String)
 
     @Query("DELETE FROM api_resources WHERE id IN (:ids)")
-    suspend fun deleteAPIResourcesByIds(ids: List<String>)
+    suspend fun deleteApiResourcesByIds(ids: List<String>)
 
     @Transaction
-    suspend fun syncAPIResources(
+    suspend fun syncApiResources(
         clusterId: String,
-        resources: List<APIResourceEntity>,
+        resources: List<ApiResourceEntity>,
         timestamp: Long,
         chunkSize: Int = 250,
     ) {
@@ -44,14 +44,14 @@ internal interface APIResourceDao {
         // Delete removed API resources in chunks
         if (idsToDelete.isNotEmpty()) {
             idsToDelete.chunked(chunkSize).forEach { chunk ->
-                deleteAPIResourcesByIds(chunk)
+                deleteApiResourcesByIds(chunk)
             }
         }
 
         // Upsert new or updated API resources in chunks
         if (resources.isNotEmpty()) {
             resources.chunked(chunkSize).forEach { chunk ->
-                insertAPIResources(chunk)
+                insertApiResources(chunk)
             }
         }
 

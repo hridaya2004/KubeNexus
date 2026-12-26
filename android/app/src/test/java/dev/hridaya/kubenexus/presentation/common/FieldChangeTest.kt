@@ -51,7 +51,7 @@ class FieldChangeTest {
             "1" to "\"1\"",
             "null" to "\"None\"",
             "\"\"" to "\"Empty\"",
-            "{}" to "\"Empty\""
+            "{}" to "\"Empty\"",
         )) {
             val (old, new) = diff("""{"a":$before}""", """{"a":$after}""").single().sides()
             assertNotEquals(old, new)

@@ -78,7 +78,7 @@ class LogReader @AssistedInject constructor(
     /** The running fetch or stream; starting either one replaces it. */
     private var readJob: Job? = null
     private var isOnline = true
-    private var resumeWhenShown = false
+    private var shouldResumeWhenShown = false
 
     init {
         scope.launch(dispatcherProvider.main) {
@@ -96,7 +96,7 @@ class LogReader @AssistedInject constructor(
 
     fun onAction(action: LogsUiAction) {
         when (action) {
-            is LogsUiAction.Fetch -> fetch(action.all)
+            is LogsUiAction.Fetch -> fetch(action.shouldFetchAll)
             is LogsUiAction.ToggleStream ->
                 if (_state.value.isStreaming) stopStreaming() else startStreaming()
 
@@ -118,16 +118,16 @@ class LogReader @AssistedInject constructor(
     fun pause() {
         if (!_state.value.isStreaming) return
         stopStreaming()
-        resumeWhenShown = true
+        shouldResumeWhenShown = true
     }
 
     fun resume() {
-        if (resumeWhenShown && isOnline) startStreaming()
-        resumeWhenShown = false
+        if (shouldResumeWhenShown && isOnline) startStreaming()
+        shouldResumeWhenShown = false
     }
 
     private fun onNetwork(online: Boolean) {
-        val returned = online && !isOnline
+        val hasReturned = online && !isOnline
         isOnline = online
         val current = _state.value
         if (!online && current.isStreaming) {
@@ -135,7 +135,7 @@ class LogReader @AssistedInject constructor(
             addNotice(uiText(R.string.logs_network_disconnected_log_stream_stopped))
         }
         val isInUse = current.isLoading || current.lines.isNotEmpty() || current.notices.isNotEmpty()
-        if (returned && isInUse) fetch()
+        if (hasReturned && isInUse) fetch()
     }
 
     private fun fetch(all: Boolean = false) {

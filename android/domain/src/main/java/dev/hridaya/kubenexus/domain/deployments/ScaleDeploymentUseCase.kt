@@ -31,7 +31,7 @@ class ScaleDeploymentUseCase @Inject constructor(
                 resourceRepository.sync(
                     clusterId,
                     ResourceKinds.Deployments,
-                    NamespaceScope.Only(namespace)
+                    NamespaceScope.Only(namespace),
                 )
             }
     }

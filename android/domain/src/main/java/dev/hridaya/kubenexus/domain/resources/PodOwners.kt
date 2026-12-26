@@ -27,7 +27,7 @@ val WORKLOAD_TYPES = listOf(DEPLOYMENTS, REPLICA_SETS, STATEFUL_SETS, DAEMON_SET
  */
 val ResourceType.podIntermediates: List<ResourceType>?
     get() = when {
-        !namespaced -> null
+        !isNamespaced -> null
         group == "apps" || group == "batch" -> when (kind) {
             REPLICA_SETS.kind, STATEFUL_SETS.kind, DAEMON_SETS.kind, JOBS.kind -> emptyList()
             CRON_JOBS.kind -> listOf(JOBS)
@@ -42,5 +42,5 @@ val ResourceType.podIntermediates: List<ResourceType>?
     }
 
 /** Whether to offer the pods of an object of this type: it owns some, or may refer to some. */
-val ResourceType.leadsToPods: Boolean
+val ResourceType.canLeadToPods: Boolean
     get() = podIntermediates != null || this == ResourceKinds.Ingresses.type

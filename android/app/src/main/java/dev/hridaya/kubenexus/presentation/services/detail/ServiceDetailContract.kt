@@ -7,12 +7,12 @@ data class ServiceDetailUiState(
     val serviceName: String,
     val namespace: String,
     val detail: DetailState<ServiceDetails> = DetailState(),
-    val showPortForwardDialog: Boolean = false,
+    val showsPortForwardDialog: Boolean = false,
 )
 
 sealed interface ServiceDetailUiAction {
     data object Refresh : ServiceDetailUiAction
     data object LoadPods : ServiceDetailUiAction
     data object LoadEvents : ServiceDetailUiAction
-    data class ShowPortForwardDialog(val show: Boolean) : ServiceDetailUiAction
+    data class ShowPortForwardDialog(val shouldShow: Boolean) : ServiceDetailUiAction
 }

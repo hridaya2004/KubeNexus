@@ -51,7 +51,7 @@ internal fun ManifestFields(
             error = errors["name"],
             onValueChange = { onChange(draft.named(it)) },
         )
-        if (draft.type.namespaced) namespacePicker()
+        if (draft.type.isNamespaced) namespacePicker()
         draft.questions.forEach { question ->
             val answer = draft.answerTo(question) ?: return@forEach
             val label = questionLabel(question, draft.questions)
@@ -124,7 +124,7 @@ internal fun questionLabel(question: Question, all: List<Question>): String {
     val names = names(question)
     val last = names.last()
     val isVague = last == "name" || last == "number" || last == "app" ||
-            all.count { names(it).last() == last } > 1
+        all.count { names(it).last() == last } > 1
     val owner = names.getOrNull(names.lastIndex - 1)
     return if (isVague && owner != null) {
         "${friendlyName(owner)} ${friendlyName(last).replaceFirstChar { it.lowercase() }}"

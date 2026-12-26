@@ -141,6 +141,13 @@ fun pinned(path: String, pattern: String) =
         Regex(pattern).find(it)?.groupValues?.get(1) ?: error("$pattern not found in $path")
     }
 
+// The architecture and naming tests read every module's sources, tests included.
+tasks.withType<Test>().configureEach {
+    inputs.files(fileTree("..") { include("*/src/**/*.kt") })
+        .withPropertyName("checkedSources")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 androidComponents {
     onVariants { variant ->
         mapOf(
@@ -280,8 +287,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.json)
+    testImplementation(libs.konsist)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.leakcanary)
 }
-
-

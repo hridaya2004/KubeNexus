@@ -154,7 +154,7 @@ interface ResourceRepository {
     /** The newest events of everything in [namespace]. */
     suspend fun namespaceEvents(
         clusterId: String?,
-        namespace: String
+        namespace: String,
     ): Result<List<K8sEventSummary>>
 
     /**

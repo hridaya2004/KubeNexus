@@ -141,18 +141,18 @@ private fun InfoRows(server: ArgoCdServer, account: ArgoCdAccountInfo?) {
 /** The fingerprint only matters when comparing it, so it stays folded away until then. */
 @Composable
 private fun CertificateRow(trustedCertificate: String?, shape: Shape) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
     InfoRow(
         label = stringResource(R.string.argocd_certificate),
         icon = AppIcons.Outlined.Lock,
         shape = shape,
-        onClick = trustedCertificate?.let { { expanded = !expanded } },
+        onClick = trustedCertificate?.let { { isExpanded = !isExpanded } },
         onClickLabel = stringResource(
-            if (expanded) R.string.argocd_hide_fingerprint else R.string.argocd_show_fingerprint,
+            if (isExpanded) R.string.argocd_hide_fingerprint else R.string.argocd_show_fingerprint,
         ),
         trailingIcon = when {
             trustedCertificate == null -> null
-            expanded -> AppIcons.Outlined.ExpandLess
+            isExpanded -> AppIcons.Outlined.ExpandLess
             else -> AppIcons.Outlined.ExpandMore
         },
     ) {
@@ -161,7 +161,7 @@ private fun CertificateRow(trustedCertificate: String?, shape: Shape) {
                 if (trustedCertificate == null) R.string.argocd_verified else R.string.argocd_trusted_by_you,
             ),
         )
-        if (trustedCertificate != null && expanded) {
+        if (trustedCertificate != null && isExpanded) {
             Text(
                 text = fingerprintLines(trustedCertificate),
                 style = MaterialTheme.typography.bodySmall,
@@ -190,8 +190,11 @@ private fun InfoRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
-                    if (onClick == null) Modifier
-                    else Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick),
+                    if (onClick == null) {
+                        Modifier
+                    } else {
+                        Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick)
+                    },
                 )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {

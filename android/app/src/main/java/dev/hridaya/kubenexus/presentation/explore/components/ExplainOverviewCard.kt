@@ -16,7 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.presentation.common.components.ExplainDescriptionText
 import dev.hridaya.kubenexus.presentation.common.components.HeroCard
@@ -27,7 +27,7 @@ import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 @Composable
 fun ExplainOverviewCard(
-    resource: APIResource,
+    resource: ApiResource,
     explainDetails: ResourceExplain,
     modifier: Modifier = Modifier,
 ) {

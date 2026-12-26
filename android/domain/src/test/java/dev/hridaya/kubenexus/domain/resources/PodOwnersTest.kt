@@ -15,10 +15,10 @@ class PodOwnersTest {
 
     @Test
     fun `pods are offered for what owns or refers to them`() {
-        assertTrue(ResourceKinds.Ingresses.type.leadsToPods)
+        assertTrue(ResourceKinds.Ingresses.type.canLeadToPods)
         assertTrue(
-            ResourceType("gateway.networking.k8s.io", "v1", "httproutes", "HTTPRoute").leadsToPods,
+            ResourceType("gateway.networking.k8s.io", "v1", "httproutes", "HTTPRoute").canLeadToPods,
         )
-        assertFalse(ResourceKinds.ConfigMaps.type.leadsToPods)
+        assertFalse(ResourceKinds.ConfigMaps.type.canLeadToPods)
     }
 }

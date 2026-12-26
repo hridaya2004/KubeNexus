@@ -26,7 +26,7 @@ class FakeArgoCdRepository : ArgoCdRepository {
 
     var onCheckServer: (ArgoCdServer) -> Result<ArgoCdServerCheck> = {
         Result.Success(
-            ArgoCdSignInOptions("Log in via Pocket ID", ssoForWebOnly = false, password = true),
+            ArgoCdSignInOptions("Log in via Pocket ID", isSsoForWebOnly = false, hasPassword = true),
         )
     }
     var loginResult: Result<Unit> = Result.Success(Unit)

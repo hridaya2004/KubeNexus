@@ -159,7 +159,7 @@ fun DeploymentDetailScreen(
         }
     }
 
-    if (uiState.showScaleDialog) {
+    if (uiState.showsScaleDialog) {
         ScaleDeploymentDialog(
             currentReplicas = uiState.scaleInput,
             onReplicasChanged = { onAction(DeploymentDetailUiAction.ScaleInputChanged(it)) },
@@ -168,7 +168,7 @@ fun DeploymentDetailScreen(
         )
     }
 
-    if (uiState.showRestartDialog) {
+    if (uiState.showsRestartDialog) {
         RestartDeploymentDialog(
             deploymentName = uiState.deploymentName,
             onConfirm = { onAction(DeploymentDetailUiAction.ConfirmRestart) },
@@ -176,7 +176,7 @@ fun DeploymentDetailScreen(
         )
     }
 
-    if (uiState.showDeleteDialog) {
+    if (uiState.showsDeleteDialog) {
         DeleteResourceDialog(
             presentation = DeploymentsPresentation,
             name = uiState.deploymentName,

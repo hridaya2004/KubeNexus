@@ -1,6 +1,6 @@
 package dev.hridaya.kubenexus.presentation.resources
 
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.domain.testing.FakeExploreRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
@@ -20,11 +20,11 @@ class CustomResourceCatalogTest {
     private val clusters = FakeClusterRepository()
     private val explore = FakeExploreRepository(listOf(kind("applications", "Application")))
 
-    private fun kind(name: String, kind: String) = APIResource(
+    private fun kind(name: String, kind: String) = ApiResource(
         name = name,
         kind = kind,
         groupVersion = "example.com/v1",
-        namespaced = true,
+        isNamespaced = true,
         verbs = listOf("get", "list"),
     )
 

@@ -78,6 +78,6 @@ class MainNavigationTest {
 
         assertEquals(listOf<NavKey>(Screen.TopLevel), navigation.backStack)
         assertEquals(Destination.Home, navigation.currentDestination)
-        assertFalse(navigation.showPortForwards)
+        assertFalse(navigation.showsPortForwards)
     }
 }

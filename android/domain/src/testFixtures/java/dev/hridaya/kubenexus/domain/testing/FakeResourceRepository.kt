@@ -23,21 +23,21 @@ class FakeResourceRepository : ResourceRepository {
     data class SyncCall(
         val clusterId: String?,
         val kind: ResourceKind<*, *>,
-        val scope: NamespaceScope
+        val scope: NamespaceScope,
     )
 
     data class ListCall(
         val clusterId: String?,
         val kind: ResourceKind<*, *>,
         val scope: NamespaceScope,
-        val matchLabels: Map<String, String>
+        val matchLabels: Map<String, String>,
     )
 
     data class ObjectCall(
         val clusterId: String?,
         val kind: ResourceKind<*, *>,
         val namespace: String,
-        val name: String
+        val name: String,
     )
 
     data class CreateCall(
@@ -110,7 +110,7 @@ class FakeResourceRepository : ResourceRepository {
     override suspend fun sync(
         clusterId: String?,
         kind: ResourceKind<*, *>,
-        scope: NamespaceScope
+        scope: NamespaceScope,
     ): Result<Unit> {
         val call = SyncCall(clusterId, kind, scope)
         syncCalls += call
@@ -139,15 +139,17 @@ class FakeResourceRepository : ResourceRepository {
         name: String,
     ): Result<D> {
         describeCalls += ObjectCall(clusterId, kind, namespace, name)
-        return (describeResults[kind]
-            ?: Result.Error(AppError.NotFound("$name not found"))) as Result<D>
+        return (
+            describeResults[kind]
+                ?: Result.Error(AppError.NotFound("$name not found"))
+            ) as Result<D>
     }
 
     override suspend fun delete(
         clusterId: String?,
         kind: ResourceKind<*, *>,
         namespace: String,
-        name: String
+        name: String,
     ): Result<Unit> {
         deleteCalls += ObjectCall(clusterId, kind, namespace, name)
         return deleteResult

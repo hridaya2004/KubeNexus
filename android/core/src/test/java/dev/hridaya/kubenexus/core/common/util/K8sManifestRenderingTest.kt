@@ -62,7 +62,7 @@ class K8sManifestRenderingTest {
             "1e3",
             "2001-12-14",
             "-dash",
-            ".5"
+            ".5",
         )) {
             assertEquals(text, "\"$text\"", yamlScalar(text))
         }
@@ -77,7 +77,7 @@ class K8sManifestRenderingTest {
             "registry.example.com/team/api:1.2.3",
             "apps/v1",
             "ClusterIP",
-            "app_name"
+            "app_name",
         )) {
             assertEquals(text, yamlScalar(text))
         }
@@ -96,7 +96,7 @@ class K8sManifestRenderingTest {
     fun `empty collections render inline`() {
         assertEquals(
             "a: {}\nb: []\n",
-            renderK8sManifest(linkedMapOf("a" to emptyMap<String, Any>(), "b" to emptyList<Any>()))
+            renderK8sManifest(linkedMapOf("a" to emptyMap<String, Any>(), "b" to emptyList<Any>())),
         )
     }
 }

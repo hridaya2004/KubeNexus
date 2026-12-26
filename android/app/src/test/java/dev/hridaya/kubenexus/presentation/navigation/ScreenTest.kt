@@ -14,7 +14,7 @@ class ScreenTest {
         Screen.ResourceDetail(
             typeKey = "v1/pods",
             namespace = "kube-system",
-            name = "coredns-7db6d8ff4d-x2v9k"
+            name = "coredns-7db6d8ff4d-x2v9k",
         ),
         Screen.CreateResource(typeKey = "v1/services"),
         Screen.EditResource(typeKey = "v1/secrets", namespace = "prod", name = "db"),
@@ -31,7 +31,7 @@ class ScreenTest {
         val restored = screens.map { screen ->
             Json.decodeFromString(
                 Screen.serializer(),
-                Json.encodeToString(Screen.serializer(), screen)
+                Json.encodeToString(Screen.serializer(), screen),
             )
         }
 

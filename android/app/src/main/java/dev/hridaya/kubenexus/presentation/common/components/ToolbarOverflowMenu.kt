@@ -22,26 +22,26 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
-internal data class OverflowItem(
-    val label: String,
-    val icon: ImageVector,
-    val onClick: () -> Unit,
-    val enabled: Boolean = true,
-    val isDestructive: Boolean = false,
-)
-
 /** The "more" button of a floating toolbar, with its menu. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ToolbarOverflowMenu(items: List<OverflowItem>, contentDescription: String) {
-    var menuOpen by remember { mutableStateOf(false) }
+    var isMenuOpen by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { menuOpen = true }, shapes = IconButtonDefaults.shapes()) {
+        IconButton(onClick = { isMenuOpen = true }, shapes = IconButtonDefaults.shapes()) {
             Icon(AppIcons.Outlined.MoreVert, contentDescription = contentDescription)
         }
-        OverflowMenu(expanded = menuOpen, onDismiss = { menuOpen = false }, items = items)
+        OverflowMenu(expanded = isMenuOpen, onDismiss = { isMenuOpen = false }, items = items)
     }
 }
+
+internal data class OverflowItem(
+    val label: String,
+    val icon: ImageVector,
+    val onClick: () -> Unit,
+    val isEnabled: Boolean = true,
+    val isDestructive: Boolean = false,
+)
 
 /** The menu that belongs to the box around it, open while [expanded]. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -61,7 +61,7 @@ internal fun OverflowMenu(expanded: Boolean, onDismiss: () -> Unit, items: List<
                             tint = tint.takeOrElse { LocalContentColor.current },
                         )
                     },
-                    enabled = item.enabled,
+                    enabled = item.isEnabled,
                     onClick = {
                         onDismiss()
                         item.onClick()

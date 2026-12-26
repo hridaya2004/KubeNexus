@@ -25,12 +25,12 @@ class KubeNexusDatabaseMigrationTest {
         helper.createDatabase(DB, 6).use { db ->
             db.execSQL(
                 "INSERT INTO clusters (id, name, serverUrl, rawKubeconfig, contextName, userName, namespace, " +
-                        "isActive, createdAt, lastConnectedAt, status) " +
-                        "VALUES ('c1', 'prod', 'https://prod:6443', 'enc:v1:abc', 'prod', 'admin', 'default', 1, 1, 1, 'CONNECTED')",
+                    "isActive, createdAt, lastConnectedAt, status) " +
+                    "VALUES ('c1', 'prod', 'https://prod:6443', 'enc:v1:abc', 'prod', 'admin', 'default', 1, 1, 1, 'CONNECTED')",
             )
             db.execSQL(
                 "INSERT INTO sync_metadata (`key`, clusterId, resourceType, lastRefreshedAt) " +
-                        "VALUES ('c1_pods', 'c1', 'pods', 5), ('c1_namespaces', 'c1', 'namespaces', 5)",
+                    "VALUES ('c1_pods', 'c1', 'pods', 5), ('c1_namespaces', 'c1', 'namespaces', 5)",
             )
         }
 
@@ -56,16 +56,16 @@ class KubeNexusDatabaseMigrationTest {
         helper.createDatabase(DB, 8).use { db ->
             db.execSQL(
                 "INSERT INTO clusters (id, name, serverUrl, rawKubeconfig, contextName, userName, namespace, " +
-                        "isActive, createdAt, lastConnectedAt, status) " +
-                        "VALUES ('c1', 'prod', 'https://prod:6443', 'enc:v1:abc', 'prod', 'admin', 'default', 1, 1, 1, 'CONNECTED')",
+                    "isActive, createdAt, lastConnectedAt, status) " +
+                    "VALUES ('c1', 'prod', 'https://prod:6443', 'enc:v1:abc', 'prod', 'admin', 'default', 1, 1, 1, 'CONNECTED')",
             )
             db.execSQL(
                 "INSERT INTO cached_resources (id, clusterId, resourceKey, namespace, name, payload, lastUpdated) " +
-                        "VALUES ('c1/v1/pods/web/a', 'c1', 'v1/pods', 'web', 'a', '{}', 1)",
+                    "VALUES ('c1/v1/pods/web/a', 'c1', 'v1/pods', 'web', 'a', '{}', 1)",
             )
             db.execSQL(
                 "INSERT INTO sync_metadata (`key`, clusterId, resourceType, lastRefreshedAt) " +
-                        "VALUES ('c1_v1/pods', 'c1', 'v1/pods', 5), ('c1_api_resources', 'c1', 'api_resources', 5)",
+                    "VALUES ('c1_v1/pods', 'c1', 'v1/pods', 5), ('c1_api_resources', 'c1', 'api_resources', 5)",
             )
         }
 
@@ -89,9 +89,10 @@ class KubeNexusDatabaseMigrationTest {
         helper.createDatabase(DB, 9).use { db ->
             db.execSQL(
                 "INSERT INTO clusters (id, name, serverUrl, rawKubeconfig, contextName, userName, namespace, " +
-                        "isActive, createdAt, lastConnectedAt, status) VALUES " +
-                        "('c1', 'prod', 'https://prod:6443', 'enc:v1:abc', 'prod', 'admin', 'web', 1, 7, 8, 'CONNECTED'), " +
-                        "('c2', 'dev', 'https://dev:6443', 'enc:v1:def', 'dev', 'me', 'default', 0, 9, NULL, 'ERROR')",
+                    "isActive, createdAt, lastConnectedAt, status) VALUES " +
+                    "('c1', 'prod', 'https://prod:6443', 'enc:v1:abc', 'prod', 'admin', 'web', " +
+                    "1, 7, 8, 'CONNECTED'), " +
+                    "('c2', 'dev', 'https://dev:6443', 'enc:v1:def', 'dev', 'me', 'default', 0, 9, NULL, 'ERROR')",
             )
         }
 
@@ -99,7 +100,13 @@ class KubeNexusDatabaseMigrationTest {
 
         db.query("SELECT * FROM clusters ORDER BY id").use { cursor ->
             val rows = buildList {
-                while (cursor.moveToNext()) add(cursor.columnNames.associateWith { cursor.getString(cursor.getColumnIndexOrThrow(it)) })
+                while (cursor.moveToNext()) {
+                    add(
+                        cursor.columnNames.associateWith {
+                            cursor.getString(cursor.getColumnIndexOrThrow(it))
+                        },
+                    )
+                }
             }
             assertEquals(
                 listOf(

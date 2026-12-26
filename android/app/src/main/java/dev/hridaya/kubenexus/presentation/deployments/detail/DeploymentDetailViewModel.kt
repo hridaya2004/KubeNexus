@@ -80,11 +80,11 @@ class DeploymentDetailViewModel @AssistedInject constructor(
             DeploymentDetailUiAction.Refresh -> deployment.load()
             DeploymentDetailUiAction.OpenScaleDialog -> {
                 val currentDesired = _uiState.value.detail.details?.desiredReplicas ?: 1
-                _uiState.update { it.copy(showScaleDialog = true, scaleInput = currentDesired) }
+                _uiState.update { it.copy(showsScaleDialog = true, scaleInput = currentDesired) }
             }
 
             DeploymentDetailUiAction.DismissScaleDialog -> {
-                _uiState.update { it.copy(showScaleDialog = false) }
+                _uiState.update { it.copy(showsScaleDialog = false) }
             }
 
             is DeploymentDetailUiAction.ScaleInputChanged -> {
@@ -93,20 +93,20 @@ class DeploymentDetailViewModel @AssistedInject constructor(
 
             DeploymentDetailUiAction.ConfirmScale -> performScale()
             DeploymentDetailUiAction.OpenRestartDialog -> {
-                _uiState.update { it.copy(showRestartDialog = true) }
+                _uiState.update { it.copy(showsRestartDialog = true) }
             }
 
             DeploymentDetailUiAction.DismissRestartDialog -> {
-                _uiState.update { it.copy(showRestartDialog = false) }
+                _uiState.update { it.copy(showsRestartDialog = false) }
             }
 
             DeploymentDetailUiAction.ConfirmRestart -> performRestart()
             DeploymentDetailUiAction.OpenDeleteDialog -> {
-                _uiState.update { it.copy(showDeleteDialog = true) }
+                _uiState.update { it.copy(showsDeleteDialog = true) }
             }
 
             DeploymentDetailUiAction.DismissDeleteDialog -> {
-                _uiState.update { it.copy(showDeleteDialog = false) }
+                _uiState.update { it.copy(showsDeleteDialog = false) }
             }
 
             DeploymentDetailUiAction.ConfirmDelete -> performDelete()
@@ -129,7 +129,7 @@ class DeploymentDetailViewModel @AssistedInject constructor(
                 it.copy(
                     isPodsLoading = false,
                     associatedPods = podsResult.data,
-                    podsErrorMessage = null
+                    podsErrorMessage = null,
                 )
             }
 
@@ -142,7 +142,7 @@ class DeploymentDetailViewModel @AssistedInject constructor(
     private fun performScale() {
         val targetReplicas = _uiState.value.scaleInput
         mutate(
-            closeDialog = { it.copy(showScaleDialog = false) },
+            closeDialog = { it.copy(showsScaleDialog = false) },
             successMessage = uiText(R.string.deployments_scaled_to_replicas, deploymentName, targetReplicas),
             afterSuccess = deployment::load,
         ) { clusterId ->
@@ -152,7 +152,7 @@ class DeploymentDetailViewModel @AssistedInject constructor(
 
     private fun performRestart() {
         mutate(
-            closeDialog = { it.copy(showRestartDialog = false) },
+            closeDialog = { it.copy(showsRestartDialog = false) },
             successMessage = uiText(R.string.deployments_restarting, deploymentName),
             afterSuccess = deployment::load,
         ) { clusterId ->
@@ -162,7 +162,7 @@ class DeploymentDetailViewModel @AssistedInject constructor(
 
     private fun performDelete() {
         mutate(
-            closeDialog = { it.copy(showDeleteDialog = false) },
+            closeDialog = { it.copy(showsDeleteDialog = false) },
             successMessage = uiText(R.string.deployments_deleted_deployment, deploymentName),
             afterSuccess = { _effects.send(DeploymentDetailUiEffect.NavigateBack) },
         ) { clusterId ->

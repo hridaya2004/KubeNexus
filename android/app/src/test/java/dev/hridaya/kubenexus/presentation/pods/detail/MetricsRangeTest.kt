@@ -9,12 +9,12 @@ class MetricsRangeTest {
 
     // Samples every 15 s, as metrics-server produces them, timestamped in the cluster's clock.
     private val clusterNow = 1_000_000_000L
-    private val samples = (0..20).map { i ->
+    private val samples = (0..20).map { index ->
         PodMetricSample(
             podName = "web",
-            timestampMillis = clusterNow - i * 15_000L,
+            timestampMillis = clusterNow - index * 15_000L,
             cpuCores = 0.1,
-            memoryBytes = 1L
+            memoryBytes = 1L,
         )
     }.shuffled()
 
@@ -27,7 +27,7 @@ class MetricsRangeTest {
         assertEquals(listOf(60L, 45L, 30L, 15L, 0L), ages(MetricsRange.MINUTES_1.window(samples)))
         assertEquals(
             (0L..300L step 15).reversed().toList(),
-            ages(MetricsRange.MINUTES_5.window(samples))
+            ages(MetricsRange.MINUTES_5.window(samples)),
         )
     }
 
@@ -48,7 +48,8 @@ class MetricsRangeTest {
 
         assertEquals(
             listOf(60_000L, 120_000L),
-            MetricsRange.SECONDS_30.window(everyMinute).map { it.timestampMillis })
+            MetricsRange.SECONDS_30.window(everyMinute).map { it.timestampMillis },
+        )
         assertEquals(emptyList<PodMetricSample>(), MetricsRange.SECONDS_30.window(emptyList()))
         assertEquals(1, MetricsRange.SECONDS_30.window(everyMinute.take(1)).size)
     }
@@ -58,7 +59,7 @@ class MetricsRangeTest {
         MetricsRange.entries.forEach { range ->
             assertTrue(
                 "${range.name} is shorter than two 15 s samples",
-                range.durationMs >= 30_000L
+                range.durationMs >= 30_000L,
             )
         }
     }

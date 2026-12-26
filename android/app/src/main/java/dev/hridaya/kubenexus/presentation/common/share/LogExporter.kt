@@ -8,17 +8,17 @@ import androidx.core.content.FileProvider
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.security.LogSanitizer
 import dev.hridaya.kubenexus.presentation.common.AppMessenger
-import dev.hridaya.kubenexus.presentation.common.share.LogExportHelper.EXPORT_MAX_AGE_MS
+import dev.hridaya.kubenexus.presentation.common.share.LogExporter.EXPORT_MAX_AGE_MS
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /**
  * Exports logs as shared files and copies them to the clipboard.
  */
-object LogExportHelper {
+object LogExporter {
 
     /** Exports older than this are deleted before a new one is written. */
     private const val EXPORT_MAX_AGE_MS = 60 * 60 * 1000L
@@ -50,7 +50,7 @@ object LogExportHelper {
                 File(logsDir, safeName).apply {
                     writeText(
                         LogSanitizer.sanitize(content),
-                        Charsets.UTF_8
+                        Charsets.UTF_8,
                     )
                 }
             }
@@ -124,8 +124,8 @@ object LogExportHelper {
         context: Context,
         text: String,
         label: String = context.getString(R.string.common_logs),
-        sensitive: Boolean = true
+        sensitive: Boolean = true,
     ) {
-        ClipboardHelper.copy(context, label, text, sensitive)
+        AppClipboard.copy(context, label, text, sensitive)
     }
 }

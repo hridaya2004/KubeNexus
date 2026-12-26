@@ -14,17 +14,17 @@ class PodReferencesTest {
             // HTTPRoute, whose backends are Services unless they say otherwise.
             """{"parentRefs":[{"kind":"Gateway","name":"edge"}],"rules":[{"backendRefs":[
                 {"name":"api"},{"group":"","kind":"Service","name":"proxy","namespace":"auth"}]}]}""" to
-                    listOf("Service web/api", "Service auth/proxy"),
+                listOf("Service web/api", "Service auth/proxy"),
             // Ingress
             """{"defaultBackend":{"service":{"name":"fallback","port":{"number":80}}},"rules":[{"http":{
                 "paths":[{"path":"/","backend":{"service":{"name":"api","port":{"name":"http"}}}}]}}]}""" to
-                    listOf("Service web/fallback", "Service web/api"),
+                listOf("Service web/fallback", "Service web/api"),
             // Traefik IngressRoute
             """{"routes":[{"kind":"Rule","services":[{"name":"api","port":80}]}]}""" to
-                    listOf("Service web/api"),
+                listOf("Service web/api"),
             // KEDA ScaledObject and the like
             """{"scaleTargetRef":{"apiVersion":"apps/v1","kind":"Deployment","name":"worker"}}""" to
-                    listOf("Deployment web/worker"),
+                listOf("Deployment web/worker"),
         )
 
         for ((spec, expected) in specs) assertEquals(spec, expected, references(spec))

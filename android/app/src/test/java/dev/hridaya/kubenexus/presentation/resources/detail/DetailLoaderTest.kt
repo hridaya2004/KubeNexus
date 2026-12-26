@@ -35,7 +35,7 @@ class DetailLoaderTest {
         annotations = emptyMap(),
         type = "Opaque",
         entries = emptyList(),
-        sensitive = true,
+        isSensitive = true,
     )
     private val new = old.copy(type = "kubernetes.io/tls")
 

@@ -23,7 +23,7 @@ import dev.hridaya.kubenexus.data.source.remote.dto.PodMetricsDto
 import dev.hridaya.kubenexus.data.source.remote.dto.toNamespace
 import dev.hridaya.kubenexus.data.source.remote.dto.toSample
 import dev.hridaya.kubenexus.domain.clusters.ClusterHealth
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.namespaces.Namespace
 import dev.hridaya.kubenexus.domain.pods.ContainerRef
 import dev.hridaya.kubenexus.domain.pods.PodMetricSample
@@ -63,11 +63,11 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
 
         const val CREDENTIALS_UNAVAILABLE_MESSAGE =
             "This cluster's saved credentials can no longer be read on this device. " +
-                    "Delete the cluster and add it again."
+                "Delete the cluster and add it again."
     }
 
     @Volatile
-    private var initialized = false
+    private var isInitialized = false
     private val initLock = Any()
 
     /**
@@ -85,9 +85,12 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
      * differently and therefore builds a new client, as it must.
      */
     private val clientCache = object : LinkedHashMap<String, Client_>(
-        /* initialCapacity = */ CLIENT_CACHE_SIZE,
-        /* loadFactor = */ 0.75f,
-        /* accessOrder = */ true,
+        /* initialCapacity = */
+        CLIENT_CACHE_SIZE,
+        /* loadFactor = */
+        0.75f,
+        /* accessOrder = */
+        true,
     ) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Client_>?): Boolean =
             size > CLIENT_CACHE_SIZE
@@ -108,19 +111,19 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
             try {
                 Seq.setContext(context)
                 Client.touch()
-                initialized = true
+                isInitialized = true
                 Log.d(TAG, "Successfully initialized Go runtime Seq context and Client package")
             } catch (t: Throwable) {
-                initialized = false
+                isInitialized = false
                 Log.e(TAG, LogSanitizer.withStackTrace("Failed to initialize native Go runtime", t))
             }
         }
     }
 
     private fun ensureInitialized() {
-        if (initialized) return
+        if (isInitialized) return
         synchronized(initLock) {
-            if (!initialized) initialize()
+            if (!isInitialized) initialize()
         }
     }
 
@@ -167,7 +170,7 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
             clientFor(rawKubeconfig).listJSON(
                 identifierOf(type),
                 namespace.trim(),
-                listOptions(labelSelector)
+                listOptions(labelSelector),
             )
         }
 
@@ -280,9 +283,9 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
         }
     }
 
-    override fun listAPIResources(rawKubeconfig: String): Result<List<APIResource>> =
-        nativeCatching("Failed to listAPIResources from native client") {
-            jsonParser.parseAPIResources(clientFor(rawKubeconfig).listAPIResourcesJSON())
+    override fun listApiResources(rawKubeconfig: String): Result<List<ApiResource>> =
+        nativeCatching("Failed to listApiResources from native client") {
+            jsonParser.parseApiResources(clientFor(rawKubeconfig).listAPIResourcesJSON())
         }
 
     override fun topPod(
@@ -295,7 +298,7 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
             K8sJson.decodeFromString<PodMetricsDto>(json).toSample()
         }
 
-    override fun openAPISchemaJSON(rawKubeconfig: String): Result<String> =
+    override fun openApiSchemaJson(rawKubeconfig: String): Result<String> =
         nativeCatching("Failed to fetch OpenAPI schema from native client") {
             clientFor(rawKubeconfig).openAPISchemaJSON()
         }
@@ -426,7 +429,7 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
                     podName,
                     localPort,
                     remotePort,
-                    callback
+                    callback,
                 )
         }
 

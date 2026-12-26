@@ -9,6 +9,8 @@ import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.data.source.local.readablePreferences
 import dev.hridaya.kubenexus.domain.namespaces.NamespaceFilter
 import dev.hridaya.kubenexus.domain.namespaces.NamespaceFilterRepository
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -16,8 +18,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Pins and the system switch live in DataStore per cluster; the selection stays in memory. */
 @Singleton
@@ -34,7 +34,7 @@ internal class NamespaceFilterRepositoryImpl @Inject constructor(
             NamespaceFilter(
                 selected = selected[id].orEmpty(),
                 pinned = stored[pinnedKey(id)].orEmpty(),
-                showSystem = stored[showSystemKey(id)] ?: false,
+                showsSystem = stored[showSystemKey(id)] ?: false,
             )
         }
             .distinctUntilChanged()

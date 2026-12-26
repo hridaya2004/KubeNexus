@@ -126,7 +126,7 @@ class ManifestEditorViewModel @AssistedInject constructor(
         }
 
     private fun load() {
-        _uiState.update { it.copy(isLoading = true, loadFailed = false, errorMessage = null) }
+        _uiState.update { it.copy(isLoading = true, hasLoadFailed = false, errorMessage = null) }
         viewModelScope.launch(dispatcherProvider.main) {
             when (val result = getEditableManifest(clusterId, kind, namespace, name)) {
                 is Result.Success -> {
@@ -135,8 +135,8 @@ class ManifestEditorViewModel @AssistedInject constructor(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                loadFailed = true,
-                                errorMessage = uiText(R.string.resources_could_not_read_the, kind.type.kind)
+                                hasLoadFailed = true,
+                                errorMessage = uiText(R.string.resources_could_not_read_the, kind.type.kind),
                             )
                         }
                     } else {
@@ -151,8 +151,8 @@ class ManifestEditorViewModel @AssistedInject constructor(
                 is Result.Error -> _uiState.update {
                     it.copy(
                         isLoading = false,
-                        loadFailed = true,
-                        errorMessage = uiText(result.error.message)
+                        hasLoadFailed = true,
+                        errorMessage = uiText(result.error.message),
                     )
                 }
             }
@@ -162,7 +162,7 @@ class ManifestEditorViewModel @AssistedInject constructor(
     /** Asks the user to confirm the changes, or saves at once when there are none to show. */
     private fun review() {
         val state = _uiState.value
-        if (state.isSaving || state.isLoading || state.loadFailed) return
+        if (state.isSaving || state.isLoading || state.hasLoadFailed) return
         val changes = diffJson(originalRoot, state.root)
         if (changes.isEmpty()) save() else _uiState.update { it.copy(review = changes) }
     }
@@ -170,12 +170,12 @@ class ManifestEditorViewModel @AssistedInject constructor(
     private fun save() {
         val before = original ?: return
         val state = _uiState.value
-        if (state.isSaving || state.isLoading || state.loadFailed) return
+        if (state.isSaving || state.isLoading || state.hasLoadFailed) return
         _uiState.update { it.copy(isSaving = true, errorMessage = null) }
         viewModelScope.launch(dispatcherProvider.main) {
             var result =
                 updateManifest(clusterId, kind, namespace, name, before, state.root.toString())
-            var outdated = false
+            var isOutdated = false
             if ((result as? Result.Error)?.error is AppError.Conflict) {
                 // A version conflict would fail forever. A newer version that reads the same
                 // only had its status touched, so the edit is still safe to send against it.
@@ -190,10 +190,10 @@ class ManifestEditorViewModel @AssistedInject constructor(
                             namespace,
                             name,
                             latest,
-                            state.root.toString()
+                            state.root.toString(),
                         )
                     } else {
-                        outdated = true
+                        isOutdated = true
                     }
                 }
             }
@@ -206,8 +206,8 @@ class ManifestEditorViewModel @AssistedInject constructor(
                 is Result.Error -> _uiState.update {
                     it.copy(
                         isSaving = false,
-                        isOutdated = outdated,
-                        errorMessage = if (outdated) {
+                        isOutdated = isOutdated,
+                        errorMessage = if (isOutdated) {
                             uiText(R.string.resources_this_changed_on_the_cluster, kind.type.kind)
                         } else {
                             uiText(saved.error.message)

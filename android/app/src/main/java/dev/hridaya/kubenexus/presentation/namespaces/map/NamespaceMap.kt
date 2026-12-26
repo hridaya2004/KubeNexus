@@ -56,7 +56,7 @@ internal fun NamespaceMap(
 ) {
     val groups = state.groups
     val camera = rememberMapCamera()
-    var choosingKinds by rememberSaveable { mutableStateOf(false) }
+    var isChoosingKinds by rememberSaveable { mutableStateOf(false) }
     val clearSelection = { onAction(NamespaceResourcesUiAction.SelectNode(null)) }
     HandleBack(enabled = state.selected != null, onBack = clearSelection)
 
@@ -102,11 +102,11 @@ internal fun NamespaceMap(
             ) {
                 MapToolbar(
                     hiddenKinds = state.hiddenKinds.size,
-                    latestOnly = state.latestOnly,
+                    latestOnly = state.showsLatestOnly,
                     canMove = !groups.isNullOrEmpty(),
                     canRefresh = !isSyncing,
                     camera = camera,
-                    onChooseKinds = { choosingKinds = true },
+                    onChooseKinds = { isChoosingKinds = true },
                     onRefresh = { onAction(NamespaceResourcesUiAction.Refresh) },
                 )
                 AnimatedPresence(state.selected, rises = true) { node ->
@@ -121,20 +121,20 @@ internal fun NamespaceMap(
         }
     }
 
-    if (choosingKinds) {
+    if (isChoosingKinds) {
         MapKindsSheet(
             kinds = state.kinds,
             hidden = state.hiddenKinds,
-            latestOnly = state.latestOnly,
+            latestOnly = state.showsLatestOnly,
             onLatestOnlyChange = { onAction(NamespaceResourcesUiAction.ShowLatestOnly(it)) },
             onApply = { onAction(NamespaceResourcesUiAction.HideKinds(it)) },
-            onDismiss = { choosingKinds = false },
+            onDismiss = { isChoosingKinds = false },
         )
     }
 }
 
 @Composable
-private fun List<String>.summary() = when (size) {
+private fun List<String>.summary(): String = when (size) {
     1 -> first()
     2 -> stringResource(R.string.namespaces_and, first(), last())
     else -> pluralStringResource(R.plurals.namespaces_kinds_count, size, size)

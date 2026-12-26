@@ -1,0 +1,54 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>AbstractClassCanBeInterface:ClusterDao.kt:ClusterDao$ClusterDao</ID>
+    <ID>AbstractClassCanBeInterface:RepositoryModule.kt:RepositoryModule$RepositoryModule</ID>
+    <ID>CyclomaticComplexMethod:LiveListFollower.kt:LiveListFollower$suspend fun run</ID>
+    <ID>InstanceOfCheckForException:NativeError.kt:t is Exception</ID>
+    <ID>LongMethod:LogPasteRepositoryImpl.kt:LogPasteRepositoryImpl.Companion$fun request: PasteRequest</ID>
+    <ID>LongParameterList:ArgoCdBridge.kt:ArgoCdBridge$fun resourceDiff: Result&lt;String&gt;</ID>
+    <ID>LongParameterList:ArgoCdBridge.kt:ArgoCdBridge$fun sync: Result&lt;Unit&gt;</ID>
+    <ID>LongParameterList:KubeNexusNativeBridge.kt:KubeNexusNativeBridge$fun startPortForward: Result&lt;String&gt;</ID>
+    <ID>LongParameterList:PortForwardSessionManager.kt:PortForwardSessionManager$private suspend fun startForward: Result&lt;String&gt;</ID>
+    <ID>LongParameterList:PortForwardSessionManager.kt:PortForwardSessionManager$suspend fun start: Result&lt;String&gt;</ID>
+    <ID>LoopWithTooManyJumpStatements:LiveListFollower.kt:LiveListFollower$while</ID>
+    <ID>LoopWithTooManyJumpStatements:LogcatLocalDataSource.kt:DefaultLogcatLocalDataSource$while</ID>
+    <ID>LoopWithTooManyJumpStatements:NativeBridgeJsonParser.kt:NativeBridgeJsonParser$for</ID>
+    <ID>MagicNumber:UndoWindow.kt:AndroidUndoWindow$10_000</ID>
+    <ID>NestedBlockDepth:LiveListFollower.kt:LiveListFollower$private suspend fun consume: Outcome</ID>
+    <ID>ReturnCount:AndroidKeystoreKubeconfigEncryptor.kt:AndroidKeystoreKubeconfigEncryptor.Companion$@Synchronized fun getOrCreateSecretKey: SecretKey</ID>
+    <ID>ReturnCount:ExploreRepositoryImpl.kt:ExploreRepositoryImpl$private suspend fun &lt;T : Any&gt; findInSchema: Result&lt;T&gt;</ID>
+    <ID>ReturnCount:ManifestParser.kt:ManifestParser$fun parse: Result&lt;List&lt;ManifestDocument&gt;&gt;</ID>
+    <ID>StringShouldBeRawString:KubeconfigParser.kt:KubeconfigParser$"Context \"$currentContext\" uses cluster \"$clusterRef\", which is not defined in the kubeconfig."</ID>
+    <ID>StringShouldBeRawString:LogPasteRepositoryImpl.kt:LogPasteRepositoryImpl.Companion$"--$boundary\r\n" + "Content-Disposition: form-data; name=\"expires_in\"\r\n\r\n" + "$EXPIRES_SECONDS\r\n" + "--$boundary\r\n" + "Content-Disposition: form-data; name=\"file\"; filename=\"log.txt\"\r\n" + "Content-Type: text/plain; charset=utf-8\r\n\r\n" + "$content\r\n" + "--$boundary--\r\n"</ID>
+    <ID>StringShouldBeRawString:LogPasteRepositoryImpl.kt:LogPasteRepositoryImpl.Companion$"name=\"generator\" content=\"wastebin" in page</ID>
+    <ID>SwallowedException:AndroidKeystoreKubeconfigEncryptor.kt:AndroidKeystoreKubeconfigEncryptor.Companion$t: Throwable</ID>
+    <ID>SwallowedException:ExploreRepositoryImpl.kt:ExploreRepositoryImpl$e: IOException</ID>
+    <ID>SwallowedException:ExploreRepositoryImpl.kt:ExploreRepositoryImpl$e: OutOfMemoryError</ID>
+    <ID>SwallowedException:LogPasteRepositoryImpl.kt:LogPasteRepositoryImpl$e: IOException</ID>
+    <ID>SwallowedException:ManifestParser.kt:ManifestParser$e: StackOverflowError</ID>
+    <ID>ThrowsCount:KubeconfigParser.kt:KubeconfigParser$fun parse: ParsedKubeconfig</ID>
+    <ID>TooGenericExceptionCaught:AndroidKeystoreKubeconfigEncryptor.kt:AndroidKeystoreKubeconfigEncryptor.Companion$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:ClusterCallRunner.kt:ClusterCallRunner$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:ClusterRepositoryImpl.kt:ClusterRepositoryImpl$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:ExploreRepositoryImpl.kt:ExploreRepositoryImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:KubeNexusNativeBridgeImpl.kt:KubeNexusNativeBridgeImpl$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:KubeconfigParser.kt:KubeconfigParser$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LogPasteRepositoryImpl.kt:LogPasteRepositoryImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LogcatLocalDataSource.kt:DefaultLogcatLocalDataSource$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LogcatRepositoryImpl.kt:LogcatRepositoryImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ManifestParser.kt:ManifestParser$e: RuntimeException</ID>
+    <ID>TooGenericExceptionCaught:NativeError.kt:t: Throwable</ID>
+    <ID>TooGenericExceptionThrown:ClusterConnectionTester.kt:ClusterConnectionTester$throw Exception(errorReport, cause)</ID>
+    <ID>TooManyFunctions:ArgoCdBridge.kt:ArgoCdBridge</ID>
+    <ID>TooManyFunctions:ClusterDao.kt:ClusterDao</ID>
+    <ID>TooManyFunctions:KubeNexusNativeBridge.kt:KubeNexusNativeBridge</ID>
+    <ID>TooManyFunctions:RepositoryModule.kt:RepositoryModule</ID>
+    <ID>UnsafeCallOnNullableType:PodMapper.kt:it.name!!</ID>
+    <ID>UnusedPrivateProperty:ConnectivityNetworkMonitor.kt:ConnectivityNetworkMonitor$val</ID>
+    <ID>UseOrEmpty:GenericResourceCodec.kt:GenericResourceCodec$this ?: emptyMap()</ID>
+    <ID>UseOrEmpty:KubeconfigParser.kt:KubeconfigParser$entry[bodyKey] as? Map&lt;String?, Any?&gt; ?: emptyMap()</ID>
+    <ID>UseOrEmpty:ResourceRepositoryImpl.kt:ResourceRepositoryImpl$it.lastTimestamp ?: it.eventTime ?: it.firstTimestamp ?: ""</ID>
+  </CurrentIssues>
+</SmellBaseline>

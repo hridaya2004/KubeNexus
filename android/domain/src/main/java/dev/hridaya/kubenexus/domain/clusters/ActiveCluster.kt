@@ -7,6 +7,8 @@ import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.common.result.flatMap
 import dev.hridaya.kubenexus.core.common.result.onError
 import dev.hridaya.kubenexus.core.di.ApplicationScope
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,8 +18,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-import javax.inject.Singleton
 
 data class ActiveClusterState(
     /** False until the saved clusters have been read once. */
@@ -28,7 +28,7 @@ data class ActiveClusterState(
     /** False once the cluster is known to be out of reach, so not while it is still being asked. */
     val isReachable: Boolean
         get() = status == ClusterConnectionStatus.CONNECTED ||
-                status == ClusterConnectionStatus.CONNECTING
+            status == ClusterConnectionStatus.CONNECTING
 }
 
 /**
@@ -129,7 +129,7 @@ class ActiveCluster @Inject constructor(
 
     private suspend fun askHealth(clusterId: String) = ask(clusterId) {
         checkHealth(clusterId).flatMap { health ->
-            if (health.livez && health.readyz) {
+            if (health.isLive && health.isReady) {
                 Result.Success(health)
             } else {
                 Result.Error(AppError.Network(health.statusMessage))

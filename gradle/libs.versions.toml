@@ -32,6 +32,10 @@ javaxInject = "1"
 aboutLibraries = "15.3.0"
 playAppUpdate = "2.1.0"
 playFeatureDelivery = "2.1.0"
+ktlint = "1.8.0"
+ktlintGradle = "15.0.1"
+detekt = "2.0.0-alpha.8"
+konsist = "1.0.0-beta.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -77,7 +81,7 @@ play-app-update = { group = "com.google.android.play", name = "app-update", vers
 play-app-update-ktx = { group = "com.google.android.play", name = "app-update-ktx", version.ref = "playAppUpdate" }
 play-feature-delivery = { group = "com.google.android.play", name = "feature-delivery", version.ref = "playFeatureDelivery" }
 play-feature-delivery-ktx = { group = "com.google.android.play", name = "feature-delivery-ktx", version.ref = "playFeatureDelivery" }
-
+konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }
 
 
 [plugins]
@@ -90,4 +94,5 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 aboutLibraries = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutLibraries" }
-
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }

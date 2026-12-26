@@ -36,8 +36,8 @@ fun AddClusterHost(viewModel: AddClusterViewModel) {
                 onAction(
                     AddClusterUiAction.FileImported(
                         content,
-                        name
-                    )
+                        name,
+                    ),
                 )
             },
             onFileImportFailed = { onAction(AddClusterUiAction.FileImportFailed(it)) },

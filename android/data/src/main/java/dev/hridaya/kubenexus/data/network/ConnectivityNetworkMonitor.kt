@@ -10,17 +10,17 @@ import androidx.core.content.getSystemService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.network.NetworkMonitor
+import javax.inject.Inject
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
-import javax.inject.Inject
 
 internal class ConnectivityNetworkMonitor @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val dispatcherProvider: DispatcherProvider
+    private val dispatcherProvider: DispatcherProvider,
 ) : NetworkMonitor {
 
     override val isOnline: Flow<Boolean> = callbackFlow {
@@ -46,7 +46,7 @@ internal class ConnectivityNetworkMonitor @Inject constructor(
 
             override fun onCapabilitiesChanged(
                 network: Network,
-                networkCapabilities: NetworkCapabilities
+                networkCapabilities: NetworkCapabilities,
             ) {
                 val hasInternet =
                     networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
@@ -75,9 +75,7 @@ internal class ConnectivityNetworkMonitor @Inject constructor(
         .conflate()
         .distinctUntilChanged()
 
-    private fun ConnectivityManager.isCurrentlyConnected(): Boolean {
-        return activeNetwork
-            ?.let(::getNetworkCapabilities)
-            ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-    }
+    private fun ConnectivityManager.isCurrentlyConnected(): Boolean = activeNetwork
+        ?.let(::getNetworkCapabilities)
+        ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
 }

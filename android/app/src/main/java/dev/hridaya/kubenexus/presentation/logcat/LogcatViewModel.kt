@@ -16,6 +16,8 @@ import dev.hridaya.kubenexus.domain.logs.ObserveLogPasteSettingsUseCase
 import dev.hridaya.kubenexus.domain.logs.UploadLogsUseCase
 import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.uiText
+import java.util.Date
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -26,8 +28,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Date
-import javax.inject.Inject
 
 @HiltViewModel
 class LogcatViewModel @Inject constructor(
@@ -42,8 +42,8 @@ class LogcatViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(LogcatUiState())
     val uiState: StateFlow<LogcatUiState> = _uiState.asStateFlow()
 
-    private val _events = Channel<LogcatUiEvent>(Channel.BUFFERED)
-    val events: Flow<LogcatUiEvent> = _events.receiveAsFlow()
+    private val _effects = Channel<LogcatUiEffect>(Channel.BUFFERED)
+    val effects: Flow<LogcatUiEffect> = _effects.receiveAsFlow()
 
     private var logStreamJob: Job? = null
 
@@ -61,23 +61,25 @@ class LogcatViewModel @Inject constructor(
             is LogcatUiAction.UpdateSearchQuery -> updateFilter { it.copy(searchQuery = action.query) }
             is LogcatUiAction.SelectLogLevel -> updateFilter { it.copy(selectedLogLevel = action.level) }
             is LogcatUiAction.ToggleSearch -> updateFilter {
-                val expanded = !it.isSearchExpanded
+                val isExpanded = !it.isSearchExpanded
                 it.copy(
-                    isSearchExpanded = expanded,
-                    searchQuery = if (expanded) it.searchQuery else "",
+                    isSearchExpanded = isExpanded,
+                    searchQuery = if (isExpanded) it.searchQuery else "",
                 )
             }
 
-            is LogcatUiAction.ToggleAutoScroll -> _uiState.update { it.copy(autoScroll = !it.autoScroll) }
+            is LogcatUiAction.ToggleAutoScroll -> _uiState.update { it.copy(isAutoScrolling = !it.isAutoScrolling) }
             is LogcatUiAction.TogglePause -> togglePause()
             is LogcatUiAction.ClearLogs -> clearLogs()
             is LogcatUiAction.RefreshLogs -> refreshLogs()
             is LogcatUiAction.ShareLogs -> withShownLogs(orElse = uiText(R.string.logcat_no_logs_to_share)) {
-                _events.send(LogcatUiEvent.ShareText(it))
+                _effects.send(LogcatUiEffect.ShareText(it))
             }
+
             is LogcatUiAction.CopyLogs -> withShownLogs(orElse = uiText(R.string.logcat_no_logs_to_copy)) {
                 copy(it, uiText(R.string.logcat_kubenexus_logcat))
             }
+
             is LogcatUiAction.CopyLogEntry ->
                 viewModelScope.launch { copy(action.entry.raw, uiText(R.string.logcat_log_entry)) }
 
@@ -150,7 +152,7 @@ class LogcatViewModel @Inject constructor(
 
     private suspend fun copy(text: String, label: UiText) {
         val sanitized = withContext(dispatcherProvider.default) { LogSanitizer.sanitize(text) }
-        _events.send(LogcatUiEvent.CopyToClipboard(sanitized, label))
+        _effects.send(LogcatUiEffect.CopyToClipboard(sanitized, label))
     }
 
     private fun upload() {
@@ -160,7 +162,7 @@ class LogcatViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = uploadLogs(state.pasteProvider, text)) {
                 is Result.Success -> {
-                    _events.send(LogcatUiEvent.CopyToClipboard(result.data, uiText(R.string.logcat_log_link)))
+                    _effects.send(LogcatUiEffect.CopyToClipboard(result.data, uiText(R.string.logcat_log_link)))
                     showMessage(uiText(R.string.common_uploaded_link_copied, result.data))
                 }
 
@@ -170,7 +172,7 @@ class LogcatViewModel @Inject constructor(
     }
 
     private suspend fun showMessage(message: UiText) =
-        _events.send(LogcatUiEvent.ShowMessage(message))
+        _effects.send(LogcatUiEffect.ShowMessage(message))
 
     private fun startLogStream() {
         logStreamJob?.cancel()
@@ -191,15 +193,19 @@ class LogcatViewModel @Inject constructor(
 
             _uiState.update { state ->
                 // The filter may have changed while this one was computed.
-                val filterUnchanged =
+                val isFilterUnchanged =
                     state.searchQuery == currentQuery && state.selectedLogLevel == currentLevel
                 state.copy(
                     logs = newLogs,
-                    filteredLogs = if (filterUnchanged) filtered else applyFilter(
-                        newLogs,
-                        state.searchQuery,
-                        state.selectedLogLevel
-                    ),
+                    filteredLogs = if (isFilterUnchanged) {
+                        filtered
+                    } else {
+                        applyFilter(
+                            newLogs,
+                            state.searchQuery,
+                            state.selectedLogLevel,
+                        )
+                    },
                     levelCounts = counts,
                     isLoading = false,
                 )
@@ -209,16 +215,17 @@ class LogcatViewModel @Inject constructor(
     private fun applyFilter(
         logs: List<LogcatEntry>,
         query: String,
-        level: LogLevel?
+        level: LogLevel?,
     ): List<LogcatEntry> {
         val trimmedQuery = query.trim()
         return logs.filter { entry ->
             val matchesLevel =
-                level == null || entry.level == level || (level != LogLevel.UNKNOWN && entry.level.priority >= level.priority)
+                level == null || entry.level == level ||
+                    (level != LogLevel.UNKNOWN && entry.level.priority >= level.priority)
             val matchesQuery = trimmedQuery.isEmpty() ||
-                    entry.tag.contains(trimmedQuery, ignoreCase = true) ||
-                    entry.message.contains(trimmedQuery, ignoreCase = true) ||
-                    entry.raw.contains(trimmedQuery, ignoreCase = true)
+                entry.tag.contains(trimmedQuery, ignoreCase = true) ||
+                entry.message.contains(trimmedQuery, ignoreCase = true) ||
+                entry.raw.contains(trimmedQuery, ignoreCase = true)
             matchesLevel && matchesQuery
         }
     }
@@ -231,14 +238,12 @@ class LogcatViewModel @Inject constructor(
         return counts
     }
 
-    private fun buildFormattedLogText(logs: List<LogcatEntry>): String {
-        return buildString {
-            appendLine("=== KubeNexus Logcat Export (${logs.size} entries) ===")
-            appendLine("Timestamp: ${Date()}")
-            appendLine()
-            for (entry in logs) {
-                appendLine(entry.raw)
-            }
+    private fun buildFormattedLogText(logs: List<LogcatEntry>): String = buildString {
+        appendLine("=== KubeNexus Logcat Export (${logs.size} entries) ===")
+        appendLine("Timestamp: ${Date()}")
+        appendLine()
+        for (entry in logs) {
+            appendLine(entry.raw)
         }
     }
 

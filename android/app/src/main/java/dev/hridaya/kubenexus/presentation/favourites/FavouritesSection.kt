@@ -109,15 +109,15 @@ fun FavouritesSection(
     modifier: Modifier = Modifier,
 ) {
     if (favourites == null) return
-    var showEditSheet by rememberSaveable { mutableStateOf(false) }
+    var showsEditSheet by rememberSaveable { mutableStateOf(false) }
 
-    if (showEditSheet) {
+    if (showsEditSheet) {
         EditFavouritesSheet(
             favourites = favourites,
             customResources = customResources,
             onAddFavourite = onAddFavourite,
             onRemoveFavourite = onRemoveFavourite,
-            onDismiss = { showEditSheet = false },
+            onDismiss = { showsEditSheet = false },
         )
     }
 
@@ -127,14 +127,14 @@ fun FavouritesSection(
     ) {
         ResourceGroupHeader(title = stringResource(R.string.favourites_favourite), lastRefreshedAt = lastRefreshedAt)
         if (favourites.isEmpty()) {
-            EmptyFavouritesView(onAdd = { showEditSheet = true })
+            EmptyFavouritesView(onAdd = { showsEditSheet = true })
         } else {
             FavouritesGrid(
                 favourites = favourites,
                 onOpen = onOpen,
                 onRemoveFavourite = onRemoveFavourite,
                 onMoveFavourite = onMoveFavourite,
-                onEdit = { showEditSheet = true },
+                onEdit = { showsEditSheet = true },
             )
         }
     }
@@ -218,18 +218,20 @@ private fun FavouritesGrid(
                             dragKey = dragged.key
                             scope.launch { dragOffset.snapTo(Offset.Zero) }
 
-                            var moved = false
+                            var hasMoved = false
                             while (true) {
                                 // Initial pass: consumed before the item sees it, so releasing a held item never clicks it.
                                 val change = awaitPointerEvent(PointerEventPass.Initial).changes
                                     .firstOrNull { it.id == longPress.id } ?: break
                                 change.consume()
                                 if (!change.pressed) break
-                                if (!moved && (change.position - longPress.position).getDistance() > viewConfiguration.touchSlop) {
-                                    moved = true
+                                if (!hasMoved &&
+                                    (change.position - longPress.position).getDistance() > viewConfiguration.touchSlop
+                                ) {
+                                    hasMoved = true
                                     menuKey = null
                                 }
-                                if (moved) {
+                                if (hasMoved) {
                                     val target =
                                         slotAt(change.position).coerceAtMost(order.lastIndex)
                                     val from = order.indexOf(dragged)
@@ -243,10 +245,12 @@ private fun FavouritesGrid(
                             }
 
                             val toIndex = order.indexOf(dragged)
-                            if (toIndex != favourites.indexOf(dragged)) onMoveFavourite(
-                                dragged,
-                                toIndex
-                            )
+                            if (toIndex != favourites.indexOf(dragged)) {
+                                onMoveFavourite(
+                                    dragged,
+                                    toIndex,
+                                )
+                            }
                             scope.launch {
                                 dragOffset.animateTo(Offset.Zero)
                                 dragKey = null
@@ -267,10 +271,14 @@ private fun FavouritesGrid(
                             onRemove = { onRemoveFavourite(presentation) },
                             onMoveLeft = if (index > 0) {
                                 { onMoveFavourite(presentation, index - 1) }
-                            } else null,
+                            } else {
+                                null
+                            },
                             onMoveRight = if (index < order.lastIndex) {
                                 { onMoveFavourite(presentation, index + 1) }
-                            } else null,
+                            } else {
+                                null
+                            },
                             modifier = Modifier
                                 .width(cellWidth)
                                 .then(
@@ -285,7 +293,7 @@ private fun FavouritesGrid(
                                             }
                                     } else {
                                         Modifier.animateBounds(this@LookaheadScope)
-                                    }
+                                    },
                                 ),
                         )
                     }
@@ -329,11 +337,15 @@ private fun FavouriteTile(
                     }
                     customActions = listOfNotNull(
                         onMoveLeft?.let {
-                            CustomAccessibilityAction(resources.getString(R.string.favourites_move_left)) { it(); true }
+                            CustomAccessibilityAction(resources.getString(R.string.favourites_move_left)) {
+                                it()
+                                true
+                            }
                         },
                         onMoveRight?.let {
                             CustomAccessibilityAction(resources.getString(R.string.favourites_move_right)) {
-                                it(); true
+                                it()
+                                true
                             }
                         },
                     )
@@ -379,7 +391,7 @@ private fun FavouriteTile(
                     leadingIcon = {
                         Icon(
                             AppIcons.Outlined.DeleteOutline,
-                            contentDescription = null
+                            contentDescription = null,
                         )
                     },
                     onClick = {
@@ -475,16 +487,20 @@ private fun EditFavouritesSheet(
             )
             SheetMessage(stringResource(R.string.favourites_selected, favourites.size))
             val groups = ResourceCatalog.groupsWith(customResources).map { stringResource(it.title) to it.resources } +
-                    (stringResource(R.string.common_integration) to listOf(ArgoCdFavourite))
+                (stringResource(R.string.common_integration) to listOf(ArgoCdFavourite))
             groups.forEach { (title, items) ->
                 EditableGroup(
                     title = title,
                     items = items,
                     favouriteKeys = favouriteKeys,
                     onToggle = { presentation, isFavourite ->
-                        if (isFavourite) onRemoveFavourite(presentation) else onAddFavourite(
-                            presentation
-                        )
+                        if (isFavourite) {
+                            onRemoveFavourite(presentation)
+                        } else {
+                            onAddFavourite(
+                                presentation,
+                            )
+                        }
                     },
                 )
             }
@@ -513,7 +529,7 @@ private fun EditableGroup(
                 onClick = { onToggle(presentation, isFavourite) },
                 shapes = ListItemDefaults.segmentedShapes(
                     index = index,
-                    count = items.size
+                    count = items.size,
                 ),
                 modifier = Modifier.fillMaxWidth(),
                 trailing = {
@@ -581,7 +597,6 @@ private fun EmptyFavouritesView(onAdd: () -> Unit, modifier: Modifier = Modifier
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
-
 
             Spacer(modifier = Modifier.height(24.dp))
 

@@ -5,9 +5,9 @@ import dev.hridaya.kubenexus.domain.resources.ResourceType
 import kotlinx.coroutines.flow.Flow
 
 interface ExploreRepository {
-    fun getAPIResourcesStream(clusterId: String?): Flow<List<APIResource>>
+    fun getApiResourcesStream(clusterId: String?): Flow<List<ApiResource>>
     fun getLastRefreshedStream(clusterId: String?): Flow<Long?>
-    suspend fun fetchAPIResources(clusterId: String?): Result<List<APIResource>>
+    suspend fun fetchApiResources(clusterId: String?): Result<List<ApiResource>>
 
     suspend fun getCachedExplainedResource(
         clusterId: String?,

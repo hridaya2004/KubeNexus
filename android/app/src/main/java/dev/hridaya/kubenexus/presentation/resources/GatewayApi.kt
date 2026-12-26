@@ -15,32 +15,32 @@ internal val GATEWAY_KINDS = linkedMapOf(
     "GatewayClass" to GatewayKind(
         "GatewayClasses",
         uiText(R.string.resources_kinds_of_gateway_the_cluster),
-        AppIcons.Outlined.Schema
+        AppIcons.Outlined.Schema,
     ),
     "Gateway" to GatewayKind(
         "Gateways",
         uiText(R.string.resources_entry_points_for_traffic_into),
-        AppIcons.Outlined.Router
+        AppIcons.Outlined.Router,
     ),
     "ListenerSet" to GatewayKind(
         "ListenerSets",
         uiText(R.string.resources_extra_listeners_for_a_gateway),
-        AppIcons.Outlined.Hearing
+        AppIcons.Outlined.Hearing,
     ),
     "HTTPRoute" to GatewayKind(
         "HTTPRoutes",
         uiText(R.string.resources_http_and_https_routing_into),
-        AppIcons.Outlined.AltRoute
+        AppIcons.Outlined.AltRoute,
     ),
     "GRPCRoute" to GatewayKind(
         "GRPCRoutes",
         uiText(R.string.resources_grpc_routing_into_services),
-        AppIcons.Outlined.SwapHoriz
+        AppIcons.Outlined.SwapHoriz,
     ),
     "TLSRoute" to GatewayKind(
         "TLSRoutes",
         uiText(R.string.resources_tls_routing_by_server_name),
-        AppIcons.Outlined.EnhancedEncryption
+        AppIcons.Outlined.EnhancedEncryption,
     ),
     "TCPRoute" to GatewayKind(
         "TCPRoutes",
@@ -55,12 +55,12 @@ internal val GATEWAY_KINDS = linkedMapOf(
     "ReferenceGrant" to GatewayKind(
         "ReferenceGrants",
         uiText(R.string.resources_allow_references_across_namespaces),
-        AppIcons.Outlined.Handshake
+        AppIcons.Outlined.Handshake,
     ),
     "BackendTLSPolicy" to GatewayKind(
         "BackendTLSPolicies",
         uiText(R.string.resources_tls_from_a_gateway_to),
-        AppIcons.Outlined.Policy
+        AppIcons.Outlined.Policy,
     ),
 )
 

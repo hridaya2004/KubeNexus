@@ -73,8 +73,8 @@ class LogcatViewModelTest {
     )
 
     private val fakeRepository = object : LogcatRepository {
-        var clearCalled = false
-        var clearFails = false
+        var wasClearCalled = false
+        var shouldClearFail = false
 
         /** Lines logged after the stream started. */
         val newLines = MutableSharedFlow<LogcatEntry>(extraBufferCapacity = 16)
@@ -82,7 +82,7 @@ class LogcatViewModelTest {
         // Like the real stream, each collection keeps its own rolling buffer and re-sends the
         // whole of it with every new line; lines from before a clear are gone for a new one.
         override fun streamLogs(maxBufferSize: Int): Flow<List<LogcatEntry>> = flow {
-            val buffer = if (clearCalled) mutableListOf() else sampleLogs.toMutableList()
+            val buffer = if (wasClearCalled) mutableListOf() else sampleLogs.toMutableList()
             emit(buffer.toList())
             newLines.collect { line ->
                 buffer += line
@@ -90,13 +90,11 @@ class LogcatViewModelTest {
             }
         }
 
-        override suspend fun dumpLogs(maxLines: Int): Result<List<LogcatEntry>> {
-            return Result.Success(sampleLogs)
-        }
+        override suspend fun dumpLogs(maxLines: Int): Result<List<LogcatEntry>> = Result.Success(sampleLogs)
 
         override suspend fun clearLogs(): Result<Unit> {
-            if (clearFails) return Result.Error(AppError.Unknown("logcat -c failed"))
-            clearCalled = true
+            if (shouldClearFail) return Result.Error(AppError.Unknown("logcat -c failed"))
+            wasClearCalled = true
             return Result.Success(Unit)
         }
     }
@@ -170,15 +168,15 @@ class LogcatViewModelTest {
         val state = viewModel.uiState.value
         assertTrue(state.logs.isEmpty())
         assertTrue(state.filteredLogs.isEmpty())
-        assertTrue(fakeRepository.clearCalled)
+        assertTrue(fakeRepository.wasClearCalled)
     }
 
     @Test
     fun `failed clear keeps the logs and reports the failure`() = runTest(testDispatcher) {
         advanceUntilIdle()
-        fakeRepository.clearFails = true
-        val events = mutableListOf<LogcatUiEvent>()
-        backgroundScope.launch(testDispatcher) { viewModel.events.toList(events) }
+        fakeRepository.shouldClearFail = true
+        val effects = mutableListOf<LogcatUiEffect>()
+        backgroundScope.launch(testDispatcher) { viewModel.effects.toList(effects) }
 
         viewModel.onAction(LogcatUiAction.ClearLogs)
         advanceUntilIdle()
@@ -186,7 +184,7 @@ class LogcatViewModelTest {
         assertEquals(3, viewModel.uiState.value.logs.size)
         assertEquals(
             listOf("Couldn't clear the logs."),
-            events.map { (it as LogcatUiEvent.ShowMessage).message.english },
+            effects.map { (it as LogcatUiEffect.ShowMessage).message.english },
         )
     }
 
@@ -208,9 +206,9 @@ class LogcatViewModelTest {
     fun `toggle autoScroll and pause updates state`() = runTest(testDispatcher) {
         advanceUntilIdle()
 
-        assertTrue(viewModel.uiState.value.autoScroll)
+        assertTrue(viewModel.uiState.value.isAutoScrolling)
         viewModel.onAction(LogcatUiAction.ToggleAutoScroll)
-        assertFalse(viewModel.uiState.value.autoScroll)
+        assertFalse(viewModel.uiState.value.isAutoScrolling)
 
         assertFalse(viewModel.uiState.value.isPaused)
         viewModel.onAction(LogcatUiAction.TogglePause)
@@ -221,8 +219,8 @@ class LogcatViewModelTest {
     fun `with no lines on screen there is nothing to share, copy or upload`() = runTest(testDispatcher) {
         advanceUntilIdle()
         viewModel.onAction(LogcatUiAction.UpdateSearchQuery("matches nothing"))
-        val events = mutableListOf<LogcatUiEvent>()
-        val job = launch { viewModel.events.collect { events.add(it) } }
+        val effects = mutableListOf<LogcatUiEffect>()
+        val job = launch { viewModel.effects.collect { effects.add(it) } }
 
         viewModel.onAction(LogcatUiAction.ShareLogs)
         viewModel.onAction(LogcatUiAction.CopyLogs)
@@ -231,7 +229,7 @@ class LogcatViewModelTest {
 
         assertEquals(
             listOf("share", "copy", "upload").map { "No logs to $it" },
-            events.map { (it as LogcatUiEvent.ShowMessage).message.english },
+            effects.map { (it as LogcatUiEffect.ShowMessage).message.english },
         )
         assertNull(viewModel.uiState.value.pendingUpload)
         job.cancel()
@@ -241,18 +239,18 @@ class LogcatViewModelTest {
     fun `the lines on screen are uploaded only once confirmed, and the link is copied`() =
         runTest(testDispatcher) {
             advanceUntilIdle()
-            val events = mutableListOf<LogcatUiEvent>()
-            val job = launch { viewModel.events.collect { events.add(it) } }
+            val effects = mutableListOf<LogcatUiEffect>()
+            val job = launch { viewModel.effects.collect { effects.add(it) } }
 
             viewModel.onAction(LogcatUiAction.PrepareUpload)
             advanceUntilIdle()
             assertTrue(viewModel.uiState.value.pendingUpload!!.contains(sampleLogs.first().raw))
-            assertTrue(events.isEmpty())
+            assertTrue(effects.isEmpty())
 
             viewModel.onAction(LogcatUiAction.ConfirmUpload)
             advanceUntilIdle()
             assertNull(viewModel.uiState.value.pendingUpload)
-            assertEquals("Log link", (events.first() as LogcatUiEvent.CopyToClipboard).label.english)
+            assertEquals("Log link", (effects.first() as LogcatUiEffect.CopyToClipboard).label.english)
             job.cancel()
         }
 }

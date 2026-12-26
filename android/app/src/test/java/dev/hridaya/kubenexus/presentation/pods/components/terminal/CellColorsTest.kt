@@ -4,7 +4,7 @@ import dev.hridaya.kubenexus.core.terminal.TerminalSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class TerminalCellColorsTest {
+class CellColorsTest {
 
     private val white = 0xFFE6E6E6.toInt()
     private val black = 0xFF000000.toInt()
@@ -16,7 +16,7 @@ class TerminalCellColorsTest {
             fg = white,
             bg = black,
             cellFlags = TerminalSnapshot.CELL_FLAG_INVERSE,
-            defaultFg = white
+            defaultFg = white,
         )
 
         assertEquals(CellColors(foreground = black, background = white), colors)
@@ -33,11 +33,11 @@ class TerminalCellColorsTest {
     fun `invisible or unset text falls back to the default foreground`() {
         assertEquals(
             white,
-            cellColors(fg = black, bg = black, cellFlags = 0, defaultFg = white).foreground
+            cellColors(fg = black, bg = black, cellFlags = 0, defaultFg = white).foreground,
         )
         assertEquals(
             white,
-            cellColors(fg = 0, bg = black, cellFlags = 0, defaultFg = white).foreground
+            cellColors(fg = 0, bg = black, cellFlags = 0, defaultFg = white).foreground,
         )
     }
 
@@ -47,7 +47,7 @@ class TerminalCellColorsTest {
             fg = 0xFFFFFFFF.toInt(),
             bg = 0xFFFFFFFF.toInt(),
             cellFlags = 0,
-            defaultFg = 0xFFFFFFFF.toInt()
+            defaultFg = 0xFFFFFFFF.toInt(),
         )
 
         assertEquals(black, onWhite.foreground)

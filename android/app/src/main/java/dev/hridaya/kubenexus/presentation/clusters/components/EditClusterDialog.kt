@@ -27,7 +27,7 @@ fun EditClusterDialog(
     cluster: Cluster,
     onDismiss: () -> Unit,
     onSaveName: (String, String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var nameInput by remember { mutableStateOf(cluster.name) }
 

@@ -1,12 +1,12 @@
 package dev.hridaya.kubenexus.presentation.common
 
 import dev.hridaya.kubenexus.presentation.testing.english
+import java.time.Instant
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Instant
-import java.time.ZoneOffset
 
 class LastRefreshedTest {
 
@@ -34,7 +34,7 @@ class LastRefreshedTest {
     fun `last refreshed includes the date for anything before today`() {
         val lateLastNight = refreshed(
             "2026-09-26T23:30:00Z",
-            now = Instant.parse("2026-09-27T01:00:00Z").toEpochMilli()
+            now = Instant.parse("2026-09-27T01:00:00Z").toEpochMilli(),
         )
         val lastWeek = refreshed("2026-09-20T09:00:00Z")
 

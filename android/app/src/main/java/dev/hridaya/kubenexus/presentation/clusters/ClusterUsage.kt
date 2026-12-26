@@ -9,12 +9,6 @@ import dev.hridaya.kubenexus.presentation.common.formatBytes
 import dev.hridaya.kubenexus.presentation.common.formatCores
 import dev.hridaya.kubenexus.presentation.common.uiText
 
-/** How much of one resource a cluster's nodes use; [fraction] is 0 to 1. */
-data class UsageStat(@param:StringRes val label: Int, val fraction: Float, val used: String, val total: String) {
-    val percent: String get() = "${(fraction * 100).toInt()}%"
-    val detail: UiText get() = uiText(R.string.clusters_used_of_total, used, total)
-}
-
 /**
  * CPU, memory and pods across the cluster, summed over the nodes that report each. One that no
  * node reports is left out rather than shown as zero.
@@ -33,13 +27,19 @@ fun ClusterInfo.usageStats(): List<UsageStat> = listOfNotNull(
     ) { "${it.toInt()}" },
 )
 
+/** How much of one resource a cluster's nodes use; [fraction] is 0 to 1. */
+data class UsageStat(@param:StringRes val label: Int, val fraction: Float, val used: String, val total: String) {
+    val percent: String get() = "${(fraction * 100).toInt()}%"
+    val detail: UiText get() = uiText(R.string.clusters_used_of_total, used, total)
+}
+
 private fun List<NodeInfo>.usage(
     @StringRes label: Int,
     used: (NodeInfo) -> Double?,
     total: (NodeInfo) -> Double?,
     format: (Double) -> String,
 ): UsageStat? {
-    val reporting = mapNotNull { node -> used(node)?.let { u -> total(node)?.let { t -> u to t } } }
+    val reporting = mapNotNull { node -> used(node)?.let { part -> total(node)?.let { whole -> part to whole } } }
     val usedSum = reporting.sumOf { it.first }
     val totalSum = reporting.sumOf { it.second }
     if (totalSum <= 0) return null

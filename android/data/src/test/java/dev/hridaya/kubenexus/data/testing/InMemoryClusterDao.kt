@@ -46,12 +46,12 @@ internal class InMemoryClusterDao : ClusterDao() {
     }
 
     override suspend fun deleteNamespacesForCluster(id: String) = Unit
-    override suspend fun deleteAPIResourcesForCluster(id: String) = Unit
+    override suspend fun deleteApiResourcesForCluster(id: String) = Unit
     override suspend fun deleteExplainedResourcesForCluster(id: String) = Unit
     override suspend fun deleteOpenApiSchemaForCluster(id: String) = Unit
     override suspend fun deleteSyncMetadataForCluster(id: String) = Unit
     override suspend fun deleteAllNamespaces() = Unit
-    override suspend fun deleteAllAPIResources() = Unit
+    override suspend fun deleteAllApiResources() = Unit
     override suspend fun deleteAllExplainedResources() = Unit
     override suspend fun deleteAllOpenApiSchemas() = Unit
     override suspend fun deleteAllSyncMetadata() = Unit

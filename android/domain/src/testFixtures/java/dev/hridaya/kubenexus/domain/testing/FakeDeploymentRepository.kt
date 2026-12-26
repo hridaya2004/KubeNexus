@@ -11,7 +11,7 @@ class FakeDeploymentRepository : DeploymentRepository {
         val clusterId: String?,
         val namespace: String,
         val name: String,
-        val replicas: Int?
+        val replicas: Int?,
     )
 
     var lastCall: Call? = null
@@ -21,7 +21,7 @@ class FakeDeploymentRepository : DeploymentRepository {
         clusterId: String?,
         namespace: String,
         name: String,
-        replicas: Int
+        replicas: Int,
     ): Result<Unit> {
         lastCall = Call("scale", clusterId, namespace, name, replicas)
         return result
@@ -30,7 +30,7 @@ class FakeDeploymentRepository : DeploymentRepository {
     override suspend fun restartDeployment(
         clusterId: String?,
         namespace: String,
-        name: String
+        name: String,
     ): Result<Unit> {
         lastCall = Call("restart", clusterId, namespace, name, replicas = null)
         return result

@@ -25,7 +25,7 @@ class DataObjectUseCasesTest {
             DataEntry("text", "old", 3),
             DataEntry("cert", value = null, sizeBytes = 10),
         ),
-        sensitive = false,
+        isSensitive = false,
     )
 
     private fun draft(vararg entries: Pair<String, String>) = DataObjectDraft(

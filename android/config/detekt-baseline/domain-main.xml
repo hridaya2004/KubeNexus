@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongParameterList:PortForwardSessionRepository.kt:PortForwardSessionRepository$suspend fun start: Result&lt;String&gt;</ID>
+    <ID>LongParameterList:ResourceRepository.kt:ResourceRepository$suspend fun patchManifest: Result&lt;Unit&gt;</ID>
+    <ID>LongParameterList:StartServicePortForwardUseCase.kt:StartServicePortForwardUseCase$suspend operator fun invoke: Result&lt;String&gt;</ID>
+    <ID>LongParameterList:UpdateManifestUseCase.kt:UpdateManifestUseCase$suspend operator fun invoke: Result&lt;Unit&gt;</ID>
+    <ID>StringShouldBeRawString:DataObjectManifests.kt:DataObjectManifests$"\"metadata\":{\"name\":${quoted(draft.name)},\"namespace\":${quoted(draft.namespace)}}"</ID>
+    <ID>TooManyFunctions:ResourceRepository.kt:ResourceRepository</ID>
+  </CurrentIssues>
+</SmellBaseline>

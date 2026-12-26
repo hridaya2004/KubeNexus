@@ -18,6 +18,7 @@ import dev.hridaya.kubenexus.domain.argocd.ArgoCdSignInOptions
 import dev.hridaya.kubenexus.domain.argocd.ManagedResource
 import dev.hridaya.kubenexus.domain.argocd.SyncOptions
 import dev.hridaya.kubenexus.domain.argocd.SyncStatus
+import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -29,7 +30,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 
 class ArgoCdRepositoryImplTest {
 
@@ -118,7 +118,7 @@ class ArgoCdRepositoryImplTest {
             listOf("open https://id.example.com", "answer", "on screen", "token"),
             bridge.calls,
         )
-        assertTrue(bridge.ssoClosed)
+        assertTrue(bridge.isSsoClosed)
         assertEquals(true, repository.session.first()?.isSignedIn)
     }
 
@@ -137,7 +137,7 @@ class ArgoCdRepositoryImplTest {
         repository.login(server, ArgoCdCredentials.Password("admin", "secret"))
 
         repository.application(guestbook, ApplicationRefresh.Hard)
-        repository.sync(guestbook, SyncOptions(prune = true))
+        repository.sync(guestbook, SyncOptions(shouldPrune = true))
         repository.rollback(guestbook, 7)
         repository.resourceDiff(
             guestbook,
@@ -175,7 +175,7 @@ class ArgoCdRepositoryImplTest {
     private class FakeArgoCdBridge : ArgoCdBridge {
         var acceptedToken = "session-token"
         var revokeResult: Result<Unit> = Result.Success(Unit)
-        var ssoClosed = false
+        var isSsoClosed = false
         val revoked = mutableListOf<String>()
         val calls = mutableListOf<String>()
 
@@ -187,28 +187,30 @@ class ArgoCdRepositoryImplTest {
             }
 
         override fun checkServer(server: ArgoCdServer) =
-            Result.Success(ArgoCdSignInOptions(ssoLabel = null, ssoForWebOnly = false, password = true))
+            Result.Success(ArgoCdSignInOptions(ssoLabel = null, isSsoForWebOnly = false, hasPassword = true))
 
         override fun login(server: ArgoCdServer, username: String, password: String) =
             Result.Success("session-token")
 
         override fun startSsoLogin(server: ArgoCdServer): Result<ArgoCdSsoLogin> =
-            Result.Success(object : ArgoCdSsoLogin {
-                override val url = "https://id.example.com"
-                override fun awaitAnswer(): Result<Unit> {
-                    calls += "answer"
-                    return Result.Success(Unit)
-                }
+            Result.Success(
+                object : ArgoCdSsoLogin {
+                    override val url = "https://id.example.com"
+                    override fun awaitAnswer(): Result<Unit> {
+                        calls += "answer"
+                        return Result.Success(Unit)
+                    }
 
-                override fun token(): Result<String> {
-                    calls += "token"
-                    return Result.Success("session-token")
-                }
+                    override fun token(): Result<String> {
+                        calls += "token"
+                        return Result.Success("session-token")
+                    }
 
-                override fun close() {
-                    ssoClosed = true
-                }
-            })
+                    override fun close() {
+                        isSsoClosed = true
+                    }
+                },
+            )
 
         override fun username(account: ArgoCdAccount) = authorized(account, "admin")
 

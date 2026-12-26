@@ -63,13 +63,13 @@ private fun orderedColumns(ids: List<String>, edges: List<ResourceEdge>): List<L
 
     fun sortBy(index: Int, neighbours: Map<String, List<String>>) {
         columns[index] = columns[index].sortedBy { id ->
-            neighbours[id]?.map { depth.getValue(it) }?.average()?.toFloat() ?: depth.getValue(id)
+            neighbours[id]?.map { neighbour -> depth.getValue(neighbour) }?.average()?.toFloat() ?: depth.getValue(id)
         }
         place(columns[index])
     }
     repeat(ORDERING_PASSES) {
-        columns.indices.forEach { sortBy(it, before) }
-        columns.indices.reversed().forEach { sortBy(it, after) }
+        columns.indices.forEach { index -> sortBy(index, before) }
+        columns.indices.reversed().forEach { index -> sortBy(index, after) }
     }
     return columns
 }

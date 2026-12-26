@@ -8,12 +8,12 @@ import dev.hridaya.kubenexus.domain.portforward.DismissPortForwardUseCase
 import dev.hridaya.kubenexus.domain.portforward.ObservePortForwardSessionsUseCase
 import dev.hridaya.kubenexus.domain.portforward.RestartPortForwardUseCase
 import dev.hridaya.kubenexus.domain.portforward.StopPortForwardUseCase
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** The app-wide port-forward list and what can be done to its rows. */
 @HiltViewModel

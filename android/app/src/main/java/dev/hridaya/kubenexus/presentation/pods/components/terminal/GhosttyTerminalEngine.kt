@@ -8,9 +8,6 @@ import dev.hridaya.kubenexus.core.terminal.GhosttyKeyAction
 import dev.hridaya.kubenexus.core.terminal.KeyMapper
 import dev.hridaya.kubenexus.core.terminal.TerminalSnapshot
 import dev.hridaya.kubenexus.domain.pods.TerminalSession
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import java.nio.ByteBuffer
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -18,6 +15,9 @@ import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Owns one native Ghostty terminal and its link to a remote exec session.
@@ -165,7 +165,7 @@ class GhosttyTerminalEngine(
         keyCode: Int,
         codepoint: Int = 0,
         metaState: Int = 0,
-        action: Int = GhosttyKeyAction.Press,
+        action: Int = GhosttyKeyAction.PRESS,
     ): Boolean {
         val mapped = KeyMapper.map(keyCode, codepoint, metaState) ?: return false
         val utf8 = if (mapped.charCode != 0) String(Character.toChars(mapped.charCode)) else null

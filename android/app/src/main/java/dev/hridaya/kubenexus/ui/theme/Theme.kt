@@ -34,11 +34,11 @@ val LocalOnDynamicColorChange = compositionLocalOf<(Boolean) -> Unit> { {} }
 @Composable
 @ReadOnlyComposable
 fun ThemeMode.isDark(): Boolean {
-    val systemInDark = isSystemInDarkTheme()
+    val isSystemInDark = isSystemInDarkTheme()
     return when (this) {
         ThemeMode.DARK -> true
         ThemeMode.LIGHT -> false
-        ThemeMode.SYSTEM -> systemInDark
+        ThemeMode.SYSTEM -> isSystemInDark
     }
 }
 

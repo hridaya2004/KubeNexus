@@ -59,7 +59,7 @@ fun LogcatTopBar(
                     colors = IconButtonDefaults.iconToggleButtonColors(),
                 ) {
                     Icon(
-                        imageVector = if (uiState.isSearchExpanded) AppIcons.Outlined.Close else AppIcons.Outlined.Search,
+                        imageVector = with(AppIcons.Outlined) { if (uiState.isSearchExpanded) Close else Search },
                         contentDescription = stringResource(R.string.common_search),
                     )
                 }

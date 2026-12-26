@@ -22,7 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.domain.explore.ResourceField
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
@@ -38,7 +38,7 @@ import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
 @Composable
 fun ExploreExplainDetailView(
-    resource: APIResource,
+    resource: ApiResource,
     uiState: ExploreUiState,
     onAction: (ExploreUiAction) -> Unit,
     onNavigateBack: () -> Unit,
@@ -123,8 +123,8 @@ fun ExploreExplainDetailView(
                                         onQueryChange = { newFieldQuery ->
                                             onAction(
                                                 ExploreUiAction.UpdateFieldSearchQuery(
-                                                    newFieldQuery
-                                                )
+                                                    newFieldQuery,
+                                                ),
                                             )
                                         },
                                         placeholder = stringResource(R.string.explore_filter_fields),
@@ -155,14 +155,15 @@ fun ExploreExplainDetailView(
                             } else {
                                 itemsIndexed(
                                     uiState.filteredFields,
-                                    key = { _, it -> it.name },
-                                    contentType = { _, _ -> "field" }) { index, field ->
+                                    key = { _, field -> field.name },
+                                    contentType = { _, _ -> "field" },
+                                ) { index, field ->
                                     Box(Modifier.itemMotion()) {
                                         ResourceFieldCard(
                                             field = field,
                                             shape = segmentedShape(
                                                 index,
-                                                uiState.filteredFields.size
+                                                uiState.filteredFields.size,
                                             ),
                                         )
                                     }
@@ -181,10 +182,10 @@ fun ExploreExplainDetailView(
 private fun ExploreExplainDetailViewPreview() {
     KubeNexusTheme {
         ExploreExplainDetailView(
-            resource = APIResource(
+            resource = ApiResource(
                 name = "pods",
                 singularName = "pod",
-                namespaced = true,
+                isNamespaced = true,
                 kind = "Pod",
                 verbs = listOf("get", "list"),
                 group = "",
@@ -200,7 +201,7 @@ private fun ExploreExplainDetailViewPreview() {
                             name = "spec",
                             type = "PodSpec",
                             description = "Specification of the desired behavior of the pod.",
-                            required = true,
+                            isRequired = true,
                         ),
                     ),
                     lastUpdated = System.currentTimeMillis(),

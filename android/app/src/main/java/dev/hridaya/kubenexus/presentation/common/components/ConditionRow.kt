@@ -67,7 +67,7 @@ private fun ConditionRowPreview() {
             type = "Ready",
             status = "False",
             reason = "PodCompleted",
-            changedAtMillis = null
+            changedAtMillis = null,
         )
     }
 }

@@ -18,15 +18,6 @@ import androidx.compose.ui.semantics.stateDescription
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
-/** Where an accordion's header sits in its segmented block; its open rows follow it. */
-internal data class AccordionSegment(val index: Int, val count: Int) {
-    @Composable
-    fun shapes(child: Int? = null): ListItemShapes = ListItemDefaults.segmentedShapes(
-        index = if (child == null) index else index + 1 + child,
-        count = count,
-    )
-}
-
 /**
  * Lays accordions out as segmented blocks: a run of collapsed headers joins into one block,
  * and an open group (its header plus its [groups] row count) stands alone.
@@ -54,6 +45,15 @@ internal fun <K> accordionSegments(
         }
     }
     return segments
+}
+
+/** Where an accordion's header sits in its segmented block; its open rows follow it. */
+internal data class AccordionSegment(val index: Int, val count: Int) {
+    @Composable
+    fun shapes(child: Int? = null): ListItemShapes = ListItemDefaults.segmentedShapes(
+        index = if (child == null) index else index + 1 + child,
+        count = count,
+    )
 }
 
 /** A collapsible group of custom resources: tapping it shows or hides the group's kinds. */
@@ -89,7 +89,17 @@ internal fun AccordionHeader(
             stateDescription = resources.getString(
                 if (expanded) R.string.common_expanded else R.string.common_collapsed,
             )
-            if (expanded) collapse { onClick(); true } else expand { onClick(); true }
+            if (expanded) {
+                collapse {
+                    onClick()
+                    true
+                }
+            } else {
+                expand {
+                    onClick()
+                    true
+                }
+            }
         },
         trailing = {
             if (!expandable) return@ResourcePreferenceCard

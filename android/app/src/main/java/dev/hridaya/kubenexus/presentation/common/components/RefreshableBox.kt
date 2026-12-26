@@ -41,11 +41,11 @@ fun RefreshableBox(
 ) {
     val state = rememberPullToRefreshState()
     val haptics = LocalHapticFeedback.current
-    val refreshing by rememberUpdatedState(isRefreshing)
+    val isRefreshingNow by rememberUpdatedState(isRefreshing)
     LaunchedEffect(state) {
         // A buzz when the pull has gone far enough to refresh on release.
         snapshotFlow { state.distanceFraction >= 1f }.distinctUntilChanged().drop(1).collect {
-            if (it && !refreshing) {
+            if (it && !isRefreshingNow) {
                 haptics.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
             }
         }

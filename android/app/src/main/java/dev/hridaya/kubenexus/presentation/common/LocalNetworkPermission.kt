@@ -9,11 +9,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.URI
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Returns a function that asks for ACCESS_LOCAL_NETWORK if any URL in the text it is given is on a
@@ -45,9 +45,9 @@ fun rememberLocalNetworkPermissionRequest(
  */
 suspend fun Context.needsLocalNetworkPermission(text: String): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_LOCAL_NETWORK) !=
-            PackageManager.PERMISSION_GRANTED &&
-            withContext(Dispatchers.IO) { hasLocalUrl(text) }
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_LOCAL_NETWORK) !=
+        PackageManager.PERMISSION_GRANTED &&
+        withContext(Dispatchers.IO) { hasLocalUrl(text) }
 
 private val URL_PATTERN = Regex("""\w+://[^\s"',}]+""")
 
@@ -57,8 +57,8 @@ internal fun hasLocalUrl(text: String): Boolean = URL_PATTERN.findAll(text)
     .any { host ->
         // Looking up a .local name already needs the permission.
         host.endsWith(".local", ignoreCase = true) ||
-                runCatching { InetAddress.getAllByName(host) }.getOrNull().orEmpty()
-                    .any { it.isPrivate() }
+            runCatching { InetAddress.getAllByName(host) }.getOrNull().orEmpty()
+                .any { it.isPrivate() }
     }
 
 private fun InetAddress.isPrivate(): Boolean =

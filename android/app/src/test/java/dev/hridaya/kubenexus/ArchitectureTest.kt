@@ -1,9 +1,9 @@
 package dev.hridaya.kubenexus
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /**
  * Keeps the modules' layering honest. The domain and core modules are plain Kotlin, so the

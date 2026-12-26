@@ -37,7 +37,7 @@ class ManifestEditingTest {
             "uid",
             "creationTimestamp",
             "resourceVersion",
-            "last-applied"
+            "last-applied",
         )) {
             assertTrue(hidden, hidden !in manifest.text)
         }

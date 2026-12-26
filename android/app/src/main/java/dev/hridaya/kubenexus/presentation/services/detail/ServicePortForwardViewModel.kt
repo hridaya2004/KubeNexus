@@ -55,8 +55,8 @@ class ServicePortForwardViewModel @AssistedInject constructor(
             }.collect { (sessions, clusterId) ->
                 val serviceForwards = sessions.filter {
                     it.clusterId == clusterId &&
-                            it.namespace == namespace &&
-                            it.serviceName == serviceName
+                        it.namespace == namespace &&
+                        it.serviceName == serviceName
                 }
                 val takenLocalPorts = sessions.takenLocalPorts()
                 _uiState.update {

@@ -126,7 +126,7 @@ fun ArgoCdLoginScreen(
     onOpenProjectPage: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val editable = !uiState.isConnecting
+    val isEditable = !uiState.isConnecting
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -162,7 +162,7 @@ fun ArgoCdLoginScreen(
                 placeholder = { Text(stringResource(R.string.argocd_argocd_example_com)) },
                 keyboardOptions = PLAIN_TEXT.copy(keyboardType = KeyboardType.Uri),
                 singleLine = true,
-                enabled = editable,
+                enabled = isEditable,
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -172,11 +172,11 @@ fun ArgoCdLoginScreen(
                     options = uiState.methods,
                     selected = uiState.method,
                     label = { stringResource(it.label) },
-                    onSelect = { if (editable) onAction(ArgoCdLoginUiAction.SelectMethod(it)) },
+                    onSelect = { if (isEditable) onAction(ArgoCdLoginUiAction.SelectMethod(it)) },
                     buttonSize = ToggleButtonSize.Medium,
                 )
 
-                Credentials(uiState = uiState, onAction = onAction, enabled = editable)
+                Credentials(uiState = uiState, onAction = onAction, enabled = isEditable)
             }
 
             LargeActionButton(
@@ -187,15 +187,18 @@ fun ArgoCdLoginScreen(
                         )
 
                     uiState.method == LoginMethod.Sso ->
-                        if (uiState.isConnecting) stringResource(R.string.argocd_waiting_for_the_browser)
-                        else uiState.options.ssoLabel ?: stringResource(R.string.argocd_sign_in)
+                        if (uiState.isConnecting) {
+                            stringResource(R.string.argocd_waiting_for_the_browser)
+                        } else {
+                            uiState.options.ssoLabel ?: stringResource(R.string.argocd_sign_in)
+                        }
 
                     !uiState.isConnecting -> stringResource(R.string.argocd_sign_in)
                     else -> stringResource(R.string.argocd_signing_in)
                 },
                 onClick = { onAction(ArgoCdLoginUiAction.Submit) },
                 icon = AppIcons.Outlined.Lock,
-                enabled = editable && uiState.address.isNotBlank(),
+                enabled = isEditable && uiState.address.isNotBlank(),
                 loading = uiState.isConnecting,
             )
             if (uiState.isConnecting) {
@@ -231,8 +234,11 @@ private fun CertificateDialog(
         title = {
             Text(
                 stringResource(
-                    if (hasChanged) R.string.argocd_this_servers_certificate_has_changed
-                    else R.string.argocd_do_you_trust_this_server_question,
+                    if (hasChanged) {
+                        R.string.argocd_this_servers_certificate_has_changed
+                    } else {
+                        R.string.argocd_do_you_trust_this_server_question
+                    },
                 ),
             )
         },
@@ -310,7 +316,7 @@ private fun Credentials(
 ) {
     when (uiState.method) {
         LoginMethod.Sso -> {
-            if (uiState.options?.ssoForWebOnly == true) {
+            if (uiState.options?.isSsoForWebOnly == true) {
                 Callout(
                     title = stringResource(R.string.argocd_sso_may_not_work_in),
                     text = stringResource(R.string.argocd_this_server_only_has_sso),
@@ -400,8 +406,8 @@ private fun ArgoCdLoginScreenPreview() {
                 address = "argocd.example.com",
                 options = ArgoCdSignInOptions(
                     ssoLabel = "Log in via Pocket ID",
-                    ssoForWebOnly = true,
-                    password = true,
+                    isSsoForWebOnly = true,
+                    hasPassword = true,
                 ),
             ),
             onAction = {},

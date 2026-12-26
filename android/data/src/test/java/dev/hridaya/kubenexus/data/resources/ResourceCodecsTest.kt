@@ -27,7 +27,7 @@ class ResourceCodecsTest {
     private fun assertListAndObjectAgree(
         codec: ResourceCodec<*, *>,
         listJson: String,
-        objectJson: String
+        objectJson: String,
     ) {
         val live = codec.decodeSummaries(listJson)
         val listed = codec.decodeList(listJson)
@@ -51,7 +51,7 @@ class ResourceCodecsTest {
         assertListAndObjectAgree(
             DeploymentCodec,
             listOf("deployment-detail.json"),
-            loadFixture("deployment-detail.json")
+            loadFixture("deployment-detail.json"),
         )
 
     @Test
@@ -59,7 +59,7 @@ class ResourceCodecsTest {
         assertListAndObjectAgree(
             ServiceCodec,
             listOf("service-detail.json"),
-            loadFixture("service-detail.json")
+            loadFixture("service-detail.json"),
         )
 
     @Test

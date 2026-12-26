@@ -35,7 +35,7 @@ class LogPasteRepositoryImplTest {
             "paste.example.com/api",
             "a,b.com",
             "host",
-            ""
+            "",
         )) {
             assertNull(input, LogPasteProvider.custom(input, PasteApi.DPASTE))
         }
@@ -60,7 +60,9 @@ class LogPasteRepositoryImplTest {
         )
         assertEquals(
             "https://paste.example.org/XYZ",
-            request.linkOf("""{"link":"https://paste.example.org/XYZ","removal":"https://paste.example.org/remove/1"}"""),
+            request.linkOf(
+                """{"link":"https://paste.example.org/XYZ","removal":"https://paste.example.org/remove/1"}""",
+            ),
         )
     }
 
@@ -81,7 +83,7 @@ class LogPasteRepositoryImplTest {
         assertEquals("""{"text":"line one\nline two","expires":604800}""", request.body)
         assertEquals(
             "https://paste.example.net/AbC",
-            request.linkOf("""{"path":"/AbC","owner":"token"}""")
+            request.linkOf("""{"path":"/AbC","owner":"token"}"""),
         )
         assertNull(request.linkOf("""{"path":"@elsewhere.example"}"""))
     }

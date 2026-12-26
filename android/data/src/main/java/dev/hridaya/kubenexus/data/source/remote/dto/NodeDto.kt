@@ -94,8 +94,8 @@ internal fun buildClusterInfo(nodesJson: String, metricsJson: String?, podsJson:
                     .filter { it.startsWith(ROLE_LABEL_PREFIX) }
                     .map { it.removePrefix(ROLE_LABEL_PREFIX) }
                     .sorted(),
-                ready = node.status.conditions.any { it.type == "Ready" && it.status == "True" },
-                schedulable = !node.spec.unschedulable,
+                isReady = node.status.conditions.any { it.type == "Ready" && it.status == "True" },
+                isSchedulable = !node.spec.unschedulable,
                 pressures = node.status.conditions
                     .filter { it.type in PRESSURE_CONDITIONS && it.status == "True" }
                     .map { it.type },
@@ -113,6 +113,6 @@ internal fun buildClusterInfo(nodesJson: String, metricsJson: String?, podsJson:
                 podCapacity = allocatable["pods"]?.toIntOrNull(),
             )
         },
-        metricsAvailable = usage != null,
+        hasMetrics = usage != null,
     )
 }

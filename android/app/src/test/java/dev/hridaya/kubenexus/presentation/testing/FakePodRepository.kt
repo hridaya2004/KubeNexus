@@ -17,12 +17,12 @@ internal class FakePodRepository : PodRepository {
     data class LogRequest(val container: ContainerRef, val tailLines: Long)
 
     class FakeSession(private val listener: TerminalListener) : TerminalSession {
-        var closed = false
+        var isClosed = false
         override fun write(input: String) = Unit
         override fun writeBytes(bytes: ByteArray) = Unit
         override fun close() {
-            if (!closed) {
-                closed = true
+            if (!isClosed) {
+                isClosed = true
                 listener.onDone()
             }
         }

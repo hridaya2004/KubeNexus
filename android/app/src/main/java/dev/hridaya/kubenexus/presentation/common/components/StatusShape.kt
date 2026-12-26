@@ -44,8 +44,8 @@ fun StatusShape(
         StatusTone.Unknown -> MaterialShapes.Gem
     }
     // The pale containers all but vanish on a light page.
-    val solid = prominent || MaterialTheme.colorScheme.surface.luminance() > 0.5f
-    val colors = if (solid) tone.solidColors() else tone.containerColors()
+    val isSolid = prominent || MaterialTheme.colorScheme.surface.luminance() > 0.5f
+    val colors = if (isSolid) tone.solidColors() else tone.containerColors()
     val turn = rememberFirstLoadTurn(
         ready = prominent && (tone == StatusTone.Healthy || tone == StatusTone.Pending),
     )
@@ -85,7 +85,7 @@ private fun StatusTone.containerColors(): TileColors {
     return when (this) {
         StatusTone.Healthy -> TileColors(
             statusColors.successContainer,
-            statusColors.onSuccessContainer
+            statusColors.onSuccessContainer,
         )
 
         StatusTone.Pending, StatusTone.Warning ->

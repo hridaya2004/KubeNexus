@@ -11,10 +11,10 @@ data class ResourceListUiState(
     /** The namespaces the list is limited to; empty means every namespace. */
     val selectedNamespaces: Set<String> = emptySet(),
     val pinnedNamespaces: Set<String> = emptySet(),
-    val showSystemNamespaces: Boolean = false,
+    val showsSystemNamespaces: Boolean = false,
     val isLoaded: Boolean = false,
     val isSyncing: Boolean = false,
-    val syncFailed: Boolean = false,
+    val hasSyncFailed: Boolean = false,
     /** Namespaces whose last sync failed; rows already listed may still be on screen. */
     val failedSyncCount: Int = 0,
     val isOffline: Boolean = false,
@@ -33,7 +33,7 @@ data class ResourceListUiState(
 
     /** The last sync failed and nothing was listed to fall back on. */
     val showsSyncError: Boolean
-        get() = syncFailed && rows.isEmpty() && !isSyncing
+        get() = hasSyncFailed && rows.isEmpty() && !isSyncing
 
     /** Some namespaces failed to refresh while rows already listed are still shown. */
     val syncIssue: UiText?
@@ -44,6 +44,7 @@ data class ResourceListUiState(
                 failedSyncCount,
                 selectedNamespaces.size,
             )
+
             else -> uiText(R.string.resources_couldnt_refresh_showing_saved_data)
         }
 
@@ -63,5 +64,5 @@ sealed interface ResourceListUiAction {
     data class ToggleNamespace(val namespace: String) : ResourceListUiAction
     data class SetNamespaces(val namespaces: Set<String>) : ResourceListUiAction
     data class TogglePinned(val namespace: String) : ResourceListUiAction
-    data class SetShowSystemNamespaces(val show: Boolean) : ResourceListUiAction
+    data class SetShowSystemNamespaces(val shouldShow: Boolean) : ResourceListUiAction
 }

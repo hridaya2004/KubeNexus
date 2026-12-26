@@ -5,7 +5,7 @@ import dev.hridaya.kubenexus.domain.namespaces.Namespace
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/**
+/*
  * Typed views over the verbatim Kubernetes JSON returned by the Go core's
  * generic resource methods (`listJSON`, `getJSON`).
  *
@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
  *
  * Every property carries a default so that a field the cluster omits, or a field
  * added by a newer Kubernetes version, cannot fail decoding. Unknown keys are
- * ignored by the [dev.hridaya.kubenexus.data.source.remote.dto.K8sJson]
+ * ignored by the `K8sJson`
  * configuration; the corresponding strict-decode test guards against Go and
  * Kotlin drifting apart.
  */

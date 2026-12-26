@@ -74,10 +74,13 @@ internal data class MapTransform(val scale: Float = 1f, val offset: Offset = Off
             focus: Offset = bounds.topLeft,
         ): MapTransform {
             val scale = fitScale(bounds.size, viewport).coerceAtLeast(minScale)
-            fun offset(start: Float, end: Float, focus: Float, length: Float): Float {
+            fun offset(start: Float, end: Float, center: Float, length: Float): Float {
                 val room = length - (end - start) * scale
-                return if (room >= 0) room / 2 - start * scale
-                else (length / 2 - focus * scale).coerceIn(length - end * scale, -start * scale)
+                return if (room >= 0) {
+                    room / 2 - start * scale
+                } else {
+                    (length / 2 - center * scale).coerceIn(length - end * scale, -start * scale)
+                }
             }
             return MapTransform(
                 scale,
@@ -89,7 +92,10 @@ internal data class MapTransform(val scale: Float = 1f, val offset: Offset = Off
         }
 
         private fun fitScale(size: Size, viewport: Size): Float =
-            if (size.isEmpty()) 1f
-            else minOf(viewport.width / size.width, viewport.height / size.height, 1f)
+            if (size.isEmpty()) {
+                1f
+            } else {
+                minOf(viewport.width / size.width, viewport.height / size.height, 1f)
+            }
     }
 }

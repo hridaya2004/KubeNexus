@@ -20,7 +20,6 @@ internal interface NamespaceDao {
     @Query("DELETE FROM namespaces WHERE clusterId = :clusterId")
     suspend fun deleteNamespacesForCluster(clusterId: String)
 
-
     @Transaction
     suspend fun syncNamespaces(clusterId: String, namespaces: List<NamespaceEntity>) {
         deleteNamespacesForCluster(clusterId)

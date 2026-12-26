@@ -1,8 +1,8 @@
 package dev.hridaya.kubenexus.domain.settings
 
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import javax.inject.Inject
 
 class ObserveThemeSettingsUseCase @Inject constructor(
     private val repository: ThemePreferencesRepository,

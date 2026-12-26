@@ -36,7 +36,7 @@ object ResourceKinds {
             version = "v1",
             plural = "namespaces",
             kind = "Namespace",
-            namespaced = false
+            isNamespaced = false,
         ),
     )
 
@@ -65,7 +65,7 @@ object ResourceKinds {
             group = "networking.k8s.io",
             version = "v1",
             plural = "ingresses",
-            kind = "Ingress"
+            kind = "Ingress",
         ),
     )
 
@@ -74,7 +74,7 @@ object ResourceKinds {
             group = "",
             version = "v1",
             plural = "persistentvolumeclaims",
-            kind = "PersistentVolumeClaim"
+            kind = "PersistentVolumeClaim",
         ),
     )
 }

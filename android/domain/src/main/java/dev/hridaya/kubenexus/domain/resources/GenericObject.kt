@@ -35,17 +35,17 @@ data class GenericObjectDetails(
     val type: String?,
     val entries: List<DataEntry>,
     /** Values are credentials and stay hidden until the user reveals them. */
-    val sensitive: Boolean,
+    val isSensitive: Boolean,
     /** The object's fields beyond metadata and data, such as a custom resource's spec and status, as JSON. */
     val fields: String? = null,
 )
 
 /**
- * A kind shown through [GenericObjectSummary] and [GenericObjectDetails]. [sensitive] is the
+ * A kind shown through [GenericObjectSummary] and [GenericObjectDetails]. [isSensitive] is the
  * single place a kind declares that its values are credentials, which the data layer reads to
  * decode them, and the screens read to hide, mask and encode them.
  */
 class GenericKind(
     type: ResourceType,
-    val sensitive: Boolean = false,
+    val isSensitive: Boolean = false,
 ) : ResourceKind<GenericObjectSummary, GenericObjectDetails>(type)

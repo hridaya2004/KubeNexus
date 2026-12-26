@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 
 @Immutable
-data class AppMessage(val text: UiText, val long: Boolean)
+data class AppMessage(val text: UiText, val isLong: Boolean)
 
 /**
  * Sends a message to the one snackbar host at the root of the app, so a message shown just

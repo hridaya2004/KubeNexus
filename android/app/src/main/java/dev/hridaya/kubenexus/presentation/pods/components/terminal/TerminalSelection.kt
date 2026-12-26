@@ -14,9 +14,8 @@ data class TerminalSelection(
     }
 }
 
-internal fun TerminalSnapshot.isSpacerContinuation(cellIndex: Int): Boolean {
-    return ((flags[cellIndex].toInt() and 0xFF) and TerminalSnapshot.CELL_FLAG_SPACER) != 0
-}
+internal fun TerminalSnapshot.isSpacerContinuation(cellIndex: Int): Boolean =
+    ((flags[cellIndex].toInt() and 0xFF) and TerminalSnapshot.CELL_FLAG_SPACER) != 0
 
 /** Codepoints below this (ASCII, Latin, box drawing, CJK punctuation) have cached glyph strings. */
 private const val GLYPH_CACHE_SIZE = 0x3000

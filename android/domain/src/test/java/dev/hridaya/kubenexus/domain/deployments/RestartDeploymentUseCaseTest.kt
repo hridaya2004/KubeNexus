@@ -36,7 +36,7 @@ class RestartDeploymentUseCaseTest {
             FakeResourceRepository.SyncCall(
                 "c1",
                 ResourceKinds.Deployments,
-                NamespaceScope.Only("prod")
+                NamespaceScope.Only("prod"),
             ),
             resources.syncCalls.single(),
         )

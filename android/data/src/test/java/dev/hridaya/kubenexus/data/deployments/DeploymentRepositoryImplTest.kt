@@ -19,7 +19,7 @@ class DeploymentRepositoryImplTest {
     private val clusterDao = InMemoryClusterDao().apply {
         seed(
             id = CLUSTER,
-            rawKubeconfig = encryptor.encrypt(KUBECONFIG)
+            rawKubeconfig = encryptor.encrypt(KUBECONFIG),
         )
     }
     private val bridge = RecordingRolloutBridge()
@@ -28,7 +28,7 @@ class DeploymentRepositoryImplTest {
         clusterCalls = ClusterCallRunner(
             clusterDao,
             encryptor,
-            TestDispatcherProvider(testDispatcher)
+            TestDispatcherProvider(testDispatcher),
         ),
         nativeBridge = bridge,
     )
@@ -66,7 +66,7 @@ class DeploymentRepositoryImplTest {
             rawKubeconfig: String,
             namespace: String,
             name: String,
-            replicas: Int
+            replicas: Int,
         ): Result<Unit> {
             lastCall = listOf("scale", rawKubeconfig, namespace, name, replicas.toString())
             return result
@@ -75,7 +75,7 @@ class DeploymentRepositoryImplTest {
         override fun restartDeployment(
             rawKubeconfig: String,
             namespace: String,
-            name: String
+            name: String,
         ): Result<Unit> {
             lastCall = listOf("restart", rawKubeconfig, namespace, name)
             return result

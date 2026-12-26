@@ -51,7 +51,7 @@ internal fun TerminalToolbar(
         IconButton(
             onClick = onShowKeyboard,
             enabled = isActive,
-            shapes = IconButtonDefaults.shapes()
+            shapes = IconButtonDefaults.shapes(),
         ) {
             Icon(AppIcons.Outlined.Keyboard, contentDescription = stringResource(R.string.pods_show_keyboard))
         }

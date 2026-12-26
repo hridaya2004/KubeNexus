@@ -14,7 +14,7 @@ import androidx.compose.ui.res.stringResource
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.OverflowItem
 import dev.hridaya.kubenexus.presentation.common.components.OverflowMenu
-import dev.hridaya.kubenexus.presentation.common.share.ClipboardHelper
+import dev.hridaya.kubenexus.presentation.common.share.AppClipboard
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -33,24 +33,24 @@ fun ResourceListItem(
 ) {
     val resources = LocalResources.current
     val context = LocalContext.current
-    var menuOpen by remember { mutableStateOf(false) }
+    var isMenuOpen by remember { mutableStateOf(false) }
     Box(modifier) {
         ResourceCard(
             row = row,
             showNamespace = showNamespace,
             onClick = onOpen,
-            onLongClick = { menuOpen = true },
+            onLongClick = { isMenuOpen = true },
             shape = shape,
         )
         OverflowMenu(
-            expanded = menuOpen,
-            onDismiss = { menuOpen = false },
+            expanded = isMenuOpen,
+            onDismiss = { isMenuOpen = false },
             items = listOfNotNull(
                 OverflowItem(
                     label = stringResource(R.string.resources_copy_name),
                     icon = AppIcons.Outlined.ContentCopy,
                     onClick = {
-                        ClipboardHelper.copy(
+                        AppClipboard.copy(
                             context,
                             resources.getString(R.string.common_name),
                             row.name,
@@ -66,7 +66,7 @@ fun ResourceListItem(
                     onDelete,
                     isDestructive = true,
                 )
-                    .takeIf { presentation.deletable },
+                    .takeIf { presentation.isDeletable },
             ),
         )
     }

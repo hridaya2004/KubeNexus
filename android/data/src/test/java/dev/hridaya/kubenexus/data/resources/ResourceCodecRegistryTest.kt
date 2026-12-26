@@ -39,7 +39,7 @@ class ResourceCodecRegistryTest {
                 group = "example.com",
                 version = "v1",
                 plural = "widgets",
-                kind = "Widget"
+                kind = "Widget",
             ),
         )
 

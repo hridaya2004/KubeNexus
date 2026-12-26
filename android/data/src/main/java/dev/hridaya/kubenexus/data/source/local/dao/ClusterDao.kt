@@ -37,7 +37,7 @@ internal abstract class ClusterDao {
     abstract suspend fun deleteNamespacesForCluster(id: String)
 
     @Query("DELETE FROM api_resources WHERE clusterId = :id")
-    abstract suspend fun deleteAPIResourcesForCluster(id: String)
+    abstract suspend fun deleteApiResourcesForCluster(id: String)
 
     @Query("DELETE FROM explained_resources WHERE clusterId = :id")
     abstract suspend fun deleteExplainedResourcesForCluster(id: String)
@@ -60,7 +60,7 @@ internal abstract class ClusterDao {
     open suspend fun deleteClusterWithCachedData(id: String) {
         deleteOpenApiSchemaForCluster(id)
         deleteExplainedResourcesForCluster(id)
-        deleteAPIResourcesForCluster(id)
+        deleteApiResourcesForCluster(id)
         deleteNamespacesForCluster(id)
         deleteSyncMetadataForCluster(id)
         deleteCluster(id)
@@ -70,7 +70,7 @@ internal abstract class ClusterDao {
     abstract suspend fun deleteAllNamespaces()
 
     @Query("DELETE FROM api_resources")
-    abstract suspend fun deleteAllAPIResources()
+    abstract suspend fun deleteAllApiResources()
 
     @Query("DELETE FROM explained_resources")
     abstract suspend fun deleteAllExplainedResources()
@@ -89,7 +89,7 @@ internal abstract class ClusterDao {
     @Transaction
     open suspend fun clearCachedData() {
         deleteAllNamespaces()
-        deleteAllAPIResources()
+        deleteAllApiResources()
         deleteAllExplainedResources()
         deleteAllOpenApiSchemas()
         deleteAllSyncMetadata()

@@ -22,14 +22,14 @@ internal fun PodSpecDto.references(): Set<ObjectReference> {
     val projected = volumes.flatMap { it.projected?.sources.orEmpty() }
 
     val configMaps = volumes.map { it.configMap?.name } +
-            projected.map { it.configMap?.name } +
-            sources.map { it.configMapKeyRef?.name } +
-            imports.map { it.configMapRef?.name }
+        projected.map { it.configMap?.name } +
+        sources.map { it.configMapKeyRef?.name } +
+        imports.map { it.configMapRef?.name }
     val secrets = volumes.map { it.secret?.secretName } +
-            projected.map { it.secret?.name } +
-            sources.map { it.secretKeyRef?.name } +
-            imports.map { it.secretRef?.name } +
-            imagePullSecrets.map { it.name }
+        projected.map { it.secret?.name } +
+        sources.map { it.secretKeyRef?.name } +
+        imports.map { it.secretRef?.name } +
+        imagePullSecrets.map { it.name }
     val claims = volumes.map { it.persistentVolumeClaim?.claimName }
 
     return listOf(

@@ -1,15 +1,15 @@
 package dev.hridaya.kubenexus.data.nativebridge
 
 import dev.hridaya.kubenexus.domain.clusters.ClusterHealth
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.domain.explore.ResourceField
 import dev.hridaya.kubenexus.domain.explore.SchemaNode
 import dev.hridaya.kubenexus.domain.explore.SchemaType
-import org.json.JSONArray
-import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Transforms raw JSON payloads from the native Go runtime into domain models.
@@ -19,14 +19,14 @@ internal class NativeBridgeJsonParser @Inject constructor() {
 
     /**
      * Parses the discovery payload of `Client.listAPIResourcesJSON()`: an array
-     * of `{groupVersion, resources:[...]}` listings, into [APIResource]s sorted
+     * of `{groupVersion, resources:[...]}` listings, into [ApiResource]s sorted
      * by group (core first) then name, without the
      * verbless entries `kubectl api-resources` also hides.
      */
-    fun parseAPIResources(payload: String): List<APIResource> {
+    fun parseApiResources(payload: String): List<ApiResource> {
         if (payload.isBlank()) return emptyList()
         val seen = HashSet<String>()
-        val result = ArrayList<APIResource>()
+        val result = ArrayList<ApiResource>()
         val listings = JSONArray(payload)
         for (i in 0 until listings.length()) {
             val listing = listings.getJSONObject(i)
@@ -36,24 +36,24 @@ internal class NativeBridgeJsonParser @Inject constructor() {
             val version = if (slash >= 0) groupVersion.substring(slash + 1) else groupVersion
             val resources = listing.optJSONArray("resources") ?: continue
             for (j in 0 until resources.length()) {
-                val r = resources.getJSONObject(j)
-                val name = r.optString("name", "")
+                val resource = resources.getJSONObject(j)
+                val name = resource.optString("name", "")
                 if (!seen.add("$groupVersion/$name")) continue
-                val verbs = r.optJSONArray("verbs")?.toStringList() ?: emptyList()
+                val verbs = resource.optJSONArray("verbs")?.toStringList().orEmpty()
                 if (verbs.isEmpty()) continue
                 result.add(
-                    APIResource(
+                    ApiResource(
                         name = name,
-                        singularName = r.optString("singularName", ""),
-                        namespaced = r.optBoolean("namespaced", true),
-                        kind = r.optString("kind", ""),
+                        singularName = resource.optString("singularName", ""),
+                        isNamespaced = resource.optBoolean("namespaced", true),
+                        kind = resource.optString("kind", ""),
                         group = group,
                         version = version,
                         groupVersion = groupVersion,
                         verbs = verbs,
-                        shortNames = r.optJSONArray("shortNames")?.toStringList() ?: emptyList(),
-                        categories = r.optJSONArray("categories")?.toStringList() ?: emptyList(),
-                    )
+                        shortNames = resource.optJSONArray("shortNames")?.toStringList().orEmpty(),
+                        categories = resource.optJSONArray("categories")?.toStringList().orEmpty(),
+                    ),
                 )
             }
         }
@@ -92,13 +92,13 @@ internal class NativeBridgeJsonParser @Inject constructor() {
                 val group = gvk.optString("group", "")
                 val version = gvk.optString("version", "")
 
-                val kindMatches =
+                val isKindMatch =
                     kind.equals(target, ignoreCase = true) || kind.plus("s")
                         .equals(target, ignoreCase = true)
-                val versionMatches = groupVersion.isBlank() ||
-                        version.equals(groupVersion, ignoreCase = true) ||
-                        "$group/$version".equals(groupVersion, ignoreCase = true)
-                if (!kindMatches || !versionMatches) continue
+                val isVersionMatch = groupVersion.isBlank() ||
+                    version.equals(groupVersion, ignoreCase = true) ||
+                    "$group/$version".equals(groupVersion, ignoreCase = true)
+                if (!isKindMatch || !isVersionMatch) continue
 
                 return buildExplainFromDefinition(definition, kind, group, version, nowMillis)
             }
@@ -112,14 +112,14 @@ internal class NativeBridgeJsonParser @Inject constructor() {
      * definition carrying that GVK. Handles irregular plurals ("policies" ->
      * Policy) and every custom resource installed on the cluster.
      */
-    fun findDefinitionByGVK(
+    fun findDefinitionByGvk(
         definitions: JSONObject,
         group: String,
         version: String,
         kind: String,
         nowMillis: Long,
     ): ResourceExplain? {
-        val (definition, gvk) = definitionByGVK(definitions, group, version, kind) ?: return null
+        val (definition, gvk) = definitionByGvk(definitions, group, version, kind) ?: return null
         return buildExplainFromDefinition(
             definition,
             gvk.optString("kind"),
@@ -140,7 +140,7 @@ internal class NativeBridgeJsonParser @Inject constructor() {
         group: String,
         version: String,
         kind: String,
-    ): SchemaNode? = definitionByGVK(definitions, group, version, kind)
+    ): SchemaNode? = definitionByGvk(definitions, group, version, kind)
         ?.let { (definition, _) -> schemaNode(definition, definitions) }
 
     private fun schemaNode(property: JSONObject, definitions: JSONObject): SchemaNode {
@@ -150,7 +150,7 @@ internal class NativeBridgeJsonParser @Inject constructor() {
         val properties = target.optJSONObject("properties")
         val type = when {
             target.optString("format") == "int-or-string" ||
-                    target.optBoolean("x-kubernetes-int-or-string") -> SchemaType.INTEGER_OR_TEXT
+                target.optBoolean("x-kubernetes-int-or-string") -> SchemaType.INTEGER_OR_TEXT
 
             properties != null -> SchemaType.OBJECT
             else -> SCHEMA_TYPES[target.optString("type")] ?: SchemaType.ANY
@@ -175,7 +175,7 @@ internal class NativeBridgeJsonParser @Inject constructor() {
     }
 
     /** The definition of a kind, with the entry of its GVK list that matched. */
-    private fun definitionByGVK(
+    private fun definitionByGvk(
         definitions: JSONObject,
         group: String,
         version: String,
@@ -213,7 +213,7 @@ internal class NativeBridgeJsonParser @Inject constructor() {
 
         val fields = ArrayList<ResourceField>()
         val props = definition.optJSONObject("properties")
-        for (name in props?.sortedKeys() ?: emptyList()) {
+        for (name in props?.sortedKeys().orEmpty()) {
             val prop = props!!.getJSONObject(name)
             var type = prop.optString("type", "object").ifBlank { "object" }
             if (!prop.isNull("\$ref") && prop.optString("\$ref").isNotEmpty()) {
@@ -225,8 +225,8 @@ internal class NativeBridgeJsonParser @Inject constructor() {
                     name = name,
                     type = type,
                     description = prop.optString("description", ""),
-                    required = name in required,
-                )
+                    isRequired = name in required,
+                ),
             )
         }
 
@@ -248,9 +248,9 @@ internal class NativeBridgeJsonParser @Inject constructor() {
         if (clusterHealth.isBlank()) return ClusterHealth()
         val healthObject = JSONObject(clusterHealth)
         return ClusterHealth(
-            livez = healthObject.optBoolean("livez", false),
-            readyz = healthObject.optBoolean("readyz", false),
-            healthz = healthObject.optBoolean("healthz", false),
+            isLive = healthObject.optBoolean("livez", false),
+            isReady = healthObject.optBoolean("readyz", false),
+            isHealthy = healthObject.optBoolean("healthz", false),
             serverVersion = healthObject.optString("serverVersion", ""),
             statusMessage = healthObject.optString("statusMessage", ""),
         )

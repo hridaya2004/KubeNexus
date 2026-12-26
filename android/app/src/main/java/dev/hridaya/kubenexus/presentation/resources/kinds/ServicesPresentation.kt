@@ -28,7 +28,7 @@ object ServicesPresentation : ResourcePresentation<ServiceSummary> {
             RowDetail(
                 text = if (item.clusterIP.isBlank()) uiText(R.string.common_none) else uiText(item.clusterIP),
                 label = uiText(R.string.resources_ip_label),
-                monospace = true,
+                isMonospace = true,
             ),
             item.ports.takeIf { it.isNotEmpty() }?.let { RowDetail(portsSummary(it)) },
         ),

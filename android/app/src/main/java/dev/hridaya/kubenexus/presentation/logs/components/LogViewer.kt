@@ -46,7 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.components.LogUploadConfirmDialog
-import dev.hridaya.kubenexus.presentation.common.share.LogExportHelper
+import dev.hridaya.kubenexus.presentation.common.share.LogExporter
 import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.logs.LogReader
 import dev.hridaya.kubenexus.presentation.logs.LogsUiAction
@@ -129,7 +129,7 @@ private fun LogViewerContent(
                 isConnected = state.isConnected,
             )
 
-            if (display.showSearch) {
+            if (display.showsSearch) {
                 LogSearchField(
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
@@ -158,7 +158,7 @@ private fun LogViewerContent(
                 } else {
                     LogLinesList(
                         rows = rows,
-                        wrapLines = display.wrapLines,
+                        wrapLines = display.shouldWrapLines,
                         highlightQuery = appliedQuery,
                         listState = tail.listState,
                         modifier = Modifier.fillMaxSize(),
@@ -179,14 +179,14 @@ private fun LogViewerContent(
                             val text = withContext(Dispatchers.Default) { lines.joinToString("\n") }
                             when (target) {
                                 LogExport.COPY ->
-                                    LogExportHelper.copyToClipboard(
+                                    LogExporter.copyToClipboard(
                                         context,
                                         text,
                                         resources.getString(R.string.logs_pod_logs),
                                     )
 
                                 LogExport.FILE ->
-                                    LogExportHelper.shareAsFile(context, messenger, text, "$title.log")
+                                    LogExporter.shareAsFile(context, messenger, text, "$title.log")
 
                                 LogExport.LINK ->
                                     pendingUpload = LogsUiAction.Upload(state.pasteProvider, text)
@@ -241,14 +241,14 @@ private fun rememberTailFollower(state: LogsUiState, rows: LogRows): TailFollowe
     var previousLines by remember { mutableStateOf<List<String>?>(null) }
     var wasStreaming by remember { mutableStateOf(false) }
     LaunchedEffect(state.lines, state.isStreaming) {
-        val resume = resumesFollowing(
+        val shouldResume = resumesFollowing(
             wasStreaming = wasStreaming,
             isStreaming = state.isStreaming,
             logsChanged = previousLines !== state.lines,
         )
         previousLines = state.lines
         wasStreaming = state.isStreaming
-        if (resume) {
+        if (shouldResume) {
             tail.isFollowing = true
             if (rows.size > 0) listState.scrollToItem(rows.size - 1)
         }
@@ -266,7 +266,7 @@ private fun rememberTailFollower(state: LogsUiState, rows: LogRows): TailFollowe
 internal fun resumesFollowing(
     wasStreaming: Boolean,
     isStreaming: Boolean,
-    logsChanged: Boolean
+    logsChanged: Boolean,
 ): Boolean =
     if (isStreaming) !wasStreaming else logsChanged && !wasStreaming
 
@@ -279,9 +279,9 @@ private fun BoxScope.ScrollToBottomFab(
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
+            scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
         exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
+            scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
         modifier = modifier
             .align(Alignment.BottomEnd)
             .padding(end = 12.dp, bottom = TOOLBAR_CLEARANCE),

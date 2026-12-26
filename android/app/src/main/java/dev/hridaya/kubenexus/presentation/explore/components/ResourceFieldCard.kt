@@ -62,7 +62,7 @@ fun ResourceFieldCard(
                     fontFamily = FontFamily.Monospace,
                     maxLines = Int.MAX_VALUE,
                 )
-                if (field.required) {
+                if (field.isRequired) {
                     Tag(
                         text = stringResource(R.string.common_required),
                         containerColor = colors.errorContainer,
@@ -91,7 +91,7 @@ private fun ResourceFieldCardPreview() {
                 name = "spec",
                 type = "PodSpec",
                 description = "Specification of the desired behavior of the pod.",
-                required = true,
+                isRequired = true,
             ),
             modifier = Modifier.padding(16.dp),
         )

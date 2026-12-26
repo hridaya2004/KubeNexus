@@ -33,7 +33,7 @@ class UploadLogsUseCaseTest {
     fun `credentials are redacted before they leave the device`() = runTest(dispatcher) {
         val result = useCase(
             LogPasteProvider.DEFAULT,
-            "2026-08-27 connecting with password=hunter2 as Bearer abc.def"
+            "2026-08-27 connecting with password=hunter2 as Bearer abc.def",
         )
 
         assertEquals(Result.Success(FakeLogPasteRepository.LINK), result)

@@ -7,7 +7,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dev.hridaya.kubenexus.data.source.local.KubeNexusDatabase
-import dev.hridaya.kubenexus.data.source.local.dao.APIResourceDao
+import dev.hridaya.kubenexus.data.source.local.dao.ApiResourceDao
 import dev.hridaya.kubenexus.data.source.local.dao.ClusterDao
 import dev.hridaya.kubenexus.data.source.local.dao.ExplainedResourceDao
 import dev.hridaya.kubenexus.data.source.local.dao.NamespaceDao
@@ -21,31 +21,31 @@ internal object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
     ): KubeNexusDatabase = KubeNexusDatabase.getInstance(context)
 
     @Provides
     fun provideClusterDao(
-        database: KubeNexusDatabase
+        database: KubeNexusDatabase,
     ): ClusterDao = database.clusterDao()
 
     @Provides
     fun provideNamespaceDao(
-        database: KubeNexusDatabase
+        database: KubeNexusDatabase,
     ): NamespaceDao = database.namespaceDao()
 
     @Provides
     fun provideApiResourceDao(
-        database: KubeNexusDatabase
-    ): APIResourceDao = database.apiResourceDao()
+        database: KubeNexusDatabase,
+    ): ApiResourceDao = database.apiResourceDao()
 
     @Provides
     fun provideExplainedResourceDao(
-        database: KubeNexusDatabase
+        database: KubeNexusDatabase,
     ): ExplainedResourceDao = database.explainedResourceDao()
 
     @Provides
     fun provideOpenApiSchemaDao(
-        database: KubeNexusDatabase
+        database: KubeNexusDatabase,
     ): OpenApiSchemaDao = database.openApiSchemaDao()
 }

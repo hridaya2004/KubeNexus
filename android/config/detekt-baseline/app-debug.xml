@@ -1,0 +1,86 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:FieldChange.kt:before != null &amp;&amp; after != null &amp;&amp; (old == new || hasTypeChanged)</ID>
+    <ID>ComplexCondition:MainNavigation.kt:MainNavigation$(screen is Screen.ResourceDetail &amp;&amp; opened is Screen.ResourceDetail) || (screen is Screen.ArgoApplication &amp;&amp; opened is Screen.ArgoApplication)</ID>
+    <ID>ComplexCondition:NamespaceFilterSheet.kt:selectedRows.isEmpty() &amp;&amp; pinnedRows.isEmpty() &amp;&amp; otherRows.isEmpty() &amp;&amp; typedName == null</ID>
+    <ID>ComplexCondition:TerminalCanvas.kt:canvasSize.width &gt; 0 &amp;&amp; canvasSize.height &gt; 0 &amp;&amp; cellWidth &gt; 0f &amp;&amp; cellHeight &gt; 0f</ID>
+    <ID>ComplexCondition:TerminalGestures.kt:!isSelecting &amp;&amp; !isDrag &amp;&amp; elapsed &gt;= longPressTimeoutMs &amp;&amp; initialAnchor &gt;= 0</ID>
+    <ID>ComplexCondition:TerminalGestures.kt:gestureStartSnapshot != null &amp;&amp; cellWidth &gt; 0f &amp;&amp; cellHeight &gt; 0f &amp;&amp; gestureStartSnapshot.cols &gt; 0 &amp;&amp; gestureStartSnapshot.rows &gt; 0</ID>
+    <ID>ComplexCondition:TerminalGestures.kt:terminalSnapshot != null &amp;&amp; cellWidth &gt; 0f &amp;&amp; cellHeight &gt; 0f &amp;&amp; terminalSnapshot.cols &gt; 0 &amp;&amp; terminalSnapshot.rows &gt; 0</ID>
+    <ID>CyclomaticComplexMethod:JsonOutline.kt:private fun MutableList&lt;OutlineRow&gt;.addField</ID>
+    <ID>CyclomaticComplexMethod:TerminalGestures.kt:internal fun Modifier.terminalGestures: Modifier</ID>
+    <ID>CyclomaticComplexMethod:TerminalSelection.kt:internal fun TerminalSnapshot.wordAt: IntRange?</ID>
+    <ID>CyclomaticComplexMethod:TerminalSelection.kt:internal fun extractSelectionText: String?</ID>
+    <ID>ExplicitCollectionElementAccessMethod:JsonTree.kt:actions.set(node.path, JsonPrimitive(new))</ID>
+    <ID>ExplicitCollectionElementAccessMethod:JsonTree.kt:actions.set(node.path, null)</ID>
+    <ID>ImplicitDefaultLocale:MetricFormatters.kt:"%.1f GiB".format(bytes / (1024.0 * 1024 * 1024))</ID>
+    <ID>ImplicitDefaultLocale:MetricFormatters.kt:"%.2f core".format(cores)</ID>
+    <ID>InjectDispatcher:AddClusterBottomSheet.kt:IO</ID>
+    <ID>InjectDispatcher:LocalNetworkPermission.kt:IO</ID>
+    <ID>InjectDispatcher:LogViewer.kt:Default</ID>
+    <ID>LongMethod:ExploreViewModel.kt:ExploreViewModel$private fun loadExplain</ID>
+    <ID>LongMethod:PortForwardNotificationManager.kt:PortForwardNotificationManager$fun buildNotification: Notification</ID>
+    <ID>LongMethod:TerminalGestures.kt:internal fun Modifier.terminalGestures: Modifier</ID>
+    <ID>LongParameterList:DetailLoader.kt:DetailLoader</ID>
+    <ID>LongParameterList:NamespaceFilterSheet.kt:private fun LazyListScope.section</ID>
+    <ID>LongParameterList:PodTerminalController.kt:PodTerminalController</ID>
+    <ID>LongParameterList:TerminalGestures.kt:internal fun Modifier.terminalGestures: Modifier</ID>
+    <ID>LoopWithTooManyJumpStatements:FavouritesSection.kt:while</ID>
+    <ID>LoopWithTooManyJumpStatements:FlowBatching.kt:while</ID>
+    <ID>LoopWithTooManyJumpStatements:TerminalGestures.kt:while</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:30</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:31</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:32</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:33</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:34</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:35</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:36</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:37</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:39</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:90</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:91</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:92</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:93</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:94</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:95</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:96</ID>
+    <ID>MagicNumber:AnsiTextParser.kt:97</ID>
+    <ID>MagicNumber:LastRefreshed.kt:1000</ID>
+    <ID>MagicNumber:LastRefreshed.kt:3600_000</ID>
+    <ID>MagicNumber:LastRefreshed.kt:5_000</ID>
+    <ID>MagicNumber:LastRefreshed.kt:60000</ID>
+    <ID>MagicNumber:LastRefreshed.kt:60_000</ID>
+    <ID>MagicNumber:LayeredLayout.kt:0.5f</ID>
+    <ID>MagicNumber:LayeredLayout.kt:4f</ID>
+    <ID>MagicNumber:LocalNetworkPermission.kt:0xfc</ID>
+    <ID>MagicNumber:LocalNetworkPermission.kt:0xfe</ID>
+    <ID>MagicNumber:LogExporter.kt:LogExporter$120</ID>
+    <ID>MagicNumber:MetricFormatters.kt:1000</ID>
+    <ID>MagicNumber:MetricFormatters.kt:1024</ID>
+    <ID>MagicNumber:MetricFormatters.kt:1024.0</ID>
+    <ID>MagicNumber:MetricFormatters.kt:1024L</ID>
+    <ID>MagicNumber:ResourceMap.kt:3</ID>
+    <ID>MagicNumber:ServerInfoSheet.kt:8</ID>
+    <ID>MagicNumber:TerminalModifiers.kt:TerminalModifiers.Companion$0x40</ID>
+    <ID>MagicNumber:TerminalSelection.kt:0xFF</ID>
+    <ID>MagicNumber:TerminalSelection.kt:0xFFFD</ID>
+    <ID>MagicNumber:TerminalSelection.kt:32</ID>
+    <ID>MagicNumber:Theme.kt:0.05f</ID>
+    <ID>MagicNumber:Theme.kt:0.10f</ID>
+    <ID>MagicNumber:Theme.kt:0.15f</ID>
+    <ID>MagicNumber:Theme.kt:0.21f</ID>
+    <ID>ReturnCount:JsonEdit.kt:fun JsonElement.modify: JsonElement</ID>
+    <ID>ReturnCount:PodTerminalController.kt:PodTerminalController$private suspend fun runShell: Boolean</ID>
+    <ID>SpreadOperator:UiText.kt:UiText.Resource$(id, *args.toTypedArray())</ID>
+    <ID>TooGenericExceptionCaught:AddClusterBottomSheet.kt:e: Exception</ID>
+    <ID>TooGenericExceptionCaught:AndroidPortForwardKeepAlive.kt:AndroidPortForwardKeepAlive$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ArgoCdInstaller.kt:ArgoCdInstaller$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:FlowBatching.kt:e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:GhosttyTerminalEngine.kt:GhosttyTerminalEngine$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:InAppUpdate.kt:e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LogExporter.kt:LogExporter$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PortForwardService.kt:PortForwardService$e: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>

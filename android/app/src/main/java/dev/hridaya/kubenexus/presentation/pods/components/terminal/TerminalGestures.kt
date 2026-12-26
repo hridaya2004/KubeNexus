@@ -43,7 +43,7 @@ internal fun Modifier.terminalGestures(
             initialAnchor =
                 (row * gestureStartSnapshot.cols + col).coerceIn(
                     0,
-                    (gestureStartSnapshot.cols * gestureStartSnapshot.rows) - 1
+                    (gestureStartSnapshot.cols * gestureStartSnapshot.rows) - 1,
                 )
         }
 
@@ -54,22 +54,22 @@ internal fun Modifier.terminalGestures(
                 onSelectionChange(
                     TerminalSelection(
                         wordRange.first,
-                        wordRange.last
-                    )
+                        wordRange.last,
+                    ),
                 )
             } else {
                 onSelectionChange(
                     TerminalSelection(
                         initialAnchor,
-                        initialAnchor
-                    )
+                        initialAnchor,
+                    ),
                 )
             }
         }
 
         while (true) {
-            val awaitingLongPress = !isSelecting && !isDrag && initialAnchor >= 0
-            val event = if (awaitingLongPress) {
+            val isAwaitingLongPress = !isSelecting && !isDrag && initialAnchor >= 0
+            val event = if (isAwaitingLongPress) {
                 // A finger held still produces no events, so the long press is timed here rather
                 // than noticed on the next move; otherwise holding and lifting counted as a tap.
                 val remaining = longPressTimeoutMs - (lastEventUptime - down.uptimeMillis)
@@ -104,15 +104,15 @@ internal fun Modifier.terminalGestures(
                         val currentCell =
                             (row * terminalSnapshot.cols + col).coerceIn(
                                 0,
-                                (terminalSnapshot.cols * terminalSnapshot.rows) - 1
+                                (terminalSnapshot.cols * terminalSnapshot.rows) - 1,
                             )
                         val currentAnchor =
                             selection()?.anchorIndex ?: initialAnchor
                         onSelectionChange(
                             TerminalSelection(
                                 currentAnchor,
-                                currentCell
-                            )
+                                currentCell,
+                            ),
                         )
                     }
                     change.consume()
@@ -133,7 +133,7 @@ internal fun Modifier.terminalGestures(
                             onScroll(
                                 -rowsToScroll,
                                 change.position.x,
-                                change.position.y
+                                change.position.y,
                             )
                             accumulatedScrollY -= rowsToScroll * cellHeight
                         }

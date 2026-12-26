@@ -1,7 +1,7 @@
 package dev.hridaya.kubenexus.domain.namespaces
 
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 
 class ObserveNamespaceFilterUseCase @Inject constructor(
     private val repository: NamespaceFilterRepository,

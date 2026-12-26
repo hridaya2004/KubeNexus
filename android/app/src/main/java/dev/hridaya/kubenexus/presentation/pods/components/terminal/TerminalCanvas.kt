@@ -104,7 +104,7 @@ fun TerminalCanvas(
                     round(cellWidth).toInt(),
                     round(cellHeight).toInt(),
                     canvasSize.width,
-                    canvasSize.height
+                    canvasSize.height,
                 )
             }
         }
@@ -157,7 +157,7 @@ fun TerminalCanvas(
         if (snap.defaultBgArgb != 0 && snap.defaultBgArgb != 0xFF000000.toInt()) {
             drawRect(
                 Color(snap.defaultBgArgb),
-                size = Size(snap.cols * cellWidth, snap.rows * cellHeight)
+                size = Size(snap.cols * cellWidth, snap.rows * cellHeight),
             )
         }
 
@@ -199,7 +199,7 @@ fun TerminalCanvas(
                     }
 
                     // Draw cursor
-                    if (snap.cursorVisible && col == snap.cursorX && row == snap.cursorY) {
+                    if (snap.isCursorVisible && col == snap.cursorX && row == snap.cursorY) {
                         bgRect.set(cellX, rowY, cellX + cellWidth, rowY + cellHeight)
                         textPaint.color = cursorColor.toArgb()
                         native.drawRect(bgRect, textPaint)

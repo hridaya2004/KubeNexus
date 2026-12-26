@@ -26,7 +26,7 @@ internal class AndroidKeystoreKubeconfigEncryptor @Inject constructor() : AesGcm
         @Synchronized
         fun getOrCreateSecretKey(
             alias: String = DEFAULT_KEY_ALIAS,
-            provider: String = ANDROID_KEYSTORE_PROVIDER
+            provider: String = ANDROID_KEYSTORE_PROVIDER,
         ): SecretKey {
             val keyStore = KeyStore.getInstance(provider).apply {
                 load(null)

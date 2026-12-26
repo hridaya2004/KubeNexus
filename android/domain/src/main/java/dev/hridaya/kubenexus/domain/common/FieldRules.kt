@@ -5,11 +5,11 @@ import dev.hridaya.kubenexus.core.common.util.K8sNames
 internal val PORTS = 1..65535
 
 /** Collects one message per invalid field of a form. */
-internal class FieldErrors(private val requireAll: Boolean) {
+internal class FieldErrors(private val shouldRequireAll: Boolean) {
     val messages = mutableMapOf<String, String>()
 
     fun check(field: String, text: String, rule: (String) -> String?) {
-        if (text.isBlank() && !requireAll) return
+        if (text.isBlank() && !shouldRequireAll) return
         rule(text)?.let { messages[field] = it }
     }
 }

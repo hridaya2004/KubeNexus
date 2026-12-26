@@ -8,12 +8,12 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.data.source.local.readablePreferences
 import dev.hridaya.kubenexus.domain.settings.ThemeMode
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
-import javax.inject.Singleton
 
 internal interface ThemePreferencesLocalDataSource {
     fun getThemeModeStream(): Flow<ThemeMode>
@@ -30,30 +30,24 @@ internal class DataStoreThemePreferencesDataSource @Inject constructor(
     private val dispatcherProvider: DispatcherProvider,
 ) : ThemePreferencesLocalDataSource {
 
-    override fun getThemeModeStream(): Flow<ThemeMode> {
-        return dataStore.readablePreferences
-            .map { preferences ->
-                val modeName = preferences[KEY_THEME_MODE] ?: ThemeMode.SYSTEM.name
-                runCatching { ThemeMode.valueOf(modeName) }.getOrDefault(ThemeMode.SYSTEM)
-            }
-            .flowOn(dispatcherProvider.io)
-    }
+    override fun getThemeModeStream(): Flow<ThemeMode> = dataStore.readablePreferences
+        .map { preferences ->
+            val modeName = preferences[KEY_THEME_MODE] ?: ThemeMode.SYSTEM.name
+            runCatching { ThemeMode.valueOf(modeName) }.getOrDefault(ThemeMode.SYSTEM)
+        }
+        .flowOn(dispatcherProvider.io)
 
-    override fun getAmoledDarkStream(): Flow<Boolean> {
-        return dataStore.readablePreferences
-            .map { preferences ->
-                preferences[KEY_AMOLED_DARK] ?: false
-            }
-            .flowOn(dispatcherProvider.io)
-    }
+    override fun getAmoledDarkStream(): Flow<Boolean> = dataStore.readablePreferences
+        .map { preferences ->
+            preferences[KEY_AMOLED_DARK] ?: false
+        }
+        .flowOn(dispatcherProvider.io)
 
-    override fun getDynamicColorStream(): Flow<Boolean> {
-        return dataStore.readablePreferences
-            .map { preferences ->
-                preferences[KEY_DYNAMIC_COLOR] ?: false
-            }
-            .flowOn(dispatcherProvider.io)
-    }
+    override fun getDynamicColorStream(): Flow<Boolean> = dataStore.readablePreferences
+        .map { preferences ->
+            preferences[KEY_DYNAMIC_COLOR] ?: false
+        }
+        .flowOn(dispatcherProvider.io)
 
     override suspend fun setThemeMode(mode: ThemeMode) {
         withContext(dispatcherProvider.io) {

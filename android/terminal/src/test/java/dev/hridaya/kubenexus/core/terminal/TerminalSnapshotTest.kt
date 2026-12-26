@@ -1,15 +1,15 @@
 package dev.hridaya.kubenexus.core.terminal
 
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 
 class TerminalSnapshotTest {
 
     @Test
-    fun testFromByteBuffer_decodesHeaderAndCellsCorrectly() {
+    fun `fromByteBuffer decodes the header and cells`() {
         val cols = 2
         val rows = 2
         val cellCount = cols * rows
@@ -35,26 +35,42 @@ class TerminalSnapshotTest {
 
         // Cell 0: 'K', fg=(255, 255, 255), bg=(0, 0, 0), flags=1 (bold)
         buffer.putInt('K'.code)
-        buffer.put(255.toByte()); buffer.put(255.toByte()); buffer.put(255.toByte())
-        buffer.put(0.toByte()); buffer.put(0.toByte()); buffer.put(0.toByte())
+        buffer.put(255.toByte())
+        buffer.put(255.toByte())
+        buffer.put(255.toByte())
+        buffer.put(0.toByte())
+        buffer.put(0.toByte())
+        buffer.put(0.toByte())
         buffer.put(TerminalSnapshot.CELL_FLAG_BOLD.toByte())
 
         // Cell 1: 'u', fg=(200, 200, 200), bg=(10, 10, 10), flags=0
         buffer.putInt('u'.code)
-        buffer.put(200.toByte()); buffer.put(200.toByte()); buffer.put(200.toByte())
-        buffer.put(10.toByte()); buffer.put(10.toByte()); buffer.put(10.toByte())
+        buffer.put(200.toByte())
+        buffer.put(200.toByte())
+        buffer.put(200.toByte())
+        buffer.put(10.toByte())
+        buffer.put(10.toByte())
+        buffer.put(10.toByte())
         buffer.put(0.toByte())
 
         // Cell 2: 'b', fg=(200, 200, 200), bg=(10, 10, 10), flags=0
         buffer.putInt('b'.code)
-        buffer.put(200.toByte()); buffer.put(200.toByte()); buffer.put(200.toByte())
-        buffer.put(10.toByte()); buffer.put(10.toByte()); buffer.put(10.toByte())
+        buffer.put(200.toByte())
+        buffer.put(200.toByte())
+        buffer.put(200.toByte())
+        buffer.put(10.toByte())
+        buffer.put(10.toByte())
+        buffer.put(10.toByte())
         buffer.put(0.toByte())
 
         // Cell 3: 'e', fg=(200, 200, 200), bg=(10, 10, 10), flags=0
         buffer.putInt('e'.code)
-        buffer.put(200.toByte()); buffer.put(200.toByte()); buffer.put(200.toByte())
-        buffer.put(10.toByte()); buffer.put(10.toByte()); buffer.put(10.toByte())
+        buffer.put(200.toByte())
+        buffer.put(200.toByte())
+        buffer.put(200.toByte())
+        buffer.put(10.toByte())
+        buffer.put(10.toByte())
+        buffer.put(10.toByte())
         buffer.put(0.toByte())
 
         val snapshot = TerminalSnapshot.fromByteBuffer(buffer)
@@ -63,7 +79,7 @@ class TerminalSnapshotTest {
         assertEquals(2, snapshot.rows)
         assertEquals(1, snapshot.cursorX)
         assertEquals(0, snapshot.cursorY)
-        assertTrue(snapshot.cursorVisible)
+        assertTrue(snapshot.isCursorVisible)
         assertEquals('K'.code, snapshot.codepoints[0])
         assertEquals('u'.code, snapshot.codepoints[1])
         assertEquals('b'.code, snapshot.codepoints[2])

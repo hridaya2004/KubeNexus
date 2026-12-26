@@ -136,7 +136,7 @@ private fun DetailLine(detail: RowDetail) {
         Text(
             text = detail.text.text(),
             style = when {
-                !detail.monospace -> MaterialTheme.typography.bodyMedium
+                !detail.isMonospace -> MaterialTheme.typography.bodyMedium
                 // Image names are long, and a line break inside a version is hard to read.
                 detail.label == null -> MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
                 else -> MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
@@ -167,7 +167,7 @@ private fun ResourceCardPreview() {
                 status = StatusTone.Healthy,
                 badge = uiText("ClusterIP"),
                 details = listOf(
-                    RowDetail("10.96.0.42", label = uiText("IP:"), monospace = true),
+                    RowDetail("10.96.0.42", label = uiText("IP:"), isMonospace = true),
                     RowDetail("80:8080/TCP"),
                 ),
                 createdAtMillis = System.currentTimeMillis(),

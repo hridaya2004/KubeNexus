@@ -55,15 +55,18 @@ class ResolveServiceForwardTargetUseCase @Inject constructor(
         } else {
             running
         }
-        val targetPod = candidates.firstOrNull { it.allContainersReady } ?: candidates.firstOrNull()
-        ?: return Result.Error(
-            AppError.NotFound(
-                when {
-                    running.isEmpty() -> "No running pods match service '${service.name}'."
-                    else -> "No running pod behind service '${service.name}' defines a container port named '$namedTarget'."
-                },
-            ),
-        )
+        val targetPod = candidates.firstOrNull { it.areAllContainersReady }
+            ?: candidates.firstOrNull()
+            ?: return Result.Error(
+                AppError.NotFound(
+                    when {
+                        running.isEmpty() -> "No running pods match service '${service.name}'."
+                        else ->
+                            "No running pod behind service '${service.name}' " +
+                                "defines a container port named '$namedTarget'."
+                    },
+                ),
+            )
 
         val targetPort = when {
             portDetail == null -> servicePort

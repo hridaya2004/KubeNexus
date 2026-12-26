@@ -44,8 +44,14 @@ class ColorContrastTest {
         }
         val onSurfaces = with(scheme) {
             listOf(
-                onSurface, onSurfaceVariant, primary, error,
-                status.connected, status.connecting, status.disconnected, status.offline,
+                onSurface,
+                onSurfaceVariant,
+                primary,
+                error,
+                status.connected,
+                status.connecting,
+                status.disconnected,
+                status.offline,
             )
         }
         val text = surfaces.flatMap { surface -> onSurfaces.map { it to surface } } + with(scheme) {
@@ -64,16 +70,16 @@ class ColorContrastTest {
         }
         val badges = listOf(status.running, status.pending, status.failed)
             .map { it to scheme.primaryContainer }
-        val failures = text.filter { (a, b) -> contrast(a, b) < TEXT } +
-            badges.filter { (a, b) -> contrast(a, b) < GRAPHIC }
+        val failures = text.filter { (front, back) -> contrast(front, back) < TEXT } +
+            badges.filter { (front, back) -> contrast(front, back) < GRAPHIC }
         assertTrue(
-            failures.joinToString("\n") { (a, b) -> "$a on $b: ${contrast(a, b)}" },
+            failures.joinToString("\n") { (front, back) -> "$front on $back: ${contrast(front, back)}" },
             failures.isEmpty(),
         )
     }
 
-    private fun contrast(a: Color, b: Color): Float {
-        val (dark, light) = listOf(a.luminance(), b.luminance()).sorted()
+    private fun contrast(front: Color, back: Color): Float {
+        val (dark, light) = listOf(front.luminance(), back.luminance()).sorted()
         return (light + 0.05f) / (dark + 0.05f)
     }
 

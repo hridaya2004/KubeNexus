@@ -11,11 +11,11 @@ class ContainerBadgeTest {
     fun `a finished container is completed even though Kubernetes calls it ready`() {
         assertEquals(
             ContainerBadge.Completed,
-            badge("Terminated (exit 0)", ready = true, init = true)
+            badge("Terminated (exit 0)", ready = true, init = true),
         )
         assertEquals(
             ContainerBadge.Completed,
-            badge("Terminated (exit 0)", ready = false, init = false)
+            badge("Terminated (exit 0)", ready = false, init = false),
         )
     }
 
@@ -24,7 +24,7 @@ class ContainerBadgeTest {
         assertNull(badge("Running", ready = false, init = true))
         assertEquals(
             ContainerBadge.Failed,
-            badge("Terminated (exit 1)", ready = false, init = true)
+            badge("Terminated (exit 1)", ready = false, init = true),
         )
     }
 
@@ -38,7 +38,7 @@ class ContainerBadgeTest {
         ContainerDetail(
             name = "c",
             image = "i",
-            ready = ready,
+            isReady = ready,
             restartCount = 0,
             state = state,
         ).badge(init)

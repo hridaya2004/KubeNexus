@@ -47,7 +47,7 @@ class ArgoApplicationViewModelTest {
     }
     private val effects = mutableListOf<ArgoApplicationUiEffect>()
     private val service =
-        ManagedResource("", "Service", "web", "api", SyncStatus.OutOfSync, null, requiresPruning = false)
+        ManagedResource("", "Service", "web", "api", SyncStatus.OutOfSync, null, needsPruning = false)
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -73,7 +73,7 @@ class ArgoApplicationViewModelTest {
     fun `a sync sends the choices once and is followed until it is done`() = runTest(dispatcher) {
         val viewModel = shownViewModel()
         viewModel.onAction(ArgoApplicationUiAction.OpenSyncDialog)
-        viewModel.onAction(ArgoApplicationUiAction.SyncOptionsChanged(SyncOptions(prune = true)))
+        viewModel.onAction(ArgoApplicationUiAction.SyncOptionsChanged(SyncOptions(shouldPrune = true)))
         argoCd.onApplication =
             { Result.Success(argoApplicationDetails(argoApplication(isSyncing = true))) }
 
@@ -81,7 +81,7 @@ class ArgoApplicationViewModelTest {
         viewModel.onAction(ArgoApplicationUiAction.ConfirmSync)
         runCurrent()
 
-        assertEquals(listOf("sync guestbook ${SyncOptions(prune = true)}"), argoCd.changes)
+        assertEquals(listOf("sync guestbook ${SyncOptions(shouldPrune = true)}"), argoCd.changes)
         assertNull(viewModel.uiState.value.syncOptions)
         val readsAtStart = argoCd.refreshes.size
         advanceTimeBy(5_000)

@@ -3,13 +3,13 @@ package dev.hridaya.kubenexus.data.resources.codec
 import dev.hridaya.kubenexus.data.resources.ResourceCodecRegistry
 import dev.hridaya.kubenexus.domain.resources.DataEntry
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
+import java.util.Base64
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import java.util.Base64
 
 class GenericResourceCodecTest {
 
@@ -46,7 +46,7 @@ class GenericResourceCodecTest {
         assertEquals("prod", listed.namespace)
         assertEquals(
             listed.summary,
-            secrets.decodeSummaries("""{"items":[$secretJson]}""").single()
+            secrets.decodeSummaries("""{"items":[$secretJson]}""").single(),
         )
         assertEquals(listed.summary, secrets.decodeObject(secretJson).summary)
         for (leaked in listOf("hunter2", b64("hunter2"), "s3cr3t-token", blobBase64)) {
@@ -58,7 +58,7 @@ class GenericResourceCodecTest {
     fun `secret details decode values, flag binary ones and drop the last-applied annotation`() {
         val details = secrets.toDetails(secretJson, emptyList())
 
-        assertTrue(details.sensitive)
+        assertTrue(details.isSensitive)
         assertEquals("Opaque", details.type)
         assertEquals(
             listOf(
@@ -83,7 +83,7 @@ class GenericResourceCodecTest {
 
         val details = configMaps.toDetails(json, emptyList())
 
-        assertFalse(details.sensitive)
+        assertFalse(details.isSensitive)
         assertNull(details.type)
         assertEquals(
             listOf(

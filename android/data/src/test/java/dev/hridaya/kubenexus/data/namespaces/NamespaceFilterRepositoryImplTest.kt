@@ -2,6 +2,7 @@ package dev.hridaya.kubenexus.data.namespaces
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
+import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -14,7 +15,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class NamespaceFilterRepositoryImplTest {
@@ -44,7 +44,7 @@ class NamespaceFilterRepositoryImplTest {
 
             assertTrue(filter.selected.isEmpty())
             assertTrue(filter.pinned.isEmpty())
-            assertFalse(filter.showSystem)
+            assertFalse(filter.showsSystem)
         }
 
     @Test
@@ -56,7 +56,7 @@ class NamespaceFilterRepositoryImplTest {
 
         val first = repository.observe("c-1").first()
         assertEquals(setOf("monitoring"), first.pinned)
-        assertTrue(first.showSystem)
+        assertTrue(first.showsSystem)
         assertTrue(repository.observe("c-2").first().pinned.isEmpty())
     }
 

@@ -21,6 +21,6 @@ class FakeNamespaceFilterRepository : NamespaceFilterRepository {
     }
 
     override suspend fun setShowSystem(clusterId: String?, show: Boolean) {
-        filter.update { it.copy(showSystem = show) }
+        filter.update { it.copy(showsSystem = show) }
     }
 }

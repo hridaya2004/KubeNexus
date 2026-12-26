@@ -42,7 +42,7 @@ class ResourceRepositoryImplTest {
         clusterCalls = ClusterCallRunner(
             clusterDao,
             encryptor,
-            TestDispatcherProvider(testDispatcher)
+            TestDispatcherProvider(testDispatcher),
         ),
         nativeBridge = bridge,
         codecs = ResourceCodecRegistry(setOf(PodCodec, DeploymentCodec, ServiceCodec)),
@@ -203,8 +203,8 @@ class ResourceRepositoryImplTest {
                     targetPort = 8080,
                     nodePort = null,
                     protocol = "TCP",
-                    name = "http"
-                )
+                    name = "http",
+                ),
             ),
             nginx.ports,
         )
@@ -253,7 +253,10 @@ class ResourceRepositoryImplTest {
         val latest = mutableListOf<ServiceSummary>()
         backgroundScope.launch {
             repository.observe(CLUSTER, ResourceKinds.Services, NamespaceScope.All)
-                .collect { latest.clear(); latest += it }
+                .collect {
+                    latest.clear()
+                    latest += it
+                }
         }
         runCurrent()
 
@@ -406,7 +409,7 @@ class ResourceRepositoryImplTest {
         job.cancel()
         runCurrent()
 
-        assertTrue(watch.cancelled)
+        assertTrue(watch.isCancelled)
     }
 
     @Test
@@ -423,7 +426,7 @@ class ResourceRepositoryImplTest {
         runCurrent()
 
         assertEquals(listOf("only"), emissions.last())
-        assertTrue(bridge.watches.first().cancelled)
+        assertTrue(bridge.watches.first().isCancelled)
         assertEquals("77", bridge.calls.last().resourceVersion)
     }
 
@@ -453,7 +456,7 @@ class ResourceRepositoryImplTest {
         assertEquals(listOf(listOf("api", "nginx")), deployments)
         assertEquals(
             listOf(ResourceKinds.Services.type, ResourceKinds.Deployments.type),
-            bridge.watches.indices.map { bridge.calls.filter { c -> c.operation == "watch" }[it].type },
+            bridge.watches.indices.map { index -> bridge.calls.filter { it.operation == "watch" }[index].type },
         )
     }
 
@@ -481,7 +484,7 @@ class ResourceRepositoryImplTest {
             assertEquals("services denied: token: [REDACTED] rejected", error.message)
             assertEquals(
                 null,
-                repository.observeLastSynced(CLUSTER, ResourceKinds.Services).first()
+                repository.observeLastSynced(CLUSTER, ResourceKinds.Services).first(),
             )
         }
 
@@ -594,7 +597,8 @@ class ResourceRepositoryImplTest {
             val creates = bridge.calls.filter { it.operation == "create" }
             assertEquals(
                 listOf(ResourceKinds.Deployments.type, ResourceKinds.Services.type),
-                creates.map { it.type })
+                creates.map { it.type },
+            )
             assertEquals(listOf(DEPLOYMENT_MANIFEST, SERVICE_MANIFEST), creates.map { it.manifest })
             assertEquals(KUBECONFIG, creates.first().kubeconfig)
         }
@@ -680,7 +684,7 @@ class ResourceRepositoryImplTest {
                 repository.sync(
                     CLUSTER,
                     ResourceKinds.Pods,
-                    NamespaceScope.All
+                    NamespaceScope.All,
                 )
             }.exceptionOrNull()
 

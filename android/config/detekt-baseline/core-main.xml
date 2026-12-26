@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>InjectDispatcher:DispatcherProvider.kt:DefaultDispatcherProvider$Default</ID>
+    <ID>InjectDispatcher:DispatcherProvider.kt:DefaultDispatcherProvider$IO</ID>
+    <ID>InjectDispatcher:DispatcherProvider.kt:DefaultDispatcherProvider$Unconfined</ID>
+    <ID>MagicNumber:AesGcmKubeconfigEncryptor.kt:AesGcmKubeconfigEncryptor.Companion$256</ID>
+    <ID>MagicNumber:K8sManifestRendering.kt:16</ID>
+    <ID>MagicNumber:K8sManifestRendering.kt:4</ID>
+    <ID>ReturnCount:QuantityParser.kt:QuantityParser$private fun parse: BigDecimal?</ID>
+    <ID>ThrowsCount:AesGcmKubeconfigEncryptor.kt:AesGcmKubeconfigEncryptor$override fun decrypt: String</ID>
+    <ID>TooGenericExceptionCaught:AesGcmKubeconfigEncryptor.kt:AesGcmKubeconfigEncryptor$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:AesGcmKubeconfigEncryptor.kt:AesGcmKubeconfigEncryptor$e: RuntimeException</ID>
+  </CurrentIssues>
+</SmellBaseline>

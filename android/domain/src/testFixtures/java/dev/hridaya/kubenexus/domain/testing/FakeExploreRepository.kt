@@ -1,7 +1,7 @@
 package dev.hridaya.kubenexus.domain.testing
 
 import dev.hridaya.kubenexus.core.common.result.Result
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.explore.ExploreRepository
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.domain.explore.ResourceField
@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * Serves [resources] both as the cached list and as what the next fetch finds, and explains
  * any resource. Counts fetches and explains; set a gate or a result to change the answer.
  */
-class FakeExploreRepository(private var resources: List<APIResource> = emptyList()) :
+class FakeExploreRepository(private var resources: List<ApiResource> = emptyList()) :
     ExploreRepository {
 
     private val cached = MutableStateFlow(resources)
@@ -27,7 +27,7 @@ class FakeExploreRepository(private var resources: List<APIResource> = emptyList
     var fetchGate: CompletableDeferred<Unit>? = null
 
     /** When set, fetches return this list without touching the cached one. */
-    var fetchResultOverride: List<APIResource>? = null
+    var fetchResultOverride: List<ApiResource>? = null
     var cachedExplain: ResourceExplain? = null
 
     /** When set, [explainResource] returns it instead of a made-up explanation. */
@@ -38,18 +38,18 @@ class FakeExploreRepository(private var resources: List<APIResource> = emptyList
     var explainCount = 0
         private set
 
-    fun setResources(list: List<APIResource>) {
+    fun setResources(list: List<ApiResource>) {
         resources = list
         cached.value = list
     }
 
-    override fun getAPIResourcesStream(clusterId: String?): Flow<List<APIResource>> =
+    override fun getApiResourcesStream(clusterId: String?): Flow<List<ApiResource>> =
         cached.asStateFlow()
 
     override fun getLastRefreshedStream(clusterId: String?): Flow<Long?> =
         lastRefreshedFlow.asStateFlow()
 
-    override suspend fun fetchAPIResources(clusterId: String?): Result<List<APIResource>> {
+    override suspend fun fetchApiResources(clusterId: String?): Result<List<ApiResource>> {
         fetchCount++
         fetchGate?.await()
         fetchResultOverride?.let { return Result.Success(it) }
@@ -84,8 +84,8 @@ class FakeExploreRepository(private var resources: List<APIResource> = emptyList
                 groupVersion = groupVersion.ifEmpty { "v1" },
                 description = "Mock explanation for $resourceOrKind",
                 fields = listOf(
-                    ResourceField("metadata", "ObjectMeta", "Standard metadata", required = false),
-                    ResourceField("spec", "object", "Specification of behavior", required = true),
+                    ResourceField("metadata", "ObjectMeta", "Standard metadata", isRequired = false),
+                    ResourceField("spec", "object", "Specification of behavior", isRequired = true),
                 ),
                 lastUpdated = 0,
             ),

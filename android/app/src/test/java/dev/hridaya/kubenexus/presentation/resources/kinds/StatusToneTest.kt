@@ -12,23 +12,23 @@ class StatusToneTest {
     fun `a deployment warns while some replicas are ready and fails with none`() {
         assertEquals(
             DeploymentHealth.Healthy,
-            DeploymentHealth.of(desired = 3, ready = 3, available = 3)
+            DeploymentHealth.of(desired = 3, ready = 3, available = 3),
         )
         assertEquals(
             DeploymentHealth.Degraded,
-            DeploymentHealth.of(desired = 3, ready = 3, available = 2)
+            DeploymentHealth.of(desired = 3, ready = 3, available = 2),
         )
         assertEquals(
             DeploymentHealth.Degraded,
-            DeploymentHealth.of(desired = 3, ready = 1, available = 1)
+            DeploymentHealth.of(desired = 3, ready = 1, available = 1),
         )
         assertEquals(
             DeploymentHealth.Unhealthy,
-            DeploymentHealth.of(desired = 3, ready = 0, available = 0)
+            DeploymentHealth.of(desired = 3, ready = 0, available = 0),
         )
         assertEquals(
             DeploymentHealth.ScaledDown,
-            DeploymentHealth.of(desired = 0, ready = 0, available = 0)
+            DeploymentHealth.of(desired = 0, ready = 0, available = 0),
         )
     }
 

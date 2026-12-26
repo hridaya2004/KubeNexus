@@ -21,7 +21,7 @@ class NamespaceRepositoryImplTest {
     private val clusterDao = InMemoryClusterDao().apply {
         seed(
             id = CLUSTER,
-            rawKubeconfig = encryptor.encrypt("kubeconfig")
+            rawKubeconfig = encryptor.encrypt("kubeconfig"),
         )
     }
     private val namespaceDao = InMemoryNamespaceDao()
@@ -35,7 +35,7 @@ class NamespaceRepositoryImplTest {
         clusterCalls = ClusterCallRunner(
             clusterDao,
             encryptor,
-            TestDispatcherProvider(testDispatcher)
+            TestDispatcherProvider(testDispatcher),
         ),
         nativeBridge = bridge,
         namespaceDao = namespaceDao,
@@ -56,7 +56,7 @@ class NamespaceRepositoryImplTest {
 
         assertEquals(
             listOf("default", "team-a", "team-b"),
-            repository.observeNames(CLUSTER).first()
+            repository.observeNames(CLUSTER).first(),
         )
     }
 

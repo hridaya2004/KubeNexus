@@ -34,8 +34,11 @@ internal fun LocalPortField(
         supportingText = {
             Text(
                 text = shownError
-                    ?: if (input.isBlank()) stringResource(R.string.portforward_no_free_port_to_suggest)
-                    else stringResource(R.string.portforward_defaults_to_the_remote_port),
+                    ?: if (input.isBlank()) {
+                        stringResource(R.string.portforward_no_free_port_to_suggest)
+                    } else {
+                        stringResource(R.string.portforward_defaults_to_the_remote_port)
+                    },
                 color =
                     if (shownError != null) {
                         MaterialTheme.colorScheme.error

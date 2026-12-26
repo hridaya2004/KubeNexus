@@ -24,7 +24,6 @@ class RefreshWorkloadsUseCaseTest {
 
         override suspend fun create(clusterId: String?, name: String): Result<Unit> =
             Result.Success(Unit)
-
     }
     private val resources = FakeResourceRepository()
     private val useCase = RefreshWorkloadsUseCase(namespaces, resources)

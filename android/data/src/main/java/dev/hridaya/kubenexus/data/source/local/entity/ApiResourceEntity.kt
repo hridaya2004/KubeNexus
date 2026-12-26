@@ -12,7 +12,7 @@ import androidx.room.PrimaryKey
         Index(value = ["clusterId", "groupVersion", "name"]),
     ],
 )
-internal data class APIResourceEntity(
+internal data class ApiResourceEntity(
     @PrimaryKey
     val id: String,
     val clusterId: String,

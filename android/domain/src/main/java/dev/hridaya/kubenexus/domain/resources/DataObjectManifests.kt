@@ -38,13 +38,13 @@ object DataObjectManifests {
     }
 
     private fun encoded(kind: GenericKind, value: String): String =
-        if (kind.sensitive) Base64.getEncoder().encodeToString(value.toByteArray()) else value
+        if (kind.isSensitive) Base64.getEncoder().encodeToString(value.toByteArray()) else value
 
     private fun objectOf(members: List<Pair<String, String>>): String =
         members.joinToString(
             prefix = "{",
             postfix = "}",
-            separator = ","
+            separator = ",",
         ) { (key, value) -> "$key:$value" }
 
     internal fun quoted(value: String): String = buildString {

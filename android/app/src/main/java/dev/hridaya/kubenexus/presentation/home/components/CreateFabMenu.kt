@@ -52,10 +52,10 @@ fun CreateFabMenu(
     val resources = LocalResources.current
     HandleBack(enabled = expanded) { onExpandedChange(false) }
 
-    val items = creatableResources.filter { it.creatable }.map { presentation ->
+    val items = creatableResources.filter { it.isCreatable }.map { presentation ->
         MenuEntry(stringResource(R.string.common_add_named, presentation.singularTitle), presentation.icon) {
             onAddResourceClick(
-                presentation
+                presentation,
             )
         }
     } + MenuEntry(stringResource(R.string.common_add_cluster), AppIcons.Outlined.CloudQueue, onAddClusterClick)
@@ -168,7 +168,7 @@ private fun CreateFabSheet(
                         },
                         shapes = ListItemDefaults.segmentedShapes(
                             index = index,
-                            count = items.size
+                            count = items.size,
                         ),
                         colors = segmentedListItemColors(MaterialTheme.colorScheme.surfaceContainerHigh),
                         leadingContent = { Icon(item.icon, contentDescription = null) },

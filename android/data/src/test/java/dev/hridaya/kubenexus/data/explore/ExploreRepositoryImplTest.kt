@@ -8,16 +8,16 @@ import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
 import dev.hridaya.kubenexus.data.clusters.ClusterCallRunner
 import dev.hridaya.kubenexus.data.nativebridge.FakeKubeNexusNativeBridge
 import dev.hridaya.kubenexus.data.nativebridge.NativeBridgeJsonParser
-import dev.hridaya.kubenexus.data.source.local.dao.APIResourceDao
+import dev.hridaya.kubenexus.data.source.local.dao.ApiResourceDao
 import dev.hridaya.kubenexus.data.source.local.dao.ExplainedResourceDao
 import dev.hridaya.kubenexus.data.source.local.dao.OpenApiSchemaDao
-import dev.hridaya.kubenexus.data.source.local.entity.APIResourceEntity
+import dev.hridaya.kubenexus.data.source.local.entity.ApiResourceEntity
 import dev.hridaya.kubenexus.data.source.local.entity.ClusterEntity
 import dev.hridaya.kubenexus.data.source.local.entity.ExplainedResourceEntity
 import dev.hridaya.kubenexus.data.source.local.entity.OpenApiSchemaEntity
 import dev.hridaya.kubenexus.data.source.local.entity.SyncMetadataEntity
 import dev.hridaya.kubenexus.data.testing.InMemoryClusterDao
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -37,7 +37,7 @@ class ExploreRepositoryImplTest {
     private val testDispatcherProvider = TestDispatcherProvider(testDispatcher)
 
     private lateinit var fakeClusterDao: InMemoryClusterDao
-    private lateinit var fakeAPIResourceDao: FakeAPIResourceDao
+    private lateinit var fakeApiResourceDao: FakeApiResourceDao
     private lateinit var fakeExplainedResourceDao: FakeExplainedResourceDao
     private lateinit var fakeOpenApiSchemaDao: FakeOpenApiSchemaDao
     private lateinit var fakeNativeBridge: FakeNativeBridge
@@ -46,7 +46,7 @@ class ExploreRepositoryImplTest {
     @Before
     fun setUp() {
         fakeClusterDao = InMemoryClusterDao()
-        fakeAPIResourceDao = FakeAPIResourceDao()
+        fakeApiResourceDao = FakeApiResourceDao()
         fakeExplainedResourceDao = FakeExplainedResourceDao()
         fakeOpenApiSchemaDao = FakeOpenApiSchemaDao()
         fakeNativeBridge = FakeNativeBridge()
@@ -57,7 +57,7 @@ class ExploreRepositoryImplTest {
                 NoOpKubeconfigEncryptor,
                 testDispatcherProvider,
             ),
-            apiResourceDao = fakeAPIResourceDao,
+            apiResourceDao = fakeApiResourceDao,
             explainedResourceDao = fakeExplainedResourceDao,
             openApiSchemaDao = fakeOpenApiSchemaDao,
             nativeBridge = fakeNativeBridge,
@@ -67,7 +67,7 @@ class ExploreRepositoryImplTest {
     }
 
     @Test
-    fun `fetchAPIResources saves items to room and deletes removed items on subsequent fetch`() =
+    fun `fetchApiResources saves items to room and deletes removed items on subsequent fetch`() =
         runTest(testDispatcher) {
             val clusterId = "cluster-1"
             fakeClusterDao.insertCluster(
@@ -86,15 +86,15 @@ class ExploreRepositoryImplTest {
 
             // First fetch with 3 resources
             fakeNativeBridge.mockResources = listOf(
-                APIResource(name = "pods", kind = "Pod", groupVersion = "v1"),
-                APIResource(name = "services", kind = "Service", groupVersion = "v1"),
-                APIResource(name = "deployments", kind = "Deployment", groupVersion = "apps/v1"),
+                ApiResource(name = "pods", kind = "Pod", groupVersion = "v1"),
+                ApiResource(name = "services", kind = "Service", groupVersion = "v1"),
+                ApiResource(name = "deployments", kind = "Deployment", groupVersion = "apps/v1"),
             )
 
-            val result1 = repository.fetchAPIResources(clusterId)
+            val result1 = repository.fetchApiResources(clusterId)
             assertTrue(result1 is Result.Success)
 
-            val streamed1 = repository.getAPIResourcesStream(clusterId).first()
+            val streamed1 = repository.getApiResourcesStream(clusterId).first()
             assertEquals(3, streamed1.size)
             assertEquals(listOf("pods", "services", "deployments"), streamed1.map { it.name })
 
@@ -108,20 +108,20 @@ class ExploreRepositoryImplTest {
                 fakeExplainedResourceDao.getExplainedResource(
                     clusterId,
                     "services",
-                    "v1"
-                )
+                    "v1",
+                ),
             )
 
             // Second fetch where "services" is removed
             fakeNativeBridge.mockResources = listOf(
-                APIResource(name = "pods", kind = "Pod", groupVersion = "v1"),
-                APIResource(name = "deployments", kind = "Deployment", groupVersion = "apps/v1"),
+                ApiResource(name = "pods", kind = "Pod", groupVersion = "v1"),
+                ApiResource(name = "deployments", kind = "Deployment", groupVersion = "apps/v1"),
             )
 
-            val result2 = repository.fetchAPIResources(clusterId)
+            val result2 = repository.fetchApiResources(clusterId)
             assertTrue(result2 is Result.Success)
 
-            val streamed2 = repository.getAPIResourcesStream(clusterId).first()
+            val streamed2 = repository.getApiResourcesStream(clusterId).first()
             assertEquals(2, streamed2.size)
             assertEquals(listOf("pods", "deployments"), streamed2.map { it.name })
 
@@ -185,8 +185,8 @@ class ExploreRepositoryImplTest {
             val rk = resourceOrKind.lowercase()
             return storage.values.firstOrNull { entity ->
                 entity.clusterId == clusterId &&
-                        (entity.resourceOrKind == rk || entity.kind.lowercase() == rk) &&
-                        (groupVersion.isEmpty() || entity.groupVersion == groupVersion)
+                    (entity.resourceOrKind == rk || entity.kind.lowercase() == rk) &&
+                    (groupVersion.isEmpty() || entity.groupVersion == groupVersion)
             }
         }
 
@@ -205,32 +205,31 @@ class ExploreRepositoryImplTest {
             val activeSet = activeResources.map { it.lowercase() }.toSet()
             storage.entries.removeIf { entry ->
                 entry.value.clusterId == clusterId &&
-                        entry.value.resourceOrKind !in activeSet &&
-                        entry.value.kind.lowercase() !in activeSet
+                    entry.value.resourceOrKind !in activeSet &&
+                    entry.value.kind.lowercase() !in activeSet
             }
         }
     }
 
-    private class FakeAPIResourceDao : APIResourceDao {
-        private val resourcesMap = mutableMapOf<String, List<APIResourceEntity>>()
+    private class FakeApiResourceDao : ApiResourceDao {
+        private val resourcesMap = mutableMapOf<String, List<ApiResourceEntity>>()
         private val resourcesFlow =
-            MutableStateFlow<Map<String, List<APIResourceEntity>>>(emptyMap())
+            MutableStateFlow<Map<String, List<ApiResourceEntity>>>(emptyMap())
         private val metadataMap = mutableMapOf<String, Long>()
         private val metadataFlow = MutableStateFlow<Map<String, Long>>(emptyMap())
 
-        override fun getAPIResourcesStream(clusterId: String): Flow<List<APIResourceEntity>> {
-            return resourcesFlow.map { it[clusterId] ?: emptyList() }
+        override fun getApiResourcesStream(clusterId: String): Flow<List<ApiResourceEntity>> = resourcesFlow.map {
+            it[clusterId].orEmpty()
         }
 
-        override suspend fun getAPIResourcesList(clusterId: String): List<APIResourceEntity> {
-            return resourcesMap[clusterId] ?: emptyList()
-        }
+        override suspend fun getApiResourcesList(clusterId: String): List<ApiResourceEntity> =
+            resourcesMap[clusterId].orEmpty()
 
-        override suspend fun getResourceIdsForCluster(clusterId: String): List<String> {
-            return resourcesMap[clusterId]?.map { it.id } ?: emptyList()
-        }
+        override suspend fun getResourceIdsForCluster(clusterId: String): List<String> = resourcesMap[clusterId]?.map {
+            it.id
+        }.orEmpty()
 
-        override suspend fun insertAPIResources(resources: List<APIResourceEntity>) {
+        override suspend fun insertApiResources(resources: List<ApiResourceEntity>) {
             val clusterId = resources.firstOrNull()?.clusterId ?: return
             val existing = resourcesMap[clusterId]?.toMutableList() ?: mutableListOf()
             existing.addAll(resources)
@@ -238,23 +237,23 @@ class ExploreRepositoryImplTest {
             resourcesFlow.value = resourcesMap.toMap()
         }
 
-        override suspend fun deleteAPIResourcesForCluster(clusterId: String) {
+        override suspend fun deleteApiResourcesForCluster(clusterId: String) {
             resourcesMap.remove(clusterId)
             resourcesFlow.value = resourcesMap.toMap()
         }
 
-        override suspend fun deleteAPIResourcesByIds(ids: List<String>) {
+        override suspend fun deleteApiResourcesByIds(ids: List<String>) {
             val idSet = ids.toSet()
             resourcesMap.keys.forEach { clusterId ->
-                val list = resourcesMap[clusterId]?.filter { it.id !in idSet } ?: emptyList()
+                val list = resourcesMap[clusterId]?.filter { it.id !in idSet }.orEmpty()
                 resourcesMap[clusterId] = list
             }
             resourcesFlow.value = resourcesMap.toMap()
         }
 
-        override suspend fun syncAPIResources(
+        override suspend fun syncApiResources(
             clusterId: String,
-            resources: List<APIResourceEntity>,
+            resources: List<ApiResourceEntity>,
             timestamp: Long,
             chunkSize: Int,
         ) {
@@ -265,9 +264,7 @@ class ExploreRepositoryImplTest {
             metadataFlow.value = metadataMap.toMap()
         }
 
-        override fun getSyncMetadataStream(key: String): Flow<Long?> {
-            return metadataFlow.map { it[key] }
-        }
+        override fun getSyncMetadataStream(key: String): Flow<Long?> = metadataFlow.map { it[key] }
 
         override suspend fun getLastRefreshedTime(key: String): Long? = metadataMap[key]
 
@@ -296,7 +293,7 @@ class ExploreRepositoryImplTest {
             )
 
             fakeNativeBridge.mockResources = listOf(
-                APIResource(
+                ApiResource(
                     name = "policies",
                     kind = "Policy",
                     group = "kyverno.io",
@@ -304,7 +301,7 @@ class ExploreRepositoryImplTest {
                     groupVersion = "kyverno.io/v1",
                 ),
             )
-            assertTrue(repository.fetchAPIResources(clusterId) is Result.Success)
+            assertTrue(repository.fetchApiResources(clusterId) is Result.Success)
 
             // Irregular plural: only the discovery GVK path can resolve this.
             val result = repository.explainResource(clusterId, "policies", "kyverno.io/v1")
@@ -321,7 +318,7 @@ class ExploreRepositoryImplTest {
         insertTestCluster("cluster-1")
         fakeOpenApiSchemaDao.storage["cluster-1"] =
             OpenApiSchemaEntity(clusterId = "cluster-1", schemaGzip = ByteArray(8), fetchedAt = 1L)
-        fakeOpenApiSchemaDao.failReads = true
+        fakeOpenApiSchemaDao.shouldFailReads = true
 
         val result = repository.explainResource("cluster-1", "pods", "v1")
 
@@ -354,19 +351,19 @@ class ExploreRepositoryImplTest {
 
     @Test
     fun `without a cluster nothing is read or fetched`() = runTest(testDispatcher) {
-        fakeAPIResourceDao.insertAPIResources(
-            listOf(APIResource(name = "pods", kind = "Pod").toEntity("offline")),
+        fakeApiResourceDao.insertApiResources(
+            listOf(ApiResource(name = "pods", kind = "Pod").toEntity("offline")),
         )
 
-        assertTrue(repository.getAPIResourcesStream(null).first().isEmpty())
-        assertTrue(repository.fetchAPIResources(null) is Result.Error)
+        assertTrue(repository.getApiResourcesStream(null).first().isEmpty())
+        assertTrue(repository.fetchApiResources(null) is Result.Error)
         assertTrue(repository.explainResource(null, "pods", "v1") is Result.Error)
         assertEquals(0, fakeNativeBridge.schemaFetches)
     }
 
     @Test
     fun `an unknown cluster is not found and nothing is fetched`() = runTest(testDispatcher) {
-        val resources = repository.fetchAPIResources("gone")
+        val resources = repository.fetchApiResources("gone")
         val explain = repository.explainResource("gone", "pods", "v1")
 
         assertTrue((resources as Result.Error).error is AppError.NotFound)
@@ -380,8 +377,8 @@ class ExploreRepositoryImplTest {
         fakeNativeBridge.mockSchemaJson = javaClass.classLoader!!
             .getResourceAsStream("openapi-pod-multiversion.json")!!.bufferedReader().readText()
         fakeNativeBridge.mockResources = listOf(
-            APIResource(name = "pods", kind = "Pod", version = "v1", groupVersion = "v1"),
-            APIResource(
+            ApiResource(name = "pods", kind = "Pod", version = "v1", groupVersion = "v1"),
+            ApiResource(
                 name = "pods",
                 kind = "Pod",
                 group = "something",
@@ -389,7 +386,7 @@ class ExploreRepositoryImplTest {
                 groupVersion = "something/v2",
             ),
         )
-        repository.fetchAPIResources("cluster-1")
+        repository.fetchApiResources("cluster-1")
 
         val result = repository.explainResource("cluster-1", "pods", "something/v2")
 
@@ -413,16 +410,16 @@ class ExploreRepositoryImplTest {
     }
 
     private class FakeNativeBridge : FakeKubeNexusNativeBridge() {
-        var mockResources: List<APIResource> = emptyList()
+        var mockResources: List<ApiResource> = emptyList()
         var mockSchemaJson: String = loadSchemaFixture()
         var shouldFailSchema: Boolean = false
 
-        override fun listAPIResources(rawKubeconfig: String): Result<List<APIResource>> =
+        override fun listApiResources(rawKubeconfig: String): Result<List<ApiResource>> =
             Result.Success(mockResources)
 
         var schemaFetches = 0
 
-        override fun openAPISchemaJSON(rawKubeconfig: String): Result<String> {
+        override fun openApiSchemaJson(rawKubeconfig: String): Result<String> {
             schemaFetches++
             if (shouldFailSchema) {
                 return Result.Error(AppError.Network("Network error"))
@@ -441,10 +438,10 @@ class ExploreRepositoryImplTest {
         val storage = mutableMapOf<String, OpenApiSchemaEntity>()
 
         /** Simulates a stored row larger than the 2 MB CursorWindow. */
-        var failReads = false
+        var shouldFailReads = false
 
         override suspend fun getForCluster(clusterId: String): OpenApiSchemaEntity? {
-            if (failReads) throw SQLiteBlobTooBigException("Row too big to fit into CursorWindow")
+            if (shouldFailReads) throw SQLiteBlobTooBigException("Row too big to fit into CursorWindow")
             return storage[clusterId]
         }
 

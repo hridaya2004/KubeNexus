@@ -28,13 +28,13 @@ import androidx.compose.ui.util.lerp
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** Start and End name the side of the row the actions show on. */
-internal enum class RevealValue { Closed, StartOpen, StartFull, EndOpen, EndFull }
-
 private val RevealValue.isFull get() = this == RevealValue.StartFull || this == RevealValue.EndFull
 
 private val ActionWidth = 48.dp
 private val MinActionWidth = 6.dp
+
+/** Start and End name the side of the row the actions show on. */
+internal enum class RevealValue { Closed, StartOpen, StartFull, EndOpen, EndFull }
 
 /**
  * A row that slides either way to reveal [actions], [actionCount] of them, the primary one
@@ -59,7 +59,7 @@ internal fun SwipeToReveal(
             }
         }
     }
-    val revealed by remember(state) { derivedStateOf { abs(state.offset) > 0f } }
+    val isRevealed by remember(state) { derivedStateOf { abs(state.offset) > 0f } }
     val settle = AnchoredDraggableDefaults.flingBehavior(state)
     val fling = remember(state, settle) {
         object : FlingBehavior {
@@ -82,7 +82,7 @@ internal fun SwipeToReveal(
         ),
     ) {
         Layout(
-            content = { if (revealed) actions() },
+            content = { if (isRevealed) actions() },
             modifier = Modifier.matchParentSize(),
         ) { measurables, constraints ->
             val full = constraints.maxWidth
@@ -90,16 +90,16 @@ internal fun SwipeToReveal(
             val action = ActionWidth.roundToPx()
             val open = actionCount * (action + gap)
             val width = if (state.offset.isNaN()) 0 else abs(state.offset.roundToInt())
-            val atStart = state.offset > 0f
+            val isAtStart = state.offset > 0f
             val others = if (width <= open) {
                 width / actionCount - gap
             } else {
                 lerp(action, MinActionWidth.roundToPx(), (width - open) / (full - open).toFloat())
             }.coerceAtLeast(0)
-            val placeables = measurables.mapIndexed { i, measurable ->
+            val placeables = measurables.mapIndexed { index, measurable ->
                 val last = width - (actionCount - 1) * (others + gap) - gap
-                val w = if (i == measurables.lastIndex) last.coerceAtLeast(0) else others
-                measurable.measure(Constraints.fixed(w, constraints.maxHeight))
+                val placeableWidth = if (index == measurables.lastIndex) last.coerceAtLeast(0) else others
+                measurable.measure(Constraints.fixed(placeableWidth, constraints.maxHeight))
             }
             layout(full, constraints.maxHeight) {
                 state.updateAnchors(
@@ -116,7 +116,7 @@ internal fun SwipeToReveal(
                 )
                 var fromEdge = 0
                 placeables.asReversed().forEach {
-                    it.placeRelative(if (atStart) fromEdge else full - fromEdge - it.width, 0)
+                    it.placeRelative(if (isAtStart) fromEdge else full - fromEdge - it.width, 0)
                     fromEdge += it.width + gap
                 }
             }
@@ -132,7 +132,7 @@ internal fun SwipeToReveal(
                     }
                     alpha = 1f - (progress * 2f - 1f).coerceIn(0f, 1f)
                 },
-        ) { content(revealed) }
+        ) { content(isRevealed) }
     }
 }
 
@@ -147,6 +147,6 @@ internal fun settleVelocity(
     velocity: Float,
     settled: RevealValue,
 ): Float {
-    val restedOpen = settled == if (offset > 0f) RevealValue.StartOpen else RevealValue.EndOpen
-    return if (abs(offset) > open && velocity * offset > 0f && !restedOpen) 0f else velocity
+    val wasRestingOpen = settled == if (offset > 0f) RevealValue.StartOpen else RevealValue.EndOpen
+    return if (abs(offset) > open && velocity * offset > 0f && !wasRestingOpen) 0f else velocity
 }

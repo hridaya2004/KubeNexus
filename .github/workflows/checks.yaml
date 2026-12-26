@@ -73,7 +73,7 @@ jobs:
           path: android/data/libs
 
       - name: Test and lint
-        run: ./gradlew testDebugUnitTest :core:test :domain:test lintDebug --continue
+        run: ./gradlew ktlintCheck detekt testDebugUnitTest :core:test :domain:test lintDebug --continue
 
       - name: Upload reports
         if: failure()
@@ -83,4 +83,6 @@ jobs:
           path: |
             android/*/build/reports/tests
             android/*/build/reports/lint-results-*.html
+            android/*/build/reports/detekt/*.html
+            android/*/build/reports/ktlint
           retention-days: 7

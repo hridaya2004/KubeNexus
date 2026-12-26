@@ -28,14 +28,14 @@ fun collapsedAppBarScrollBehavior(expandedHeight: Dp): TopAppBarScrollBehavior {
         initialHeightOffsetLimit = collapsed,
         initialHeightOffset = collapsed,
     )
-    var settled by rememberSaveable { mutableStateOf(false) }
+    var isSettled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state) {
-        if (settled) return@LaunchedEffect
+        if (isSettled) return@LaunchedEffect
         // A wrapped title or a large font makes the bar taller than its default, which is only
         // known once it has been laid out.
         withFrameNanos {}
         state.heightOffset = state.heightOffsetLimit
-        settled = true
+        isSettled = true
     }
     return TopAppBarDefaults.exitUntilCollapsedScrollBehavior(state)
 }

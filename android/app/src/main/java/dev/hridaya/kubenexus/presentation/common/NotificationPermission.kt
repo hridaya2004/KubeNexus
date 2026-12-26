@@ -22,9 +22,9 @@ fun rememberNotificationPermissionRequest(): () -> Unit {
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     return {
-        val granted =
+        val isGranted =
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-                    PackageManager.PERMISSION_GRANTED
-        if (!granted) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                PackageManager.PERMISSION_GRANTED
+        if (!isGranted) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 }

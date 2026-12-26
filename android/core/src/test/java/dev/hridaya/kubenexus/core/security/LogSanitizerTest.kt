@@ -103,7 +103,7 @@ class LogSanitizerTest {
     fun `sanitize redacts json and key=value credentials`() {
         val input =
             "{\"token\":\"abc123\",\"user\":\"x\"} --token=t0ps3cret password=hunter2&next=1 " +
-                    "\"client_secret\": \"s3\""
+                "\"client_secret\": \"s3\""
         val output = LogSanitizer.sanitize(input)
 
         assertEquals(
@@ -149,7 +149,7 @@ class LogSanitizerTest {
 
         assertEquals(
             "dial postgres://app:[REDACTED]@db:5432/app and REDIS://u:[REDACTED]@cache:6379",
-            output
+            output,
         )
     }
 
@@ -212,7 +212,7 @@ class LogSanitizerTest {
             "rootpass",
             "camelcase",
             "abc123",
-            "sk_live_42"
+            "sk_live_42",
         ).forEach {
             assertFalse("'$it' was not redacted in:\n$output", output.contains(it))
         }

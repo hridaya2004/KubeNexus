@@ -35,9 +35,9 @@ data class ArgoCdSignInOptions(
     /** What the server calls its single sign-on, such as "Log in via Pocket ID"; null without one. */
     val ssoLabel: String?,
     /** The server names no sign-in client for apps, and the one of its web page may refuse them. */
-    val ssoForWebOnly: Boolean,
+    val isSsoForWebOnly: Boolean,
     /** Whether local accounts may sign in. */
-    val password: Boolean,
+    val hasPassword: Boolean,
 ) : ArgoCdServerCheck
 
 sealed interface ArgoCdCredentials {

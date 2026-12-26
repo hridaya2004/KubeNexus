@@ -43,8 +43,8 @@ class NodeDtoTest {
 
         val node = info.nodes.first()
         assertEquals(listOf("control-plane"), node.roles)
-        assertTrue(node.ready)
-        assertFalse(node.schedulable)
+        assertTrue(node.isReady)
+        assertFalse(node.isSchedulable)
         assertEquals(listOf("MemoryPressure"), node.pressures)
         assertEquals("10.0.0.1", node.internalIp)
         assertEquals("v1.30.0", node.kubeletVersion)
@@ -56,21 +56,21 @@ class NodeDtoTest {
     fun `usage and finished pods are matched to their node`() {
         val info = buildClusterInfo(nodes, metrics, pods)
 
-        assertTrue(info.metricsAvailable)
+        assertTrue(info.hasMetrics)
         val node = info.nodes.first()
         assertEquals(0.98, node.cpuUsageCores!!, 0.0001)
         assertEquals(3L * 1024 * 1024 * 1024, node.memoryUsageBytes)
         assertEquals(2, node.podCount)
         assertEquals(0, info.nodes.last().podCount)
         assertNull(info.nodes.last().cpuUsageCores)
-        assertFalse(info.nodes.last().ready)
+        assertFalse(info.nodes.last().isReady)
     }
 
     @Test
     fun `figures stay unknown when metrics or pods could not be listed`() {
         val info = buildClusterInfo(nodes, metricsJson = null, podsJson = null)
 
-        assertFalse(info.metricsAvailable)
+        assertFalse(info.hasMetrics)
         assertNull(info.nodes.first().cpuUsageCores)
         assertNull(info.nodes.first().podCount)
     }

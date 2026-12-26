@@ -20,5 +20,4 @@ internal class InMemoryNamespaceDao : NamespaceDao {
     override suspend fun deleteNamespacesForCluster(clusterId: String) {
         namespaces.value = namespaces.value.filterNot { it.clusterId == clusterId }
     }
-
 }

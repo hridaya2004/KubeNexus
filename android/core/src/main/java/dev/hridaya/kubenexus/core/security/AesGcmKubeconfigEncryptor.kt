@@ -43,9 +43,7 @@ open class AesGcmKubeconfigEncryptor(private val keyProvider: () -> SecretKey) :
             Base64.getDecoder().decode(input.replace("\\s".toRegex(), ""))
     }
 
-    override fun isEncrypted(text: String): Boolean {
-        return text.startsWith(ENCRYPTION_PREFIX)
-    }
+    override fun isEncrypted(text: String): Boolean = text.startsWith(ENCRYPTION_PREFIX)
 
     override fun encrypt(plainText: String): String {
         if (isEncrypted(plainText)) {
@@ -108,14 +106,14 @@ open class AesGcmKubeconfigEncryptor(private val keyProvider: () -> SecretKey) :
             // regenerated) or the payload was altered.
             throw KubeconfigDecryptionException(
                 "Stored credentials cannot be decrypted with this device's key.",
-                e
+                e,
             )
         } catch (e: KubeconfigDecryptionException) {
             throw e
         } catch (e: RuntimeException) {
             throw KubeconfigDecryptionException(
                 "The device's key store could not decrypt the stored credentials.",
-                e
+                e,
             )
         }
     }

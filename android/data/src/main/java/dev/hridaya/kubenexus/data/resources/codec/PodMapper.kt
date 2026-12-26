@@ -24,11 +24,11 @@ private const val CRASH_LOOP_BACK_OFF = "CrashLoopBackOff"
  */
 private fun derivePodStatus(dto: PodDto): PodStatus {
     val allStatuses = dto.status.containerStatuses + dto.status.initContainerStatuses
-    val crashLooping = allStatuses.any { containerStatus ->
+    val isCrashLooping = allStatuses.any { containerStatus ->
         containerStatus.state?.waiting?.reason
             ?.equals(CRASH_LOOP_BACK_OFF, ignoreCase = true) == true
     }
-    if (crashLooping) return PodStatus.CRASH_LOOP
+    if (isCrashLooping) return PodStatus.CRASH_LOOP
 
     return when (dto.status.phase.lowercase()) {
         "running" -> PodStatus.RUNNING
@@ -89,7 +89,7 @@ private fun ContainerDto.toDomain(statuses: List<ContainerStatusDto>): Container
     return ContainerDetail(
         name = name,
         image = image,
-        ready = containerStatus?.ready ?: false,
+        isReady = containerStatus?.ready ?: false,
         restartCount = containerStatus?.restartCount ?: 0,
         state = formatContainerState(containerStatus?.state),
     )

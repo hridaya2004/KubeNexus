@@ -15,14 +15,14 @@ private fun LazyListState.isScrollingUp(): Boolean {
     var previousOffset by remember(this) { mutableIntStateOf(firstVisibleItemScrollOffset) }
     return remember(this) {
         derivedStateOf {
-            val up = if (previousIndex != firstVisibleItemIndex) {
+            val isUp = if (previousIndex != firstVisibleItemIndex) {
                 previousIndex > firstVisibleItemIndex
             } else {
                 previousOffset >= firstVisibleItemScrollOffset
             }
             previousIndex = firstVisibleItemIndex
             previousOffset = firstVisibleItemScrollOffset
-            up
+            isUp
         }
     }.value
 }
@@ -34,6 +34,6 @@ private fun LazyListState.isScrollingUp(): Boolean {
  */
 @Composable
 fun LazyListState.rememberFabVisible(): Boolean {
-    val scrollingUp = isScrollingUp()
-    return scrollingUp || !canScrollBackward || !canScrollForward
+    val isMovingUp = isScrollingUp()
+    return isMovingUp || !canScrollBackward || !canScrollForward
 }

@@ -53,11 +53,11 @@ import dev.hridaya.kubenexus.presentation.common.outdented
 import dev.hridaya.kubenexus.presentation.common.outline
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.LocalStatusColors
+import java.time.Instant
+import java.time.format.DateTimeParseException
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import java.time.Instant
-import java.time.format.DateTimeParseException
 
 /** Rows a section shows before asking; a large status would otherwise be laid out all at once. */
 private const val VALUE_LINES = 10
@@ -154,19 +154,19 @@ private fun blocks(rows: List<OutlineRow>): List<Block> {
 }
 
 /** Conditions and list labels stay open; the rest fold. */
-private val Block.folds: Boolean
-    get() = row is OutlineRow.Heading && !row.list && children.none {
+private val Block.isFoldable: Boolean
+    get() = row is OutlineRow.Heading && !row.isList && children.none {
         it is OutlineRow.Condition && it.depth == row.depth + 1
     }
 
 private val Block.isAccordion: Boolean
-    get() = folds || row is OutlineRow.Condition
+    get() = isFoldable || row is OutlineRow.Condition
 
 @Composable
 private fun OutlineRows(rows: List<OutlineRow>) {
     val all = remember(rows) { blocks(rows) }
-    var showAll by rememberSaveable(rows.firstOrNull()?.path) { mutableStateOf(false) }
-    val blocks = if (showAll) all else all.take(LEVEL_BLOCKS)
+    var showsAll by rememberSaveable(rows.firstOrNull()?.path) { mutableStateOf(false) }
+    val blocks = if (showsAll) all else all.take(LEVEL_BLOCKS)
     var index = 0
     while (index < blocks.size) {
         val start = index
@@ -174,7 +174,7 @@ private fun OutlineRows(rows: List<OutlineRow>) {
             // Neighbouring accordions sit together as one segmented group.
             while (index < blocks.size && blocks[index].isAccordion) index++
             val run = blocks.subList(start, index)
-            val anyOpens = run.any { block ->
+            val canAnyOpen = run.any { block ->
                 val row = block.row
                 row !is OutlineRow.Condition || row.message.isNotEmpty() || row.changedAt.isNotEmpty()
             }
@@ -183,7 +183,7 @@ private fun OutlineRows(rows: List<OutlineRow>) {
                     key(block.row.path) {
                         val row = block.row
                         if (row is OutlineRow.Condition) {
-                            ConditionFold(row, position, run.size, anyOpens)
+                            ConditionFold(row, position, run.size, canAnyOpen)
                         } else {
                             Fold(block, position, run.size, openAtFirst = all.size == 1)
                         }
@@ -200,7 +200,7 @@ private fun OutlineRows(rows: List<OutlineRow>) {
         }
     }
     if (blocks.size < all.size) {
-        TextButton(onClick = { showAll = true }, shapes = ButtonDefaults.shapes()) {
+        TextButton(onClick = { showsAll = true }, shapes = ButtonDefaults.shapes()) {
             Text(stringResource(R.string.common_show_all))
         }
     }
@@ -329,9 +329,9 @@ private fun Accordion(
     content: @Composable () -> Unit,
 ) {
     val resources = LocalResources.current
-    var expanded by rememberSaveable(path) { mutableStateOf(openAtFirst) }
+    var isExpanded by rememberSaveable(path) { mutableStateOf(openAtFirst) }
     val rotation by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
+        targetValue = if (isExpanded) 180f else 0f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "foldChevron",
     )
@@ -356,10 +356,10 @@ private fun Accordion(
                     .then(
                         if (expandable) {
                             Modifier
-                                .clickable(role = Role.Button) { expanded = !expanded }
+                                .clickable(role = Role.Button) { isExpanded = !isExpanded }
                                 .semantics {
                                     stateDescription = resources.getString(
-                                        if (expanded) R.string.common_expanded else R.string.common_collapsed,
+                                        if (isExpanded) R.string.common_expanded else R.string.common_collapsed,
                                     )
                                 }
                         } else {
@@ -370,7 +370,7 @@ private fun Accordion(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(text = title, style = MaterialTheme.typography.labelLarge)
-                    if (summary.isNotEmpty() && (summaryWhenOpen || !expanded)) {
+                    if (summary.isNotEmpty() && (summaryWhenOpen || !isExpanded)) {
                         Text(
                             text = summary,
                             style = MaterialTheme.typography.bodySmall,
@@ -396,11 +396,11 @@ private fun Accordion(
                 }
             }
             AnimatedVisibility(
-                visible = expanded && expandable,
+                visible = isExpanded && expandable,
                 enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                        fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                    fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
                 exit = shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                        fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+                    fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
             ) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -429,7 +429,7 @@ private fun OutlineLine(row: OutlineRow) {
         is OutlineRow.Value -> MetadataKeyValueRow(
             key = row.label,
             value = row.value,
-            keyFontFamily = if (row.verbatim) FontFamily.Monospace else null,
+            keyFontFamily = if (row.isVerbatim) FontFamily.Monospace else null,
             collapsedLines = VALUE_LINES,
             modifier = indent,
         )

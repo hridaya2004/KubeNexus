@@ -14,6 +14,7 @@ import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.common.whileSubscribed
 import dev.hridaya.kubenexus.presentation.resources.detail.DetailState
 import dev.hridaya.kubenexus.presentation.resources.detail.after
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** The applications of the Argo CD server the user is signed in to, read each time they are shown. */
 @HiltViewModel
@@ -49,7 +49,11 @@ class ArgoApplicationsViewModel @Inject constructor(
                 observeSession().collect { session ->
                     _uiState.update {
                         // Another account may not see the same applications.
-                        val shown = if (it.session == session) it else it.copy(applications = DetailState(), info = null)
+                        val shown = if (it.session == session) {
+                            it
+                        } else {
+                            it.copy(applications = DetailState(), info = null)
+                        }
                         shown.copy(session = session, isSessionLoaded = true)
                     }
                     if (session?.isSignedIn == true) load() else loadJob?.cancel()
@@ -67,10 +71,10 @@ class ArgoApplicationsViewModel @Inject constructor(
             ArgoApplicationsUiAction.OpenInfo -> loadInfo()
             ArgoApplicationsUiAction.DismissInfo -> _uiState.update { it.copy(info = null) }
             ArgoApplicationsUiAction.OpenLogoutDialog ->
-                _uiState.update { it.copy(info = null, showLogoutDialog = true) }
+                _uiState.update { it.copy(info = null, showsLogoutDialog = true) }
 
             ArgoApplicationsUiAction.DismissLogoutDialog ->
-                _uiState.update { it.copy(showLogoutDialog = false) }
+                _uiState.update { it.copy(showsLogoutDialog = false) }
 
             ArgoApplicationsUiAction.ConfirmLogout -> logout()
         }
@@ -94,7 +98,7 @@ class ArgoApplicationsViewModel @Inject constructor(
     }
 
     private fun logout() {
-        _uiState.update { it.copy(showLogoutDialog = false) }
+        _uiState.update { it.copy(showsLogoutDialog = false) }
         viewModelScope.launch(dispatcherProvider.main) {
             val message = when (val result = logoutOfArgoCd()) {
                 is Result.Success -> uiText(R.string.argocd_signed_out_of_argo_cd)

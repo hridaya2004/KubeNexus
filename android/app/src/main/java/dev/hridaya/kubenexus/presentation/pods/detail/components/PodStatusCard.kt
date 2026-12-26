@@ -33,7 +33,7 @@ internal fun PodStatusCard(details: PodDetails, modifier: Modifier = Modifier) {
             modifier = Modifier.semantics(mergeDescendants = true) {},
         ) {
             StatusShape(
-                tone = details.status.tone(allReady = details.containers.all { it.ready }),
+                tone = details.status.tone(allReady = details.containers.all { it.isReady }),
                 label = null,
                 size = 64.dp,
                 prominent = true,
@@ -54,12 +54,12 @@ internal fun PodStatusCard(details: PodDetails, modifier: Modifier = Modifier) {
                 Fact(
                     stringResource(R.string.pods_pod_ip),
                     details.ip ?: stringResource(R.string.pods_pending),
-                    monospace = true,
+                    isMonospace = true,
                 ),
                 Fact(
                     stringResource(R.string.pods_host_ip),
                     details.hostIp ?: stringResource(R.string.pods_pending),
-                    monospace = true,
+                    isMonospace = true,
                 ),
                 Fact(stringResource(R.string.pods_restart_policy), details.restartPolicy ?: "Always"),
             ),

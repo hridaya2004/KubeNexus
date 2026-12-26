@@ -55,7 +55,7 @@ internal class PodTerminalController(
         state.update {
             it.copy(
                 isTerminalActive = true,
-                activeShellCommand = preferredShell ?: "bash"
+                activeShellCommand = preferredShell ?: "bash",
             )
         }
         showNotice(uiText(R.string.pods_attaching_to_container, container))
@@ -97,7 +97,7 @@ internal class PodTerminalController(
         val ended = CompletableDeferred<UiText?>()
         // Held until the probe passes, so a failed shell's error never reaches the grid.
         val probeOutput = StringBuilder()
-        var live = false
+        var isLive = false
 
         val sessionResult = startExecSession(
             clusterId = clusterId,
@@ -107,7 +107,7 @@ internal class PodTerminalController(
                 override fun onOutput(text: String) {
                     if (attempt != terminalAttempt) return
                     synchronized(probeOutput) {
-                        if (live) engine.feedRemoteOutput(text) else probeOutput.append(text)
+                        if (isLive) engine.feedRemoteOutput(text) else probeOutput.append(text)
                     }
                 }
 
@@ -135,12 +135,12 @@ internal class PodTerminalController(
 
         try {
             // A missing shell is mostly reported by the runtime just after the stream opens.
-            val missing = withTimeoutOrNull(SHELL_PROBE_MS) { ended.await() == null } == true
-            if (missing) return false
+            val isMissing = withTimeoutOrNull(SHELL_PROBE_MS) { ended.await() == null } == true
+            if (isMissing) return false
 
             engine.attachSession(session)
             synchronized(probeOutput) {
-                live = true
+                isLive = true
                 if (probeOutput.isNotEmpty()) engine.feedRemoteOutput(probeOutput.toString())
             }
             state.update {

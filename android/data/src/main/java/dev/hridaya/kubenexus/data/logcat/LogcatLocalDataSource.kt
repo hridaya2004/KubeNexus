@@ -1,9 +1,16 @@
 package dev.hridaya.kubenexus.data.logcat
 
+import android.os.Process as AndroidProcess
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.domain.logcat.LogLevel
 import dev.hridaya.kubenexus.domain.logcat.LogcatEntry
+import java.io.BufferedReader
+import java.io.IOException
+import java.io.InputStreamReader
+import java.util.concurrent.atomic.AtomicLong
+import java.util.regex.Pattern
+import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
@@ -14,13 +21,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.BufferedReader
-import java.io.IOException
-import java.io.InputStreamReader
-import java.util.concurrent.atomic.AtomicLong
-import java.util.regex.Pattern
-import javax.inject.Inject
-import android.os.Process as AndroidProcess
 
 /**
  * Whether a line from this app's process was written by KubeNexus itself: its own Kotlin and
@@ -60,13 +60,13 @@ internal class DefaultLogcatLocalDataSource @Inject constructor(private val disp
     override fun streamLogs(maxBufferSize: Int): Flow<List<LogcatEntry>> = callbackFlow {
         val pid = AndroidProcess.myPid().toString()
         val buffer = ArrayDeque<LogcatEntry>(maxBufferSize)
-        var pendingChanges = false
+        var hasPendingChanges = false
         val lock = Any()
 
         fun flush() {
             val snapshot = synchronized(lock) {
-                if (!pendingChanges) return
-                pendingChanges = false
+                if (!hasPendingChanges) return
+                hasPendingChanges = false
                 buffer.toList()
             }
             trySend(snapshot)
@@ -89,7 +89,7 @@ internal class DefaultLogcatLocalDataSource @Inject constructor(private val disp
                         synchronized(lock) {
                             if (buffer.size >= maxBufferSize) buffer.removeFirst()
                             buffer.addLast(entry)
-                            pendingChanges = true
+                            hasPendingChanges = true
                         }
                     }
                 }
@@ -126,7 +126,7 @@ internal class DefaultLogcatLocalDataSource @Inject constructor(private val disp
     /** This process's lines from a logcat dump, or null when logcat exits with an error. */
     private fun readLogcat(pid: String, maxLines: Int, filterByPid: Boolean): List<LogcatEntry>? {
         val command = listOf("logcat", "-d", "-v", "threadtime", "-t", maxLines.toString()) +
-                if (filterByPid) listOf("--pid=$pid") else emptyList()
+            if (filterByPid) listOf("--pid=$pid") else emptyList()
         val process = ProcessBuilder(command).redirectErrorStream(true).start()
         try {
             val entries = process.inputStream.bufferedReader().useLines { lines ->

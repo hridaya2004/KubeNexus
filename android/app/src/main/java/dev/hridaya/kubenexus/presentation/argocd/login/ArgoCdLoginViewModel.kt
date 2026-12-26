@@ -13,6 +13,7 @@ import dev.hridaya.kubenexus.domain.argocd.CheckArgoCdServerUseCase
 import dev.hridaya.kubenexus.domain.argocd.LoginToArgoCdUseCase
 import dev.hridaya.kubenexus.domain.argocd.LoginToArgoCdWithSsoUseCase
 import dev.hridaya.kubenexus.domain.argocd.ObserveArgoCdSessionUseCase
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** Signs in to an Argo CD server. The password and the token live only here, never in saved state. */
 @HiltViewModel

@@ -167,20 +167,20 @@ private fun ServicePortsSection(
         Spacer(modifier = Modifier.height(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
             ports.forEachIndexed { index, port ->
-                val selected = port.port == selectedPort
+                val isSelected = port.port == selectedPort
                 val targetText = if (port.targetPort > 0 && port.targetPort != port.port) {
                     stringResource(R.string.services_port_to_target, port.port, port.targetPort, port.protocol)
                 } else {
                     "${port.port}/${port.protocol}"
                 }
                 SegmentedListItem(
-                    selected = selected,
+                    selected = isSelected,
                     onClick = { onSelect(port.port) },
                     shapes = ListItemDefaults.segmentedShapes(index = index, count = ports.size),
                     colors = ListItemDefaults.segmentedColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     ),
-                    leadingContent = { RadioButton(selected = selected, onClick = null) },
+                    leadingContent = { RadioButton(selected = isSelected, onClick = null) },
                     supportingContent = port.name?.let { name -> { Text(name) } },
                 ) {
                     Text(text = targetText, fontFamily = FontFamily.Monospace)

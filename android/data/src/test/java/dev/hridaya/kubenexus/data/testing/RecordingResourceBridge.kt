@@ -23,9 +23,9 @@ internal class RecordingResourceBridge : FakeKubeNexusNativeBridge() {
         val resourceVersion: String = "",
     )
 
-    /** A watch the code under test opened; drive it through [listener], and see whether it was [cancelled]. */
+    /** A watch the code under test opened; drive it through [listener], and see whether it was [isCancelled]. */
     class Watch(val listener: WatchListener) {
-        var cancelled = false
+        var isCancelled = false
     }
 
     val calls = mutableListOf<Call>()
@@ -59,8 +59,8 @@ internal class RecordingResourceBridge : FakeKubeNexusNativeBridge() {
             rawKubeconfig,
             type,
             namespace,
-            labelSelector = labelSelector
-        )
+            labelSelector = labelSelector,
+        ),
     ) { listResults[type.plural] ?: listResult }
 
     override fun watchResources(
@@ -70,13 +70,13 @@ internal class RecordingResourceBridge : FakeKubeNexusNativeBridge() {
         resourceVersion: String,
         listener: WatchListener,
     ): Result<WatchHandle> = record(
-        Call("watch", rawKubeconfig, type, namespace, resourceVersion = resourceVersion)
+        Call("watch", rawKubeconfig, type, namespace, resourceVersion = resourceVersion),
     ) {
         when (val result = watchResult) {
             is Result.Error -> result
             is Result.Success -> {
                 val watch = Watch(listener).also { watches += it }
-                Result.Success(WatchHandle { watch.cancelled = true })
+                Result.Success(WatchHandle { watch.isCancelled = true })
             }
         }
     }
@@ -85,14 +85,14 @@ internal class RecordingResourceBridge : FakeKubeNexusNativeBridge() {
         rawKubeconfig: String,
         type: ResourceType,
         namespace: String,
-        name: String
+        name: String,
     ): Result<String> =
         record(Call("get", rawKubeconfig, type, namespace, name)) { getResults[name] ?: getResult }
 
     override fun createResource(
         rawKubeconfig: String,
         type: ResourceType,
-        manifest: String
+        manifest: String,
     ): Result<String> {
         val index = calls.count { it.operation == "create" }
         return record(Call("create", rawKubeconfig, type, manifest = manifest)) {
@@ -110,7 +110,7 @@ internal class RecordingResourceBridge : FakeKubeNexusNativeBridge() {
         rawKubeconfig: String,
         type: ResourceType,
         namespace: String,
-        name: String
+        name: String,
     ): Result<Unit> =
         record(Call("delete", rawKubeconfig, type, namespace, name)) { deleteResult }
 

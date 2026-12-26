@@ -21,7 +21,7 @@ object DeploymentsPresentation : ResourcePresentation<DeploymentSummary> {
     override val description = uiText(R.string.resources_declarative_updates_for_pods_and)
     override val icon: ImageVector = AppIcons.Outlined.Apps
     override val hasLogs = true
-    override val deletable = true
+    override val isDeletable = true
     override val deletedWith = R.string.resources_with_all_its_pods
 
     override fun row(item: DeploymentSummary): ResourceRow {
@@ -35,7 +35,7 @@ object DeploymentsPresentation : ResourcePresentation<DeploymentSummary> {
             status = health.tone,
             statusLabel = uiText(health.label),
             details = listOf(RowDetail(uiText(R.string.resources_ready, readiness))) + item.images.map { image ->
-                RowDetail(shortImageName(image), monospace = true, spokenText = image)
+                RowDetail(shortImageName(image), isMonospace = true, spokenText = image)
             },
             createdAtMillis = item.creationTimestampMillis,
             searchTerms = item.images + readiness,
@@ -47,7 +47,8 @@ enum class DeploymentHealth(@param:StringRes val label: Int, val tone: StatusTon
     Healthy(R.string.resources_healthy, StatusTone.Healthy),
     Degraded(R.string.resources_degraded, StatusTone.Warning),
     Unhealthy(R.string.common_unhealthy, StatusTone.Failed),
-    ScaledDown(R.string.resources_scaled_to_zero, StatusTone.Unknown);
+    ScaledDown(R.string.resources_scaled_to_zero, StatusTone.Unknown),
+    ;
 
     companion object {
         fun of(desired: Int, ready: Int, available: Int): DeploymentHealth = when {

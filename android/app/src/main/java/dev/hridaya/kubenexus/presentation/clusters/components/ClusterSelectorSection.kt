@@ -108,35 +108,35 @@ fun ClusterSelectorSection(
             ) {
                 current.mapNotNull(byId::get).forEach { cluster ->
                     key(cluster.id) {
-                        val active = cluster.id == activeClusterId
-                        var menuExpanded by remember { mutableStateOf(false) }
+                        val isActive = cluster.id == activeClusterId
+                        var isMenuExpanded by remember { mutableStateOf(false) }
                         Box(
                             propagateMinConstraints = true,
                             // The card that grows passes over the one that shrinks.
                             modifier = Modifier
-                                .zIndex(if (active) 1f else 0f)
+                                .zIndex(if (isActive) 1f else 0f)
                                 .then(moving),
                         ) {
                             ClusterCard(
                                 cluster = cluster,
-                                active = active,
+                                active = isActive,
                                 connectionStatus = uiState.connectionStatus,
                                 usage = uiState.usage,
                                 turn = turn,
                                 onClick = {
                                     onAction(
-                                        if (active) {
+                                        if (isActive) {
                                             ClustersUiAction.ShowInfo(cluster)
                                         } else {
                                             ClustersUiAction.Select(cluster.id)
                                         },
                                     )
                                 },
-                                onLongClick = { menuExpanded = true },
+                                onLongClick = { isMenuExpanded = true },
                             )
                             ClusterActionsMenu(
-                                expanded = menuExpanded,
-                                onDismiss = { menuExpanded = false },
+                                expanded = isMenuExpanded,
+                                onDismiss = { isMenuExpanded = false },
                                 onEdit = { onAction(ClustersUiAction.RequestRename(cluster)) },
                                 onDelete = { onAction(ClustersUiAction.RequestDelete(cluster)) },
                                 onInfo = { onAction(ClustersUiAction.ShowInfo(cluster)) },
@@ -209,8 +209,11 @@ private fun SharedTransitionScope.ClusterCard(
             .combinedClickable(
                 onClick = onClick,
                 onClickLabel = stringResource(
-                    if (active) R.string.clusters_show_cluster_information
-                    else R.string.clusters_switch_to_this_cluster,
+                    if (active) {
+                        R.string.clusters_show_cluster_information
+                    } else {
+                        R.string.clusters_switch_to_this_cluster
+                    },
                 ),
                 onLongClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -224,7 +227,7 @@ private fun SharedTransitionScope.ClusterCard(
             targetState = active,
             transitionSpec = {
                 fadeIn(motion.defaultEffectsSpec()) togetherWith
-                        fadeOut(motion.fastEffectsSpec()) using null
+                    fadeOut(motion.fastEffectsSpec()) using null
             },
             label = "cluster_content",
         ) { isActive ->
@@ -273,7 +276,7 @@ private fun Modifier.keepWidthOnExit(leaving: Boolean): Modifier {
         val placeable = measurable.measure(Constraints.fixedWidth(settled[0]))
         layout(
             constraints.constrainWidth(placeable.width),
-            constraints.constrainHeight(placeable.height)
+            constraints.constrainHeight(placeable.height),
         ) {
             placeable.place(0, 0)
         }
@@ -300,7 +303,7 @@ private fun HeroContent(
                 ClusterIcon(
                     colors = TileColors(
                         MaterialTheme.colorScheme.primary,
-                        MaterialTheme.colorScheme.onPrimary
+                        MaterialTheme.colorScheme.onPrimary,
                     ),
                     size = 64.dp,
                     turn = turn,

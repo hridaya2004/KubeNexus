@@ -123,7 +123,7 @@ internal fun MapCanvas(
                         onToggleGroup(item.group.id)
                     }
                     val bounds = Modifier.placedAt(item.bounds * unit)
-                    if (item.expanded) {
+                    if (item.isExpanded) {
                         ExpandedGroupFrame(item.group, onClick, bounds)
                     } else {
                         CollapsedGroupCard(item.group, onClick, bounds.faded(state.selected != null))

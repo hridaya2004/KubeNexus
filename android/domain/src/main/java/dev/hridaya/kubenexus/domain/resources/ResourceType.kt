@@ -16,7 +16,7 @@ data class ResourceType(
     val plural: String,
     /** Object kind, e.g. "Deployment", as it appears in manifests and events. */
     val kind: String,
-    val namespaced: Boolean = true,
+    val isNamespaced: Boolean = true,
 ) {
 
     /** The manifest `apiVersion`, e.g. "v1" or "apps/v1". */

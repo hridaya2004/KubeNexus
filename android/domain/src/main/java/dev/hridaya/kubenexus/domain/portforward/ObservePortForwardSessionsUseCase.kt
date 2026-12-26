@@ -1,7 +1,7 @@
 package dev.hridaya.kubenexus.domain.portforward
 
-import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
+import kotlinx.coroutines.flow.StateFlow
 
 /** Every port-forward the app has open or has recently closed, on any cluster. */
 class ObservePortForwardSessionsUseCase @Inject constructor(

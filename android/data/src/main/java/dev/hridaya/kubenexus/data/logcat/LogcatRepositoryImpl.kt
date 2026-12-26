@@ -5,16 +5,16 @@ import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.logcat.LogcatEntry
 import dev.hridaya.kubenexus.domain.logcat.LogcatRepository
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 internal class LogcatRepositoryImpl @Inject constructor(
     private val localDataSource: LogcatLocalDataSource,
     private val collector: LogcatCollector,
-    private val dispatcherProvider: DispatcherProvider
+    private val dispatcherProvider: DispatcherProvider,
 ) : LogcatRepository {
 
     override fun streamLogs(maxBufferSize: Int): Flow<List<LogcatEntry>> =

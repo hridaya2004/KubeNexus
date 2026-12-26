@@ -31,8 +31,8 @@ import dev.hridaya.kubenexus.domain.logcat.LogcatEntry
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.LogUploadConfirmDialog
-import dev.hridaya.kubenexus.presentation.common.share.ClipboardHelper
-import dev.hridaya.kubenexus.presentation.common.share.LogExportHelper
+import dev.hridaya.kubenexus.presentation.common.share.AppClipboard
+import dev.hridaya.kubenexus.presentation.common.share.LogExporter
 import dev.hridaya.kubenexus.presentation.logcat.components.LogcatEmptyState
 import dev.hridaya.kubenexus.presentation.logcat.components.LogcatLogList
 import dev.hridaya.kubenexus.presentation.logcat.components.LogcatScrollToLatestButton
@@ -53,23 +53,23 @@ fun LogcatRoute(
     val messenger = LocalAppMessenger.current
 
     LaunchedEffect(Unit) {
-        viewModel.events.collect { event ->
-            when (event) {
-                is LogcatUiEvent.ShowMessage -> messenger.show(event.message)
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                is LogcatUiEffect.ShowMessage -> messenger.show(effect.message)
 
-                is LogcatUiEvent.ShareText -> {
+                is LogcatUiEffect.ShareText -> {
                     // As a file: thousands of lines in EXTRA_TEXT can exceed the binder
                     // transaction limit and crash the share.
-                    LogExportHelper.shareAsFile(
+                    LogExporter.shareAsFile(
                         context,
                         messenger,
-                        event.text,
-                        "kubenexus-logcat.log"
+                        effect.text,
+                        "kubenexus-logcat.log",
                     )
                 }
 
-                is LogcatUiEvent.CopyToClipboard -> {
-                    ClipboardHelper.copy(context, event.label.resolve(resources), event.text, sensitive = true)
+                is LogcatUiEffect.CopyToClipboard -> {
+                    AppClipboard.copy(context, effect.label.resolve(resources), effect.text, sensitive = true)
                 }
             }
         }
@@ -93,7 +93,7 @@ fun LogcatScreen(
     val listState = rememberLazyListState()
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
-    var wrapLines by remember { mutableStateOf(false) }
+    var shouldWrapLines by remember { mutableStateOf(false) }
 
     // Scroll-aware bottom detection
     val isAtBottom by remember {
@@ -109,20 +109,20 @@ fun LogcatScreen(
         }
     }
 
-    var autoScrollEnabled by remember { mutableStateOf(true) }
+    var isAutoScrollEnabled by remember { mutableStateOf(true) }
 
     // Decided when a scroll ends: scrolled away from the bottom pauses following, scrolled
     // back to it resumes. Checking when a scroll starts pulled the user back on the next line.
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }
             .filter { inProgress -> !inProgress }
-            .collect { autoScrollEnabled = isAtBottom }
+            .collect { isAutoScrollEnabled = isAtBottom }
     }
 
     // Keyed on the newest entry rather than the count: once the rolling buffer is full the
     // count stops changing while new lines keep arriving.
     LaunchedEffect(uiState.filteredLogs.lastOrNull()?.id) {
-        if (autoScrollEnabled && uiState.filteredLogs.isNotEmpty()) {
+        if (isAutoScrollEnabled && uiState.filteredLogs.isNotEmpty()) {
             listState.scrollToItem(uiState.filteredLogs.size - 1)
         }
     }
@@ -141,8 +141,8 @@ fun LogcatScreen(
         topBar = {
             LogcatTopBar(
                 uiState = uiState,
-                wrapLines = wrapLines,
-                onToggleWrapLines = { wrapLines = !wrapLines },
+                wrapLines = shouldWrapLines,
+                onToggleWrapLines = { shouldWrapLines = !shouldWrapLines },
                 onAction = onAction,
                 onNavigateBack = onNavigateBack,
             )
@@ -161,7 +161,7 @@ fun LogcatScreen(
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 border = BorderStroke(
                     1.dp,
-                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                 ),
             ) {
                 if (uiState.isLoading && uiState.logs.isEmpty()) {
@@ -180,7 +180,7 @@ fun LogcatScreen(
                         listState = listState,
                         logs = uiState.filteredLogs,
                         searchQuery = uiState.searchQuery,
-                        wrapLines = wrapLines,
+                        wrapLines = shouldWrapLines,
                         onCopyEntry = { entry ->
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onAction(LogcatUiAction.CopyLogEntry(entry))
@@ -193,7 +193,7 @@ fun LogcatScreen(
             LogcatScrollToLatestButton(
                 isVisible = !isAtBottom && uiState.filteredLogs.isNotEmpty(),
                 onClick = {
-                    autoScrollEnabled = true
+                    isAutoScrollEnabled = true
                     scope.launch {
                         if (uiState.filteredLogs.isNotEmpty()) {
                             listState.animateScrollToItem(uiState.filteredLogs.size - 1)
@@ -233,7 +233,8 @@ private fun LogcatScreenPreview() {
                         level = LogLevel.DEBUG,
                         tag = "GhosttyBridge",
                         message = "VT stream parser initialized with DEC mode 2027",
-                        raw = "08-19 16:42:05.150  1234  5678 D GhosttyBridge: VT stream parser initialized with DEC mode 2027",
+                        raw = "08-19 16:42:05.150  1234  5678 D GhosttyBridge: " +
+                            "VT stream parser initialized with DEC mode 2027",
                     ),
                 ),
                 filteredLogs = listOf(

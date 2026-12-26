@@ -127,7 +127,7 @@ class ManifestEditorViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(null, state.schema)
         assertEquals(null, state.errorMessage)
-        assertEquals(false, state.isLoading || state.loadFailed)
+        assertEquals(false, state.isLoading || state.hasLoadFailed)
     }
 
     @Test

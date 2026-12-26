@@ -24,7 +24,10 @@ internal object KubeconfigParser {
     fun parse(rawContent: String, customName: String? = null): ParsedKubeconfig {
         val trimmed = rawContent.trim()
         require(trimmed.isNotBlank()) { "Kubeconfig content cannot be empty." }
-        require(trimmed.length <= Cluster.MAX_KUBECONFIG_BYTES && trimmed.encodeToByteArray().size <= Cluster.MAX_KUBECONFIG_BYTES) {
+        require(
+            trimmed.length <= Cluster.MAX_KUBECONFIG_BYTES &&
+                trimmed.encodeToByteArray().size <= Cluster.MAX_KUBECONFIG_BYTES,
+        ) {
             "This kubeconfig is larger than 1 MB, which is more than any kubeconfig needs. Check that it is the right file."
         }
 
@@ -33,7 +36,7 @@ internal object KubeconfigParser {
         } catch (e: Exception) {
             throw IllegalArgumentException(
                 "This kubeconfig is not valid YAML or JSON: ${e.message}",
-                e
+                e,
             )
         }
 
@@ -73,7 +76,7 @@ internal object KubeconfigParser {
             rawKubeconfig = trimmed,
             certificateAuthorityData = cluster.string("certificate-authority-data")
                 .ifBlank { null },
-            insecureSkipTlsVerify = cluster.string("insecure-skip-tls-verify")
+            shouldSkipTlsVerify = cluster.string("insecure-skip-tls-verify")
                 .equals("true", ignoreCase = true),
         )
     }
@@ -85,12 +88,12 @@ internal object KubeconfigParser {
     private fun Map<String?, Any?>.namedEntry(
         listKey: String,
         bodyKey: String,
-        name: String
+        name: String,
     ): Map<String?, Any?>? {
         val entries = this[listKey] as? List<*> ?: return null
         val entry =
             entries.firstOrNull { (it as? Map<*, *>)?.get("name")?.toString()?.trim() == name }
-                    as? Map<*, *> ?: return null
+                as? Map<*, *> ?: return null
         @Suppress("UNCHECKED_CAST")
         return entry[bodyKey] as? Map<String?, Any?> ?: emptyMap()
     }

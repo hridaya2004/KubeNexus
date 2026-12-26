@@ -12,7 +12,7 @@ class ImagePageUrlTest {
         assertEquals("https://hub.docker.com/_/nginx", imagePageUrl("docker.io/library/nginx"))
         assertEquals(
             "https://hub.docker.com/r/bitnami/redis",
-            imagePageUrl("bitnami/redis:7@sha256:0123")
+            imagePageUrl("bitnami/redis:7@sha256:0123"),
         )
     }
 
@@ -20,12 +20,12 @@ class ImagePageUrlTest {
     fun `known registries link to their own page`() {
         assertEquals(
             "https://quay.io/repository/argoproj/argocd",
-            imagePageUrl("quay.io/argoproj/argocd:v3")
+            imagePageUrl("quay.io/argoproj/argocd:v3"),
         )
         assertEquals("https://ghcr.io/dexidp/dex", imagePageUrl("ghcr.io/dexidp/dex@sha256:0123"))
         assertEquals(
             "https://hub.docker.com/r/gitea/gitea",
-            imagePageUrl("docker.gitea.com/gitea:28.4.0-rootless")
+            imagePageUrl("docker.gitea.com/gitea:28.4.0-rootless"),
         )
     }
 

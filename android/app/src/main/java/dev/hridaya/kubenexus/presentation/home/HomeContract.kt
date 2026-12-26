@@ -3,7 +3,7 @@ package dev.hridaya.kubenexus.presentation.home
 data class HomeUiState(
     val isRefreshing: Boolean = false,
     val lastRefreshedAt: Long? = null,
-    val showFabMenu: Boolean = false,
+    val showsFabMenu: Boolean = false,
 )
 
 sealed interface HomeUiAction {

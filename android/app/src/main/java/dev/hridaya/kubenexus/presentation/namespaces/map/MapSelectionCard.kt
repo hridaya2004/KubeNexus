@@ -99,7 +99,7 @@ internal fun MapSelectionCard(
                 row.details.forEach { detail ->
                     MapFact(
                         text = listOfNotNull(detail.label?.text(), detail.text.text()).joinToString(" "),
-                        monospace = detail.monospace,
+                        monospace = detail.isMonospace,
                     )
                 }
                 node.containers.forEach { MapFact(stringResource(R.string.namespaces_container_named, it)) }

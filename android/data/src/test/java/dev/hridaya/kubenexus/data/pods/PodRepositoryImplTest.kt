@@ -28,7 +28,7 @@ class PodRepositoryImplTest {
         clusterCalls = ClusterCallRunner(
             clusterDao,
             encryptor,
-            TestDispatcherProvider(testDispatcher)
+            TestDispatcherProvider(testDispatcher),
         ),
         nativeBridge = bridge,
         dispatcherProvider = TestDispatcherProvider(testDispatcher),

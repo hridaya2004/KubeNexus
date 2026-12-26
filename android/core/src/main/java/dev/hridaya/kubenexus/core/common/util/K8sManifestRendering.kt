@@ -87,10 +87,10 @@ private val YAML11_RESERVED = setOf(
  * one of YAML 1.1's boolean or null spellings.
  */
 internal fun yamlScalar(text: String): String {
-    val plain = PLAIN_SAFE.matches(text) &&
-            !text.endsWith(':') &&
-            text.lowercase() !in YAML11_RESERVED
-    return if (plain) text else doubleQuoted(text)
+    val isPlain = PLAIN_SAFE.matches(text) &&
+        !text.endsWith(':') &&
+        text.lowercase() !in YAML11_RESERVED
+    return if (isPlain) text else doubleQuoted(text)
 }
 
 private fun doubleQuoted(text: String): String = buildString(text.length + 2) {

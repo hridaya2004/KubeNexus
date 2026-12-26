@@ -78,7 +78,7 @@ internal fun ApplicationStatusCard(details: ArgoApplicationDetails, modifier: Mo
                     it.value.isNotBlank()
                 },
                 Fact(stringResource(R.string.common_cluster), details.destinationCluster),
-                Fact(stringResource(R.string.argocd_revision), shortRevisions(details.revisions), monospace = true)
+                Fact(stringResource(R.string.argocd_revision), shortRevisions(details.revisions), isMonospace = true)
                     .takeIf { details.revisions.isNotEmpty() },
                 Fact(
                     stringResource(R.string.argocd_automated_sync),
@@ -154,10 +154,10 @@ internal fun ApplicationSourcesSection(sources: List<ApplicationSource>, modifie
             FactGrid(
                 facts = listOfNotNull(
                     Fact(stringResource(R.string.argocd_repository), source.repoUrl),
-                    source.path?.let { Fact(stringResource(R.string.argocd_path), it, monospace = true) },
+                    source.path?.let { Fact(stringResource(R.string.argocd_path), it, isMonospace = true) },
                     source.chart?.let { Fact(stringResource(R.string.argocd_chart), it) },
                     source.targetRevision?.let {
-                        Fact(stringResource(R.string.argocd_target_revision), it, monospace = true)
+                        Fact(stringResource(R.string.argocd_target_revision), it, isMonospace = true)
                     },
                 ),
             )

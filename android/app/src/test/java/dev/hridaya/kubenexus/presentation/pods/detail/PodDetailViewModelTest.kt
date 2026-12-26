@@ -77,7 +77,7 @@ class PodDetailViewModelTest {
         fakePodRepository = FakePodRepository()
         resources.givenDescribe(
             ResourceKinds.Pods,
-            Result.Success(podDetails("test-pod-1", "default"))
+            Result.Success(podDetails("test-pod-1", "default")),
         )
         val activeCluster =
             activeClusterOf(testDispatcher, fakeClusterRepository, network = network)
@@ -190,7 +190,7 @@ class PodDetailViewModelTest {
         idleNow()
         assertFalse(viewModel.uiState.value.isTerminalActive)
         assertEquals("Terminal disconnected", viewModel.uiState.value.terminalNotice?.english)
-        assertTrue(fakePodRepository.sessions.single().closed)
+        assertTrue(fakePodRepository.sessions.single().isClosed)
     }
 
     // With direct exec, a missing shell is reported by the container runtime.
@@ -206,8 +206,8 @@ class PodDetailViewModelTest {
         assertTrue(state.isTerminalActive)
         assertEquals("sh", state.activeShellCommand)
         assertEquals(listOf("/bin/bash", "/bin/sh", "/busybox/sh"), fakePodRepository.execCommands)
-        assertTrue(fakePodRepository.sessions.dropLast(1).all { it.closed })
-        assertFalse(fakePodRepository.sessions.last().closed)
+        assertTrue(fakePodRepository.sessions.dropLast(1).all { it.isClosed })
+        assertFalse(fakePodRepository.sessions.last().isClosed)
     }
 
     // On a slow connection the report comes long after the terminal was opened.
@@ -223,8 +223,8 @@ class PodDetailViewModelTest {
         assertTrue(viewModel.uiState.value.isTerminalActive)
         assertEquals("sh", viewModel.uiState.value.activeShellCommand)
         assertEquals(listOf("/bin/bash", "/bin/sh"), fakePodRepository.execCommands)
-        assertTrue(fakePodRepository.sessions.first().closed)
-        assertFalse(fakePodRepository.sessions.last().closed)
+        assertTrue(fakePodRepository.sessions.first().isClosed)
+        assertFalse(fakePodRepository.sessions.last().isClosed)
     }
 
     @Test
@@ -252,7 +252,7 @@ class PodDetailViewModelTest {
         val state = viewModel.uiState.value
         assertFalse(state.isTerminalActive)
         assertTrue(state.terminalNotice?.english.orEmpty().startsWith("No shell found"))
-        assertTrue(fakePodRepository.sessions.all { it.closed })
+        assertTrue(fakePodRepository.sessions.all { it.isClosed })
     }
 
     @Test
@@ -265,7 +265,7 @@ class PodDetailViewModelTest {
         idleNow()
 
         assertFalse(viewModel.uiState.value.isTerminalActive)
-        assertTrue(fakePodRepository.sessions.single().closed)
+        assertTrue(fakePodRepository.sessions.single().isClosed)
     }
 
     @Test
@@ -337,8 +337,8 @@ class PodDetailViewModelTest {
     fun `unhealthy cluster health check disables container attachability`() = vmTest {
         fakeClusterRepository.healthResult = Result.Success(
             ClusterHealth(
-                livez = false,
-                readyz = false,
+                isLive = false,
+                isReady = false,
                 serverVersion = "",
                 statusMessage = "Not Ready",
             ),
@@ -355,14 +355,14 @@ class PodDetailViewModelTest {
         idleNow()
 
         viewModel.onAction(PodDetailUiAction.ShowDeleteDialog(true))
-        assertTrue(viewModel.uiState.value.showDeleteConfirmDialog)
+        assertTrue(viewModel.uiState.value.showsDeleteConfirmDialog)
 
         viewModel.onAction(PodDetailUiAction.ConfirmDeletePod)
         idleNow()
 
         val state = viewModel.uiState.value
         assertFalse(state.isDeletingPod)
-        assertFalse(state.showDeleteConfirmDialog)
+        assertFalse(state.showsDeleteConfirmDialog)
         assertEquals(
             listOf(
                 PodDetailUiEffect.ShowMessage(uiText(R.string.pods_pod_deleted, "test-pod-1")),
@@ -383,7 +383,7 @@ private fun podDetails(podName: String, namespace: String) = PodDetails(
         ContainerDetail(
             name = "container-app",
             image = "kubenexus/api:v1",
-            ready = true,
+            isReady = true,
             restartCount = 0,
         ),
     ),

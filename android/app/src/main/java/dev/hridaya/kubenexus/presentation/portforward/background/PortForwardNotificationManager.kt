@@ -102,7 +102,7 @@ class PortForwardNotificationManager @Inject constructor(
                     builder.addAction(
                         android.R.drawable.ic_menu_view,
                         context.getString(R.string.portforward_open_in_browser),
-                        openIntent
+                        openIntent,
                     )
                 }
                 builder.addAction(
@@ -127,14 +127,17 @@ class PortForwardNotificationManager @Inject constructor(
                         },
                     )
                     .setContentText(
-                        if (count == 0) context.getString(R.string.portforward_starting)
-                        else activeSessions.joinToString { "127.0.0.1:${it.localPort}" },
+                        if (count == 0) {
+                            context.getString(R.string.portforward_starting)
+                        } else {
+                            activeSessions.joinToString { "127.0.0.1:${it.localPort}" }
+                        },
                     )
                     .setStyle(inbox)
                     .addAction(
                         android.R.drawable.ic_menu_close_clear_cancel,
                         context.getString(R.string.portforward_stop_all),
-                        stopIntent
+                        stopIntent,
                     )
             }
         }

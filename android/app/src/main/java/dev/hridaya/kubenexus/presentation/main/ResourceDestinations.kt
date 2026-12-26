@@ -98,9 +98,9 @@ internal fun ResourceListDestination(
             )
         },
         onOpenLogs = { row ->
-            onOpen(Screen.ResourceDetail(screen.typeKey, row.namespace, row.name, openLogs = true))
+            onOpen(Screen.ResourceDetail(screen.typeKey, row.namespace, row.name, shouldOpenLogs = true))
         },
-        onCreateResource = if (presentation.creatable) {
+        onCreateResource = if (presentation.isCreatable) {
             { onOpen(Screen.CreateResource(screen.typeKey)) }
         } else {
             null
@@ -127,21 +127,21 @@ internal fun ResourceDetailDestination(
                     )
                 },
             )
-            var openedLogs by rememberSaveable { mutableStateOf(false) }
+            var hasOpenedLogs by rememberSaveable { mutableStateOf(false) }
             LaunchedEffect(Unit) {
-                if (screen.openLogs && !openedLogs) {
-                    openedLogs = true
+                if (screen.shouldOpenLogs && !hasOpenedLogs) {
+                    hasOpenedLogs = true
                     viewModel.onAction(PodDetailUiAction.SelectTab(PodDetailTab.LOGS))
                 }
             }
             PodDetailRoute(
                 viewModel = viewModel,
                 onNavigateBack = onNavigateBack,
-                modifier = modifier
+                modifier = modifier,
             )
         }
 
-        DEPLOYMENTS -> if (screen.openLogs) {
+        DEPLOYMENTS -> if (screen.shouldOpenLogs) {
             val viewModel: DeploymentLogsViewModel = hiltViewModel(
                 creationCallback = { factory: DeploymentLogsViewModel.Factory ->
                     factory.create(deploymentName = screen.name, namespace = screen.namespace)
@@ -161,7 +161,7 @@ internal fun ResourceDetailDestination(
             DeploymentDetailRoute(
                 viewModel = viewModel,
                 onNavigateBack = onNavigateBack,
-                onOpenLogs = { onOpen(screen.copy(openLogs = true)) },
+                onOpenLogs = { onOpen(screen.copy(shouldOpenLogs = true)) },
                 onNavigateToPodDetail = { podName, podNamespace ->
                     onOpen(Screen.ResourceDetail(PODS, podNamespace, podName))
                 },
@@ -181,7 +181,7 @@ internal fun ResourceDetailDestination(
                 onOpenPod = { pod ->
                     onOpen(Screen.ResourceDetail(PODS, pod.namespace, pod.name))
                 },
-                modifier = modifier
+                modifier = modifier,
             )
         }
 
@@ -193,7 +193,7 @@ internal fun ResourceDetailDestination(
                     factory.create(
                         presentation.kind,
                         namespace = screen.namespace,
-                        name = screen.name
+                        name = screen.name,
                     )
                 },
             )
@@ -210,10 +210,10 @@ internal fun ResourceDetailDestination(
                             screen.namespace,
                             screen.name,
                             asManifest,
-                        )
+                        ),
                     )
                 },
-                modifier = modifier
+                modifier = modifier,
             )
         }
     }
@@ -252,7 +252,7 @@ internal fun EditResourceDestination(
 ) {
     val presentation =
         customResources.presentationOf(screen.typeKey) as? GenericPresentation ?: return
-    if (screen.asManifest) {
+    if (screen.shouldEditAsManifest) {
         ManifestEditorDestination(
             kind = presentation.kind,
             namespace = screen.namespace,

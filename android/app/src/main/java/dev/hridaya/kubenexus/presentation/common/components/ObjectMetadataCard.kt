@@ -50,7 +50,7 @@ private const val MAX_VISIBLE_ENTRIES = 4
 /** Shows the first [MAX_VISIBLE_ENTRIES], so a long set cannot push the rest of the page away. */
 @Composable
 internal fun MetadataEntriesCard(entries: Map<String, String>, modifier: Modifier = Modifier) {
-    var showAll by rememberSaveable { mutableStateOf(false) }
+    var showsAll by rememberSaveable { mutableStateOf(false) }
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -61,12 +61,12 @@ internal fun MetadataEntriesCard(entries: Map<String, String>, modifier: Modifie
             modifier = Modifier.padding(16.dp),
         ) {
             val rows = entries.entries
-            (if (showAll) rows else rows.take(MAX_VISIBLE_ENTRIES)).forEach { (key, value) ->
+            (if (showsAll) rows else rows.take(MAX_VISIBLE_ENTRIES)).forEach { (key, value) ->
                 MetadataKeyValueRow(key = key, value = value)
             }
             if (rows.size > MAX_VISIBLE_ENTRIES) {
-                TextButton(onClick = { showAll = !showAll }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(if (showAll) R.string.common_show_less else R.string.common_show_all))
+                TextButton(onClick = { showsAll = !showsAll }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(if (showsAll) R.string.common_show_less else R.string.common_show_all))
                 }
             }
         }

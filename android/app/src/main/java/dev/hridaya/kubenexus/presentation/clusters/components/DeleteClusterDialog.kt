@@ -19,7 +19,7 @@ fun DeleteClusterDialog(
     cluster: Cluster,
     onDismiss: () -> Unit,
     onConfirmDelete: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,

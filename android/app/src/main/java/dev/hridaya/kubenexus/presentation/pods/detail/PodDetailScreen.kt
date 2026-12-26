@@ -224,7 +224,7 @@ fun PodDetailScreen(
         }
     }
 
-    if (uiState.showDeleteConfirmDialog) {
+    if (uiState.showsDeleteConfirmDialog) {
         DeleteResourceDialog(
             presentation = PodsPresentation,
             name = uiState.podName,
@@ -259,10 +259,10 @@ private fun PodDetailScreenPreview() {
                             ContainerDetail(
                                 name = "nginx",
                                 image = "nginx:1.25-alpine",
-                                ready = true,
+                                isReady = true,
                                 restartCount = 0,
                                 state = "Running",
-                            )
+                            ),
                         ),
                         conditions = listOf(
                             PodConditionDetail(type = "Ready", status = "True"),

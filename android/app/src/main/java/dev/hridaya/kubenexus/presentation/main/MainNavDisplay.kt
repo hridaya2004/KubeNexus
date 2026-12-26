@@ -62,7 +62,7 @@ internal fun MainNavDisplay(
     modifier: Modifier = Modifier,
 ) {
     val resources = LocalResources.current
-    val clustersLoaded by clustersViewModel.clustersLoaded.collectAsStateWithLifecycle()
+    val areClustersLoaded by clustersViewModel.clustersLoaded.collectAsStateWithLifecycle()
     val customResources by homeViewModel.customResources.collectAsStateWithLifecycle()
     val allKinds by homeViewModel.allKinds.collectAsStateWithLifecycle()
     val messenger = LocalAppMessenger.current
@@ -108,7 +108,7 @@ internal fun MainNavDisplay(
                     detailPlaceholder = { DetailPlaceholder() },
                 ),
             ) { screen ->
-                ClustersLoadedGate(clustersLoaded) {
+                ClustersLoadedGate(areClustersLoaded) {
                     ResourceListDestination(
                         screen = screen,
                         customResources = customResources,
@@ -120,7 +120,7 @@ internal fun MainNavDisplay(
             }
 
             entry<Screen.ResourceDetail>(metadata = ListDetailSceneStrategy.detailPane()) { screen ->
-                ClustersLoadedGate(clustersLoaded) {
+                ClustersLoadedGate(areClustersLoaded) {
                     ResourceDetailDestination(
                         screen = screen,
                         customResources = allKinds,
@@ -132,7 +132,7 @@ internal fun MainNavDisplay(
             }
 
             entry<Screen.NamespaceResources>(metadata = ListDetailSceneStrategy.detailPane()) { screen ->
-                ClustersLoadedGate(clustersLoaded) {
+                ClustersLoadedGate(areClustersLoaded) {
                     NamespaceResourcesDestination(
                         screen = screen,
                         onNavigateBack = navigation::back,
@@ -143,7 +143,7 @@ internal fun MainNavDisplay(
             }
 
             entry<Screen.CreateResource> { screen ->
-                ClustersLoadedGate(clustersLoaded) {
+                ClustersLoadedGate(areClustersLoaded) {
                     CreateResourceDestination(
                         screen = screen,
                         customResources = customResources,
@@ -154,7 +154,7 @@ internal fun MainNavDisplay(
             }
 
             entry<Screen.EditResource> { screen ->
-                ClustersLoadedGate(clustersLoaded) {
+                ClustersLoadedGate(areClustersLoaded) {
                     EditResourceDestination(
                         screen = screen,
                         customResources = allKinds,
@@ -165,7 +165,7 @@ internal fun MainNavDisplay(
             }
 
             entry<Screen.ApiResources> {
-                ClustersLoadedGate(clustersLoaded) {
+                ClustersLoadedGate(areClustersLoaded) {
                     val exploreViewModel: ExploreViewModel = hiltViewModel()
                     ExploreRoute(
                         viewModel = exploreViewModel,
@@ -184,8 +184,8 @@ internal fun MainNavDisplay(
                 ArgoApplicationsRoute(
                     viewModel = applicationsViewModel,
                     onNavigateBack = navigation::back,
-                    onOpenApplication = {
-                        navigation.openFromList(Screen.ArgoApplication(it.namespace, it.name))
+                    onOpenApplication = { id ->
+                        navigation.openFromList(Screen.ArgoApplication(id.namespace, id.name))
                     },
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -206,9 +206,9 @@ internal fun MainNavDisplay(
                         navigation.open(Screen.ArgoApplication(it.namespace, it.name))
                     },
                     onOpenResource = { resource ->
-                        val screen = screenOf(resource, allKinds)
-                        if (screen != null) {
-                            navigation.open(screen)
+                        val target = screenOf(resource, allKinds)
+                        if (target != null) {
+                            navigation.open(target)
                         } else {
                             messenger.show(resources.getString(R.string.main_the_active_cluster_has_no, resource.kind))
                         }
@@ -218,7 +218,7 @@ internal fun MainNavDisplay(
             }
 
             entry<Screen.Logcat> {
-                ClustersLoadedGate(clustersLoaded) {
+                ClustersLoadedGate(areClustersLoaded) {
                     val logcatViewModel: LogcatViewModel = hiltViewModel()
                     LogcatRoute(
                         viewModel = logcatViewModel,
@@ -229,7 +229,7 @@ internal fun MainNavDisplay(
             }
 
             entry<Screen.ManageClusters> {
-                ClustersLoadedGate(clustersLoaded) {
+                ClustersLoadedGate(areClustersLoaded) {
                     val uiState by clustersViewModel.uiState.collectAsStateWithLifecycle()
                     ManageClustersScreen(
                         uiState = uiState,
@@ -242,7 +242,7 @@ internal fun MainNavDisplay(
             }
 
             entry<Screen.OpenSourceLicenses> {
-                ClustersLoadedGate(clustersLoaded) {
+                ClustersLoadedGate(areClustersLoaded) {
                     OpenSourceLicensesScreen(
                         onNavigateBack = navigation::back,
                         modifier = Modifier.fillMaxSize(),
@@ -254,19 +254,21 @@ internal fun MainNavDisplay(
 }
 
 /** Backs every page, so a transparent one does not show the page under it, and rounds it in motion. */
-private fun pageDecorator(backStack: List<NavKey>) = NavEntryDecorator<NavKey>(decorate = { entry ->
-    val transition = LocalNavAnimatedContentScope.current.transition
-    val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
-    val gesture = dispatcher?.transitionState?.collectAsState()?.value
-    // With nothing to go back to, a gesture belongs to a handler inside the page.
-    val dragged = gesture is NavigationEventTransitionState.InProgress && backStack.size > 1
-    val moving = dragged || transition.currentState != transition.targetState
-    Box(
-        Modifier
-            .roundedWhileMoving(moving)
-            .background(MaterialTheme.colorScheme.background),
-    ) { entry.Content() }
-})
+private fun pageDecorator(backStack: List<NavKey>) = NavEntryDecorator<NavKey>(
+    decorate = { entry ->
+        val transition = LocalNavAnimatedContentScope.current.transition
+        val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
+        val gesture = dispatcher?.transitionState?.collectAsState()?.value
+        // With nothing to go back to, a gesture belongs to a handler inside the page.
+        val isDragged = gesture is NavigationEventTransitionState.InProgress && backStack.size > 1
+        val isMoving = isDragged || transition.currentState != transition.targetState
+        Box(
+            Modifier
+                .roundedWhileMoving(isMoving)
+                .background(MaterialTheme.colorScheme.background),
+        ) { entry.Content() }
+    },
+)
 
 /** What the detail pane shows beside a resource list until an item is opened. */
 @Composable

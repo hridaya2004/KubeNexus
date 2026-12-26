@@ -52,8 +52,8 @@ class ServiceDetailViewModelTest {
                 targetPort = 8080,
                 nodePort = null,
                 protocol = "TCP",
-                name = "http"
-            )
+                name = "http",
+            ),
         ),
         labels = mapOf("app" to "web"),
         annotations = emptyMap(),
@@ -75,7 +75,7 @@ class ServiceDetailViewModelTest {
                 userName = "admin",
                 namespace = "default",
                 isActive = true,
-            )
+            ),
         )
     }
 
@@ -84,18 +84,16 @@ class ServiceDetailViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): ServiceDetailViewModel {
-        return ServiceDetailViewModel(
-            serviceName = "web",
-            namespace = "default",
-            detailLoaders = detailLoadersOf(
-                testDispatcher,
-                resources,
-                activeClusterOf(testDispatcher, fakeClusterRepository),
-            ),
-            dispatcherProvider = testDispatcherProvider,
-        )
-    }
+    private fun createViewModel(): ServiceDetailViewModel = ServiceDetailViewModel(
+        serviceName = "web",
+        namespace = "default",
+        detailLoaders = detailLoadersOf(
+            testDispatcher,
+            resources,
+            activeClusterOf(testDispatcher, fakeClusterRepository),
+        ),
+        dispatcherProvider = testDispatcherProvider,
+    )
 
     @Test
     fun `shows the service with its events`() =
@@ -119,12 +117,11 @@ class ServiceDetailViewModelTest {
             val viewModel = createViewModel()
 
             viewModel.onAction(ServiceDetailUiAction.ShowPortForwardDialog(true))
-            assertTrue(viewModel.uiState.value.showPortForwardDialog)
+            assertTrue(viewModel.uiState.value.showsPortForwardDialog)
 
             viewModel.onAction(ServiceDetailUiAction.ShowPortForwardDialog(false))
-            assertFalse(viewModel.uiState.value.showPortForwardDialog)
+            assertFalse(viewModel.uiState.value.showsPortForwardDialog)
 
             viewModel.viewModelScope.cancel()
         }
-
 }

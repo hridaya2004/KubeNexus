@@ -47,7 +47,7 @@ data class PodDetailUiState(
     /** Latest terminal status notice, e.g. "Session closed"; also shown in the terminal. */
     val terminalNotice: UiText? = null,
     val activeShellCommand: String = "/bin/sh",
-    val showDeleteConfirmDialog: Boolean = false,
+    val showsDeleteConfirmDialog: Boolean = false,
     val isDeletingPod: Boolean = false,
     val isOnline: Boolean = true,
     /** False once the cluster is known to be out of reach. */
@@ -65,11 +65,11 @@ data class PodDetailUiState(
                 (podDetails?.containers.orEmpty() + podDetails?.initContainers.orEmpty())
                     .find { it.name == selectedContainer }
             return currentContainer == null ||
-                    currentContainer.state.equals(
-                        "Running",
-                        ignoreCase = true,
-                    ) ||
-                    currentContainer.ready
+                currentContainer.state.equals(
+                    "Running",
+                    ignoreCase = true,
+                ) ||
+                currentContainer.isReady
         }
 }
 
@@ -82,7 +82,7 @@ sealed interface PodDetailUiAction {
     data class SelectMetricsRange(val range: MetricsRange) : PodDetailUiAction
     data object ClearTerminal : PodDetailUiAction
 
-    data class ShowDeleteDialog(val show: Boolean) : PodDetailUiAction
+    data class ShowDeleteDialog(val shouldShow: Boolean) : PodDetailUiAction
     data object ConfirmDeletePod : PodDetailUiAction
 }
 

@@ -19,9 +19,9 @@ private const val OPAQUE_BLACK = 0xFF000000.toInt()
  * genuinely black foreground on a coloured background is kept as it is.
  */
 internal fun cellColors(fg: Int, bg: Int, cellFlags: Int, defaultFg: Int): CellColors {
-    val inverse = (cellFlags and TerminalSnapshot.CELL_FLAG_INVERSE) != 0
-    val background = if (inverse) fg else bg
-    var foreground = if (inverse) bg else fg
+    val isInverse = (cellFlags and TerminalSnapshot.CELL_FLAG_INVERSE) != 0
+    val background = if (isInverse) fg else bg
+    var foreground = if (isInverse) bg else fg
     if (foreground == 0 || foreground == background) {
         foreground = when {
             defaultFg != 0 && defaultFg != background -> defaultFg

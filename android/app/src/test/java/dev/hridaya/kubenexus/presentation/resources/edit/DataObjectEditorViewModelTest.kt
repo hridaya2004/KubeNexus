@@ -51,7 +51,7 @@ class DataObjectEditorViewModelTest {
             DataEntry("level", "debug", 5),
             DataEntry("cert", value = null, sizeBytes = 900),
         ),
-        sensitive = false,
+        isSensitive = false,
     )
 
     @Before
@@ -196,8 +196,8 @@ class DataObjectEditorViewModelTest {
                         listOf("Data", "level"),
                         JsonPrimitive("debug"),
                         JsonPrimitive("info"),
-                        "level"
-                    )
+                        "level",
+                    ),
                 ),
                 viewModel.uiState.value.review,
             )
@@ -242,7 +242,7 @@ class DataObjectEditorViewModelTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        assertTrue(state.loadFailed)
+        assertTrue(state.hasLoadFailed)
         assertEquals("secrets \"db\" is forbidden", state.errorMessage)
         assertTrue(resources.patchCalls.isEmpty())
         assertTrue(resources.createCalls.isEmpty())

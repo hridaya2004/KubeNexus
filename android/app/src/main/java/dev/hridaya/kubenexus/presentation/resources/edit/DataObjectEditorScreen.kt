@@ -86,7 +86,7 @@ fun DataObjectEditorScreen(
             changes = changes,
             onConfirm = { onAction(DataObjectEditorUiAction.ConfirmReview) },
             onDismiss = { onAction(DataObjectEditorUiAction.DismissReview) },
-            maskValues = uiState.sensitive,
+            maskValues = uiState.isSensitive,
         )
     }
     Scaffold(
@@ -110,7 +110,7 @@ fun DataObjectEditorScreen(
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = AppIcons.Filled.Close,
-                            contentDescription = stringResource(R.string.common_close)
+                            contentDescription = stringResource(R.string.common_close),
                         )
                     }
                 },
@@ -123,7 +123,7 @@ fun DataObjectEditorScreen(
                     } else {
                         TextButton(
                             onClick = { onAction(DataObjectEditorUiAction.Save) },
-                            enabled = !uiState.isLoading && !uiState.loadFailed && uiState.hasChanges,
+                            enabled = !uiState.isLoading && !uiState.hasLoadFailed && uiState.hasChanges,
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(R.string.common_save)) }
                     }
@@ -141,12 +141,12 @@ fun DataObjectEditorScreen(
             when {
                 uiState.isLoading -> Box(
                     Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     AppLoadingIndicator()
                 }
 
-                uiState.loadFailed -> Column(
+                uiState.hasLoadFailed -> Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(32.dp),
@@ -189,7 +189,8 @@ private fun EditorForm(
         AnimatedPresence(uiState.errorMessage) {
             ErrorBanner(
                 message = it,
-                onDismiss = { onAction(DataObjectEditorUiAction.DismissError) })
+                onDismiss = { onAction(DataObjectEditorUiAction.DismissError) },
+            )
         }
 
         val nameError = uiState.fieldErrors["name"]
@@ -223,7 +224,7 @@ private fun EditorForm(
             )
         }
 
-        if (uiState.sensitive) {
+        if (uiState.isSensitive) {
             AppTextField(
                 value = uiState.type,
                 onValueChange = { onAction(DataObjectEditorUiAction.TypeChanged(it)) },
@@ -243,7 +244,7 @@ private fun EditorForm(
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
             )
         }
 
@@ -251,7 +252,7 @@ private fun EditorForm(
             EntryCard(
                 entry = entry,
                 keyError = uiState.fieldErrors["entry:$index"],
-                sensitive = uiState.sensitive,
+                sensitive = uiState.isSensitive,
                 onAction = onAction,
             )
         }
@@ -283,7 +284,7 @@ private fun EntryCard(
     sensitive: Boolean,
     onAction: (DataObjectEditorUiAction) -> Unit,
 ) {
-    var revealed by remember(entry.id) { mutableStateOf(false) }
+    var isRevealed by remember(entry.id) { mutableStateOf(false) }
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -300,7 +301,7 @@ private fun EntryCard(
                 ) {
                     Icon(
                         AppIcons.Outlined.DeleteOutline,
-                        contentDescription = stringResource(R.string.resources_remove_named, entry.key)
+                        contentDescription = stringResource(R.string.resources_remove_named, entry.key),
                     )
                 }
             }
@@ -320,18 +321,18 @@ private fun EntryCard(
                 MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
             val revealToggle: @Composable () -> Unit = {
                 IconButton(
-                    onClick = { revealed = !revealed },
-                    shapes = IconButtonDefaults.shapes()
+                    onClick = { isRevealed = !isRevealed },
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        imageVector = if (revealed) AppIcons.Outlined.VisibilityOff else AppIcons.Outlined.Visibility,
+                        imageVector = if (isRevealed) AppIcons.Outlined.VisibilityOff else AppIcons.Outlined.Visibility,
                         contentDescription = stringResource(
-                            if (revealed) R.string.resources_hide_value else R.string.resources_reveal_value,
+                            if (isRevealed) R.string.resources_hide_value else R.string.resources_reveal_value,
                         ),
                     )
                 }
             }
-            if (sensitive && !revealed) {
+            if (sensitive && !isRevealed) {
                 OutlinedSecureTextField(
                     state = valueState,
                     labelPosition = TextFieldLabelPosition.Inside(),
@@ -354,7 +355,7 @@ private fun EntryCard(
                     keyboardOptions = if (sensitive) {
                         KeyboardOptions(
                             autoCorrectEnabled = false,
-                            keyboardType = KeyboardType.Password
+                            keyboardType = KeyboardType.Password,
                         )
                     } else {
                         KeyboardOptions.Default

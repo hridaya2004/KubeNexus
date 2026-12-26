@@ -9,7 +9,6 @@ import dev.hridaya.kubenexus.data.source.local.entity.ClusterEntity
 import dev.hridaya.kubenexus.data.testing.InMemoryClusterDao
 import dev.hridaya.kubenexus.domain.clusters.ClusterInfo
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -102,25 +101,32 @@ class ClusterRepositoryImplTest {
     @Test
     fun `adding an active cluster leaves it the only active one, and an inactive one changes nothing`() =
         runTest(testDispatcher) {
-            val first = (repository.addCluster(
-                sampleKubeconfig,
-                "First",
-                setAsActive = true
-            ) as Result.Success).data
-            val second = (repository.addCluster(
-                sampleKubeconfig,
-                "Second",
-                setAsActive = true
-            ) as Result.Success).data
-            val third = (repository.addCluster(
-                sampleKubeconfig,
-                "Third",
-                setAsActive = false
-            ) as Result.Success).data
+            val first = (
+                repository.addCluster(
+                    sampleKubeconfig,
+                    "First",
+                    setAsActive = true,
+                ) as Result.Success
+                ).data
+            val second = (
+                repository.addCluster(
+                    sampleKubeconfig,
+                    "Second",
+                    setAsActive = true,
+                ) as Result.Success
+                ).data
+            val third = (
+                repository.addCluster(
+                    sampleKubeconfig,
+                    "Third",
+                    setAsActive = false,
+                ) as Result.Success
+                ).data
 
             assertEquals(
                 listOf(second.id),
-                fakeDao.getAllClusters().filter { it.isActive }.map { it.id })
+                fakeDao.getAllClusters().filter { it.isActive }.map { it.id },
+            )
             assertFalse(fakeDao.getClusterById(first.id)!!.isActive)
             assertFalse(fakeDao.getClusterById(third.id)!!.isActive)
         }
@@ -145,7 +151,7 @@ class ClusterRepositoryImplTest {
 
             val streamList = repository.getClustersStream().first()
             assertEquals(1, streamList.size)
-            assertFalse(streamList[0].credentialsUnavailable)
+            assertFalse(streamList[0].areCredentialsUnavailable)
         }
 
     @Test
@@ -157,8 +163,8 @@ class ClusterRepositoryImplTest {
         val healthResult = repository.checkClusterHealth(clusterId)
         assertTrue(healthResult is Result.Success)
         val health = (healthResult as Result.Success).data
-        assertTrue(health.livez)
-        assertTrue(health.readyz)
+        assertTrue(health.isLive)
+        assertTrue(health.isReady)
         assertEquals("v1.30.0", health.serverVersion)
         assertEquals("Ready", health.statusMessage)
     }
@@ -191,6 +197,6 @@ class ClusterRepositoryImplTest {
 
         val result = repository.getClusterInfo(clusterId)
 
-        assertEquals(Result.Success(ClusterInfo(emptyList(), metricsAvailable = true)), result)
+        assertEquals(Result.Success(ClusterInfo(emptyList(), hasMetrics = true)), result)
     }
 }

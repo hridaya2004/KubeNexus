@@ -3,7 +3,7 @@ package dev.hridaya.kubenexus.data.nativebridge
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.clusters.ClusterHealth
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.namespaces.Namespace
 import dev.hridaya.kubenexus.domain.pods.ContainerRef
 import dev.hridaya.kubenexus.domain.pods.PodMetricSample
@@ -20,10 +20,10 @@ import dev.hridaya.kubenexus.domain.resources.ResourceType
  */
 internal open class FakeKubeNexusNativeBridge : KubeNexusNativeBridge {
 
-    private var initialized = false
+    private var isInitialized = false
 
     override fun initialize() {
-        initialized = true
+        isInitialized = true
     }
 
     override fun listResources(
@@ -88,7 +88,7 @@ internal open class FakeKubeNexusNativeBridge : KubeNexusNativeBridge {
     override fun listNamespaces(rawKubeconfig: String): Result<List<Namespace>> =
         Result.Success(emptyList())
 
-    override fun listAPIResources(rawKubeconfig: String): Result<List<APIResource>> =
+    override fun listApiResources(rawKubeconfig: String): Result<List<ApiResource>> =
         Result.Success(emptyList())
 
     override fun topPod(
@@ -97,7 +97,7 @@ internal open class FakeKubeNexusNativeBridge : KubeNexusNativeBridge {
         podName: String,
     ): Result<PodMetricSample?> = Result.Success(null)
 
-    override fun openAPISchemaJSON(rawKubeconfig: String): Result<String> =
+    override fun openApiSchemaJson(rawKubeconfig: String): Result<String> =
         Result.Error(AppError.Unknown("OpenAPI schema not configured"))
 
     override fun scaleDeployment(
@@ -149,9 +149,9 @@ internal open class FakeKubeNexusNativeBridge : KubeNexusNativeBridge {
 
     override fun checkHealth(rawKubeconfig: String): Result<ClusterHealth> = Result.Success(
         ClusterHealth(
-            livez = true,
-            readyz = true,
-            healthz = true,
+            isLive = true,
+            isReady = true,
+            isHealthy = true,
             serverVersion = "v1.30.0",
             statusMessage = "Ready",
         ),

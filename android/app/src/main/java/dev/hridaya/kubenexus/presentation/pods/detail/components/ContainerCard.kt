@@ -40,13 +40,6 @@ import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import dev.hridaya.kubenexus.ui.theme.statusColors
 
-internal enum class ContainerBadge(@param:StringRes val label: Int) {
-    Ready(R.string.common_ready),
-    NotReady(R.string.pods_not_ready),
-    Completed(R.string.pods_completed),
-    Failed(R.string.common_failed),
-}
-
 /**
  * Kubernetes reports a finished init container as ready, and one still at work as not ready, so
  * readiness is only shown where it means something.
@@ -54,9 +47,16 @@ internal enum class ContainerBadge(@param:StringRes val label: Int) {
 internal fun ContainerDetail.badge(isInitContainer: Boolean): ContainerBadge? = when {
     state == "Terminated (exit 0)" -> ContainerBadge.Completed
     state.startsWith("Terminated") -> ContainerBadge.Failed
-    ready -> ContainerBadge.Ready
+    isReady -> ContainerBadge.Ready
     isInitContainer -> null
     else -> ContainerBadge.NotReady
+}
+
+internal enum class ContainerBadge(@param:StringRes val label: Int) {
+    Ready(R.string.common_ready),
+    NotReady(R.string.pods_not_ready),
+    Completed(R.string.pods_completed),
+    Failed(R.string.common_failed),
 }
 
 @Composable
@@ -205,7 +205,7 @@ private fun ContainerCardPreview() {
             container = ContainerDetail(
                 name = "nginx",
                 image = "nginx:alpine",
-                ready = true,
+                isReady = true,
                 restartCount = 0,
                 state = "Running",
             ),

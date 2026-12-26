@@ -39,7 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.clusters.Cluster
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.presentation.common.components.ChoiceToggleButton
 import dev.hridaya.kubenexus.presentation.common.components.LoadingContent
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
@@ -54,7 +54,6 @@ import dev.hridaya.kubenexus.presentation.explore.ExploreUiState
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import dev.hridaya.kubenexus.ui.theme.appBarColors
-
 
 @Composable
 fun ExploreListView(
@@ -129,7 +128,8 @@ fun ExploreListView(
                     items(
                         ExploreCategory.entries,
                         key = { it },
-                        contentType = { "category" }) { cat ->
+                        contentType = { "category" },
+                    ) { cat ->
                         val isSelected = cat == uiState.selectedCategory
                         ChoiceToggleButton(
                             selected = isSelected,
@@ -169,6 +169,7 @@ fun ExploreListView(
                                         uiState.activeCluster == null -> stringResource(
                                             R.string.explore_no_active_cluster,
                                         )
+
                                         uiState.resources.isEmpty() && uiState.errorMessage != null ->
                                             stringResource(R.string.explore_couldnt_load_resources)
 
@@ -213,11 +214,11 @@ fun ExploreListView(
                         ) {
                             itemsIndexed(
                                 uiState.filteredResources,
-                                key = { _, it -> "${it.groupVersion}/${it.name}" },
+                                key = { _, resource -> "${resource.groupVersion}/${resource.name}" },
                                 contentType = { _, _ -> "resource" },
                             ) { index, resource ->
                                 Box(Modifier.itemMotion()) {
-                                    APIResourceCard(
+                                    ApiResourceCard(
                                         shape = segmentedShape(index, uiState.filteredResources.size),
                                         resource = resource,
                                         onClick = { onAction(ExploreUiAction.SelectResource(resource)) },
@@ -235,10 +236,10 @@ fun ExploreListView(
 @Preview(showBackground = true)
 @Composable
 private fun ExploreListViewPreview() {
-    val sampleResource = APIResource(
+    val sampleResource = ApiResource(
         name = "pods",
         singularName = "pod",
-        namespaced = true,
+        isNamespaced = true,
         kind = "Pod",
         verbs = listOf("get", "list"),
         group = "",

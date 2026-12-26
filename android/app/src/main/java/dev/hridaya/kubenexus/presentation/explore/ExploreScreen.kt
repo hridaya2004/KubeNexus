@@ -31,7 +31,7 @@ import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import dev.hridaya.kubenexus.domain.clusters.Cluster
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.components.rememberSyncedTextFieldState
 import dev.hridaya.kubenexus.presentation.common.components.roundedWhileMoving
@@ -40,7 +40,6 @@ import dev.hridaya.kubenexus.presentation.explore.components.ExploreListView
 import dev.hridaya.kubenexus.presentation.explore.components.ExploreSearchInput
 import dev.hridaya.kubenexus.presentation.explore.components.ExploreSearchView
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
-
 
 @Composable
 fun ExploreRoute(
@@ -52,9 +51,9 @@ fun ExploreRoute(
     val messenger = LocalAppMessenger.current
 
     LaunchedEffect(Unit) {
-        viewModel.events.collect { event ->
-            when (event) {
-                is ExploreUiEvent.ShowMessage -> messenger.show(event.message)
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                is ExploreUiEffect.ShowMessage -> messenger.show(effect.message)
             }
         }
     }
@@ -98,9 +97,13 @@ fun ExploreScreen(
     val transitionState = remember { DeferredTransitionState(page) }
     val transition = rememberDeferredTransition(transitionState)
     LaunchedEffect(gesture != null, page) {
-        if (gesture != null) transitionState.defer(ExplorePage.List) else transitionState.animateTo(
-            page
-        )
+        if (gesture != null) {
+            transitionState.defer(ExplorePage.List)
+        } else {
+            transitionState.animateTo(
+                page,
+            )
+        }
     }
 
     val scrimColor = HorizontalSharedAxisNavigationTransitions.scrimColor
@@ -131,11 +134,11 @@ fun ExploreScreen(
         },
     ) { shown ->
         pages.SaveableStateProvider(shown.name) {
-            val moving = gesture != null || transition.currentState != transition.targetState
+            val isMoving = gesture != null || transition.currentState != transition.targetState
             Box(
                 Modifier
                     .fillMaxSize()
-                    .roundedWhileMoving(moving)
+                    .roundedWhileMoving(isMoving)
                     .background(MaterialTheme.colorScheme.background),
             ) {
                 when (shown) {
@@ -167,9 +170,9 @@ fun ExploreScreen(
     }
 
     // The search view is a window above the app, so it must be gone while a resource shows.
-    val onList = page == ExplorePage.List && gesture == null &&
-            transition.currentState == ExplorePage.List && transition.targetState == ExplorePage.List
-    if (onList) {
+    val isOnList = page == ExplorePage.List && gesture == null &&
+        transition.currentState == ExplorePage.List && transition.targetState == ExplorePage.List
+    if (isOnList) {
         ExploreSearchView(
             searchBarState = searchBarState,
             textState = textState,
@@ -206,19 +209,19 @@ private fun ExploreScreenPreview() {
                     namespace = "default",
                 ),
                 resources = listOf(
-                    APIResource(
+                    ApiResource(
                         name = "pods",
                         singularName = "pod",
-                        namespaced = true,
+                        isNamespaced = true,
                         kind = "Pod",
                         verbs = listOf("get", "list", "watch", "create", "delete"),
                         group = "",
                         version = "v1",
                     ),
-                    APIResource(
+                    ApiResource(
                         name = "deployments",
                         singularName = "deployment",
-                        namespaced = true,
+                        isNamespaced = true,
                         kind = "Deployment",
                         verbs = listOf("get", "list", "watch", "create", "delete", "update"),
                         group = "apps",
@@ -226,10 +229,10 @@ private fun ExploreScreenPreview() {
                     ),
                 ),
                 filteredResources = listOf(
-                    APIResource(
+                    ApiResource(
                         name = "pods",
                         singularName = "pod",
-                        namespaced = true,
+                        isNamespaced = true,
                         kind = "Pod",
                         verbs = listOf("get", "list", "watch", "create", "delete"),
                         group = "",

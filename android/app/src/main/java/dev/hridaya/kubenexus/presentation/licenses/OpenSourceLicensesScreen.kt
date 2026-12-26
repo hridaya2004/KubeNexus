@@ -146,8 +146,7 @@ private fun BoxedLoading(modifier: Modifier = Modifier) {
 
 @Composable
 private fun KubeNexusOwnLicenseHeader(modifier: Modifier = Modifier) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    val context = LocalContext.current
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
     val resources = LocalResources.current
 
     val trademarkNotice by produceState(initialValue = "", resources) {
@@ -193,30 +192,30 @@ private fun KubeNexusOwnLicenseHeader(modifier: Modifier = Modifier) {
         )
 
         TextButton(
-            onClick = { expanded = !expanded },
+            onClick = { isExpanded = !isExpanded },
             contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
             shapes = ButtonDefaults.shapes(),
         ) {
             Icon(
-                imageVector = if (expanded) AppIcons.Outlined.ExpandLess else AppIcons.Outlined.ExpandMore,
+                imageVector = if (isExpanded) AppIcons.Outlined.ExpandLess else AppIcons.Outlined.ExpandMore,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = stringResource(
-                    if (expanded) R.string.licenses_hide_trademark_notice else R.string.licenses_trademark_notice,
+                    if (isExpanded) R.string.licenses_hide_trademark_notice else R.string.licenses_trademark_notice,
                 ),
                 style = MaterialTheme.typography.labelLarge,
             )
         }
 
         AnimatedVisibility(
-            visible = expanded,
+            visible = isExpanded,
             enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                    fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
             exit = shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                    fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+                fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         ) {
             Column {
                 if (trademarkNotice.isNotBlank()) {

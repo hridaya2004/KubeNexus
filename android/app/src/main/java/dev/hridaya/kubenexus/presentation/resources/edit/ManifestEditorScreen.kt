@@ -81,22 +81,22 @@ fun ManifestEditorScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var confirmDiscard by remember { mutableStateOf(false) }
-    val close = { if (uiState.hasChanges) confirmDiscard = true else onNavigateBack() }
-    HandleBack(enabled = uiState.hasChanges) { confirmDiscard = true }
-    if (confirmDiscard) {
+    var isConfirmingDiscard by remember { mutableStateOf(false) }
+    val close = { if (uiState.hasChanges) isConfirmingDiscard = true else onNavigateBack() }
+    HandleBack(enabled = uiState.hasChanges) { isConfirmingDiscard = true }
+    if (isConfirmingDiscard) {
         AlertDialog(
-            onDismissRequest = { confirmDiscard = false },
+            onDismissRequest = { isConfirmingDiscard = false },
             title = { Text(stringResource(R.string.resources_discard_changes_question)) },
             text = { Text(stringResource(R.string.resources_your_edits_have_not_been)) },
             confirmButton = {
                 TextButton(
                     onClick = withConfirmHaptic(onNavigateBack),
-                    shapes = ButtonDefaults.shapes()
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.resources_discard)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDiscard = false }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { isConfirmingDiscard = false }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.resources_keep_editing))
                 }
             },
@@ -147,7 +147,7 @@ fun ManifestEditorScreen(
                         Button(
                             onClick = { onAction(ManifestEditorUiAction.Save) },
                             enabled = !uiState.isSaving && !uiState.isLoading &&
-                                    !uiState.loadFailed && uiState.hasChanges,
+                                !uiState.hasLoadFailed && uiState.hasChanges,
                             shapes = ButtonShapes(trailing.shape, trailing.pressedShape),
                         ) {
                             if (uiState.isSaving) {
@@ -179,12 +179,12 @@ fun ManifestEditorScreen(
             when {
                 uiState.isLoading -> Box(
                     Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     AppLoadingIndicator()
                 }
 
-                uiState.loadFailed -> Column(
+                uiState.hasLoadFailed -> Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(32.dp),

@@ -2,7 +2,7 @@ package dev.hridaya.kubenexus.presentation.main
 
 import dev.hridaya.kubenexus.domain.argocd.ManagedResource
 import dev.hridaya.kubenexus.domain.argocd.SyncStatus
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.presentation.navigation.Screen
 import dev.hridaya.kubenexus.presentation.resources.genericPresentations
 import org.junit.Assert.assertEquals
@@ -20,11 +20,11 @@ class ScreenOfResourceTest {
         ),
     )
 
-    private fun api(name: String, kind: String, groupVersion: String) = APIResource(
+    private fun api(name: String, kind: String, groupVersion: String) = ApiResource(
         name = name,
         kind = kind,
         groupVersion = groupVersion,
-        namespaced = true,
+        isNamespaced = true,
         verbs = listOf("get", "list"),
     )
 

@@ -79,13 +79,14 @@ fun ChangeReviewSheet(
             ) {
                 items(
                     changes.groupBy { it.group }.entries.toList(),
-                    key = { it.key }) { (group, inGroup) ->
+                    key = { it.key },
+                ) { (group, inGroup) ->
                     ChangeCard(group, inGroup, maskValues)
                 }
             }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 OutlinedButton(
                     onClick = onDismiss,
@@ -155,9 +156,12 @@ private fun ChangeRow(change: FieldChange, maskValues: Boolean) {
             }
         }
         when {
-            maskValues -> if (old != null && new != null) ValueText(
-                AnnotatedString(stringResource(R.string.common_value_changed)),
-            )
+            maskValues -> if (old != null && new != null) {
+                ValueText(
+                    AnnotatedString(stringResource(R.string.common_value_changed)),
+                )
+            }
+
             old == null -> ValueText(AnnotatedString(new.orEmpty()))
             new == null -> ValueText(AnnotatedString(old), muted = true)
             '\n' in old || '\n' in new -> LineChanges(old, new)

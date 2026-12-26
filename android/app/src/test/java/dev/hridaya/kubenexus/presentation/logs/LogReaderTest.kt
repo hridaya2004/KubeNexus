@@ -10,6 +10,7 @@ import dev.hridaya.kubenexus.domain.testing.activeClusterOf
 import dev.hridaya.kubenexus.presentation.testing.FakePodRepository
 import dev.hridaya.kubenexus.presentation.testing.english
 import dev.hridaya.kubenexus.presentation.testing.logReadersOf
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.asFlow
@@ -26,7 +27,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LogReaderTest {
@@ -152,7 +152,7 @@ class LogReaderTest {
     @Test
     fun `only the newest lines are kept, and they keep their numbers`() = readerTest { logs ->
         found = Result.Success(listOf(app.copy(tag = "")))
-        pods.onStream = { (1..6_000).map { "line $it" }.asFlow() }
+        pods.onStream = { (1..6_000).map { number -> "line $number" }.asFlow() }
         logs.toggleStream()
 
         val state = logs.state.value

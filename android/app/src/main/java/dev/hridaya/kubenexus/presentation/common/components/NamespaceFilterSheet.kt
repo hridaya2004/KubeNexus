@@ -98,7 +98,7 @@ fun NamespaceFilterSheet(
     }
     val typedName = needle.takeIf {
         it.isNotEmpty() && NamespaceNameValidator.errorFor(it) == null &&
-                it !in namespaces && it !in openSelected
+            it !in namespaces && it !in openSelected
     }
 
     fun commit() {
@@ -189,7 +189,7 @@ fun NamespaceFilterSheet(
                             leadingContent = {
                                 Icon(
                                     AppIcons.Filled.Add,
-                                    contentDescription = null
+                                    contentDescription = null,
                                 )
                             },
                             modifier = Modifier.animateItem(),
@@ -287,7 +287,8 @@ private fun LazyListScope.section(
     itemsIndexed(
         names,
         key = { _, name -> name },
-        contentType = { _, _ -> "namespace" }) { index, name ->
+        contentType = { _, _ -> "namespace" },
+    ) { index, name ->
         NamespaceRow(
             name = name,
             checked = name in draft,

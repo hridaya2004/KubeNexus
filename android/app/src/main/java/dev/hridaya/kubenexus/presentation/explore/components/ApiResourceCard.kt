@@ -17,14 +17,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.presentation.common.components.IconTile
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
 @Composable
-fun APIResourceCard(
-    resource: APIResource,
+fun ApiResourceCard(
+    resource: ApiResource,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.medium,
@@ -47,7 +47,7 @@ fun APIResourceCard(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             IconTile(
-                icon = if (resource.namespaced) AppIcons.Outlined.Folder else AppIcons.Outlined.Layers,
+                icon = if (resource.isNamespaced) AppIcons.Outlined.Folder else AppIcons.Outlined.Layers,
                 interactionSource = interactionSource,
             )
             Column(modifier = Modifier.weight(1f)) {
@@ -73,13 +73,13 @@ fun APIResourceCard(
 
 @Preview(showBackground = true)
 @Composable
-private fun APIResourceCardPreview() {
+private fun ApiResourceCardPreview() {
     KubeNexusTheme {
-        APIResourceCard(
-            resource = APIResource(
+        ApiResourceCard(
+            resource = ApiResource(
                 name = "pods",
                 singularName = "pod",
-                namespaced = true,
+                isNamespaced = true,
                 kind = "Pod",
                 verbs = listOf("get", "list", "watch", "create", "delete"),
                 group = "",

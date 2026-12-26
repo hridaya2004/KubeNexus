@@ -41,8 +41,11 @@ internal fun PortForwardSessionRow(
 ) {
     val remove = {
         onAction(
-            if (session.isStopped) PortForwardSessionsUiAction.Dismiss(session.handleId)
-            else PortForwardSessionsUiAction.Stop(session.handleId),
+            if (session.isStopped) {
+                PortForwardSessionsUiAction.Dismiss(session.handleId)
+            } else {
+                PortForwardSessionsUiAction.Stop(session.handleId)
+            },
         )
     }
     val reveal = remember { AnchoredDraggableState(RevealValue.Closed) }
@@ -53,6 +56,7 @@ internal fun PortForwardSessionRow(
     fun close() {
         scope.launch { reveal.animateTo(RevealValue.Closed) }
     }
+
     val removeLabel = stringResource(if (session.isStopped) R.string.portforward_dismiss else R.string.portforward_stop)
     val openLabel = stringResource(R.string.portforward_open_in_browser)
     val shapes = ListItemDefaults.segmentedShapes(index = index, count = count)
@@ -63,14 +67,26 @@ internal fun PortForwardSessionRow(
         modifier = modifier,
         actions = {
             if (canOpen) {
-                FilledTonalIconButton(onClick = { open(); close() }, shape = CircleShape) {
+                FilledTonalIconButton(
+                    onClick = {
+                        open()
+                        close()
+                    },
+                    shape = CircleShape,
+                ) {
                     Icon(
                         AppIcons.AutoMirrored.Outlined.OpenInNew,
-                        contentDescription = openLabel
+                        contentDescription = openLabel,
                     )
                 }
             }
-            FilledIconButton(onClick = { remove(); close() }, shape = CircleShape) {
+            FilledIconButton(
+                onClick = {
+                    remove()
+                    close()
+                },
+                shape = CircleShape,
+            ) {
                 Icon(
                     if (session.isStopped) AppIcons.Outlined.Close else AppIcons.Outlined.Stop,
                     contentDescription = removeLabel,
@@ -84,8 +100,18 @@ internal fun PortForwardSessionRow(
             shapes = if (revealed) shapes.copy(shape = MaterialTheme.shapes.large) else shapes,
             modifier = Modifier.semantics {
                 customActions = listOfNotNull(
-                    if (canOpen) CustomAccessibilityAction(openLabel) { open(); true } else null,
-                    CustomAccessibilityAction(removeLabel) { remove(); true },
+                    if (canOpen) {
+                        CustomAccessibilityAction(openLabel) {
+                            open()
+                            true
+                        }
+                    } else {
+                        null
+                    },
+                    CustomAccessibilityAction(removeLabel) {
+                        remove()
+                        true
+                    },
                 )
             },
             overline = if (showTarget) {

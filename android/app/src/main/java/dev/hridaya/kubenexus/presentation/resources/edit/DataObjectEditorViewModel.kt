@@ -68,11 +68,11 @@ class DataObjectEditorViewModel @AssistedInject constructor(
     private val _uiState = MutableStateFlow(
         DataObjectEditorUiState(
             kindName = kind.type.kind,
-            sensitive = kind.sensitive,
+            isSensitive = kind.isSensitive,
             isEdit = isEdit,
             name = editName.orEmpty(),
             namespace = editNamespace ?: K8sNames.DEFAULT_NAMESPACE,
-            type = if (kind.sensitive) DEFAULT_SECRET_TYPE else "",
+            type = if (kind.isSensitive) DEFAULT_SECRET_TYPE else "",
             entries = if (isEdit) emptyList() else listOf(EntryField(nextId++, "", "")),
             isLoading = isEdit,
             hasChanges = !isEdit,
@@ -127,7 +127,7 @@ class DataObjectEditorViewModel @AssistedInject constructor(
             val edited = change(state)
             edited.copy(
                 fieldErrors = emptyMap(),
-                hasChanges = !isEdit || changesOf(edited).isNotEmpty()
+                hasChanges = !isEdit || changesOf(edited).isNotEmpty(),
             )
         }
 
@@ -141,7 +141,7 @@ class DataObjectEditorViewModel @AssistedInject constructor(
 
     private fun load() {
         val name = editName ?: return
-        _uiState.update { it.copy(isLoading = true, loadFailed = false, errorMessage = null) }
+        _uiState.update { it.copy(isLoading = true, hasLoadFailed = false, errorMessage = null) }
         viewModelScope.launch(dispatcherProvider.main) {
             val result = describeResource(clusterId, kind, _uiState.value.namespace, name)
             when (result) {
@@ -158,7 +158,7 @@ class DataObjectEditorViewModel @AssistedInject constructor(
                                     EntryField(
                                         nextId++,
                                         entry.key,
-                                        entry.value.orEmpty()
+                                        entry.value.orEmpty(),
                                     )
                                 },
                             binaryEntries = details.entries.filter { entry -> entry.value == null },
@@ -169,8 +169,8 @@ class DataObjectEditorViewModel @AssistedInject constructor(
                 is Result.Error -> _uiState.update {
                     it.copy(
                         isLoading = false,
-                        loadFailed = true,
-                        errorMessage = result.error.message
+                        hasLoadFailed = true,
+                        errorMessage = result.error.message,
                     )
                 }
             }
@@ -187,7 +187,7 @@ class DataObjectEditorViewModel @AssistedInject constructor(
     /** Checks the form, then asks the user to confirm an edit's changes before saving. */
     private fun requestSave() {
         val state = _uiState.value
-        if (state.isSaving || state.isLoading || state.loadFailed) return
+        if (state.isSaving || state.isLoading || state.hasLoadFailed) return
         val errors =
             draftOf(state).validate(reservedKeys = state.binaryEntries.map { it.key }.toSet())
         if (errors.isNotEmpty()) {
@@ -217,7 +217,7 @@ class DataObjectEditorViewModel @AssistedInject constructor(
 
     private fun save() {
         val state = _uiState.value
-        if (state.isSaving || state.isLoading || state.loadFailed) return
+        if (state.isSaving || state.isLoading || state.hasLoadFailed) return
         val draft = draftOf(state)
         val errors = draft.validate(reservedKeys = state.binaryEntries.map { it.key }.toSet())
         if (errors.isNotEmpty()) {

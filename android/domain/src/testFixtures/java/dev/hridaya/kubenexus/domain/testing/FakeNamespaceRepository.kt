@@ -26,5 +26,4 @@ class FakeNamespaceRepository(names: List<String> = listOf("default", "kube-syst
         created += clusterId to name
         return createResult
     }
-
 }

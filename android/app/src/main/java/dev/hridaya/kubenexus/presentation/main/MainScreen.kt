@@ -79,7 +79,7 @@ fun MainScreen(
         Box(
             modifier = modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .background(MaterialTheme.colorScheme.surfaceContainer),
         ) {
             MainNavDisplay(
                 navigation = navigation,
@@ -107,8 +107,8 @@ fun MainScreen(
             )
         }
 
-        if (navigation.showPortForwards) {
-            MainPortForwardSessionsEntry(onDismiss = { navigation.showPortForwards = false })
+        if (navigation.showsPortForwards) {
+            MainPortForwardSessionsEntry(onDismiss = { navigation.showsPortForwards = false })
         }
     }
 }
@@ -118,7 +118,8 @@ fun MainScreen(
 private fun navigationBarHeight(): Dp =
     when (NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfoV2())) {
         NavigationSuiteType.ShortNavigationBarCompact,
-        NavigationSuiteType.ShortNavigationBarMedium -> 64.dp
+        NavigationSuiteType.ShortNavigationBarMedium,
+            -> 64.dp
 
         else -> 0.dp
     }

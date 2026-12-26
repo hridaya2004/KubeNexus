@@ -236,7 +236,7 @@ private fun ArgoApplicationScreenPreview() {
                                 name = "guestbook-ui",
                                 sync = SyncStatus.OutOfSync,
                                 health = HealthStatus.Progressing,
-                                requiresPruning = false,
+                                needsPruning = false,
                             ),
                         ),
                         history = listOf(ApplicationDeployment(1, listOf("41847a3"), null, "admin")),

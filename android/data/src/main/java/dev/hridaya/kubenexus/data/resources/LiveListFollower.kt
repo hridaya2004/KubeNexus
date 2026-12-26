@@ -53,11 +53,11 @@ internal class LiveListFollower<S : KubeObjectSummary>(
         val signals = Channel<Signal<S>>(Channel.UNLIMITED)
         launch { adopted.collect { signals.send(Signal.Listed(it)) } }
 
-        var emitted = false
+        var hasEmitted = false
         var backoffMillis = MIN_BACKOFF_MILLIS
         suspend fun publish() {
             emit(objects.values.sortedWith(ORDER).map { it.summary })
-            emitted = true
+            hasEmitted = true
         }
 
         /** Waits, but takes a list handed in meanwhile instead of sitting on it; true if one arrived. */
@@ -75,8 +75,10 @@ internal class LiveListFollower<S : KubeObjectSummary>(
         }
 
         suspend fun backOff() {
-            if (!wait(backoffMillis)) backoffMillis =
-                (backoffMillis * 2).coerceAtMost(MAX_BACKOFF_MILLIS)
+            if (!wait(backoffMillis)) {
+                backoffMillis =
+                    (backoffMillis * 2).coerceAtMost(MAX_BACKOFF_MILLIS)
+            }
         }
 
         while (true) {
@@ -90,7 +92,7 @@ internal class LiveListFollower<S : KubeObjectSummary>(
 
                     is Result.Error -> {
                         onIssue(listed.error.message)
-                        if (!emitted) publish()
+                        if (!hasEmitted) publish()
                         backOff()
                         continue
                     }
@@ -142,19 +144,19 @@ internal class LiveListFollower<S : KubeObjectSummary>(
     ): Outcome {
         while (true) {
             var signal: Signal<S>? = signals.receive()
-            var changed = false
+            var hasChanged = false
             var outcome: Outcome? = null
             while (signal != null && outcome == null) {
                 when (signal) {
                     is Signal.Listed -> {
                         adopt(signal.list)
-                        changed = true
+                        hasChanged = true
                         outcome = Outcome.Adopted
                     }
 
                     is Signal.Event -> if (signal.generation == watchGeneration) {
                         if (apply(signal)) {
-                            changed = true
+                            hasChanged = true
                         } else {
                             onIssue("Received an update it could not read")
                             version = null
@@ -165,10 +167,9 @@ internal class LiveListFollower<S : KubeObjectSummary>(
                     is Signal.Failed -> if (signal.generation == watchGeneration) {
                         Log.w(
                             TAG,
-                            "Watch failed, relisting: ${LogSanitizer.sanitize(signal.message)}"
+                            "Watch failed, relisting: ${LogSanitizer.sanitize(signal.message)}",
                         )
-                        onIssue(
-                            LogSanitizer.sanitize(signal.message).ifBlank { "The watch failed" })
+                        onIssue(LogSanitizer.sanitize(signal.message).ifBlank { "The watch failed" })
                         version = null
                         outcome = Outcome.Failed
                     }
@@ -179,7 +180,7 @@ internal class LiveListFollower<S : KubeObjectSummary>(
                 }
                 if (outcome == null) signal = signals.tryReceive().getOrNull()
             }
-            if (changed) publish()
+            if (hasChanged) publish()
             if (outcome != null) return outcome
         }
     }
@@ -198,8 +199,8 @@ internal class LiveListFollower<S : KubeObjectSummary>(
                 BOOKMARK -> advance(
                     K8sJson.decodeFromString(
                         Versioned.serializer(),
-                        event.json
-                    ).metadata.resourceVersion
+                        event.json,
+                    ).metadata.resourceVersion,
                 )
 
                 DELETED -> codec.decodeObject(event.json).also { objects.remove(it.key) }

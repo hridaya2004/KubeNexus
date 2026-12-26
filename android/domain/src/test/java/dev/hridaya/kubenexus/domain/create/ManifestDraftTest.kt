@@ -135,7 +135,10 @@ class ManifestDraftTest {
             mapOf(port.field to "Port must be between 1 and 65535"),
             service.fill("web", "65536", "8080").validate(),
         )
-        assertEquals(setOf("name", "namespace"), service.named("Web").inNamespace("").fill("web", "80", "8080").validate().keys)
+        assertEquals(
+            setOf("name", "namespace"),
+            service.named("Web").inNamespace("").fill("web", "80", "8080").validate().keys,
+        )
     }
 
     @Test

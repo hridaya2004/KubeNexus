@@ -20,6 +20,7 @@ import dev.hridaya.kubenexus.domain.clusters.GetClustersUseCase
 import dev.hridaya.kubenexus.domain.clusters.UpdateClusterNameUseCase
 import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.uiText
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -38,7 +39,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** The saved clusters and everything that can be done with one, for every screen that shows them. */
 @HiltViewModel
@@ -79,9 +79,9 @@ class ClustersViewModel @Inject constructor(
                 getClusters(),
                 activeCluster.state.filter { it.isLoaded },
                 ::Pair,
-            ).catch { t ->
+            ).catch { cause ->
                 // The cluster list itself failed (e.g. the database). Keep the app usable.
-                Log.w(TAG, LogSanitizer.withStackTrace("Could not load clusters", t))
+                Log.w(TAG, LogSanitizer.withStackTrace("Could not load clusters", cause))
                 _uiState.update { it.copy(isLoading = false) }
             }.collect { (clusters, active) ->
                 _uiState.update {
@@ -117,7 +117,7 @@ class ClustersViewModel @Inject constructor(
     }
 
     private suspend fun loadUsage(clusterId: String) {
-        val info = getClusterInfo(clusterId).getOrNull()?.takeIf { it.metricsAvailable }
+        val info = getClusterInfo(clusterId).getOrNull()?.takeIf { it.hasMetrics }
         _uiState.update {
             // What was read from one cluster must not show once another is active.
             if (it.activeCluster?.id == clusterId) it.copy(usage = info?.usageStats().orEmpty()) else it

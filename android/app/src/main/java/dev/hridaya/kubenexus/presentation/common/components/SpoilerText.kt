@@ -53,15 +53,15 @@ fun SpoilerText(
     modifier: Modifier = Modifier,
     color: Color = LocalContentColor.current,
 ) {
-    var revealed by remember(text) { mutableStateOf(false) }
+    var isRevealed by remember(text) { mutableStateOf(false) }
     val reveal by animateFloatAsState(
-        targetValue = if (revealed) 1f else 0f,
+        targetValue = if (isRevealed) 1f else 0f,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "spoiler_reveal",
     )
     val specks =
         remember { Random(text.hashCode()).let { random -> List(SPECK_COUNT) { Speck(random) } } }
-    val time = if (revealed) {
+    val time = if (isRevealed) {
         null
     } else {
         rememberInfiniteTransition(label = "spoiler").animateFloat(
@@ -74,8 +74,8 @@ fun SpoilerText(
 
     Box(
         modifier = modifier
-            .clickable(onClickLabel = stringResource(if (revealed) R.string.common_hide else R.string.common_show)) {
-                revealed = !revealed
+            .clickable(onClickLabel = stringResource(if (isRevealed) R.string.common_hide else R.string.common_show)) {
+                isRevealed = !isRevealed
             }
             .drawBehind {
                 if (reveal >= 1f) return@drawBehind
@@ -103,8 +103,11 @@ fun SpoilerText(
             modifier = Modifier
                 .graphicsLayer { alpha = reveal }
                 .then(
-                    if (revealed) Modifier
-                    else Modifier.clearAndSetSemantics { contentDescription = hiddenDescription },
+                    if (isRevealed) {
+                        Modifier
+                    } else {
+                        Modifier.clearAndSetSemantics { contentDescription = hiddenDescription }
+                    },
                 ),
         )
     }

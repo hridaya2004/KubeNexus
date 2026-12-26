@@ -28,8 +28,11 @@ fun JsonElement.modify(path: JsonPath, change: (JsonElement) -> JsonElement?): J
             val updated =
                 if (rest.isEmpty()) change(this[index]) else this[index].modify(rest, change)
             JsonArray(
-                if (updated == null) filterIndexed { i, _ -> i != index }
-                else mapIndexed { i, old -> if (i == index) updated else old },
+                if (updated == null) {
+                    filterIndexed { position, _ -> position != index }
+                } else {
+                    mapIndexed { position, old -> if (position == index) updated else old }
+                },
             )
         }
 

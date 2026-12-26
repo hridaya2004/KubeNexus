@@ -48,7 +48,7 @@ internal fun ArgoApplicationDto.toArgoApplicationDetails(): ArgoApplicationDetai
                 name = it.name,
                 sync = syncStatusOf(it.status),
                 health = it.health?.toDomain(),
-                requiresPruning = it.requiresPruning,
+                needsPruning = it.requiresPruning,
             )
         },
         history = status.history.sortedByDescending { it.id }.map {
@@ -84,7 +84,7 @@ private fun ArgoOperationStateDto.toDomain() = SyncOperation(
 )
 
 private fun ArgoSourceDto.toDomain() = ApplicationSource(
-    repoUrl = repoURL,
+    repoUrl = repoUrl,
     path = path.ifBlank { null },
     chart = chart.ifBlank { null },
     targetRevision = targetRevision.ifBlank { null },

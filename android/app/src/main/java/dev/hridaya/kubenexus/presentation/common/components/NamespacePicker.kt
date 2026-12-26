@@ -48,25 +48,25 @@ fun NamespacePicker(
     val options = remember(availableNamespaces, selectedNamespace) {
         (availableNamespaces + selectedNamespace).distinct().sorted()
     }
-    var expanded by remember { mutableStateOf(false) }
+    var isExpanded by remember { mutableStateOf(false) }
     var query by remember(selectedNamespace) { mutableStateOf(selectedNamespace) }
-    var edited by remember(selectedNamespace) { mutableStateOf(false) }
-    val matching = remember(options, query, edited) {
-        if (edited) options.filter { it.contains(query.trim(), ignoreCase = true) } else options
+    var isEdited by remember(selectedNamespace) { mutableStateOf(false) }
+    val matching = remember(options, query, isEdited) {
+        if (isEdited) options.filter { it.contains(query.trim(), ignoreCase = true) } else options
     }
     val shown = remember(matching) { matching.take(MAX_SHOWN) }
 
     ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = it },
+        expanded = isExpanded,
+        onExpandedChange = { isExpanded = it },
         modifier = modifier.fillMaxWidth(),
     ) {
         AppTextField(
             value = query,
             onValueChange = {
                 query = it
-                edited = true
-                expanded = true
+                isEdited = true
+                isExpanded = true
             },
             label = { Text(stringResource(R.string.common_namespace)) },
             singleLine = true,
@@ -74,7 +74,7 @@ fun NamespacePicker(
             supportingText = namespaceError?.let { error -> { Text(error) } },
             trailingIcon = {
                 ExposedDropdownMenuDefaults.TrailingIcon(
-                    expanded = expanded,
+                    expanded = isExpanded,
                     modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.SecondaryEditable),
                 )
             },
@@ -83,13 +83,13 @@ fun NamespacePicker(
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
         )
         ExposedDropdownMenu(
-            expanded = expanded,
+            expanded = isExpanded,
             onDismissRequest = {
-                expanded = false
+                isExpanded = false
                 val typed = query.trim()
-                if (edited && typed in options) onSelectNamespace(typed)
+                if (isEdited && typed in options) onSelectNamespace(typed)
                 query = selectedNamespace
-                edited = false
+                isEdited = false
             },
             containerColor = MenuDefaults.groupStandardContainerColor,
             shape = MenuDefaults.standaloneGroupShape,
@@ -97,13 +97,13 @@ fun NamespacePicker(
         ) {
             val createCount = if (onCreateNamespaceClick != null) 1 else 0
             val count = createCount + (if (shown.isEmpty()) 1 else 0) + shown.size +
-                    (if (matching.size > shown.size) 1 else 0)
+                (if (matching.size > shown.size) 1 else 0)
             if (onCreateNamespaceClick != null) {
                 DropdownMenuItem(
                     text = {
                         Text(
                             stringResource(R.string.common_create_new_namespace),
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.primary,
                         )
                     },
                     leadingIcon = {
@@ -114,7 +114,7 @@ fun NamespacePicker(
                         )
                     },
                     onClick = {
-                        expanded = false
+                        isExpanded = false
                         onCreateNamespaceClick()
                     },
                     shape = MenuDefaults.itemShape(0, count).shape,
@@ -145,8 +145,8 @@ fun NamespacePicker(
                     onClick = {
                         onSelectNamespace(namespace)
                         query = namespace
-                        edited = false
-                        expanded = false
+                        isEdited = false
+                        isExpanded = false
                     },
                     contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                 )

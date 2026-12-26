@@ -8,7 +8,7 @@ data class GenericDetailUiState(
     val detail: DetailState<GenericObjectDetails> = DetailState(),
     /** Which editor to open, or null while that is unknown or the kind cannot be edited. */
     val editMode: EditMode? = null,
-    val offersPods: Boolean = false,
+    val canShowPods: Boolean = false,
 )
 
 /** The key/value editor suits a kind with a `data` map; any other kind is edited as JSON. */

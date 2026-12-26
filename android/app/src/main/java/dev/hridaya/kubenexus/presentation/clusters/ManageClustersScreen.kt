@@ -53,7 +53,7 @@ fun ManageClustersScreen(
         TopAppBarDefaults.MediumFlexibleAppBarWithoutSubtitleExpandedHeight,
     )
     val listState = rememberLazyListState()
-    val fabVisible = listState.rememberFabVisible()
+    val isFabVisible = listState.rememberFabVisible()
     Scaffold(
         modifier = modifier
             .fillMaxSize()
@@ -84,7 +84,7 @@ fun ManageClustersScreen(
                 modifier = Modifier
                     .aboveSnackbar()
                     .animateFloatingActionButton(
-                        visible = fabVisible,
+                        visible = isFabVisible,
                         alignment = Alignment.BottomEnd,
                     ),
                 icon = {

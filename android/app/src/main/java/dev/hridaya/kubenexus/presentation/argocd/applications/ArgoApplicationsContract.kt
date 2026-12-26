@@ -26,7 +26,7 @@ data class ArgoApplicationsUiState(
     val filter: ApplicationFilter = ApplicationFilter.All,
     /** What the info sheet tells, which opens once this has loaded. Null while it is closed. */
     val info: DetailState<ArgoCdAccountInfo>? = null,
-    val showLogoutDialog: Boolean = false,
+    val showsLogoutDialog: Boolean = false,
 )
 
 sealed interface ArgoApplicationsUiAction {

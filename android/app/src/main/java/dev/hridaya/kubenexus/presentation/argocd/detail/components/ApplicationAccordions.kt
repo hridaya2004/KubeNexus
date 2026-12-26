@@ -53,18 +53,18 @@ internal fun ApplicationResourcesAccordion(
     onOpenResource: (ManagedResource) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
     val sorted = remember(resources) { resources.sortedByDescending { it.needsAttention } }
     val outOfSync = resources.count { it.sync == SyncStatus.OutOfSync }
     AccordionSection(
         title = stringResource(R.string.common_resources),
         subtitle = pluralStringResource(R.plurals.common_resources_count, resources.size, resources.size) +
-                (if (outOfSync > 0) stringResource(R.string.argocd_out_of_sync_suffix, outOfSync) else "") +
-                // Argo CD may deploy to another cluster than the one the app shows.
-                (if (activeCluster != null) stringResource(R.string.argocd_opened_in, activeCluster) else ""),
+            (if (outOfSync > 0) stringResource(R.string.argocd_out_of_sync_suffix, outOfSync) else "") +
+            // Argo CD may deploy to another cluster than the one the app shows.
+            (if (activeCluster != null) stringResource(R.string.argocd_opened_in, activeCluster) else ""),
         icon = AppIcons.Outlined.Layers,
-        expanded = expanded,
-        onToggle = { expanded = !expanded },
+        expanded = isExpanded,
+        onToggle = { isExpanded = !isExpanded },
         count = sorted.size,
         loadedEmpty = resources.isEmpty(),
         modifier = modifier,
@@ -102,7 +102,7 @@ private val ManagedResource.isApplication: Boolean
 
 internal val ManagedResource.needsAttention: Boolean
     get() = sync == SyncStatus.OutOfSync ||
-            (health != null && health != HealthStatus.Healthy && health != HealthStatus.Suspended)
+        (health != null && health != HealthStatus.Healthy && health != HealthStatus.Suspended)
 
 internal fun ManagedResource.toRow(): ResourceRow = ResourceRow(
     id = "$group/$kind/$namespace/$name",
@@ -111,7 +111,7 @@ internal fun ManagedResource.toRow(): ResourceRow = ResourceRow(
     status = health?.tone
         ?: if (sync == SyncStatus.OutOfSync) StatusTone.Warning else StatusTone.Completed,
     statusLabel = uiText(health?.name ?: sync.label),
-    badge = if (requiresPruning) uiText(R.string.argocd_needs_pruning) else uiText(sync.label),
+    badge = if (needsPruning) uiText(R.string.argocd_needs_pruning) else uiText(sync.label),
     details = listOf(RowDetail(kind)),
 )
 
@@ -124,7 +124,7 @@ internal fun ApplicationHistoryAccordion(
     onRollback: (ApplicationDeployment) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
     AccordionSection(
         title = stringResource(R.string.argocd_history),
         subtitle = when {
@@ -133,8 +133,8 @@ internal fun ApplicationHistoryAccordion(
             else -> pluralStringResource(R.plurals.common_deployments_count, history.size, history.size)
         },
         icon = AppIcons.Outlined.Schedule,
-        expanded = expanded,
-        onToggle = { expanded = !expanded },
+        expanded = isExpanded,
+        onToggle = { isExpanded = !isExpanded },
         count = history.size,
         loadedEmpty = history.isEmpty(),
         modifier = modifier,

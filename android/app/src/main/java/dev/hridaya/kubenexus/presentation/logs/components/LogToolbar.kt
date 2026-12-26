@@ -28,8 +28,8 @@ import dev.hridaya.kubenexus.ui.icons.AppIcons
 /** How the lines are shown, which the toolbar switches. */
 @Stable
 internal class LogDisplay {
-    var showSearch by mutableStateOf(false)
-    var wrapLines by mutableStateOf(true)
+    var showsSearch by mutableStateOf(false)
+    var shouldWrapLines by mutableStateOf(true)
 }
 
 internal enum class LogExport { COPY, FILE, LINK }
@@ -66,22 +66,22 @@ internal fun LogToolbar(
             if (state.isLoading) {
                 AppLoadingIndicator(
                     modifier = Modifier.size(24.dp),
-                    color = LocalContentColor.current
+                    color = LocalContentColor.current,
                 )
             } else {
                 Icon(AppIcons.Outlined.Description, contentDescription = stringResource(R.string.logs_fetch_logs))
             }
         }
         IconToggleButton(
-            checked = display.showSearch,
-            onCheckedChange = { display.showSearch = it },
+            checked = display.showsSearch,
+            onCheckedChange = { display.showsSearch = it },
             shapes = IconButtonDefaults.toggleableShapes(),
         ) {
             Icon(AppIcons.Outlined.Search, contentDescription = stringResource(R.string.common_search))
         }
         IconToggleButton(
-            checked = display.wrapLines,
-            onCheckedChange = { display.wrapLines = it },
+            checked = display.shouldWrapLines,
+            onCheckedChange = { display.shouldWrapLines = it },
             shapes = IconButtonDefaults.toggleableShapes(),
         ) {
             Icon(
@@ -95,8 +95,8 @@ internal fun LogToolbar(
                 OverflowItem(
                     label = stringResource(R.string.logs_fetch_all_logs),
                     icon = AppIcons.Outlined.Description,
-                    onClick = { onAction(LogsUiAction.Fetch(all = true)) },
-                    enabled = canFetch,
+                    onClick = { onAction(LogsUiAction.Fetch(shouldFetchAll = true)) },
+                    isEnabled = canFetch,
                 ),
                 OverflowItem(
                     stringResource(R.string.logs_copy_all),

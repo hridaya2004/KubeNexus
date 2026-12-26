@@ -71,14 +71,14 @@ fun ManageClusterCard(
     shape: Shape = MaterialTheme.shapes.large,
     testStatus: ClusterTestStatus = ClusterTestStatus.IDLE,
 ) {
-    val active = cluster.isActive
+    val isActive = cluster.isActive
     val scheme = MaterialTheme.colorScheme
-    val failing = testStatus == ClusterTestStatus.UNHEALTHY || cluster.credentialsUnavailable
+    val isFailing = testStatus == ClusterTestStatus.UNHEALTHY || cluster.areCredentialsUnavailable
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = if (active) {
+            containerColor = if (isActive) {
                 scheme.primaryContainer
             } else {
                 scheme.surfaceContainer
@@ -95,20 +95,20 @@ fun ManageClusterCard(
             ) {
                 ClusterIcon(
                     colors = when {
-                        failing || cluster.skipsTlsVerify ->
+                        isFailing || cluster.shouldSkipTlsVerify ->
                             TileColors(scheme.errorContainer, scheme.onErrorContainer)
 
-                        active -> TileColors(scheme.primary, scheme.onPrimary)
+                        isActive -> TileColors(scheme.primary, scheme.onPrimary)
                         else -> TileColors(scheme.secondaryContainer, scheme.onSecondaryContainer)
                     },
                     size = 52.dp,
-                    failing = failing,
-                    insecure = cluster.skipsTlsVerify,
+                    failing = isFailing,
+                    insecure = cluster.shouldSkipTlsVerify,
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = cluster.name,
-                        style = if (active) {
+                        style = if (isActive) {
                             MaterialTheme.typography.headlineSmallEmphasized
                         } else {
                             MaterialTheme.typography.titleMedium
@@ -118,7 +118,7 @@ fun ManageClusterCard(
                     )
                     CompositionLocalProvider(
                         LocalContentColor provides
-                                if (active) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                            if (isActive) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
                     ) {
                         ClusterDetails(cluster)
                     }
@@ -126,7 +126,7 @@ fun ManageClusterCard(
                 ClusterOverflowMenu(onEdit = onEdit, onDelete = onDelete)
             }
 
-            if (cluster.credentialsUnavailable) {
+            if (cluster.areCredentialsUnavailable) {
                 CredentialsWarning()
             }
 
@@ -135,13 +135,13 @@ fun ManageClusterCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 StatusPills(
-                    active = active,
-                    insecure = cluster.skipsTlsVerify,
+                    active = isActive,
+                    insecure = cluster.shouldSkipTlsVerify,
                     testStatus = testStatus,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
                 PrimaryAction(
-                    active = active,
+                    active = isActive,
                     testStatus = testStatus,
                     onSelectActive = onSelectActive,
                     onTestConnection = onTestConnection,
@@ -225,10 +225,10 @@ internal fun ClusterIcon(
 
 @Composable
 private fun ClusterOverflowMenu(onEdit: () -> Unit, onDelete: () -> Unit) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
     Box {
         IconButton(
-            onClick = { expanded = true },
+            onClick = { isExpanded = true },
             shapes = IconButtonDefaults.shapes(),
         ) {
             Icon(
@@ -237,8 +237,8 @@ private fun ClusterOverflowMenu(onEdit: () -> Unit, onDelete: () -> Unit) {
             )
         }
         ClusterActionsMenu(
-            expanded = expanded,
-            onDismiss = { expanded = false },
+            expanded = isExpanded,
+            onDismiss = { isExpanded = false },
             onEdit = onEdit,
             onDelete = onDelete,
         )
@@ -305,7 +305,7 @@ private fun StatusPills(
     active: Boolean,
     insecure: Boolean,
     testStatus: ClusterTestStatus,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     FlowRow(
         modifier = modifier,
@@ -381,13 +381,13 @@ private fun PrimaryAction(
         return
     }
 
-    val testing = testStatus == ClusterTestStatus.TESTING
+    val isTesting = testStatus == ClusterTestStatus.TESTING
     OutlinedButton(
         onClick = onTestConnection,
-        enabled = !testing,
-        shapes = ButtonDefaults.shapes()
+        enabled = !isTesting,
+        shapes = ButtonDefaults.shapes(),
     ) {
-        if (testing) {
+        if (isTesting) {
             AppLoadingIndicator(
                 modifier = Modifier.size(ButtonDefaults.IconSize),
                 color = LocalContentColor.current,
@@ -410,7 +410,7 @@ private fun ManageClusterCardPreview() {
     KubeNexusTheme {
         Column(
             verticalArrangement = Arrangement.spacedBy(2.dp),
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         ) {
             ManageClusterCard(
                 cluster = Cluster(
@@ -418,7 +418,7 @@ private fun ManageClusterCardPreview() {
                     name = "production-cluster",
                     serverUrl = "https://k8s.example.com:6443",
                     contextName = "prod-context",
-                    skipsTlsVerify = true,
+                    shouldSkipTlsVerify = true,
                     userName = "admin",
                     namespace = "default",
                     isActive = true,
@@ -435,7 +435,7 @@ private fun ManageClusterCardPreview() {
                     name = "staging",
                     serverUrl = "https://192.168.2.5:16443",
                     contextName = "staging",
-                    credentialsUnavailable = true,
+                    areCredentialsUnavailable = true,
                 ),
                 onSelectActive = {},
                 onTestConnection = {},

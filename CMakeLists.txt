@@ -133,11 +133,12 @@ app(install-release installRelease)
 
 add_custom_target(lint
   COMMAND go vet ./...
-  COMMAND ${GRADLE} lint
+  COMMAND ${GRADLE} lint ktlintCheck detekt
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/k8s-engine USES_TERMINAL VERBATIM)
 
 add_custom_target(fmt
   COMMAND gofmt -w k8s-engine
   COMMAND zig fmt libghostty/build.zig libghostty/build.zig.zon
   COMMAND clang-format -i libghostty/src/ghostty_bridge.c
+  COMMAND ${GRADLE} ktlintFormat
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} VERBATIM)

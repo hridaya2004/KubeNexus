@@ -4,9 +4,9 @@ import dev.hridaya.kubenexus.data.source.remote.dto.K8sJson
 import dev.hridaya.kubenexus.data.source.remote.dto.NAMED_PORT_UNRESOLVED
 import dev.hridaya.kubenexus.data.source.remote.dto.ServiceDto
 import dev.hridaya.kubenexus.domain.resources.ServicePortDetail
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.time.Instant
 
 /**
  * Exercises the Service mappers against real Kubernetes API payloads,
@@ -33,8 +33,9 @@ class ServiceMapperTest {
                 targetPort = 8080,
                 nodePort = 30080,
                 protocol = "TCP",
-                name = "http"
-            ), http
+                name = "http",
+            ),
+            http,
         )
 
         // A named targetPort cannot be an Int; it must not fail the decode and

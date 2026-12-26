@@ -51,12 +51,12 @@ import dev.hridaya.kubenexus.presentation.navigation.Destination
 import dev.hridaya.kubenexus.presentation.navigation.Screen
 import dev.hridaya.kubenexus.presentation.settings.SettingsScreen
 import dev.hridaya.kubenexus.presentation.settings.SettingsViewModel
+import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
-import kotlin.math.abs
 
 @Composable
 internal fun MainTopLevelScaffold(
@@ -102,8 +102,8 @@ internal fun MainTopLevelScaffold(
     }
     val reselects = remember { MutableSharedFlow<Destination>(extraBufferCapacity = 1) }
 
-    val fabMenuOpen by remember(homeViewModel) {
-        homeViewModel.uiState.map { it.showFabMenu }.distinctUntilChanged()
+    val isFabMenuOpen by remember(homeViewModel) {
+        homeViewModel.uiState.map { it.showsFabMenu }.distinctUntilChanged()
     }.collectAsStateWithLifecycle(initialValue = false)
     var scaffoldCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var pageBounds by remember { mutableStateOf(Rect.Zero) }
@@ -111,12 +111,12 @@ internal fun MainTopLevelScaffold(
     NavigationSuiteScaffold(
         navigationItems = {
             Destination.topLevelDestinations.forEach { destination ->
-                val selected = currentDestination == destination
+                val isSelected = currentDestination == destination
                 NavigationSuiteItem(
-                    selected = selected,
+                    selected = isSelected,
                     onClick = {
                         homeViewModel.onAction(HomeUiAction.DismissFabMenu)
-                        if (selected) {
+                        if (isSelected) {
                             reselects.tryEmit(destination)
                         } else {
                             navigation.currentDestination = destination
@@ -124,7 +124,7 @@ internal fun MainTopLevelScaffold(
                     },
                     icon = {
                         Icon(
-                            imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
+                            imageVector = if (isSelected) destination.selectedIcon else destination.unselectedIcon,
                             contentDescription = null,
                         )
                     },
@@ -135,12 +135,12 @@ internal fun MainTopLevelScaffold(
         },
         modifier = modifier
             .fillMaxSize()
-            .scrimAround(pageBounds, visible = fabMenuOpen)
+            .scrimAround(pageBounds, visible = isFabMenuOpen)
             .onPlaced { scaffoldCoordinates = it },
     ) {
         HorizontalPager(
             state = pagerState,
-            userScrollEnabled = !fabMenuOpen,
+            userScrollEnabled = !isFabMenuOpen,
             modifier = Modifier
                 .fillMaxSize()
                 .onPlaced { page ->
@@ -174,7 +174,7 @@ internal fun MainTopLevelScaffold(
                                 },
                                 onCreateResource = { navigation.open(Screen.CreateResource(it.key)) },
                                 activePortForwardCount = activeForwardCount,
-                                onOpenPortForwardSessions = { navigation.showPortForwards = true },
+                                onOpenPortForwardSessions = { navigation.showsPortForwards = true },
                             )
                         }
 
@@ -186,7 +186,7 @@ internal fun MainTopLevelScaffold(
                                 onOpenResources = { navigation.open(Screen.ResourceList(it.key)) },
                                 onCreateResource = { navigation.open(Screen.CreateResource(it.key)) },
                                 activePortForwardCount = activeForwardCount,
-                                onOpenPortForwardSessions = { navigation.showPortForwards = true },
+                                onOpenPortForwardSessions = { navigation.showsPortForwards = true },
                             )
                         }
 

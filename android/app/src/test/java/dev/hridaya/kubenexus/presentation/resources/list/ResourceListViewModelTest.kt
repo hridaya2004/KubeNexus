@@ -135,8 +135,8 @@ class ResourceListViewModelTest {
                 targetPort = 8080,
                 nodePort = null,
                 protocol = "TCP",
-                name = "http"
-            )
+                name = "http",
+            ),
         ),
         creationTimestampMillis = 0L,
     )
@@ -167,7 +167,7 @@ class ResourceListViewModelTest {
     }
 
     @Test
-    fun `opening with an empty cache syncs the namespace once`() = vmTest {
+    fun `opening with an empty cache syncs the namespace once`() = vmTest { _ ->
         assertEquals(
             listOf(NamespaceScope.Only("team-a")),
             syncsOnOpen.map { it.scope },
@@ -188,7 +188,7 @@ class ResourceListViewModelTest {
             FakeResourceRepository.SyncCall(
                 CLUSTER,
                 ResourceKinds.Services,
-                NamespaceScope.Only("team-a")
+                NamespaceScope.Only("team-a"),
             ),
             resources.syncCalls.single(),
         )
@@ -235,7 +235,7 @@ class ResourceListViewModelTest {
             cached = listOf(
                 service("web", "team-a"),
                 service("api", "team-b"),
-                service("db", "team-c")
+                service("db", "team-c"),
             ),
         ) { viewModel ->
             viewModel.onAction(ResourceListUiAction.SetNamespaces(setOf("team-a", "team-b")))

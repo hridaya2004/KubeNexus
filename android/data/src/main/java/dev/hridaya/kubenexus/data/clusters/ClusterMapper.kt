@@ -11,8 +11,8 @@ internal fun ClusterEntity.toDomain(encryptor: KubeconfigEncryptor): Cluster {
         id = id,
         name = name,
         serverUrl = serverUrl,
-        credentialsUnavailable = rawKubeconfig.isNotBlank() && kubeconfig.isBlank(),
-        skipsTlsVerify = skipsTlsVerify(kubeconfig),
+        areCredentialsUnavailable = rawKubeconfig.isNotBlank() && kubeconfig.isBlank(),
+        shouldSkipTlsVerify = skipsTlsVerify(kubeconfig),
         contextName = contextName,
         userName = userName,
         namespace = namespace,
@@ -23,24 +23,22 @@ internal fun ClusterEntity.toDomain(encryptor: KubeconfigEncryptor): Cluster {
 /** Looks for the setting before parsing, as this runs for every cluster on every database change. */
 private fun skipsTlsVerify(kubeconfig: String): Boolean =
     "insecure-skip-tls-verify" in kubeconfig &&
-            runCatching { KubeconfigParser.parse(kubeconfig).insecureSkipTlsVerify }
-                .getOrDefault(false)
+        runCatching { KubeconfigParser.parse(kubeconfig).shouldSkipTlsVerify }
+            .getOrDefault(false)
 
 /** The kubeconfig is not part of the domain model, so it is passed in to be stored encrypted. */
 internal fun Cluster.toEntity(
     rawKubeconfig: String,
     encryptor: KubeconfigEncryptor,
     createdAt: Long,
-): ClusterEntity {
-    return ClusterEntity(
-        id = id,
-        name = name,
-        serverUrl = serverUrl,
-        rawKubeconfig = encryptor.encrypt(rawKubeconfig),
-        contextName = contextName,
-        userName = userName,
-        namespace = namespace,
-        isActive = isActive,
-        createdAt = createdAt,
-    )
-}
+): ClusterEntity = ClusterEntity(
+    id = id,
+    name = name,
+    serverUrl = serverUrl,
+    rawKubeconfig = encryptor.encrypt(rawKubeconfig),
+    contextName = contextName,
+    userName = userName,
+    namespace = namespace,
+    isActive = isActive,
+    createdAt = createdAt,
+)

@@ -4,9 +4,9 @@ import dev.hridaya.kubenexus.core.di.ApplicationScope
 import dev.hridaya.kubenexus.data.clusters.PlaintextClusterMigration
 import dev.hridaya.kubenexus.data.logcat.LogcatCollector
 import dev.hridaya.kubenexus.data.nativebridge.KubeNexusNativeBridge
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * Work the data layer starts once per process. The native runtime initializes in the background,

@@ -31,6 +31,7 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceType
 import dev.hridaya.kubenexus.domain.resources.podIntermediates
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,7 +47,6 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import javax.inject.Inject
 
 /**
  * The single [ResourceRepository] implementation for every kind.
@@ -94,7 +94,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
                 },
             ).run { send(it) }
         }
-            .onCompletion { liveIssues.update { it - key } }
+            .onCompletion { liveIssues.update { issues -> issues - key } }
             .distinctUntilChanged()
             .flowOn(dispatcherProvider.io)
     }
@@ -123,9 +123,10 @@ internal class ResourceRepositoryImpl @Inject constructor(
                         ListKey(
                             clusterId.orEmpty(),
                             kind.type,
-                            namespace.orEmpty()
-                        ), list
-                    )
+                            namespace.orEmpty(),
+                        ),
+                        list,
+                    ),
                 )
             }
             .map { }
@@ -160,7 +161,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
                 type,
                 namespace.orEmpty(),
                 resourceVersion,
-                listener
+                listener,
             )
         }
 
@@ -239,7 +240,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
     private fun selectedPods(
         kubeconfig: String,
         namespace: String,
-        service: String
+        service: String,
     ): Result<List<Pod>> {
         val spec = K8sJson.parseToJsonElement(service).jsonObject["spec"] as? JsonObject
         val selector = (spec?.get("selector") as? JsonObject).orEmpty()
@@ -358,7 +359,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
         namespace: String,
         name: String,
     ): Result<EditableManifest> {
-        if ((kind as? GenericKind)?.sensitive == true) {
+        if ((kind as? GenericKind)?.isSensitive == true) {
             return Result.Error(AppError.Validation("${kind.type.kind} values can only be edited as entries"))
         }
         return clusterCalls.run(clusterId, "Failed to read ${kind.type.kind} '$name'") { cluster ->
@@ -395,7 +396,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
                         return@run Result.Error(
                             AppError.Unknown(
                                 "Created ${documents.take(index).joinToString { it.first.label }}, " +
-                                        "but ${document.label} failed: ${created.error.message}",
+                                    "but ${document.label} failed: ${created.error.message}",
                             ),
                         )
                     }
@@ -446,7 +447,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
         kubeconfig: String,
         type: ResourceType,
         namespace: String,
-        name: String
+        name: String,
     ): List<EventDto> =
         when (val events = nativeBridge.listEvents(kubeconfig, namespace, type.kind, name)) {
             is Result.Success -> try {
@@ -458,7 +459,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
             } catch (e: SerializationException) {
                 Log.w(
                     TAG,
-                    "Unreadable events for ${type.kind} '$name': ${LogSanitizer.sanitize(e.message)}"
+                    "Unreadable events for ${type.kind} '$name': ${LogSanitizer.sanitize(e.message)}",
                 )
                 emptyList()
             }
@@ -466,7 +467,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
             is Result.Error -> {
                 Log.w(
                     TAG,
-                    "Failed to load events for ${type.kind} '$name': ${LogSanitizer.sanitize(events.error.message)}"
+                    "Failed to load events for ${type.kind} '$name': ${LogSanitizer.sanitize(events.error.message)}",
                 )
                 emptyList()
             }
@@ -478,7 +479,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
 
     /** The namespace to list, or null for every namespace (always so for cluster-scoped types). */
     private fun NamespaceScope.namespaceFor(type: ResourceType): String? = when {
-        !type.namespaced -> null
+        !type.isNamespaced -> null
         this is NamespaceScope.Only -> namespace
         else -> null
     }

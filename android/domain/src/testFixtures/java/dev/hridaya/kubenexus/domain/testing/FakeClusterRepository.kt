@@ -30,15 +30,15 @@ class FakeClusterRepository(
     var testResult: Result<String> = Result.Success("OK")
     var healthResult: Result<ClusterHealth> = Result.Success(
         ClusterHealth(
-            livez = true,
-            readyz = true,
-            healthz = true,
+            isLive = true,
+            isReady = true,
+            isHealthy = true,
             serverVersion = "v1.30.0",
             statusMessage = "Ready",
         ),
     )
     var healthDelayMs = 0L
-    var cacheCleared = false
+    var wasCacheCleared = false
         private set
 
     private var added = 0
@@ -84,7 +84,7 @@ class FakeClusterRepository(
     }
 
     override suspend fun clearCachedData(): Result<Unit> {
-        cacheCleared = true
+        wasCacheCleared = true
         return Result.Success(Unit)
     }
 

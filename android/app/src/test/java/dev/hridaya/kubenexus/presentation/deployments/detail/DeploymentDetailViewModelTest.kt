@@ -93,7 +93,7 @@ class DeploymentDetailViewModelTest {
                 userName = "admin",
                 namespace = "default",
                 isActive = true,
-            )
+            ),
         )
     }
 
@@ -114,7 +114,7 @@ class DeploymentDetailViewModelTest {
             scaleDeploymentUseCase = ScaleDeploymentUseCase(fakeDeploymentRepository, resources),
             restartDeploymentUseCase = RestartDeploymentUseCase(
                 fakeDeploymentRepository,
-                resources
+                resources,
             ),
             dispatcherProvider = testDispatcherProvider,
         )
@@ -166,7 +166,7 @@ class DeploymentDetailViewModelTest {
         val job = launch { viewModel.effects.toList(effects) }
 
         viewModel.onAction(DeploymentDetailUiAction.OpenScaleDialog)
-        assertTrue(viewModel.uiState.value.showScaleDialog)
+        assertTrue(viewModel.uiState.value.showsScaleDialog)
         assertEquals(3, viewModel.uiState.value.scaleInput)
 
         viewModel.onAction(DeploymentDetailUiAction.ScaleInputChanged(5))
@@ -185,11 +185,13 @@ class DeploymentDetailViewModelTest {
             fakeDeploymentRepository.lastCall,
         )
 
-        assertTrue(effects.any {
-            it is DeploymentDetailUiEffect.ShowSnackbar && it.message.english.contains(
-                "5"
-            )
-        })
+        assertTrue(
+            effects.any {
+                it is DeploymentDetailUiEffect.ShowSnackbar && it.message.english.contains(
+                    "5",
+                )
+            },
+        )
 
         job.cancel()
         viewModel.viewModelScope.cancel()
@@ -214,11 +216,13 @@ class DeploymentDetailViewModelTest {
             advanceUntilIdle()
 
             assertFalse(viewModel.uiState.value.isMutating)
-            assertTrue(effects.any {
-                it is DeploymentDetailUiEffect.ShowSnackbar && it.message.english.contains(
-                    "RBAC denied"
-                )
-            })
+            assertTrue(
+                effects.any {
+                    it is DeploymentDetailUiEffect.ShowSnackbar && it.message.english.contains(
+                        "RBAC denied",
+                    )
+                },
+            )
 
             job.cancel()
             viewModel.viewModelScope.cancel()
@@ -236,7 +240,7 @@ class DeploymentDetailViewModelTest {
             val job = launch { viewModel.effects.toList(effects) }
 
             viewModel.onAction(DeploymentDetailUiAction.OpenRestartDialog)
-            assertTrue(viewModel.uiState.value.showRestartDialog)
+            assertTrue(viewModel.uiState.value.showsRestartDialog)
 
             viewModel.onAction(DeploymentDetailUiAction.ConfirmRestart)
             advanceUntilIdle()
@@ -246,9 +250,11 @@ class DeploymentDetailViewModelTest {
                 fakeDeploymentRepository.lastCall,
             )
 
-            assertTrue(effects.any {
-                it is DeploymentDetailUiEffect.ShowSnackbar && it.message.english == "Restarting \"nginx\""
-            })
+            assertTrue(
+                effects.any {
+                    it is DeploymentDetailUiEffect.ShowSnackbar && it.message.english == "Restarting \"nginx\""
+                },
+            )
 
             job.cancel()
             viewModel.viewModelScope.cancel()
@@ -266,7 +272,7 @@ class DeploymentDetailViewModelTest {
             val job = launch { viewModel.effects.toList(effects) }
 
             viewModel.onAction(DeploymentDetailUiAction.OpenDeleteDialog)
-            assertTrue(viewModel.uiState.value.showDeleteDialog)
+            assertTrue(viewModel.uiState.value.showsDeleteDialog)
 
             viewModel.onAction(DeploymentDetailUiAction.ConfirmDelete)
             advanceUntilIdle()
@@ -276,7 +282,7 @@ class DeploymentDetailViewModelTest {
                     "c1",
                     ResourceKinds.Deployments,
                     "default",
-                    "nginx"
+                    "nginx",
                 ),
                 resources.deleteCalls.single(),
             )
@@ -292,19 +298,19 @@ class DeploymentDetailViewModelTest {
         val viewModel = createViewModel()
 
         viewModel.onAction(DeploymentDetailUiAction.OpenScaleDialog)
-        assertTrue(viewModel.uiState.value.showScaleDialog)
+        assertTrue(viewModel.uiState.value.showsScaleDialog)
         viewModel.onAction(DeploymentDetailUiAction.DismissScaleDialog)
-        assertFalse(viewModel.uiState.value.showScaleDialog)
+        assertFalse(viewModel.uiState.value.showsScaleDialog)
 
         viewModel.onAction(DeploymentDetailUiAction.OpenRestartDialog)
-        assertTrue(viewModel.uiState.value.showRestartDialog)
+        assertTrue(viewModel.uiState.value.showsRestartDialog)
         viewModel.onAction(DeploymentDetailUiAction.DismissRestartDialog)
-        assertFalse(viewModel.uiState.value.showRestartDialog)
+        assertFalse(viewModel.uiState.value.showsRestartDialog)
 
         viewModel.onAction(DeploymentDetailUiAction.OpenDeleteDialog)
-        assertTrue(viewModel.uiState.value.showDeleteDialog)
+        assertTrue(viewModel.uiState.value.showsDeleteDialog)
         viewModel.onAction(DeploymentDetailUiAction.DismissDeleteDialog)
-        assertFalse(viewModel.uiState.value.showDeleteDialog)
+        assertFalse(viewModel.uiState.value.showsDeleteDialog)
 
         viewModel.viewModelScope.cancel()
     }

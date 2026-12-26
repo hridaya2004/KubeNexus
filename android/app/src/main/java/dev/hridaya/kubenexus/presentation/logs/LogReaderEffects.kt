@@ -8,7 +8,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
-import dev.hridaya.kubenexus.presentation.common.share.LogExportHelper
+import dev.hridaya.kubenexus.presentation.common.share.LogExporter
 
 /**
  * What a screen with [logs] does besides showing them: it closes a live stream while it is
@@ -24,7 +24,7 @@ internal fun LogReaderEffects(logs: LogReader, title: String) {
         logs.uploads.collect { upload ->
             when (upload) {
                 is Result.Success ->
-                    LogExportHelper.shareLink(context, messenger, upload.data, subject = title)
+                    LogExporter.shareLink(context, messenger, upload.data, subject = title)
 
                 is Result.Error -> messenger.show(
                     resources.getString(R.string.logs_export_failed_named, upload.error.message),

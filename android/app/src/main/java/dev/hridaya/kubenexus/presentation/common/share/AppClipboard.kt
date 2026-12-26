@@ -13,7 +13,7 @@ import android.os.PersistableBundle
  * traces and object metadata can contain credentials or personal data, so those copies are
  * flagged with [ClipDescription.EXTRA_IS_SENSITIVE], which hides the preview.
  */
-object ClipboardHelper {
+object AppClipboard {
 
     fun copy(context: Context, label: String, text: String, sensitive: Boolean) {
         val clip = ClipData.newPlainText(label, text)

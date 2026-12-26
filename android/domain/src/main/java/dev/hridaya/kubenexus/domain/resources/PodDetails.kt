@@ -3,7 +3,7 @@ package dev.hridaya.kubenexus.domain.resources
 data class ContainerDetail(
     val name: String,
     val image: String,
-    val ready: Boolean,
+    val isReady: Boolean,
     val restartCount: Int,
     val state: String = "Running",
 )
@@ -24,7 +24,7 @@ data class PodEventDetail(
     val type: String,
     val reason: String,
     val message: String,
-    val age: String
+    val age: String,
 )
 
 data class PodDetails(

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -101,7 +100,7 @@ fun HomeWorkloadsList(
                 isOpen = { it in expandedGroups },
             )
             customGroups.forEach { (apiGroup, resources) ->
-                val expanded = apiGroup in expandedGroups
+                val isExpanded = apiGroup in expandedGroups
                 val segment = segments.getValue(apiGroup)
                 item(key = "custom/$apiGroup", contentType = "accordion") {
                     AccordionHeader(
@@ -111,17 +110,17 @@ fun HomeWorkloadsList(
                             resources.size,
                             resources.size,
                         ),
-                        expanded = expanded,
+                        expanded = isExpanded,
                         onClick = {
                             expandedGroups =
-                                if (expanded) expandedGroups - apiGroup else expandedGroups + apiGroup
+                                if (isExpanded) expandedGroups - apiGroup else expandedGroups + apiGroup
                         },
                         shapes = segment.shapes(),
                         modifier = Modifier.itemMotion()
                             .padding(top = if (segment.index == 0) ACCORDION_SPACING else 0.dp),
                     )
                 }
-                if (expanded) {
+                if (isExpanded) {
                     itemsIndexed(
                         resources,
                         key = { _, presentation -> presentation.key },
@@ -172,7 +171,7 @@ private fun GroupEntries(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(
                     index = group.resources.size + index,
-                    count = count
+                    count = count,
                 ),
                 enabled = false,
             )

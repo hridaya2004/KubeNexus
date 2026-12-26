@@ -50,8 +50,8 @@ fun InAppUpdate() {
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
 
-    var offered by rememberSaveable { mutableStateOf(false) }
-    var restartDeclined by rememberSaveable { mutableStateOf(false) }
+    var wasOffered by rememberSaveable { mutableStateOf(false) }
+    var wasRestartDeclined by rememberSaveable { mutableStateOf(false) }
     var downloaded by remember { mutableStateOf<AppUpdateResult.Downloaded?>(null) }
 
     LaunchedEffect(manager, lifecycleOwner) {
@@ -62,14 +62,14 @@ fun InAppUpdate() {
             .catch {
                 Log.w(
                     TAG,
-                    "In-app update check failed: ${LogSanitizer.sanitize(it.message)}"
+                    "In-app update check failed: ${LogSanitizer.sanitize(it.message)}",
                 )
             }
             .collect { result ->
                 when (result) {
                     is AppUpdateResult.Available -> {
-                        if (!offered && result.updateInfo.isFlexibleUpdateAllowed) {
-                            offered = true
+                        if (!wasOffered && result.updateInfo.isFlexibleUpdateAllowed) {
+                            wasOffered = true
                             result.startFlexibleUpdate(launcher)
                         }
                     }
@@ -81,9 +81,9 @@ fun InAppUpdate() {
     }
 
     val ready = downloaded
-    if (ready != null && !restartDeclined) {
+    if (ready != null && !wasRestartDeclined) {
         AlertDialog(
-            onDismissRequest = { restartDeclined = true },
+            onDismissRequest = { wasRestartDeclined = true },
             title = { Text(stringResource(R.string.update_update_ready)) },
             text = { Text(stringResource(R.string.update_restart_to_install_it)) },
             confirmButton = {
@@ -96,7 +96,7 @@ fun InAppUpdate() {
                                 if (e is CancellationException) throw e
                                 Log.w(
                                     TAG,
-                                    "Completing the update failed: ${LogSanitizer.sanitize(e.message)}"
+                                    "Completing the update failed: ${LogSanitizer.sanitize(e.message)}",
                                 )
                                 Toast.makeText(
                                     context,
@@ -112,7 +112,7 @@ fun InAppUpdate() {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { restartDeclined = true }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { wasRestartDeclined = true }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.common_later))
                 }
             },

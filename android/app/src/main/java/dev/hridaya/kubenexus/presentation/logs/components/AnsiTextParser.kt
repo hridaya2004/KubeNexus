@@ -8,7 +8,7 @@ import androidx.compose.ui.text.withStyle
 
 internal fun parseAnsiToAnnotatedString(
     rawText: String,
-    highlightQuery: String = ""
+    highlightQuery: String = "",
 ): AnnotatedString {
     val cleanText = rawText.replace("\r", "")
     val builder = AnnotatedString.Builder()
@@ -78,7 +78,7 @@ private fun appendWithHighlight(
     text: String,
     baseColor: Color,
     isBold: Boolean,
-    query: String
+    query: String,
 ) {
     if (query.isBlank() || !text.contains(query, ignoreCase = true)) {
         builder.withStyle(

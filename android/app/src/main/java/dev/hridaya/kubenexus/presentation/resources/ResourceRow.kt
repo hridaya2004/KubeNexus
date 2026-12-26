@@ -42,16 +42,16 @@ data class RowDetail(
     val text: UiText,
     val label: UiText? = null,
     /** For addresses, images and other machine values. */
-    val monospace: Boolean = false,
+    val isMonospace: Boolean = false,
     /** Read out instead of [text] when that is shortened. */
     val spokenText: String? = null,
 ) {
     constructor(
         text: String,
         label: UiText? = null,
-        monospace: Boolean = false,
+        isMonospace: Boolean = false,
         spokenText: String? = null,
-    ) : this(uiText(text), label, monospace, spokenText)
+    ) : this(uiText(text), label, isMonospace, spokenText)
 }
 
 /** `registry.example.com/team/api:1.2` as `api:1.2`, without any digest. */

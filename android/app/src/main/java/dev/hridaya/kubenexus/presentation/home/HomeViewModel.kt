@@ -16,6 +16,7 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.CustomResourceCatalog
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +31,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -62,8 +62,8 @@ class HomeViewModel @Inject constructor(
                 _uiState.update { it.copy(isRefreshing = false, lastRefreshedAt = null) }
                 if (clusterId == null) return@collectLatest
                 val lastRefresh =
-                    observeLastSynced(clusterId, ResourceKinds.Pods).catch { t ->
-                        Log.w(TAG, LogSanitizer.withStackTrace("Could not load workloads", t))
+                    observeLastSynced(clusterId, ResourceKinds.Pods).catch { cause ->
+                        Log.w(TAG, LogSanitizer.withStackTrace("Could not load workloads", cause))
                     }
                 if (lastRefresh.firstOrNull() == null) refresh(showIndicator = false)
                 lastRefresh.filterNotNull().collect { time ->
@@ -76,8 +76,8 @@ class HomeViewModel @Inject constructor(
     fun onAction(action: HomeUiAction) {
         when (action) {
             is HomeUiAction.RefreshWorkloads -> refresh()
-            is HomeUiAction.OpenFabMenu -> _uiState.update { it.copy(showFabMenu = true) }
-            is HomeUiAction.DismissFabMenu -> _uiState.update { it.copy(showFabMenu = false) }
+            is HomeUiAction.OpenFabMenu -> _uiState.update { it.copy(showsFabMenu = true) }
+            is HomeUiAction.DismissFabMenu -> _uiState.update { it.copy(showsFabMenu = false) }
         }
     }
 

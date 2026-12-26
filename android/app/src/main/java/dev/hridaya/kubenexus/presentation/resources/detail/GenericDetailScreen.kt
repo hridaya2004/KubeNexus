@@ -99,7 +99,7 @@ fun GenericDetailScreen(
                 events = detail.events,
                 onRetry = { onAction(GenericDetailUiAction.LoadEvents) },
             )
-            if (uiState.offersPods) {
+            if (uiState.canShowPods) {
                 PodsAccordion(
                     pods = detail.pods,
                     onLoad = { onAction(GenericDetailUiAction.LoadPods) },
@@ -133,7 +133,7 @@ private fun GenericDetailContent(
             )
         }
         if (details.entries.isNotEmpty() || details.fields == null) {
-            DataCard(entries = details.entries, sensitive = details.sensitive)
+            DataCard(entries = details.entries, sensitive = details.isSensitive)
         }
         details.fields?.let { FieldsCard(it) }
         ObjectMetadataCard(
@@ -190,8 +190,8 @@ private fun DataCard(entries: List<DataEntry>, sensitive: Boolean) {
 @Composable
 private fun DataEntryRow(entry: DataEntry, sensitive: Boolean) {
     // Plain `remember`, not saveable: a revealed value must not survive a rotation or restart.
-    var revealed by remember { mutableStateOf(false) }
-    val shown = if (sensitive && !revealed) entry.encoded else entry.value
+    var isRevealed by remember { mutableStateOf(false) }
+    val shown = if (sensitive && !isRevealed) entry.encoded else entry.value
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -202,13 +202,13 @@ private fun DataEntryRow(entry: DataEntry, sensitive: Boolean) {
             )
             if (sensitive && entry.value != null) {
                 IconToggleButton(
-                    checked = revealed,
-                    onCheckedChange = { revealed = it },
+                    checked = isRevealed,
+                    onCheckedChange = { isRevealed = it },
                     shapes = IconButtonDefaults.toggleableShapes(),
                 ) {
                     Icon(
-                        imageVector = if (revealed) AppIcons.Outlined.VisibilityOff else AppIcons.Outlined.Visibility,
-                        contentDescription = if (revealed) {
+                        imageVector = if (isRevealed) AppIcons.Outlined.VisibilityOff else AppIcons.Outlined.Visibility,
+                        contentDescription = if (isRevealed) {
                             stringResource(R.string.resources_hide_named, entry.key)
                         } else {
                             stringResource(R.string.resources_reveal_named, entry.key)

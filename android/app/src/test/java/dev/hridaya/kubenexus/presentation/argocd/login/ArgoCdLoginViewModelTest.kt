@@ -64,7 +64,7 @@ class ArgoCdLoginViewModelTest {
 
             argoCd.onCheckServer = {
                 Result.Success(
-                    ArgoCdSignInOptions(ssoLabel = null, ssoForWebOnly = false, password = false),
+                    ArgoCdSignInOptions(ssoLabel = null, isSsoForWebOnly = false, hasPassword = false),
                 )
             }
             viewModel.onAction(ArgoCdLoginUiAction.AddressChanged("other.example.com"))
@@ -81,8 +81,11 @@ class ArgoCdLoginViewModelTest {
     fun `a certificate is trusted only by the user, and only for its server`() = runTest(dispatcher) {
         val offered = argoCd.onCheckServer
         argoCd.onCheckServer = {
-            if (it.trustedCertificate == "AB:CD") offered(it)
-            else Result.Success(ArgoCdUntrustedCertificate("AB:CD"))
+            if (it.trustedCertificate == "AB:CD") {
+                offered(it)
+            } else {
+                Result.Success(ArgoCdUntrustedCertificate("AB:CD"))
+            }
         }
         val viewModel = createViewModel()
         viewModel.onAction(ArgoCdLoginUiAction.AddressChanged("argocd.example.com"))

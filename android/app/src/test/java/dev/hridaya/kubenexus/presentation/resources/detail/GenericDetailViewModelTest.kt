@@ -42,7 +42,7 @@ class GenericDetailViewModelTest {
         annotations = emptyMap(),
         type = "Opaque",
         entries = listOf(DataEntry(key = "password", value = "hunter2", sizeBytes = 7)),
-        sensitive = true,
+        isSensitive = true,
     )
 
     @Before
@@ -95,7 +95,7 @@ class GenericDetailViewModelTest {
         explainWith("data", "metadata")
         resources.givenDescribe(
             ResourceKinds.ConfigMaps,
-            Result.Success(secret.copy(sensitive = false))
+            Result.Success(secret.copy(isSensitive = false)),
         )
 
         val viewModel = createViewModel(ResourceKinds.ConfigMaps)
@@ -108,7 +108,7 @@ class GenericDetailViewModelTest {
     @Test
     fun `a kind without a data map is edited as a manifest`() = runTest(testDispatcher) {
         explainWith("spec", "status")
-        resources.givenDescribe(ResourceKinds.Jobs, Result.Success(secret.copy(sensitive = false)))
+        resources.givenDescribe(ResourceKinds.Jobs, Result.Success(secret.copy(isSensitive = false)))
 
         val viewModel = createViewModel(ResourceKinds.Jobs)
         viewModel.onAction(GenericDetailUiAction.Refresh)

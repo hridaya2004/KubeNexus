@@ -20,10 +20,10 @@ object PodsPresentation : ResourcePresentation<Pod> {
     override val description = uiText(R.string.resources_container_instances_and_workload_state)
     override val icon: ImageVector = AppIcons.Outlined.Layers
     override val hasLogs = true
-    override val deletable = true
+    override val isDeletable = true
 
     override fun row(item: Pod): ResourceRow {
-        val tone = item.status.tone(allReady = item.allContainersReady)
+        val tone = item.status.tone(allReady = item.areAllContainersReady)
         return ResourceRow(
             id = item.id,
             name = item.name,
@@ -43,7 +43,7 @@ object PodsPresentation : ResourcePresentation<Pod> {
                         item.restarts,
                     ),
                 ),
-                item.ip?.let { RowDetail(it, label = uiText(R.string.resources_ip_label), monospace = true) },
+                item.ip?.let { RowDetail(it, label = uiText(R.string.resources_ip_label), isMonospace = true) },
             ),
             createdAtMillis = item.creationTimestampMillis,
             searchTerms = listOfNotNull(item.ip, item.node, item.status.label),

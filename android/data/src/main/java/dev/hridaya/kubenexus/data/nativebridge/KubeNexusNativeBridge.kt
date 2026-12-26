@@ -2,7 +2,7 @@ package dev.hridaya.kubenexus.data.nativebridge
 
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.clusters.ClusterHealth
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.namespaces.Namespace
 import dev.hridaya.kubenexus.domain.pods.ContainerRef
 import dev.hridaya.kubenexus.domain.pods.PodMetricSample
@@ -164,7 +164,7 @@ internal interface KubeNexusNativeBridge {
     /**
      * Retrieves all discovered Kubernetes API resources from native runtime.
      */
-    fun listAPIResources(rawKubeconfig: String): Result<List<APIResource>>
+    fun listApiResources(rawKubeconfig: String): Result<List<ApiResource>>
 
     /**
      * Fetches metrics.k8s.io usage for a single pod, with container usage
@@ -181,7 +181,7 @@ internal interface KubeNexusNativeBridge {
      * Fetches the cluster's OpenAPI v2 schema document verbatim. The document
      * is large; callers are expected to persist it rather than refetch.
      */
-    fun openAPISchemaJSON(rawKubeconfig: String): Result<String>
+    fun openApiSchemaJson(rawKubeconfig: String): Result<String>
 
     /**
      * Scales an apps/v1 Deployment to [replicas] count.

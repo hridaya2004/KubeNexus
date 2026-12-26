@@ -50,7 +50,7 @@ fun AppColorPreferenceWidget(
 ) {
     val context = LocalContext.current
     val isDark = LocalThemeMode.current.isDark()
-    val amoledDark = LocalAmoledDark.current
+    val isAmoledDark = LocalAmoledDark.current
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier
@@ -61,8 +61,8 @@ fun AppColorPreferenceWidget(
             false to stringResource(R.string.settings_default),
             true to stringResource(R.string.settings_dynamic),
         ).forEach { (dynamic, label) ->
-            val scheme = remember(context, isDark, amoledDark, dynamic) {
-                appColorScheme(context, isDark, amoledDark, dynamic)
+            val scheme = remember(context, isDark, isAmoledDark, dynamic) {
+                appColorScheme(context, isDark, isAmoledDark, dynamic)
             }
             ColorOption(
                 scheme = scheme,

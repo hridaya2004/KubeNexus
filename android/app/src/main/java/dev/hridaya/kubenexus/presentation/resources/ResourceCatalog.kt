@@ -44,31 +44,31 @@ object ResourceCatalog {
                     ResourceKinds.ReplicaSets,
                     "ReplicaSets",
                     uiText(R.string.resources_maintain_a_stable_set_of),
-                    AppIcons.Outlined.Widgets
+                    AppIcons.Outlined.Widgets,
                 ),
                 GenericPresentation(
                     ResourceKinds.StatefulSets,
                     "StatefulSets",
                     uiText(R.string.resources_pods_with_stable_identity_and),
-                    AppIcons.Outlined.Dns
+                    AppIcons.Outlined.Dns,
                 ),
                 GenericPresentation(
                     ResourceKinds.DaemonSets,
                     "DaemonSets",
                     uiText(R.string.resources_one_pod_on_every_node),
-                    AppIcons.Outlined.Hub
+                    AppIcons.Outlined.Hub,
                 ),
                 GenericPresentation(
                     ResourceKinds.Jobs,
                     "Jobs",
                     uiText(R.string.resources_run_pods_to_completion),
-                    AppIcons.Outlined.Work
+                    AppIcons.Outlined.Work,
                 ),
                 GenericPresentation(
                     ResourceKinds.CronJobs,
                     "CronJobs",
                     uiText(R.string.resources_jobs_on_a_schedule),
-                    AppIcons.Outlined.Schedule
+                    AppIcons.Outlined.Schedule,
                 ),
             ),
         ),
@@ -80,7 +80,7 @@ object ResourceCatalog {
                     ResourceKinds.Ingresses,
                     "Ingresses",
                     uiText(R.string.resources_http_routes_into_services),
-                    AppIcons.Outlined.Language
+                    AppIcons.Outlined.Language,
                 ),
             ),
         ),
@@ -108,7 +108,7 @@ object ResourceCatalog {
                     ResourceKinds.PersistentVolumeClaims,
                     "PersistentVolumeClaims",
                     uiText(R.string.resources_storage_requested_by_pods),
-                    AppIcons.Outlined.Storage
+                    AppIcons.Outlined.Storage,
                 ),
             ),
         ),
@@ -119,7 +119,7 @@ object ResourceCatalog {
                     ResourceKinds.Namespaces,
                     "Namespaces",
                     uiText(R.string.resources_open_one_to_see_everything),
-                    AppIcons.Outlined.Folder
+                    AppIcons.Outlined.Folder,
                 ),
             ),
         ),

@@ -21,14 +21,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import dev.hridaya.kubenexus.ui.theme.appBarColors
 
 @Composable
 fun ExploreExplainTopBar(
-    resource: APIResource,
+    resource: ApiResource,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     scrollBehavior: TopAppBarScrollBehavior? = null,
@@ -77,10 +77,10 @@ fun ExploreExplainTopBar(
 private fun ExploreExplainTopBarPreview() {
     KubeNexusTheme {
         ExploreExplainTopBar(
-            resource = APIResource(
+            resource = ApiResource(
                 name = "deployments",
                 singularName = "deployment",
-                namespaced = true,
+                isNamespaced = true,
                 kind = "Deployment",
                 verbs = listOf("get", "list", "watch", "create", "update", "patch", "delete"),
                 group = "apps",

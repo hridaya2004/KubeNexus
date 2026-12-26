@@ -115,6 +115,7 @@ fun NamespaceResourcesScreen(
                                 uiState.objectCount,
                                 uiState.failedKinds,
                             )
+
                             else -> stringResource(
                                 R.string.namespaces_objects_in_kinds,
                                 uiState.objectCount,
@@ -145,9 +146,9 @@ fun NamespaceResourcesScreen(
             )
         },
     ) { innerPadding ->
-        val onEvents = uiState.view == NamespaceView.Events
+        val isOnEvents = uiState.view == NamespaceView.Events
         RefreshableBox(
-            isRefreshing = if (onEvents) {
+            isRefreshing = if (isOnEvents) {
                 uiState.isLoadingEvents && uiState.events != null
             } else {
                 uiState.isRefreshing
@@ -167,10 +168,10 @@ fun NamespaceResourcesScreen(
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
                 when {
-                    onEvents -> NamespaceEvents(
+                    isOnEvents -> NamespaceEvents(
                         uiState,
                         onAction,
-                        innerPadding.calculateBottomPadding()
+                        innerPadding.calculateBottomPadding(),
                     )
 
                     uiState.isLoading -> ResourceListLoading()
@@ -269,13 +270,13 @@ private fun NamespaceEvents(
     bottomInset: Dp,
 ) {
     val all = uiState.events?.getOrNull().orEmpty()
-    val shown = if (uiState.warningsOnly) all.filter { it.isWarning } else all
+    val shown = if (uiState.showsWarningsOnly) all.filter { it.isWarning } else all
     LazyColumn(
         contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
             top = 8.dp,
-            bottom = 32.dp + bottomInset
+            bottom = 32.dp + bottomInset,
         ),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         modifier = Modifier.fillMaxSize(),
@@ -283,7 +284,7 @@ private fun NamespaceEvents(
         item {
             SingleChoiceButtonGroup(
                 options = listOf(false, true),
-                selected = uiState.warningsOnly,
+                selected = uiState.showsWarningsOnly,
                 label = { stringResource(if (it) R.string.common_warnings else R.string.common_all) },
                 onSelect = { onAction(NamespaceResourcesUiAction.ShowWarningsOnly(it)) },
                 buttonSize = ToggleButtonSize.ExtraSmall,
@@ -313,8 +314,11 @@ private fun NamespaceEvents(
                 item {
                     Text(
                         stringResource(
-                            if (uiState.warningsOnly) R.string.namespaces_no_recent_warnings
-                            else R.string.common_no_recent_events,
+                            if (uiState.showsWarningsOnly) {
+                                R.string.namespaces_no_recent_warnings
+                            } else {
+                                R.string.common_no_recent_events
+                            },
                         ),
                     )
                 }

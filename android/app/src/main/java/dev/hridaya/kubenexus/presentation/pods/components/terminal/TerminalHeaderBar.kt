@@ -48,6 +48,7 @@ internal fun TerminalHeaderBar(
                 val container = uiState.selectedContainer ?: stringResource(R.string.pods_default_container)
                 "(${uiState.activeShellCommand} · $container)"
             }
+
             else -> stringResource(R.string.pods_inactive)
         }
 

@@ -56,7 +56,7 @@ fun EventCard(
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         ) {
             // The word, not only the colour, says that something is wrong.
             Text(
@@ -101,7 +101,7 @@ fun EventsAccordion(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
     val items = events?.getOrNull().orEmpty()
     val warnings = items.count { it.isWarning }
     val subtitle = when {
@@ -109,18 +109,18 @@ fun EventsAccordion(
         events is Result.Error -> stringResource(R.string.resources_couldnt_load)
         items.isEmpty() -> stringResource(R.string.common_no_recent_events)
         else -> pluralStringResource(R.plurals.common_events_count, items.size, items.size) +
-                if (warnings > 0) {
-                    ", ${pluralStringResource(R.plurals.common_warnings_count, warnings, warnings)}"
-                } else {
-                    ""
-                }
+            if (warnings > 0) {
+                ", ${pluralStringResource(R.plurals.common_warnings_count, warnings, warnings)}"
+            } else {
+                ""
+            }
     }
     AccordionSection(
         title = stringResource(R.string.common_events),
         subtitle = subtitle,
         icon = AppIcons.Outlined.Event,
-        expanded = expanded,
-        onToggle = { expanded = !expanded },
+        expanded = isExpanded,
+        onToggle = { isExpanded = !isExpanded },
         count = items.size,
         loadedEmpty = events is Result.Success && items.isEmpty(),
         error = (events as? Result.Error)?.error?.message,
@@ -137,14 +137,15 @@ fun PodsAccordion(
     onOpen: (Pod) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
     // Also covers a group restored as open, whose pods were never loaded.
-    LaunchedEffect(expanded) { if (expanded) onLoad() }
+    LaunchedEffect(isExpanded) { if (isExpanded) onLoad() }
     val items = pods?.getOrNull().orEmpty()
     val subtitle = when {
         pods == null -> stringResource(
-            if (expanded) R.string.resources_looking else R.string.resources_show_the_pods_it_leads,
+            if (isExpanded) R.string.resources_looking else R.string.resources_show_the_pods_it_leads,
         )
+
         pods is Result.Error -> stringResource(R.string.resources_couldnt_load)
         items.isEmpty() -> stringResource(R.string.resources_no_linked_pods_found)
         else -> pluralStringResource(R.plurals.common_pods_count, items.size, items.size)
@@ -153,8 +154,8 @@ fun PodsAccordion(
         title = stringResource(R.string.common_pods),
         subtitle = subtitle,
         icon = AppIcons.Outlined.Layers,
-        expanded = expanded,
-        onToggle = { expanded = !expanded },
+        expanded = isExpanded,
+        onToggle = { isExpanded = !isExpanded },
         count = items.size,
         loadedEmpty = pods is Result.Success && items.isEmpty(),
         error = (pods as? Result.Error)?.error?.message,
@@ -191,19 +192,19 @@ internal fun AccordionSection(
         modifier = modifier.fillMaxWidth(),
     ) {
         // Nothing to open once it is known to be empty; a failure still opens, for Retry.
-        val expandable = !loadedEmpty
-        val open = expanded && expandable
-        val total = if (open) count + 1 else 1
+        val isExpandable = !loadedEmpty
+        val isOpen = expanded && isExpandable
+        val total = if (isOpen) count + 1 else 1
         AccordionHeader(
             title = title,
             subtitle = subtitle,
-            expanded = open,
+            expanded = isOpen,
             onClick = onToggle,
-            expandable = expandable,
+            expandable = isExpandable,
             shapes = ListItemDefaults.segmentedShapes(index = 0, count = total),
             icon = icon,
         )
-        if (open) {
+        if (isOpen) {
             if (error != null) {
                 Text(text = error, style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {

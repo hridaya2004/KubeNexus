@@ -11,6 +11,7 @@ import dev.hridaya.kubenexus.domain.resources.K8sEventSummary
 import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.presentation.common.onReconnected
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +19,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** What a detail screen knows of the object it is about. */
 data class DetailState<D : Any>(
@@ -87,7 +87,7 @@ class DetailLoader<D : Any> internal constructor(
     private val kind: ResourceKind<*, D>,
     private val namespace: String,
     private val name: String,
-    private val withEvents: Boolean,
+    private val shouldLoadEvents: Boolean,
     private val onLoaded: suspend (clusterId: String?, details: D) -> Unit,
     private val activeCluster: ActiveCluster,
     private val describeResource: DescribeResourceUseCase,
@@ -109,7 +109,7 @@ class DetailLoader<D : Any> internal constructor(
 
     /** Reads the object, its events and, once they were asked for, its pods. */
     fun load() {
-        if (withEvents) loadEvents()
+        if (shouldLoadEvents) loadEvents()
         if (podsJob != null) readPods()
         _state.update { it.copy(isLoading = true) }
         loadJob?.cancel()

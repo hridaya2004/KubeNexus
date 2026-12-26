@@ -34,17 +34,17 @@ fun <T : Any> AnimatedPresence(
     AnimatedVisibility(
         visible = value != null,
         enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec(), edge, clip = !rises),
+            expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec(), edge, clip = !rises),
         exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec(), edge, clip = !rises),
+            shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec(), edge, clip = !rises),
     ) {
         held?.let { content(it) }
     }
 }
 
 /** Compose's item animation with the theme's motion specs. */
-context(scope: LazyItemScope)
 @Composable
+context(scope: LazyItemScope)
 fun Modifier.itemMotion(): Modifier = with(scope) {
     animateItem(
         fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
@@ -61,10 +61,10 @@ fun Modifier.itemMotion(): Modifier = with(scope) {
 fun rememberFirstLoadTurn(ready: Boolean): () -> Float {
     val spec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
     val angle = remember { Animatable(0f) }
-    var turned by rememberSaveable { mutableStateOf(false) }
+    var hasTurned by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(ready) {
-        if (!ready || turned) return@LaunchedEffect
-        turned = true
+        if (!ready || hasTurned) return@LaunchedEffect
+        hasTurned = true
         repeat(4) { step -> angle.animateTo(90f * (step + 1), spec) }
     }
     return { angle.value }

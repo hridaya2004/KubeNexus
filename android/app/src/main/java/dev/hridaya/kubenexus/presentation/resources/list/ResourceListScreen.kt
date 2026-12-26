@@ -131,7 +131,7 @@ fun ResourceListScreen(
         TopAppBarDefaults.MediumFlexibleAppBarWithSubtitleExpandedHeight,
     )
     val listState = rememberLazyListState()
-    val fabVisible = listState.rememberFabVisible()
+    val isFabVisible = listState.rememberFabVisible()
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -147,7 +147,7 @@ fun ResourceListScreen(
             if (onCreateResource != null) {
                 AddResourceButton(
                     kindTitle = presentation.singularTitle,
-                    visible = fabVisible,
+                    visible = isFabVisible,
                     onClick = onCreateResource,
                 )
             }
@@ -304,8 +304,8 @@ private fun ResourceListScreenPreview() {
                             RowDetail(
                                 "10.96.0.42",
                                 label = uiText("IP:"),
-                                monospace = true
-                            )
+                                isMonospace = true,
+                            ),
                         ),
                         createdAtMillis = System.currentTimeMillis(),
                     ),

@@ -68,7 +68,7 @@ fun ResourcePreferenceCard(
         trailingContent = trailing ?: {
             Icon(
                 imageVector = trailingIcon,
-                contentDescription = null
+                contentDescription = null,
             )
         },
         onLongClick = onLongClick,

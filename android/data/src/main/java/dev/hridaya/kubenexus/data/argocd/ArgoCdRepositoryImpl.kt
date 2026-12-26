@@ -33,6 +33,7 @@ import dev.hridaya.kubenexus.domain.argocd.ArgoCdSession
 import dev.hridaya.kubenexus.domain.argocd.ArgoResourceDiff
 import dev.hridaya.kubenexus.domain.argocd.ManagedResource
 import dev.hridaya.kubenexus.domain.argocd.SyncOptions
+import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -42,9 +43,9 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
-import javax.inject.Inject
 
 /** What is kept of a sign-in, encrypted as a whole. A password is never part of it. */
 @Serializable
@@ -54,7 +55,8 @@ internal data class StoredArgoCdSession(
     /** Null once the server stopped accepting it. */
     val token: String?,
     /** The token was made for this sign-in, so signing out may revoke it. */
-    val ownsToken: Boolean,
+    @SerialName("ownsToken")
+    val isTokenOwned: Boolean,
     val trustedCertificate: String? = null,
 )
 
@@ -127,7 +129,7 @@ internal class ArgoCdRepositoryImpl @Inject constructor(
                     trustedCertificate = server.trustedCertificate,
                     username = username,
                     token = token,
-                    ownsToken = ownsToken,
+                    isTokenOwned = ownsToken,
                 ),
             )
         }
@@ -135,7 +137,7 @@ internal class ArgoCdRepositoryImpl @Inject constructor(
     override suspend fun logout(): Result<Unit> = withContext(dispatcherProvider.io) {
         val session = stored.first()
         dataStore.edit { it.remove(KEY_SESSION) }
-        val account = session?.takeIf { it.ownsToken }?.account
+        val account = session?.takeIf { it.isTokenOwned }?.account
         if (account == null) Result.Success(Unit) else bridge.revokeToken(account)
     }
 
@@ -164,9 +166,9 @@ internal class ArgoCdRepositoryImpl @Inject constructor(
                 account,
                 id.namespace,
                 id.name,
-                prune = options.prune,
-                dryRun = options.dryRun,
-                force = options.force,
+                prune = options.shouldPrune,
+                dryRun = options.isDryRun,
+                force = options.shouldForce,
             )
         }
 

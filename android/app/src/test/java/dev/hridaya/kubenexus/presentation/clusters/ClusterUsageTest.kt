@@ -15,7 +15,7 @@ class ClusterUsageTest {
                 testNode(cpuUsed = 2.0, cpuTotal = 4.0, pods = 20, podCapacity = 100),
                 testNode(cpuUsed = null, cpuTotal = 8.0, pods = null, podCapacity = 100),
             ),
-            metricsAvailable = true,
+            hasMetrics = true,
         )
 
         val stats = info.usageStats()
@@ -28,7 +28,7 @@ class ClusterUsageTest {
     @Test
     fun `usage above the allocatable amount stops at 100 percent`() {
         val info =
-            ClusterInfo(listOf(testNode(cpuUsed = 5.0, cpuTotal = 4.0)), metricsAvailable = true)
+            ClusterInfo(listOf(testNode(cpuUsed = 5.0, cpuTotal = 4.0)), hasMetrics = true)
 
         assertEquals("100%", info.usageStats().single().percent)
     }
@@ -36,7 +36,7 @@ class ClusterUsageTest {
     @Test
     fun `nothing is shown when no node reports usage`() {
         val info =
-            ClusterInfo(listOf(testNode(cpuUsed = null, cpuTotal = 4.0)), metricsAvailable = true)
+            ClusterInfo(listOf(testNode(cpuUsed = null, cpuTotal = 4.0)), hasMetrics = true)
 
         assertEquals(emptyList<UsageStat>(), info.usageStats())
     }

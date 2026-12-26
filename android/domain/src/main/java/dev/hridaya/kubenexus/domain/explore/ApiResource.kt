@@ -1,9 +1,9 @@
 package dev.hridaya.kubenexus.domain.explore
 
-data class APIResource(
+data class ApiResource(
     val name: String,
     val singularName: String = "",
-    val namespaced: Boolean = true,
+    val isNamespaced: Boolean = true,
     val kind: String,
     val group: String = "",
     val version: String = "",
@@ -17,7 +17,7 @@ data class ResourceField(
     val name: String,
     val type: String,
     val description: String,
-    val required: Boolean = false,
+    val isRequired: Boolean = false,
 )
 
 data class ResourceExplain(

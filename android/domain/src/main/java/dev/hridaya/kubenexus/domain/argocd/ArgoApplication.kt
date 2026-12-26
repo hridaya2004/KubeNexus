@@ -69,7 +69,7 @@ data class ManagedResource(
     /** Null for a kind that Argo CD has no notion of health for, such as a ConfigMap. */
     val health: HealthStatus?,
     /** No longer declared, so a sync that prunes deletes it. */
-    val requiresPruning: Boolean,
+    val needsPruning: Boolean,
 )
 
 /** One past sync, which a rollback can return to. */
@@ -97,10 +97,10 @@ enum class ApplicationRefresh {
 
 data class SyncOptions(
     /** Deletes what is no longer declared. */
-    val prune: Boolean = false,
-    val dryRun: Boolean = false,
+    val shouldPrune: Boolean = false,
+    val isDryRun: Boolean = false,
     /** Deletes and creates again what cannot be changed in place. */
-    val force: Boolean = false,
+    val shouldForce: Boolean = false,
 )
 
 /** One object as it runs and as a sync would leave it, both as JSON. */

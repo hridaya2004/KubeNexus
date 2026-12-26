@@ -44,7 +44,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.util.JsonFormatter
-import dev.hridaya.kubenexus.presentation.common.share.ClipboardHelper
+import dev.hridaya.kubenexus.presentation.common.share.AppClipboard
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
@@ -100,7 +100,7 @@ private fun NonJsonMetadataRow(
     modifier: Modifier = Modifier,
 ) {
     var isExpanded by rememberSaveable(key) { mutableStateOf(false) }
-    var overflows by remember(value) { mutableStateOf(false) }
+    var hasOverflow by remember(value) { mutableStateOf(false) }
     val chevronRotation = animateFloatAsState(
         targetValue = if (isExpanded) 180f else 0f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
@@ -113,7 +113,7 @@ private fun NonJsonMetadataRow(
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
             .then(
-                if (overflows) {
+                if (hasOverflow) {
                     Modifier.clickable(role = Role.Button) { isExpanded = !isExpanded }
                 } else {
                     Modifier
@@ -130,7 +130,7 @@ private fun NonJsonMetadataRow(
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f),
             )
-            if (overflows) {
+            if (hasOverflow) {
                 Icon(
                     imageVector = AppIcons.Filled.KeyboardArrowDown,
                     contentDescription = if (isExpanded) {
@@ -153,7 +153,7 @@ private fun NonJsonMetadataRow(
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = if (isExpanded) Int.MAX_VALUE else collapsedLines,
                 overflow = TextOverflow.Ellipsis,
-                onTextLayout = { if (!isExpanded) overflows = it.hasVisualOverflow },
+                onTextLayout = { if (!isExpanded) hasOverflow = it.hasVisualOverflow },
                 modifier = Modifier
                     .padding(start = 12.dp)
                     .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
@@ -242,9 +242,9 @@ private fun CollapsibleJsonMetadataRow(
         AnimatedVisibility(
             visible = isExpanded,
             enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                    fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
             exit = shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                    fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+                fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         ) {
             Surface(
                 shape = MaterialTheme.shapes.large,
@@ -264,7 +264,7 @@ private fun CollapsibleJsonMetadataRow(
                         IconButton(
                             onClick = {
                                 // Annotations such as last-applied-configuration can carry secrets.
-                                ClipboardHelper.copy(context, key, formattedJson, sensitive = true)
+                                AppClipboard.copy(context, key, formattedJson, sensitive = true)
                             },
                             shapes = IconButtonDefaults.shapes(),
                         ) {

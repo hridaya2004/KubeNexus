@@ -10,6 +10,8 @@ import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
 import dev.hridaya.kubenexus.domain.portforward.PortForwardKeepAlive
 import dev.hridaya.kubenexus.domain.portforward.PortForwardSessionStatus
 import dev.hridaya.kubenexus.domain.portforward.ServiceForwardTarget
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,8 +24,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Process-wide manager and single source of truth for all active port-forward sessions.
@@ -49,7 +49,7 @@ internal class PortForwardSessionManager @Inject constructor(
     val isForwarding: StateFlow<Boolean> =
         combine(
             _sessions,
-            pendingStarts
+            pendingStarts,
         ) { list, pending -> pending > 0 || list.any { it.isActive } }
             .distinctUntilChanged()
             .stateIn(externalScope, SharingStarted.Eagerly, false)
@@ -80,10 +80,14 @@ internal class PortForwardSessionManager @Inject constructor(
         override fun onPortForwardReady(handleId: String, localPort: Int) {
             updateSession(handleId, recordIfUnknown = true) {
                 // Also fired when the engine reconnects a lost tunnel, ending its error state.
-                if (it.isActive) it.copy(
-                    status = PortForwardSessionStatus.READY,
-                    message = null
-                ) else it
+                if (it.isActive) {
+                    it.copy(
+                        status = PortForwardSessionStatus.READY,
+                        message = null,
+                    )
+                } else {
+                    it
+                }
             }
         }
 
@@ -198,7 +202,7 @@ internal class PortForwardSessionManager @Inject constructor(
             updateSession(handleId) { it.stopped("Its cluster is no longer available") }
             return
         }
-        var stoppedMeanwhile = false
+        var wasStoppedMeanwhile = false
         val result = startForward(
             rawKubeconfig = rawKubeconfig,
             namespace = session.namespace,
@@ -206,7 +210,7 @@ internal class PortForwardSessionManager @Inject constructor(
             localPort = session.localPort,
             remotePort = session.podPort,
         ) { newHandleId ->
-            stoppedMeanwhile = _sessions.value.none { it.handleId == handleId && it.isActive }
+            wasStoppedMeanwhile = _sessions.value.none { it.handleId == handleId && it.isActive }
             session.copy(
                 handleId = newHandleId,
                 status = PortForwardSessionStatus.READY,
@@ -214,7 +218,7 @@ internal class PortForwardSessionManager @Inject constructor(
             )
         }
         when (result) {
-            is Result.Success -> if (stoppedMeanwhile) stop(result.data)
+            is Result.Success -> if (wasStoppedMeanwhile) stop(result.data)
             is Result.Error -> updateSession(handleId) {
                 if (it.isActive) it.stopped(result.error.message) else it
             }
@@ -284,7 +288,7 @@ internal class PortForwardSessionManager @Inject constructor(
             } else if (recordIfUnknown && pendingStarts.value > 0) {
                 val previous = earlyUpdates[handleId]
                 earlyUpdates[handleId] =
-                    if (previous == null) transform else { s -> transform(previous(s)) }
+                    if (previous == null) transform else { session -> transform(previous(session)) }
             }
         }
     }

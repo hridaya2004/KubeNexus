@@ -22,7 +22,7 @@ class ManifestParserTest {
                     apiVersion = "apps/v1",
                     kind = "Deployment",
                     text = deployment,
-                    name = "web"
+                    name = "web",
                 ),
                 ManifestDocument(apiVersion = "v1", kind = "Service", text = service, name = "web"),
             ),
@@ -76,7 +76,7 @@ class ManifestParserTest {
     private fun assertValidationError(result: Result<*>) {
         assertTrue(
             "expected a validation error, got $result",
-            (result as? Result.Error)?.error is AppError.Validation
+            (result as? Result.Error)?.error is AppError.Validation,
         )
     }
 }

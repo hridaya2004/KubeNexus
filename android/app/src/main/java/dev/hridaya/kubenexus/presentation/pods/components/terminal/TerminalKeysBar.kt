@@ -27,7 +27,7 @@ internal fun TerminalKeysBar(
     // Sends a key with the armed CTRL/ALT modifiers, then releases them.
     fun sendModifiedKey(keyCode: Int) {
         engine.sendKey(keyCode, metaState = modifiers.metaState)
-        if (modifiers.any) onModifiersChange(TerminalModifiers())
+        if (modifiers.hasAny) onModifiersChange(TerminalModifiers())
     }
 
     // Accessory keys bar (Virtual keys for ESC, TAB, CTRL, ALT, UP, DOWN, etc.)
@@ -60,17 +60,17 @@ internal fun TerminalKeysBar(
         )
         TerminalModifierKey(
             label = stringResource(R.string.pods_ctrl),
-            checked = modifiers.ctrl,
+            checked = modifiers.hasCtrl,
             onCheckedChange = {
-                onModifiersChange(modifiers.copy(ctrl = it))
+                onModifiersChange(modifiers.copy(hasCtrl = it))
                 focusRequester.requestFocus()
             },
         )
         TerminalModifierKey(
             label = stringResource(R.string.pods_alt),
-            checked = modifiers.alt,
+            checked = modifiers.hasAlt,
             onCheckedChange = {
-                onModifiersChange(modifiers.copy(alt = it))
+                onModifiersChange(modifiers.copy(hasAlt = it))
                 focusRequester.requestFocus()
             },
         )

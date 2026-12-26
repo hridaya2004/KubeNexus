@@ -7,26 +7,37 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
+/** Objects whose keys are names somebody chose, which are shown as written. */
+private val VERBATIM_KEYS = setOf(
+    "annotations", "data", "labels", "limits", "matchLabels", "nodeSelector", "requests",
+    "selector", "stringData",
+)
+
+private const val NONE = "None"
+
+/** Set but holding nothing, which Kubernetes often reads differently from unset. */
+private const val EMPTY = "Empty"
+
 /** A line of an object read as an outline. [path] tells it apart from every other line. */
 sealed interface OutlineRow {
     val depth: Int
     val path: String
 
-    /** Names what is indented under it. A [list] heading only labels the items below it. */
+    /** Names what is indented under it. An [isList] heading only labels the items below it. */
     data class Heading(
         override val depth: Int,
         override val path: String,
         val label: String,
-        val list: Boolean = false,
+        val isList: Boolean = false,
     ) : OutlineRow
 
-    /** [verbatim] when [label] is a key somebody chose rather than a humanised field name. */
+    /** [isVerbatim] when [label] is a key somebody chose rather than a humanised field name. */
     data class Value(
         override val depth: Int,
         override val path: String,
         val label: String,
         val value: String,
-        val verbatim: Boolean = false,
+        val isVerbatim: Boolean = false,
     ) : OutlineRow
 
     /** A status condition. [status] is as reported; [changedAt] is its ISO timestamp. */
@@ -40,17 +51,6 @@ sealed interface OutlineRow {
         val changedAt: String,
     ) : OutlineRow
 }
-
-/** Objects whose keys are names somebody chose, which are shown as written. */
-private val VERBATIM_KEYS = setOf(
-    "annotations", "data", "labels", "limits", "matchLabels", "nodeSelector", "requests",
-    "selector", "stringData",
-)
-
-private const val NONE = "None"
-
-/** Set but holding nothing, which Kubernetes often reads differently from unset. */
-private const val EMPTY = "Empty"
 
 /** The rows under the field [name], without a heading for [name] itself. */
 fun JsonElement.outline(name: String): List<OutlineRow> {
@@ -154,7 +154,7 @@ private fun MutableList<OutlineRow>.addField(
         }
 
         else -> {
-            add(OutlineRow.Heading(depth, path, label, list = true))
+            add(OutlineRow.Heading(depth, path, label, isList = true))
             value.forEachIndexed { index, item ->
                 val fields = item as? JsonObject
                 val title = listOf("name", "type", "kind")

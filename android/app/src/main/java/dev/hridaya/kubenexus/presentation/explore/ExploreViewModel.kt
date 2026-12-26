@@ -7,11 +7,12 @@ import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.explore.ExplainResourceUseCase
-import dev.hridaya.kubenexus.domain.explore.GetAPIResourcesUseCase
+import dev.hridaya.kubenexus.domain.explore.GetApiResourcesUseCase
 import dev.hridaya.kubenexus.domain.explore.ResourceField
 import dev.hridaya.kubenexus.presentation.common.uiText
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,12 +25,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class ExploreViewModel @Inject constructor(
     private val activeCluster: ActiveCluster,
-    private val getAPIResources: GetAPIResourcesUseCase,
+    private val getApiResources: GetApiResourcesUseCase,
     private val explainResource: ExplainResourceUseCase,
     private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
@@ -37,8 +37,8 @@ class ExploreViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ExploreUiState())
     val uiState: StateFlow<ExploreUiState> = _uiState.asStateFlow()
 
-    private val _events = Channel<ExploreUiEvent>(Channel.BUFFERED)
-    val events = _events.receiveAsFlow()
+    private val _effects = Channel<ExploreUiEffect>(Channel.BUFFERED)
+    val effects = _effects.receiveAsFlow()
 
     private var streamJob: Job? = null
     private var lastRefreshedJob: Job? = null
@@ -76,12 +76,12 @@ class ExploreViewModel @Inject constructor(
                 it.copy(
                     isRefreshing = false,
                     isLoading = true,
-                    errorMessage = null
+                    errorMessage = null,
                 )
             }
         }
         streamJob = viewModelScope.launch(dispatcherProvider.main) {
-            getAPIResources.getStream(clusterId).collectLatest { list ->
+            getApiResources.getStream(clusterId).collectLatest { list ->
                 _uiState.update { state ->
                     state.copy(
                         resources = list,
@@ -102,7 +102,7 @@ class ExploreViewModel @Inject constructor(
     private fun subscribeToLastRefreshed(clusterId: String?) {
         lastRefreshedJob?.cancel()
         lastRefreshedJob = viewModelScope.launch(dispatcherProvider.main) {
-            getAPIResources.getLastRefreshedStream(clusterId).collectLatest { timestamp ->
+            getApiResources.getLastRefreshedStream(clusterId).collectLatest { timestamp ->
                 _uiState.update { it.copy(lastRefreshedAt = timestamp) }
             }
         }
@@ -149,7 +149,7 @@ class ExploreViewModel @Inject constructor(
 
             is ExploreUiAction.UpdateFieldSearchQuery -> {
                 _uiState.update { state ->
-                    val fields = state.explainDetails?.fields ?: emptyList()
+                    val fields = state.explainDetails?.fields.orEmpty()
                     val filtered = filterFields(fields, action.query)
                     state.copy(
                         fieldSearchQuery = action.query,
@@ -171,10 +171,10 @@ class ExploreViewModel @Inject constructor(
                 it.copy(
                     isRefreshing = true,
                     isLoading = it.resources.isEmpty(),
-                    errorMessage = null
+                    errorMessage = null,
                 )
             }
-            when (val result = getAPIResources.refresh(clusterId)) {
+            when (val result = getApiResources.refresh(clusterId)) {
                 is Result.Success -> {
                     _uiState.update { state ->
                         state.copy(
@@ -193,14 +193,14 @@ class ExploreViewModel @Inject constructor(
                             errorMessage = uiText(result.error.message),
                         )
                     }
-                    _events.send(
-                        ExploreUiEvent.ShowMessage(
+                    _effects.send(
+                        ExploreUiEffect.ShowMessage(
                             if (clusterId == null) {
                                 uiText(R.string.explore_connect_to_a_cluster_first)
                             } else {
                                 uiText(R.string.explore_couldnt_refresh_your_resources_check)
-                            }
-                        )
+                            },
+                        ),
                     )
                 }
             }
@@ -212,7 +212,7 @@ class ExploreViewModel @Inject constructor(
         searchResults = search(resources, searchQuery),
     )
 
-    private fun loadExplain(resource: APIResource, forceRefresh: Boolean = false) {
+    private fun loadExplain(resource: ApiResource, forceRefresh: Boolean = false) {
         explainJob?.cancel()
         val clusterId = _uiState.value.activeCluster?.id
 
@@ -240,7 +240,7 @@ class ExploreViewModel @Inject constructor(
                     isLoadingExplain = true,
                     explainError = null,
                     fieldSearchQuery = "",
-                    filteredFields = cached?.fields ?: emptyList(),
+                    filteredFields = cached?.fields.orEmpty(),
                 )
             }
 
@@ -248,7 +248,7 @@ class ExploreViewModel @Inject constructor(
                 clusterId,
                 resource.name,
                 resource.groupVersion,
-                forceRefresh
+                forceRefresh,
             )
             when (result) {
                 is Result.Success -> {
@@ -258,7 +258,7 @@ class ExploreViewModel @Inject constructor(
                             explainDetails = result.data,
                             filteredFields = filterFields(
                                 result.data.fields,
-                                state.fieldSearchQuery
+                                state.fieldSearchQuery,
                             ),
                             isLoadingExplain = false,
                             explainError = null,
@@ -278,27 +278,28 @@ class ExploreViewModel @Inject constructor(
                         }
                     }
                     // With nothing on screen the error page already says why.
-                    if (_uiState.value.explainDetails != null) _events.send(
-                        ExploreUiEvent.ShowMessage(
-                            uiText(R.string.explore_couldnt_load_details_for, resource.kind),
-                        ),
-                    )
+                    if (_uiState.value.explainDetails != null) {
+                        _effects.send(
+                            ExploreUiEffect.ShowMessage(
+                                uiText(R.string.explore_couldnt_load_details_for, resource.kind),
+                            ),
+                        )
+                    }
                 }
             }
         }
     }
 
-
-    private fun search(resources: List<APIResource>, query: String): List<APIResource> {
+    private fun search(resources: List<ApiResource>, query: String): List<ApiResource> {
         val trimmed = query.trim()
-        return resources.filter { r ->
+        return resources.filter { resource ->
             trimmed.isEmpty() ||
-                    r.name.contains(trimmed, ignoreCase = true) ||
-                    r.kind.contains(trimmed, ignoreCase = true) ||
-                    r.groupVersion.contains(trimmed, ignoreCase = true) ||
-                    r.singularName.contains(trimmed, ignoreCase = true) ||
-                    r.shortNames.any { it.contains(trimmed, ignoreCase = true) } ||
-                    r.categories.any { it.contains(trimmed, ignoreCase = true) }
+                resource.name.contains(trimmed, ignoreCase = true) ||
+                resource.kind.contains(trimmed, ignoreCase = true) ||
+                resource.groupVersion.contains(trimmed, ignoreCase = true) ||
+                resource.singularName.contains(trimmed, ignoreCase = true) ||
+                resource.shortNames.any { it.contains(trimmed, ignoreCase = true) } ||
+                resource.categories.any { it.contains(trimmed, ignoreCase = true) }
         }
     }
 
@@ -307,8 +308,8 @@ class ExploreViewModel @Inject constructor(
         if (trimmed.isEmpty()) return fields
         return fields.filter { field ->
             field.name.lowercase().contains(trimmed) ||
-                    field.type.lowercase().contains(trimmed) ||
-                    field.description.lowercase().contains(trimmed)
+                field.type.lowercase().contains(trimmed) ||
+                field.description.lowercase().contains(trimmed)
         }
     }
 }

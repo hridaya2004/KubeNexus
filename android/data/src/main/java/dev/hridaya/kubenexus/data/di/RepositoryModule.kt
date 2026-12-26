@@ -57,119 +57,119 @@ internal abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindClusterRepository(
-        impl: ClusterRepositoryImpl
+        impl: ClusterRepositoryImpl,
     ): ClusterRepository
 
     @Binds
     @Singleton
     abstract fun bindPodRepository(
-        impl: PodRepositoryImpl
+        impl: PodRepositoryImpl,
     ): PodRepository
 
     @Binds
     @Singleton
     abstract fun bindDeploymentRepository(
-        impl: DeploymentRepositoryImpl
+        impl: DeploymentRepositoryImpl,
     ): DeploymentRepository
 
     @Binds
     @Singleton
     abstract fun bindResourceRepository(
-        impl: ResourceRepositoryImpl
+        impl: ResourceRepositoryImpl,
     ): ResourceRepository
 
     @Binds
     @Singleton
     abstract fun bindNamespaceRepository(
-        impl: NamespaceRepositoryImpl
+        impl: NamespaceRepositoryImpl,
     ): NamespaceRepository
 
     @Binds
     @Singleton
     abstract fun bindPortForwardSessionRepository(
-        impl: PortForwardSessionRepositoryImpl
+        impl: PortForwardSessionRepositoryImpl,
     ): PortForwardSessionRepository
 
     @Binds
     @Singleton
     abstract fun bindExploreRepository(
-        impl: ExploreRepositoryImpl
+        impl: ExploreRepositoryImpl,
     ): ExploreRepository
 
     @Binds
     @Singleton
     abstract fun bindLogcatRepository(
-        impl: LogcatRepositoryImpl
+        impl: LogcatRepositoryImpl,
     ): LogcatRepository
 
     @Binds
     @Singleton
     abstract fun bindThemePreferencesRepository(
-        impl: ThemePreferencesRepositoryImpl
+        impl: ThemePreferencesRepositoryImpl,
     ): ThemePreferencesRepository
 
     @Binds
     @Singleton
     abstract fun bindLogPasteRepository(
-        impl: LogPasteRepositoryImpl
+        impl: LogPasteRepositoryImpl,
     ): LogPasteRepository
 
     @Binds
     @Singleton
     abstract fun bindFavouriteResourcesRepository(
-        impl: FavouriteResourcesRepositoryImpl
+        impl: FavouriteResourcesRepositoryImpl,
     ): FavouriteResourcesRepository
 
     @Binds
     @Singleton
     abstract fun bindNamespaceFilterRepository(
-        impl: NamespaceFilterRepositoryImpl
+        impl: NamespaceFilterRepositoryImpl,
     ): NamespaceFilterRepository
 
     @Binds
     @Singleton
     abstract fun bindArgoCdRepository(
-        impl: ArgoCdRepositoryImpl
+        impl: ArgoCdRepositoryImpl,
     ): ArgoCdRepository
 
     @Binds
     @Singleton
     abstract fun bindThemePreferencesLocalDataSource(
-        impl: DataStoreThemePreferencesDataSource
+        impl: DataStoreThemePreferencesDataSource,
     ): ThemePreferencesLocalDataSource
 
     @Binds
     @Singleton
     abstract fun bindLogcatLocalDataSource(
-        impl: DefaultLogcatLocalDataSource
+        impl: DefaultLogcatLocalDataSource,
     ): LogcatLocalDataSource
 
     @Binds
     abstract fun bindUndoWindow(
-        impl: AndroidUndoWindow
+        impl: AndroidUndoWindow,
     ): UndoWindow
 
     @Binds
     @Singleton
     abstract fun bindNativeBridge(
-        impl: KubeNexusNativeBridgeImpl
+        impl: KubeNexusNativeBridgeImpl,
     ): KubeNexusNativeBridge
 
     @Binds
     @Singleton
     abstract fun bindArgoCdBridge(
-        impl: ArgoCdBridgeImpl
+        impl: ArgoCdBridgeImpl,
     ): ArgoCdBridge
 
     @Binds
     @Singleton
     abstract fun bindNetworkMonitor(
-        impl: ConnectivityNetworkMonitor
+        impl: ConnectivityNetworkMonitor,
     ): NetworkMonitor
 
     @Binds
     @Singleton
     abstract fun bindKubeconfigEncryptor(
-        impl: AndroidKeystoreKubeconfigEncryptor
+        impl: AndroidKeystoreKubeconfigEncryptor,
     ): KubeconfigEncryptor
 }

@@ -141,8 +141,10 @@ class CreateResourceViewModel @AssistedInject constructor(
         check?.cancel()
         check = viewModelScope.launch(dispatcherProvider.main) {
             val result = createResource.check(cluster?.id, manifest, formType)
-            if (result is Result.Error) _uiState.update {
-                it.copy(errorMessage = uiText(R.string.create_cluster_check, result.error.message))
+            if (result is Result.Error) {
+                _uiState.update {
+                    it.copy(errorMessage = uiText(R.string.create_cluster_check, result.error.message))
+                }
             }
         }
     }

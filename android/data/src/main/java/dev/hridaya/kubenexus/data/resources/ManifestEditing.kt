@@ -35,7 +35,7 @@ internal object ManifestEditing {
             "generation",
             RESOURCE_VERSION,
             "selfLink",
-            "managedFields"
+            "managedFields",
         )
 
     fun editable(objectJson: String): Result<EditableManifest> {
@@ -46,9 +46,11 @@ internal object ManifestEditing {
         val annotations = (metadata[ANNOTATIONS] as? JsonObject)?.minus(LAST_APPLIED)
         val cleanMetadata = JsonObject(
             (metadata - SERVER_FIELDS - ANNOTATIONS) +
-                    (annotations?.takeIf { it.isNotEmpty() }
+                (
+                    annotations?.takeIf { it.isNotEmpty() }
                         ?.let { mapOf(ANNOTATIONS to JsonObject(it)) }
-                        ?: emptyMap()),
+                        .orEmpty()
+                    ),
         )
         val clean = JsonObject(root - "status" - METADATA + (METADATA to cleanMetadata))
         return Result.Success(
@@ -70,15 +72,20 @@ internal object ManifestEditing {
             return invalid(
                 "The manifest is not valid JSON: ${
                     e.message?.lineSequence()?.firstOrNull().orEmpty()
-                }"
+                }",
             )
         }
         val diff = diff(before, keepingHidden(before, after))
         if (diff.isEmpty()) return Result.Success(null)
         val metadata = (diff[METADATA] as? JsonObject).orEmpty()
-        val guarded = if (original.resourceVersion.isEmpty()) diff else JsonObject(
-            diff + (METADATA to JsonObject(metadata + (RESOURCE_VERSION to JsonPrimitive(original.resourceVersion)))),
-        )
+        val guarded = if (original.resourceVersion.isEmpty()) {
+            diff
+        } else {
+            JsonObject(
+                diff +
+                    (METADATA to JsonObject(metadata + (RESOURCE_VERSION to JsonPrimitive(original.resourceVersion)))),
+            )
+        }
         return Result.Success(guarded.toString())
     }
 

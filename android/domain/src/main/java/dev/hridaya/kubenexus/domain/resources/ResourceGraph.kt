@@ -101,8 +101,11 @@ fun withoutSuperseded(
         return revision != null && revision < latest && uid !in withPods
     }
     return objects.mapValues { (type, summaries) ->
-        if (type == ResourceKinds.ReplicaSets.type) summaries.filterNot { it.links.isSuperseded() }
-        else summaries
+        if (type == ResourceKinds.ReplicaSets.type) {
+            summaries.filterNot { it.links.isSuperseded() }
+        } else {
+            summaries
+        }
     }
 }
 
@@ -123,11 +126,15 @@ private fun edgesBetween(nodes: Map<String, ResourceNode>): List<ResourceEdge> {
         val used = links.uses.filterNot { it.name in SHARED_BY_EVERY_POD }
             .mapNotNull { node.named(it.type, it.name) }
         val backends = links.backends.mapNotNull { node.named(ResourceKinds.Services.type, it) }
-        val selected = if (links.selector.isEmpty()) emptyList() else pods.filter { pod ->
-            pod.summary.namespace == node.summary.namespace &&
+        val selected = if (links.selector.isEmpty()) {
+            emptyList()
+        } else {
+            pods.filter { pod ->
+                pod.summary.namespace == node.summary.namespace &&
                     pod.summary.links.labels.entries.containsAll(links.selector.entries)
+            }
         }
         (owners + used).map { ResourceEdge(it.id, node.id) } +
-                (backends + selected).map { ResourceEdge(node.id, it.id) }
+            (backends + selected).map { ResourceEdge(node.id, it.id) }
     }.filter { it.from != it.to }.distinct()
 }

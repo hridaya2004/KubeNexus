@@ -64,7 +64,7 @@ class NamespaceResourcesViewModel @AssistedInject constructor(
     private val clusterId = activeCluster.state.value.cluster?.id
     private val kinds = ResourceCatalog
         .groupsWith(customResourceCatalog.presentations.value)
-        .map { group -> group.copy(resources = group.resources.filter { it.namespaced }) }
+        .map { group -> group.copy(resources = group.resources.filter { it.isNamespaced }) }
         .filter { it.resources.isNotEmpty() }
     private val presentations = kinds.flatMap { it.resources }
     private val scope = NamespaceScope.Only(namespace)
@@ -76,7 +76,7 @@ class NamespaceResourcesViewModel @AssistedInject constructor(
 
     private var syncJob: Job? = null
     private var eventsJob: Job? = null
-    private var firstLoadDone = false
+    private var isFirstLoadDone = false
 
     init {
         observeSections()
@@ -95,12 +95,12 @@ class NamespaceResourcesViewModel @AssistedInject constructor(
             }
 
             is NamespaceResourcesUiAction.ShowWarningsOnly ->
-                _uiState.update { it.copy(warningsOnly = action.warningsOnly) }
+                _uiState.update { it.copy(showsWarningsOnly = action.showsWarningsOnly) }
 
             is NamespaceResourcesUiAction.ToggleGroup -> updateMap {
-                val expanded = action.id in it.expandedGroups
+                val isExpanded = action.id in it.expandedGroups
                 it.copy(
-                    expandedGroups = if (expanded) it.expandedGroups - action.id else it.expandedGroups + action.id,
+                    expandedGroups = if (isExpanded) it.expandedGroups - action.id else it.expandedGroups + action.id,
                     selectedId = null,
                 )
             }
@@ -108,7 +108,7 @@ class NamespaceResourcesViewModel @AssistedInject constructor(
             is NamespaceResourcesUiAction.SelectNode -> updateMap { it.copy(selectedId = action.id) }
             is NamespaceResourcesUiAction.HideKinds -> updateMap { it.copy(hiddenKinds = action.keys) }
             is NamespaceResourcesUiAction.ShowLatestOnly ->
-                updateMap { it.copy(latestOnly = action.latestOnly) }
+                updateMap { it.copy(showsLatestOnly = action.showsLatestOnly) }
         }
     }
 
@@ -122,8 +122,8 @@ class NamespaceResourcesViewModel @AssistedInject constructor(
                     sections.filter { it.rows.isNotEmpty() }
                 }.flowOn(dispatcherProvider.default).collect { sections ->
                     _uiState.update { it.copy(sections = sections, isLoaded = true) }
-                    if (!firstLoadDone) {
-                        firstLoadDone = true
+                    if (!isFirstLoadDone) {
+                        isFirstLoadDone = true
                         if (sections.isEmpty()) sync()
                     }
                 }
@@ -137,7 +137,7 @@ class NamespaceResourcesViewModel @AssistedInject constructor(
             _uiState.whileSubscribed {
                 _uiState
                     .filter { it.view == NamespaceView.Map }
-                    .map { Triple(it.sections, it.map.hiddenKinds, it.map.latestOnly) }
+                    .map { Triple(it.sections, it.map.hiddenKinds, it.map.showsLatestOnly) }
                     .distinctUntilChanged()
                     .map { (sections, hiddenKinds, latestOnly) ->
                         buildMap(sections, hiddenKinds, latestOnly)

@@ -12,10 +12,10 @@ data class DeploymentDetailUiState(
     val associatedPods: List<Pod> = emptyList(),
     val isPodsLoading: Boolean = false,
     val podsErrorMessage: String? = null,
-    val showScaleDialog: Boolean = false,
+    val showsScaleDialog: Boolean = false,
     val scaleInput: Int = 1,
-    val showRestartDialog: Boolean = false,
-    val showDeleteDialog: Boolean = false,
+    val showsRestartDialog: Boolean = false,
+    val showsDeleteDialog: Boolean = false,
     val isMutating: Boolean = false,
 )
 

@@ -106,7 +106,7 @@ class ResolveServiceForwardTargetUseCaseTest {
                 nodePort = null,
                 protocol = "TCP",
                 name = "web",
-                targetPortName = "http"
+                targetPortName = "http",
             ),
         )
         givenPods(
@@ -114,7 +114,7 @@ class ResolveServiceForwardTargetUseCaseTest {
                 id = "1",
                 name = "web-1",
                 namespace = "default",
-                namedContainerPorts = mapOf("http" to 8080)
+                namedContainerPorts = mapOf("http" to 8080),
             ),
         )
 
@@ -133,7 +133,7 @@ class ResolveServiceForwardTargetUseCaseTest {
                 nodePort = null,
                 protocol = "TCP",
                 name = "web",
-                targetPortName = "http"
+                targetPortName = "http",
             ),
         )
         givenPods(
@@ -141,7 +141,7 @@ class ResolveServiceForwardTargetUseCaseTest {
                 id = "1",
                 name = "web-1",
                 namespace = "default",
-                namedContainerPorts = mapOf("metrics" to 9090)
+                namedContainerPorts = mapOf("metrics" to 9090),
             ),
         )
 
@@ -159,7 +159,7 @@ class ResolveServiceForwardTargetUseCaseTest {
                 targetPort = 8080,
                 nodePort = null,
                 protocol = "TCP",
-                name = "web"
+                name = "web",
             ),
         )
         givenPods(

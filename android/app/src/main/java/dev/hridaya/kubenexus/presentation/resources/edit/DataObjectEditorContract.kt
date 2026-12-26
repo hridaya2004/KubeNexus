@@ -8,7 +8,7 @@ data class EntryField(val id: Int, val key: String, val value: String)
 
 data class DataObjectEditorUiState(
     val kindName: String,
-    val sensitive: Boolean,
+    val isSensitive: Boolean,
     val isEdit: Boolean,
     val name: String = "",
     val namespace: String = "",
@@ -20,7 +20,7 @@ data class DataObjectEditorUiState(
     val isSaving: Boolean = false,
     val fieldErrors: Map<String, String> = emptyMap(),
     val errorMessage: String? = null,
-    val loadFailed: Boolean = false,
+    val hasLoadFailed: Boolean = false,
     /** False for an edit that still matches what was loaded; a new object can always be saved. */
     val hasChanges: Boolean = true,
     /** What saving an edit would change, while the user is asked to confirm it. */

@@ -166,6 +166,7 @@ fun JsonTree(
         }
         (updated as? JsonObject)?.let { latestOnChange(it) }
     }
+
     fun add(parent: Node, key: String, type: SchemaType) {
         val empty = type.emptyValue()
         if (empty != null) {
@@ -176,6 +177,7 @@ fun JsonTree(
             filling = parent to field.copy(schema = field.schema.asType(type))
         }
     }
+
     val actions = remember {
         TreeActions(
             open = { editing = it },
@@ -262,13 +264,13 @@ private fun TreeCard(content: @Composable () -> Unit) {
 private fun Section(node: Node, actions: TreeActions) {
     // Inside a container the inset already supplies the rest, so text and buttons line up
     // with the rows around it.
-    val nested = node.path.size > 1
-    var expanded by rememberSaveable(node.path.joinToString("/")) {
+    val isNested = node.path.size > 1
+    var isExpanded by rememberSaveable(node.path.joinToString("/")) {
         mutableStateOf(node.path.size <= 1)
     }
-    var menuOpen by remember { mutableStateOf(false) }
+    var isMenuOpen by remember { mutableStateOf(false) }
     val rotation by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
+        targetValue = if (isExpanded) 180f else 0f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "jsonSectionChevron",
     )
@@ -279,8 +281,8 @@ private fun Section(node: Node, actions: TreeActions) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .clickable(role = Role.Button) { expanded = !expanded }
-                .padding(start = if (nested) 8.dp else 16.dp, end = if (nested) 4.dp else 12.dp),
+                .clickable(role = Role.Button) { isExpanded = !isExpanded }
+                .padding(start = if (isNested) 8.dp else 16.dp, end = if (isNested) 4.dp else 12.dp),
         ) {
             Column(
                 modifier = Modifier
@@ -293,7 +295,7 @@ private fun Section(node: Node, actions: TreeActions) {
                     modifier = Modifier.semantics { heading() },
                 )
                 // Says what is inside, so a section need not be opened to find out.
-                if (!expanded) {
+                if (!isExpanded) {
                     Text(
                         text = node.value.summary(),
                         style = MaterialTheme.typography.bodySmall,
@@ -313,14 +315,14 @@ private fun Section(node: Node, actions: TreeActions) {
             )
             Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
                 FilledTonalIconButton(
-                    onClick = { expanded = !expanded },
+                    onClick = { isExpanded = !isExpanded },
                     shapes = IconButtonShapes(leading.shape, leading.pressedShape),
                     modifier = segment,
                     colors = segmentColors,
                 ) {
                     Icon(
                         imageVector = AppIcons.Filled.KeyboardArrowDown,
-                        contentDescription = if (expanded) {
+                        contentDescription = if (isExpanded) {
                             stringResource(R.string.common_collapse_named, node.label)
                         } else {
                             stringResource(R.string.common_expand_named, node.label)
@@ -332,7 +334,7 @@ private fun Section(node: Node, actions: TreeActions) {
                 }
                 Box {
                     FilledTonalIconButton(
-                        onClick = { menuOpen = true },
+                        onClick = { isMenuOpen = true },
                         shapes = IconButtonShapes(trailing.shape, trailing.pressedShape),
                         modifier = segment,
                         colors = segmentColors,
@@ -344,17 +346,20 @@ private fun Section(node: Node, actions: TreeActions) {
                         )
                     }
                     OverflowMenu(
-                        expanded = menuOpen,
-                        onDismiss = { menuOpen = false },
+                        expanded = isMenuOpen,
+                        onDismiss = { isMenuOpen = false },
                         items = listOfNotNull(
                             OverflowItem(
                                 label = stringResource(
-                                    if (node.value is JsonObject) R.string.common_add_field
-                                    else R.string.common_add_item,
+                                    if (node.value is JsonObject) {
+                                        R.string.common_add_field
+                                    } else {
+                                        R.string.common_add_item
+                                    },
                                 ),
                                 icon = AppIcons.Outlined.Add,
                                 onClick = {
-                                    expanded = true
+                                    isExpanded = true
                                     actions.add(node)
                                 },
                             ),
@@ -371,11 +376,11 @@ private fun Section(node: Node, actions: TreeActions) {
             }
         }
         AnimatedVisibility(
-            visible = expanded,
+            visible = isExpanded,
             enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                    fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
             exit = shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
-                    fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+                fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         ) {
             Column {
                 val children = node.children()
@@ -389,7 +394,7 @@ private fun Section(node: Node, actions: TreeActions) {
                                 child,
                                 actions,
                                 position = before,
-                                count = before + 1 + after
+                                count = before + 1 + after,
                             )
                         } else {
                             ValueRow(child, actions)
@@ -429,15 +434,15 @@ private fun NestedSection(node: Node, actions: TreeActions, position: Int, count
 @Composable
 private fun ValueRow(node: Node, actions: TreeActions) {
     val value = node.value as JsonPrimitive
-    val checked = value.booleanOrNull.takeUnless { value.isString }
+    val isChecked = value.booleanOrNull.takeUnless { value.isString }
     ListItem(
         // A yes/no value is shown by its buttons, so the name is all the text it needs.
-        overlineContent = if (checked == null) {
+        overlineContent = if (isChecked == null) {
             { Text(node.label) }
         } else {
             null
         },
-        trailingContent = checked?.let {
+        trailingContent = isChecked?.let {
             {
                 SingleChoiceButtonGroup(
                     options = listOf(true, false),
@@ -453,9 +458,9 @@ private fun ValueRow(node: Node, actions: TreeActions) {
         modifier = Modifier.clickable(role = Role.Button) { actions.open(node) },
     ) {
         Text(
-            text = if (checked == null) value.displayText() else node.label,
+            text = if (isChecked == null) value.displayText() else node.label,
             style = MaterialTheme.typography.bodyMedium,
-            fontFamily = if (checked == null) FontFamily.Monospace else null,
+            fontFamily = if (isChecked == null) FontFamily.Monospace else null,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
         )
@@ -505,7 +510,13 @@ private fun EditValueDialog(
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(if (onRemove != null) R.string.common_edit_value else R.string.common_add_field),
+                    text = stringResource(
+                        if (onRemove != null) {
+                            R.string.common_edit_value
+                        } else {
+                            R.string.common_add_field
+                        },
+                    ),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f),
                 )
@@ -675,13 +686,13 @@ private fun AddEntryDialog(
                     onAdd(name, knownType ?: chosenType)
                 },
                 enabled = keyError == null,
-                shapes = ButtonDefaults.shapes()
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.common_add)) }
         },
         dismissButton = {
             TextButton(
                 onClick = onDismiss,
-                shapes = ButtonDefaults.shapes()
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.common_cancel)) }
         },
     )
@@ -690,7 +701,9 @@ private fun AddEntryDialog(
 @Composable
 private fun FieldOption(name: String, description: String, onClick: () -> Unit) {
     ListItem(
-        supportingContent = if (description.isEmpty()) null else {
+        supportingContent = if (description.isEmpty()) {
+            null
+        } else {
             { Text(description, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),

@@ -29,10 +29,10 @@ fun LogcatOverflowMenu(
     onClearLogs: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var menuExpanded by remember { mutableStateOf(false) }
+    var isMenuExpanded by remember { mutableStateOf(false) }
 
     Box(modifier = modifier) {
-        IconButton(onClick = { menuExpanded = true }, shapes = IconButtonDefaults.shapes()) {
+        IconButton(onClick = { isMenuExpanded = true }, shapes = IconButtonDefaults.shapes()) {
             Icon(
                 imageVector = AppIcons.Outlined.MoreVert,
                 contentDescription = stringResource(R.string.logcat_more_options),
@@ -40,8 +40,8 @@ fun LogcatOverflowMenu(
             )
         }
         DropdownMenuPopup(
-            expanded = menuExpanded,
-            onDismissRequest = { menuExpanded = false },
+            expanded = isMenuExpanded,
+            onDismissRequest = { isMenuExpanded = false },
         ) {
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
                 DropdownMenuItem(
@@ -51,7 +51,7 @@ fun LogcatOverflowMenu(
                         Icon(AppIcons.Outlined.ContentCopy, contentDescription = null)
                     },
                     onClick = {
-                        menuExpanded = false
+                        isMenuExpanded = false
                         onCopyLogs()
                     },
                 )
@@ -62,7 +62,7 @@ fun LogcatOverflowMenu(
                         Icon(AppIcons.Outlined.Share, contentDescription = null)
                     },
                     onClick = {
-                        menuExpanded = false
+                        isMenuExpanded = false
                         onShareLogs()
                     },
                 )
@@ -73,7 +73,7 @@ fun LogcatOverflowMenu(
                         Icon(AppIcons.Outlined.CloudUpload, contentDescription = null)
                     },
                     onClick = {
-                        menuExpanded = false
+                        isMenuExpanded = false
                         onUploadLogs()
                     },
                 )
@@ -84,7 +84,7 @@ fun LogcatOverflowMenu(
                         Icon(AppIcons.Outlined.Refresh, contentDescription = null)
                     },
                     onClick = {
-                        menuExpanded = false
+                        isMenuExpanded = false
                         onRefreshLogs()
                     },
                 )
@@ -95,7 +95,7 @@ fun LogcatOverflowMenu(
                         Icon(AppIcons.Outlined.DeleteOutline, contentDescription = null)
                     },
                     onClick = {
-                        menuExpanded = false
+                        isMenuExpanded = false
                         onClearLogs()
                     },
                 )

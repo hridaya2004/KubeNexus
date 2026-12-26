@@ -5,12 +5,12 @@ import dev.hridaya.kubenexus.data.source.remote.dto.K8sJson
 import dev.hridaya.kubenexus.data.source.remote.dto.K8sListDto
 import dev.hridaya.kubenexus.data.source.remote.dto.PodDto
 import dev.hridaya.kubenexus.domain.resources.PodStatus
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Instant
 
 /**
  * Exercises the mapper against real Kubernetes API payloads.
@@ -29,7 +29,7 @@ class PodMapperTest {
     private fun podList(): K8sListDto<PodDto> =
         K8sJson.decodeFromString(
             K8sListDto.serializer(PodDto.serializer()),
-            loadFixture("pod-list.json")
+            loadFixture("pod-list.json"),
         )
 
     @Test
@@ -129,12 +129,12 @@ class PodMapperTest {
         assertEquals(2, details.containers.size)
         val nginx = details.containers.first { it.name == "nginx" }
         assertEquals("nginx:1.27.1", nginx.image)
-        assertTrue(nginx.ready)
+        assertTrue(nginx.isReady)
         assertEquals(2, nginx.restartCount)
         assertEquals("Running", nginx.state)
 
         val sidecar = details.containers.first { it.name == "sidecar-logger" }
-        assertFalse(sidecar.ready)
+        assertFalse(sidecar.isReady)
         assertEquals("Waiting (ImagePullBackOff)", sidecar.state)
 
         assertEquals(1, details.initContainers.size)

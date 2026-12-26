@@ -23,12 +23,15 @@ class ClusterCallRunnerTest {
 
     @Test
     fun `no cluster selected fails without running the call`() = runTest(testDispatcher) {
-        var ran = false
+        var hasRun = false
 
-        val result = runner.run(null, "Failed") { ran = true; Result.Success(Unit) }
+        val result = runner.run(null, "Failed") {
+            hasRun = true
+            Result.Success(Unit)
+        }
 
         assertEquals(Result.Error(AppError.NotFound("No cluster selected")), result)
-        assertFalse(ran)
+        assertFalse(hasRun)
     }
 
     @Test
@@ -45,7 +48,7 @@ class ClusterCallRunnerTest {
 
             val result = runner.run(
                 "c-1",
-                "Failed"
+                "Failed",
             ) { cluster -> Result.Success(cluster.id to cluster.kubeconfig) }
 
             assertEquals(Result.Success("c-1" to "kubeconfig-text"), result)

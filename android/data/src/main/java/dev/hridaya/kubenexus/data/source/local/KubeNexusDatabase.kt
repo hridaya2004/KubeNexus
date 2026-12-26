@@ -9,12 +9,12 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.AutoMigrationSpec
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import dev.hridaya.kubenexus.data.source.local.dao.APIResourceDao
+import dev.hridaya.kubenexus.data.source.local.dao.ApiResourceDao
 import dev.hridaya.kubenexus.data.source.local.dao.ClusterDao
 import dev.hridaya.kubenexus.data.source.local.dao.ExplainedResourceDao
 import dev.hridaya.kubenexus.data.source.local.dao.NamespaceDao
 import dev.hridaya.kubenexus.data.source.local.dao.OpenApiSchemaDao
-import dev.hridaya.kubenexus.data.source.local.entity.APIResourceEntity
+import dev.hridaya.kubenexus.data.source.local.entity.ApiResourceEntity
 import dev.hridaya.kubenexus.data.source.local.entity.ClusterEntity
 import dev.hridaya.kubenexus.data.source.local.entity.ExplainedResourceEntity
 import dev.hridaya.kubenexus.data.source.local.entity.NamespaceEntity
@@ -26,7 +26,7 @@ import dev.hridaya.kubenexus.data.source.local.entity.SyncMetadataEntity
         ClusterEntity::class,
         NamespaceEntity::class,
         SyncMetadataEntity::class,
-        APIResourceEntity::class,
+        ApiResourceEntity::class,
         ExplainedResourceEntity::class,
         OpenApiSchemaEntity::class,
     ],
@@ -42,7 +42,7 @@ internal abstract class KubeNexusDatabase : RoomDatabase() {
 
     abstract fun clusterDao(): ClusterDao
     abstract fun namespaceDao(): NamespaceDao
-    abstract fun apiResourceDao(): APIResourceDao
+    abstract fun apiResourceDao(): ApiResourceDao
     abstract fun explainedResourceDao(): ExplainedResourceDao
     abstract fun openApiSchemaDao(): OpenApiSchemaDao
 
@@ -82,9 +82,15 @@ internal abstract class KubeNexusDatabase : RoomDatabase() {
                     )
                     """.trimIndent(),
                 )
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_api_resources_clusterId` ON `api_resources` (`clusterId`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_api_resources_clusterId_name` ON `api_resources` (`clusterId`, `name`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_api_resources_clusterId_groupVersion_name` ON `api_resources` (`clusterId`, `groupVersion`, `name`)")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_api_resources_clusterId` ON `api_resources` (`clusterId`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_api_resources_clusterId_name` ON `api_resources` (`clusterId`, `name`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_api_resources_clusterId_groupVersion_name` ON `api_resources` (`clusterId`, `groupVersion`, `name`)",
+                )
             }
         }
 
@@ -107,9 +113,15 @@ internal abstract class KubeNexusDatabase : RoomDatabase() {
                     )
                     """.trimIndent(),
                 )
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_explained_resources_clusterId` ON `explained_resources` (`clusterId`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_explained_resources_clusterId_resourceOrKind` ON `explained_resources` (`clusterId`, `resourceOrKind`)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_explained_resources_clusterId_resourceOrKind_groupVersion` ON `explained_resources` (`clusterId`, `resourceOrKind`, `groupVersion`)")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_explained_resources_clusterId` ON `explained_resources` (`clusterId`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_explained_resources_clusterId_resourceOrKind` ON `explained_resources` (`clusterId`, `resourceOrKind`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_explained_resources_clusterId_resourceOrKind_groupVersion` ON `explained_resources` (`clusterId`, `resourceOrKind`, `groupVersion`)",
+                )
             }
         }
 
@@ -146,7 +158,9 @@ internal abstract class KubeNexusDatabase : RoomDatabase() {
                     )
                     """.trimIndent(),
                 )
-                db.execSQL("CREATE INDEX IF NOT EXISTS `index_pods_clusterId_namespace` ON `pods` (`clusterId`, `namespace`)")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_pods_clusterId_namespace` ON `pods` (`clusterId`, `namespace`)",
+                )
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_pods_clusterId_name` ON `pods` (`clusterId`, `name`)")
 
                 // Pod rows were the only cached data keyed off the removed column;
@@ -201,11 +215,11 @@ internal abstract class KubeNexusDatabase : RoomDatabase() {
                 )
                 db.execSQL(
                     "CREATE INDEX IF NOT EXISTS `index_deployments_clusterId_namespace` " +
-                            "ON `deployments` (`clusterId`, `namespace`)",
+                        "ON `deployments` (`clusterId`, `namespace`)",
                 )
                 db.execSQL(
                     "CREATE INDEX IF NOT EXISTS `index_deployments_clusterId_name` " +
-                            "ON `deployments` (`clusterId`, `name`)",
+                        "ON `deployments` (`clusterId`, `name`)",
                 )
 
                 db.execSQL(
@@ -226,11 +240,11 @@ internal abstract class KubeNexusDatabase : RoomDatabase() {
                 )
                 db.execSQL(
                     "CREATE INDEX IF NOT EXISTS `index_services_clusterId_namespace` " +
-                            "ON `services` (`clusterId`, `namespace`)",
+                        "ON `services` (`clusterId`, `namespace`)",
                 )
                 db.execSQL(
                     "CREATE INDEX IF NOT EXISTS `index_services_clusterId_name` " +
-                            "ON `services` (`clusterId`, `name`)",
+                        "ON `services` (`clusterId`, `name`)",
                 )
             }
         }
@@ -266,7 +280,7 @@ internal abstract class KubeNexusDatabase : RoomDatabase() {
                 )
                 db.execSQL(
                     "CREATE INDEX IF NOT EXISTS `index_cached_resources_clusterId_resourceKey_namespace` " +
-                            "ON `cached_resources` (`clusterId`, `resourceKey`, `namespace`)",
+                        "ON `cached_resources` (`clusterId`, `resourceKey`, `namespace`)",
                 )
             }
         }
@@ -286,28 +300,26 @@ internal abstract class KubeNexusDatabase : RoomDatabase() {
         }
 
         @Volatile
-        private var INSTANCE: KubeNexusDatabase? = null
+        private var instance: KubeNexusDatabase? = null
 
-        fun getInstance(context: Context): KubeNexusDatabase {
-            return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    KubeNexusDatabase::class.java,
-                    DATABASE_NAME,
+        fun getInstance(context: Context): KubeNexusDatabase = instance ?: synchronized(this) {
+            instance ?: Room.databaseBuilder(
+                context.applicationContext,
+                KubeNexusDatabase::class.java,
+                DATABASE_NAME,
+            )
+                .addMigrations(
+                    MIGRATION_1_2,
+                    MIGRATION_2_3,
+                    MIGRATION_3_4,
+                    MIGRATION_4_5,
+                    MIGRATION_5_6,
+                    MIGRATION_6_7,
+                    MIGRATION_7_8,
+                    MIGRATION_8_9,
                 )
-                    .addMigrations(
-                        MIGRATION_1_2,
-                        MIGRATION_2_3,
-                        MIGRATION_3_4,
-                        MIGRATION_4_5,
-                        MIGRATION_5_6,
-                        MIGRATION_6_7,
-                        MIGRATION_7_8,
-                        MIGRATION_8_9,
-                    )
-                    .build()
-                    .also { INSTANCE = it }
-            }
+                .build()
+                .also { instance = it }
         }
     }
 }

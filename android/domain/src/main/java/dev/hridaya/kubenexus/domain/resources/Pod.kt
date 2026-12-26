@@ -23,6 +23,6 @@ data class Pod(
     val containerNames: List<String> = emptyList(),
     override val links: ObjectLinks = ObjectLinks(),
 ) : KubeObjectSummary {
-    val allContainersReady: Boolean
+    val areAllContainersReady: Boolean
         get() = totalContainers > 0 && readyContainers == totalContainers
 }

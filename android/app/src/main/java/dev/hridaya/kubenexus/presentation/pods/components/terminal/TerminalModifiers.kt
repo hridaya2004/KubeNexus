@@ -6,20 +6,20 @@ import android.view.KeyEvent
  * The on-screen CTRL and ALT keys are one-shot modifiers, like sticky keys: they apply to the
  * next key or character and then release.
  */
-internal data class TerminalModifiers(val ctrl: Boolean = false, val alt: Boolean = false) {
-    val any: Boolean get() = ctrl || alt
+internal data class TerminalModifiers(val hasCtrl: Boolean = false, val hasAlt: Boolean = false) {
+    val hasAny: Boolean get() = hasCtrl || hasAlt
 
     /** Android meta state for the key encoder. */
     val metaState: Int
-        get() = (if (ctrl) KeyEvent.META_CTRL_ON else 0) or (if (alt) KeyEvent.META_ALT_ON else 0)
+        get() = (if (hasCtrl) KeyEvent.META_CTRL_ON else 0) or (if (hasAlt) KeyEvent.META_ALT_ON else 0)
 
     /**
      * The bytes a terminal sends for [char] with these modifiers: CTRL maps it to its control
      * code (Ctrl+C is 0x03, Ctrl+[ is ESC), ALT prefixes ESC.
      */
     fun apply(char: Char): String {
-        val base = if (ctrl) controlCode(char)?.toString() ?: char.toString() else char.toString()
-        return if (alt) "\u001B$base" else base
+        val base = if (hasCtrl) controlCode(char)?.toString() ?: char.toString() else char.toString()
+        return if (hasAlt) "\u001B$base" else base
     }
 
     companion object {

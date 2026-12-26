@@ -10,8 +10,8 @@ internal fun testNode(
 ) = NodeInfo(
     name = "node",
     roles = emptyList(),
-    ready = true,
-    schedulable = true,
+    isReady = true,
+    isSchedulable = true,
     pressures = emptyList(),
     kubeletVersion = "v1.33.0",
     osImage = "linux",

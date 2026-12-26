@@ -9,7 +9,7 @@ interface ClusterRepository {
     suspend fun addCluster(
         kubeconfigRaw: String,
         customName: String?,
-        setAsActive: Boolean = true
+        setAsActive: Boolean = true,
     ): Result<Cluster>
 
     suspend fun setActiveCluster(id: String): Result<Unit>

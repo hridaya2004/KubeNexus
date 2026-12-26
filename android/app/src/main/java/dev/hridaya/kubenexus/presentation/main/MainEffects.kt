@@ -38,11 +38,11 @@ internal fun CloseScreensOnClusterChange(
 internal fun AskForLocalNetwork(clustersViewModel: ClustersViewModel, onAllowed: () -> Unit) {
     val ask = rememberLocalNetworkPermissionRequest { allowed -> if (allowed) onAllowed() }
     // Once per launch: rotating restarts the effect, and Android makes a second refusal final.
-    var asked by rememberSaveable { mutableStateOf(false) }
+    var hasAsked by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(clustersViewModel) {
-        if (asked) return@LaunchedEffect
+        if (hasAsked) return@LaunchedEffect
         val clusters = clustersViewModel.loadedState.first().clusters
-        asked = true
+        hasAsked = true
         ask(clusters.joinToString { it.serverUrl })
     }
 }
@@ -72,7 +72,7 @@ internal fun HandleLaunchRequest(
         if (request == null) return@LaunchedEffect
         val clusters = clustersViewModel.loadedState.first().clusters
         when (request) {
-            LaunchRequest.PortForwards -> navigation.showPortForwards = true
+            LaunchRequest.PortForwards -> navigation.showsPortForwards = true
             LaunchRequest.AppLogs -> {
                 navigation.showTabs()
                 navigation.open(Screen.Logcat)

@@ -42,7 +42,7 @@ class ArgoApplicationMapperTest {
 
         assertEquals(listOf(15L, 14L), details.history.map { it.historyId })
         assertEquals(listOf(null, HealthStatus.Healthy), details.resources.map { it.health })
-        assertTrue(details.resources.first().requiresPruning)
+        assertTrue(details.resources.first().needsPruning)
     }
 
     @Test

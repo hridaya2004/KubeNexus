@@ -1,11 +1,11 @@
 package dev.hridaya.kubenexus.domain.resources
 
+import java.util.Base64
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Base64
 
 class DataObjectManifestsTest {
 
@@ -26,7 +26,7 @@ class DataObjectManifestsTest {
         annotations = emptyMap(),
         type = null,
         entries = entries.toList(),
-        sensitive = false,
+        isSensitive = false,
     )
 
     @Test
@@ -49,7 +49,7 @@ class DataObjectManifestsTest {
         assertEquals(
             """{"apiVersion":"v1","kind":"Secret","metadata":{"name":"app","namespace":"prod"},"type":"Opaque","data":{"password":"${
                 b64(
-                    "hunter2"
+                    "hunter2",
                 )
             }"}}""",
             json,

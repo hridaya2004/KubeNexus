@@ -3,20 +3,20 @@ package dev.hridaya.kubenexus.domain.clusters
 /**
  * The nodes of a cluster, as `kubectl get nodes` and `kubectl top nodes` show them.
  *
- * [metricsAvailable] is false when the cluster has no metrics server or denies reading it; every
+ * [hasMetrics] is false when the cluster has no metrics server or denies reading it; every
  * node's usage is then null.
  */
 data class ClusterInfo(
     val nodes: List<NodeInfo>,
-    val metricsAvailable: Boolean,
+    val hasMetrics: Boolean,
 )
 
 data class NodeInfo(
     val name: String,
     val roles: List<String>,
-    val ready: Boolean,
+    val isReady: Boolean,
     /** False once the node is cordoned. */
-    val schedulable: Boolean,
+    val isSchedulable: Boolean,
     /** Conditions that are currently true and unhealthy, such as `MemoryPressure`. */
     val pressures: List<String>,
     val kubeletVersion: String,

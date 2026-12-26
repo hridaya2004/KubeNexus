@@ -36,7 +36,7 @@ import kotlin.system.exitProcess
 fun ArgoCdEntry(onOpen: () -> Unit) {
     val context = LocalContext.current
     val installer = LocalArgoCdInstaller.current
-    var showRestart by rememberSaveable { mutableStateOf(false) }
+    var showsRestart by rememberSaveable { mutableStateOf(false) }
 
     ArgoCdCard(
         install = installer?.state,
@@ -44,15 +44,15 @@ fun ArgoCdEntry(onOpen: () -> Unit) {
             when (installer?.state) {
                 null -> onOpen()
                 ArgoCdInstall.NotInstalled -> installer.install()
-                ArgoCdInstall.RestartNeeded -> showRestart = true
+                ArgoCdInstall.RestartNeeded -> showsRestart = true
                 is ArgoCdInstall.Running -> Unit
             }
         },
     )
 
-    if (showRestart) {
+    if (showsRestart) {
         AlertDialog(
-            onDismissRequest = { showRestart = false },
+            onDismissRequest = { showsRestart = false },
             title = { Text(stringResource(R.string.argocd_restart_kubenexus_question)) },
             text = { Text(stringResource(R.string.argocd_argo_cd_is_ready_after)) },
             confirmButton = {
@@ -61,7 +61,7 @@ fun ArgoCdEntry(onOpen: () -> Unit) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showRestart = false }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { showsRestart = false }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.common_later))
                 }
             },
@@ -83,6 +83,7 @@ private fun ArgoCdCard(install: ArgoCdInstall?, onClick: () -> Unit) {
                 R.string.argocd_downloading_percent,
                 (install.progress * 100).roundToInt(),
             )
+
             ArgoCdInstall.Installing -> stringResource(R.string.argocd_installing)
             ArgoCdInstall.RestartNeeded -> stringResource(R.string.argocd_installed_tap_to_restart_and)
         },
@@ -102,6 +103,7 @@ private fun ArgoCdCard(install: ArgoCdInstall?, onClick: () -> Unit) {
                     AppIcons.Outlined.FileDownload,
                     contentDescription = stringResource(R.string.argocd_install_from_google_play),
                 )
+
                 ArgoCdInstall.RestartNeeded -> Icon(AppIcons.Outlined.RestartAlt, contentDescription = null)
                 is ArgoCdInstall.Running -> Unit
             }

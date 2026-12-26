@@ -38,7 +38,7 @@ fun ExplainDescriptionText(
     val urlRegex = remember {
         Regex(
             """(More info\s*:\s*)?(https?://[^\s)\]>,"']+)""",
-            RegexOption.IGNORE_CASE
+            RegexOption.IGNORE_CASE,
         )
     }
 
@@ -89,7 +89,8 @@ fun ExplainDescriptionText(
 private fun ExplainDescriptionTextPreview() {
     KubeNexusTheme {
         ExplainDescriptionText(
-            text = "Pod is a collection of containers that can run on a host. More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-overview/",
+            text = "Pod is a collection of containers that can run on a host. " +
+                "More info: https://kubernetes.io/docs/concepts/workloads/pods/pod-overview/",
         )
     }
 }

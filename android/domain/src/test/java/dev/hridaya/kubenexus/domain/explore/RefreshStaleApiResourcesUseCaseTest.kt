@@ -1,15 +1,15 @@
 package dev.hridaya.kubenexus.domain.explore
 
 import dev.hridaya.kubenexus.domain.testing.FakeExploreRepository
+import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import kotlin.time.Duration.Companion.hours
 
-class RefreshStaleAPIResourcesUseCaseTest {
+class RefreshStaleApiResourcesUseCaseTest {
 
     private val explore = FakeExploreRepository()
-    private val refreshStale = RefreshStaleAPIResourcesUseCase(explore)
+    private val refreshStale = RefreshStaleApiResourcesUseCase(explore)
 
     @Test
     fun `the list is fetched again only once it is older than six hours`() = runTest {

@@ -1,0 +1,112 @@
+# Only what differs from detekt's defaults, see `buildUponDefaultConfig` in build.gradle.kts.
+# Layout is ktlint's job, so nothing here checks formatting.
+config:
+  warningsAsErrors: true
+
+# Every name below refuses acronyms in capitals (`ApiResource`, not `APIResource`; two letters, as in
+# `clusterIP`, are fine) and single letters, other than `x` and `y`.
+naming:
+  BooleanPropertyNaming:
+    active: true
+    # The names in these packages are the JSON fields and table columns themselves.
+    excludes: ['**/source/remote/dto/**', '**/source/local/entity/**']
+    allowedPattern: '^(is|are|was|has|can|should|needs|shows|matches)[A-Z].*'
+  ClassNaming:
+    classPattern: '(?!.*([A-Z]{4}|[A-Z]{3}$))[A-Z][a-zA-Z0-9]+'
+  ConstructorParameterNaming:
+    parameterPattern: '(?!.*([A-Z]{4}|[A-Z]{3}$))([xy]|[a-z][A-Za-z0-9]+)'
+    privateParameterPattern: '(?!.*([A-Z]{4}|[A-Z]{3}$))([xy]|[a-z][A-Za-z0-9]+)'
+  EnumNaming:
+    # Either house style. Room and DataStore hold some of the names, so they cannot simply change.
+    enumEntryPattern: '[A-Z][A-Z0-9]*(_[A-Z0-9]+)*|(?!.*([A-Z]{4}|[A-Z]{3}$))[A-Z][a-zA-Z0-9]+'
+  ForbiddenClassName:
+    active: true
+    forbiddenName: ['*Helper', '*Helpers', '*Util', '*Utils', '*Misc']
+  FunctionNameMaxLength:
+    active: true
+    excludes: ['**/test/**']
+    maximumFunctionNameLength: 40
+  FunctionNameMinLength:
+    active: true
+    minimumFunctionNameLength: 2
+  FunctionNaming:
+    functionPattern: '(?!.*([A-Z]{4}|[A-Z]{3}$))[a-z][a-zA-Z0-9]+'
+    ignoreAnnotated: ['Composable']
+  FunctionParameterNaming:
+    parameterPattern: '(?!.*([A-Z]{4}|[A-Z]{3}$))([xy]|[a-z][A-Za-z0-9]+)'
+  LambdaParameterNaming:
+    active: true
+    parameterPattern: '(?!.*([A-Z]{4}|[A-Z]{3}$))([xy]|[a-z][A-Za-z0-9]+)|_'
+  NonBooleanPropertyPrefixedWithIs:
+    active: true
+    # `StateFlow<Boolean>` may be called `isOnline`.
+    allowSingleTypedGenerics: true
+  ObjectPropertyNaming:
+    constantPattern: '[A-Z][A-Z0-9]*(_[A-Z0-9]+)*'
+    propertyPattern: '[A-Z][A-Z0-9]*(_[A-Z0-9]+)*|(?!.*([A-Z]{4}|[A-Z]{3}$))[A-Za-z][A-Za-z0-9]+'
+    privatePropertyPattern: '[A-Z][A-Z0-9]*(_[A-Z0-9]+)*|(?!.*([A-Z]{4}|[A-Z]{3}$))_?[A-Za-z][A-Za-z0-9]+'
+  PackageNaming:
+    packagePattern: '[a-z]+(\.[a-z][a-z0-9]*)*'
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Z0-9]*(_[A-Z0-9]+)*'
+    propertyPattern: '[A-Z][A-Z0-9]*(_[A-Z0-9]+)*|(?!.*([A-Z]{4}|[A-Z]{3}$))[A-Za-z][A-Za-z0-9]+'
+    privatePropertyPattern: '[A-Z][A-Z0-9]*(_[A-Z0-9]+)*|(?!.*([A-Z]{4}|[A-Z]{3}$))_?[A-Za-z][A-Za-z0-9]+'
+  VariableMaxLength:
+    active: true
+    maximumVariableNameLength: 40
+  VariableNaming:
+    variablePattern: '(?!.*([A-Z]{4}|[A-Z]{3}$))([xy]|[a-z][A-Za-z0-9]+)'
+    privateVariablePattern: '(?!.*([A-Z]{4}|[A-Z]{3}$))_?([xy]|[a-z][A-Za-z0-9]+)'
+
+complexity:
+  # A composable is a layout: long and with many parameters without being complicated.
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ['Composable']
+    ignoreSimpleWhenEntries: true
+  LongMethod:
+    excludes: ['**/test/**']
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    ignoreAnnotated: ['Composable', 'Inject', 'AssistedInject', 'Provides']
+    ignoreDefaultParameters: true
+  TooManyFunctions:
+    excludes: ['**/test/**', '**/testFixtures/**']
+    ignoreOverridden: true
+    ignorePrivate: true
+
+coroutines:
+  GlobalCoroutineUsage:
+    active: true
+  SuspendFunWithCoroutineScopeReceiver:
+    active: true
+
+potential-bugs:
+  UnconditionalJumpStatementInLoop:
+    active: true
+  UnnecessaryNotNullCheck:
+    active: true
+  UnsafeCallOnNullableType:
+    excludes: ['**/test/**']
+
+style:
+  ForbiddenMethodCall:
+    active: true
+  MagicNumber:
+    excludes: ['**/test/**', '**/testFixtures/**']
+    ignoreAnnotated: ['Composable']
+    ignoreEnums: true
+    ignoreRanges: true
+  MaxLineLength:
+    active: false
+  ReturnCount:
+    excludeGuardClauses: true
+  StringShouldBeRawString:
+    excludes: ['**/test/**']
+  UnnecessaryBackticks:
+    active: true
+  UnnecessaryFullyQualifiedName:
+    active: true
+    # Takes a call on a gomobile type for a qualified name.
+    excludes: ['**/nativebridge/*BridgeImpl.kt']
+  UnusedPrivateFunction:
+    ignoreAnnotated: ['Preview*']

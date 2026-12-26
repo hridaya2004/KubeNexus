@@ -97,9 +97,9 @@ private fun JsonElement.shown(key: String): String = when (this) {
 fun FieldChange.sides(): Pair<String?, String?> {
     val old = before?.shown(key)
     val new = after?.shown(key)
-    val typeChanged = before is JsonPrimitive && after is JsonPrimitive &&
-            before.isString != after.isString
-    return if (before != null && after != null && (old == new || typeChanged)) {
+    val hasTypeChanged = before is JsonPrimitive && after is JsonPrimitive &&
+        before.isString != after.isString
+    return if (before != null && after != null && (old == new || hasTypeChanged)) {
         before.toString() to after.toString()
     } else {
         old to new

@@ -177,7 +177,7 @@ fun ArgoApplicationsScreen(
             onDismiss = { onAction(ArgoApplicationsUiAction.DismissInfo) },
         )
     }
-    if (uiState.showLogoutDialog) {
+    if (uiState.showsLogoutDialog) {
         LogoutDialog(
             onConfirm = { onAction(ArgoApplicationsUiAction.ConfirmLogout) },
             onDismiss = { onAction(ArgoApplicationsUiAction.DismissLogoutDialog) },
@@ -260,7 +260,7 @@ internal fun ArgoApplication.toRow(): ResourceRow = ResourceRow(
     statusLabel = uiText(health.name),
     badge = if (isSyncing) uiText(R.string.argocd_syncing) else uiText(sync.label),
     details = listOf(RowDetail(health.name)) + sources.map { source ->
-        RowDetail(source.title, monospace = true, spokenText = source.repoUrl)
+        RowDetail(source.title, isMonospace = true, spokenText = source.repoUrl)
     },
     createdAtMillis = createdAtMillis,
     searchTerms = sources.map { it.repoUrl } + listOf(project, health.name, sync.label),

@@ -12,7 +12,7 @@ import dev.hridaya.kubenexus.domain.explore.ExplainResourceUseCase
 import dev.hridaya.kubenexus.domain.resources.GenericObjectDetails
 import dev.hridaya.kubenexus.domain.resources.GenericObjectSummary
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
-import dev.hridaya.kubenexus.domain.resources.leadsToPods
+import dev.hridaya.kubenexus.domain.resources.canLeadToPods
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,12 +44,12 @@ class GenericDetailViewModel @AssistedInject constructor(
             GenericDetailUiState(
                 name = name,
                 namespace = namespace,
-                offersPods = kind.type.leadsToPods,
+                canShowPods = kind.type.canLeadToPods,
             ),
         )
     val uiState: StateFlow<GenericDetailUiState> = _uiState.asStateFlow()
 
-    private var schemaChecked = false
+    private var isSchemaChecked = false
 
     private val loader = detailLoaders.create(
         scope = viewModelScope,
@@ -79,14 +79,14 @@ class GenericDetailViewModel @AssistedInject constructor(
      * only ever edited as entries, so one without a schema has no editor.
      */
     private suspend fun chooseEditor(clusterId: String?, details: GenericObjectDetails) {
-        if (schemaChecked) return
+        if (isSchemaChecked) return
         val result = explainResource(clusterId, kind.type.kind, kind.type.apiVersion)
-        schemaChecked = true
+        isSchemaChecked = true
         val hasData = result is Result.Success &&
-                result.data.fields.any { it.name == "data" && it.type.startsWith("object") }
+            result.data.fields.any { it.name == "data" && it.type.startsWith("object") }
         val mode = when {
             hasData -> EditMode.DataEntries
-            details.sensitive -> null
+            details.isSensitive -> null
             else -> EditMode.Manifest
         }
         _uiState.update { it.copy(editMode = mode) }

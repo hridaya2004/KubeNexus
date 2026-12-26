@@ -12,31 +12,31 @@ import dev.hridaya.kubenexus.data.clusters.ClusterCallRunner
 import dev.hridaya.kubenexus.data.clusters.ResolvedCluster
 import dev.hridaya.kubenexus.data.nativebridge.KubeNexusNativeBridge
 import dev.hridaya.kubenexus.data.nativebridge.NativeBridgeJsonParser
-import dev.hridaya.kubenexus.data.source.local.dao.APIResourceDao
+import dev.hridaya.kubenexus.data.source.local.dao.ApiResourceDao
 import dev.hridaya.kubenexus.data.source.local.dao.ExplainedResourceDao
 import dev.hridaya.kubenexus.data.source.local.dao.OpenApiSchemaDao
 import dev.hridaya.kubenexus.data.source.local.entity.OpenApiSchemaEntity
-import dev.hridaya.kubenexus.domain.explore.APIResource
+import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.explore.ExploreRepository
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.domain.explore.SchemaNode
 import dev.hridaya.kubenexus.domain.resources.ResourceType
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 internal class ExploreRepositoryImpl @Inject constructor(
     private val clusterCalls: ClusterCallRunner,
-    private val apiResourceDao: APIResourceDao,
+    private val apiResourceDao: ApiResourceDao,
     private val explainedResourceDao: ExplainedResourceDao,
     private val openApiSchemaDao: OpenApiSchemaDao,
     private val nativeBridge: KubeNexusNativeBridge,
@@ -60,9 +60,9 @@ internal class ExploreRepositoryImpl @Inject constructor(
         private const val TAG = "$APP_LOG_TAG_PREFIX/ExploreRepositoryImpl"
     }
 
-    override fun getAPIResourcesStream(clusterId: String?): Flow<List<APIResource>> {
+    override fun getApiResourcesStream(clusterId: String?): Flow<List<ApiResource>> {
         if (clusterId == null) return flowOf(emptyList())
-        return apiResourceDao.getAPIResourcesStream(clusterId).map { entities ->
+        return apiResourceDao.getApiResourcesStream(clusterId).map { entities ->
             entities.map { it.toDomain() }
         }
     }
@@ -73,15 +73,15 @@ internal class ExploreRepositoryImpl @Inject constructor(
         return apiResourceDao.getSyncMetadataStream(key)
     }
 
-    override suspend fun fetchAPIResources(clusterId: String?): Result<List<APIResource>> =
+    override suspend fun fetchApiResources(clusterId: String?): Result<List<ApiResource>> =
         clusterCalls.run(clusterId, "Failed to discover API resources") { cluster ->
-            nativeBridge.listAPIResources(cluster.kubeconfig)
-                .onSuccess { storeAPIResources(cluster.id, it) }
+            nativeBridge.listApiResources(cluster.kubeconfig)
+                .onSuccess { storeApiResources(cluster.id, it) }
         }
 
     /** Caches [resources] and drops the documentation of kinds the cluster no longer has. */
-    private suspend fun storeAPIResources(clusterId: String, resources: List<APIResource>) {
-        apiResourceDao.syncAPIResources(
+    private suspend fun storeApiResources(clusterId: String, resources: List<ApiResource>) {
+        apiResourceDao.syncApiResources(
             clusterId = clusterId,
             resources = resources.map { it.toEntity(clusterId) },
             timestamp = System.currentTimeMillis(),
@@ -172,18 +172,18 @@ internal class ExploreRepositoryImpl @Inject constructor(
         // Policy) and every custom resource installed on this cluster.
         // The same name can exist in several groups ("events", "pods"), so the
         // requested groupVersion wins over list order.
-        val matches = apiResourceDao.getAPIResourcesList(clusterId)
+        val matches = apiResourceDao.getApiResourcesList(clusterId)
             .filter {
                 it.name.lowercase() == normalizedResourceOrKind ||
-                        it.kind.lowercase() == normalizedResourceOrKind ||
-                        it.singularName.lowercase() == normalizedResourceOrKind
+                    it.kind.lowercase() == normalizedResourceOrKind ||
+                    it.singularName.lowercase() == normalizedResourceOrKind
             }
-        val resolvedGVK = matches.firstOrNull { it.groupVersion == groupVersion }
+        val resolvedGvk = matches.firstOrNull { it.groupVersion == groupVersion }
             ?: matches.firstOrNull()
 
         return findInSchema(cluster, resourceOrKind, forceRefresh) { definitions ->
-            resolvedGVK?.let {
-                jsonParser.findDefinitionByGVK(definitions, it.group, it.version, it.kind, now)
+            resolvedGvk?.let {
+                jsonParser.findDefinitionByGvk(definitions, it.group, it.version, it.kind, now)
             } ?: jsonParser.findDefinition(definitions, resourceOrKind, groupVersion, now)
         }.onSuccess {
             explainedResourceDao.insertExplainedResource(
@@ -203,9 +203,9 @@ internal class ExploreRepositoryImpl @Inject constructor(
         val stored = if (forceRefresh) null else storedSchema(cluster.id)
         stored?.let(jsonParser::parseDefinitions)?.let(find)?.let { return Result.Success(it) }
 
-        val fetchedRecently = stored != null &&
-                schemaFetchedAt[cluster.id]?.let { now - it < SCHEMA_REFETCH_INTERVAL_MS } == true
-        if (!fetchedRecently) {
+        val wasFetchedRecently = stored != null &&
+            schemaFetchedAt[cluster.id]?.let { now - it < SCHEMA_REFETCH_INTERVAL_MS } == true
+        if (!wasFetchedRecently) {
             when (val fetched = fetchFreshSchema(cluster)) {
                 is Result.Success -> jsonParser.parseDefinitions(fetched.data)?.let(find)
                     ?.let { return Result.Success(it) }
@@ -219,7 +219,7 @@ internal class ExploreRepositoryImpl @Inject constructor(
     }
 
     private suspend fun fetchFreshSchema(cluster: ResolvedCluster): Result<String> =
-        nativeBridge.openAPISchemaJSON(cluster.kubeconfig).onSuccess { schemaJson ->
+        nativeBridge.openApiSchemaJson(cluster.kubeconfig).onSuccess { schemaJson ->
             schemaFetchedAt[cluster.id] = System.currentTimeMillis()
             val compressed = gzip(schemaJson)
             if (compressed.size <= MAX_STORED_SCHEMA_BYTES) {
@@ -228,7 +228,7 @@ internal class ExploreRepositoryImpl @Inject constructor(
                         clusterId = cluster.id,
                         schemaGzip = compressed,
                         fetchedAt = System.currentTimeMillis(),
-                    )
+                    ),
                 )
             } else {
                 // Too big for a CursorWindow even compressed (CRD-heavy clusters): a stored
@@ -250,7 +250,7 @@ internal class ExploreRepositoryImpl @Inject constructor(
         } catch (e: SQLiteException) {
             Log.w(
                 TAG,
-                "Dropping an unreadable cached OpenAPI schema: ${LogSanitizer.sanitize(e.message)}"
+                "Dropping an unreadable cached OpenAPI schema: ${LogSanitizer.sanitize(e.message)}",
             )
             openApiSchemaDao.deleteForCluster(clusterId)
             null

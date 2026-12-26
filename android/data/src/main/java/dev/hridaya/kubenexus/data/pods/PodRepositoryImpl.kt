@@ -11,13 +11,13 @@ import dev.hridaya.kubenexus.domain.pods.PodMetricSample
 import dev.hridaya.kubenexus.domain.pods.PodRepository
 import dev.hridaya.kubenexus.domain.pods.TerminalListener
 import dev.hridaya.kubenexus.domain.pods.TerminalSession
+import java.io.IOException
+import javax.inject.Inject
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
-import java.io.IOException
-import javax.inject.Inject
 
 internal class PodRepositoryImpl @Inject constructor(
     private val clusterCalls: ClusterCallRunner,

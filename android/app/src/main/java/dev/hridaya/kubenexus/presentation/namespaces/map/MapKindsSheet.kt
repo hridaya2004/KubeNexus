@@ -137,16 +137,16 @@ internal fun MapKindsSheet(
                         key = { _, kind -> kind.key },
                         contentType = { _, _ -> "kind" },
                     ) { index, kind ->
-                        val checked = kind.key !in draft
+                        val isChecked = kind.key !in draft
                         SegmentedListItem(
-                            checked = checked,
+                            checked = isChecked,
                             onCheckedChange = {
-                                draft = if (checked) draft + kind.key else draft - kind.key
+                                draft = if (isChecked) draft + kind.key else draft - kind.key
                             },
                             shapes = ListItemDefaults.segmentedShapes(index, group.resources.size),
                             colors = segmentedListItemColors(MaterialTheme.colorScheme.surfaceContainerHigh),
                             leadingContent = { Icon(kind.icon, contentDescription = null) },
-                            trailingContent = { Checkbox(checked = checked, onCheckedChange = null) },
+                            trailingContent = { Checkbox(checked = isChecked, onCheckedChange = null) },
                         ) { Text(kind.title, style = MaterialTheme.typography.bodyLarge) }
                     }
                 }

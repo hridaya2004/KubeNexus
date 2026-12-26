@@ -80,10 +80,10 @@ class HomeViewModelTest {
     @Test
     fun `OpenFabMenu and DismissFabMenu update state`() {
         viewModel.onAction(HomeUiAction.OpenFabMenu)
-        assertTrue(state.showFabMenu)
+        assertTrue(state.showsFabMenu)
 
         viewModel.onAction(HomeUiAction.DismissFabMenu)
-        assertFalse(state.showFabMenu)
+        assertFalse(state.showsFabMenu)
     }
 
     @Test
@@ -142,7 +142,10 @@ class HomeViewModelTest {
     fun `only a refresh the user asked for shows the refresh indicator`() =
         runTest(testDispatcher) {
             resources.lastSynced.value = null
-            resources.onSync = { delay(100); Result.Success(Unit) }
+            resources.onSync = {
+                delay(100)
+                Result.Success(Unit)
+            }
             useClusters(activeId = "a")
             runCurrent()
 
@@ -163,7 +166,10 @@ class HomeViewModelTest {
     fun `a slow refresh of the previous cluster says nothing`() = runTest(testDispatcher) {
         val messages = mutableListOf<UiText>()
         val job = launch { viewModel.messages.collect { messages += it } }
-        resources.onSync = { delay(10_000L); Result.Error(AppError.Network("timeout")) }
+        resources.onSync = {
+            delay(10_000L)
+            Result.Error(AppError.Network("timeout"))
+        }
         useClusters(activeId = "a")
         runCurrent()
         viewModel.onAction(HomeUiAction.RefreshWorkloads)
@@ -193,7 +199,10 @@ class HomeViewModelTest {
         useClusters(activeId = "a")
         advanceUntilIdle()
         assertEquals(LONG_AGO, state.lastRefreshedAt)
-        resources.onSync = { delay(10_000L); Result.Success(Unit) }
+        resources.onSync = {
+            delay(10_000L)
+            Result.Success(Unit)
+        }
         viewModel.onAction(HomeUiAction.RefreshWorkloads)
         runCurrent()
         assertTrue(state.isRefreshing)

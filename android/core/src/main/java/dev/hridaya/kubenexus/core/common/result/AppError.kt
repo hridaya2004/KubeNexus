@@ -26,6 +26,6 @@ sealed interface AppError {
 
     data class Unknown(
         override val message: String = "An unexpected error occurred.",
-        val throwable: Throwable? = null
+        val throwable: Throwable? = null,
     ) : AppError
 }

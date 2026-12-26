@@ -11,6 +11,9 @@ import dev.hridaya.kubenexus.domain.resources.DataEntry
 import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.GenericObjectDetails
 import dev.hridaya.kubenexus.domain.resources.GenericObjectSummary
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
+import java.util.Base64
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -18,9 +21,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import java.nio.ByteBuffer
-import java.nio.charset.CodingErrorAction
-import java.util.Base64
 
 /** The list projection of a generic kind: metadata only, so nothing else is ever held. */
 @Serializable
@@ -41,7 +41,7 @@ internal fun ObjectMetaDto.toGenericSummary(namespace: String) = GenericObjectSu
  * ConfigMap, a Secret, or a kind discovered later. It reads the `data` and `binaryData`
  * maps when the object has them and ignores the rest.
  *
- * A sensitive kind ([GenericKind.sensitive]) holds credentials: its `data` is base64, its
+ * A sensitive kind ([GenericKind.isSensitive]) holds credentials: its `data` is base64, its
  * values are marked for hiding by the UI, and, as the list DTO has no `data` field, they
  * never reach a list.
  */
@@ -52,8 +52,8 @@ internal class GenericResourceCodec(
     GenericObjectDto.serializer(),
 ) {
 
-    private val secret: Boolean
-        get() = genericKind.sensitive
+    private val isSecret: Boolean
+        get() = genericKind.isSensitive
 
     override val showsEvents: Boolean = false
 
@@ -64,7 +64,7 @@ internal class GenericResourceCodec(
         val root = parseObject(objectJson)
         val metadata = metadataOf(root)
         val text = root.stringMap(DATA).map { (key, value) ->
-            if (secret) decoded(key, value) else DataEntry(key, value, value.toByteArray().size)
+            if (isSecret) decoded(key, value) else DataEntry(key, value, value.toByteArray().size)
         }
         val binary = root.stringMap(BINARY_DATA).map { (key, value) ->
             DataEntry(key, value = null, sizeBytes = decodeBase64(value)?.size ?: value.length)
@@ -78,8 +78,8 @@ internal class GenericResourceCodec(
             annotations = metadata.annotations - ManifestEditing.LAST_APPLIED,
             type = (root[TYPE] as? JsonPrimitive)?.contentOrNull,
             entries = (text + binary).sortedBy { it.key },
-            sensitive = secret,
-            fields = if (secret) null else fieldsOf(root),
+            isSensitive = isSecret,
+            fields = if (isSecret) null else fieldsOf(root),
         )
     }
 

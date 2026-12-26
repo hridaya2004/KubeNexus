@@ -13,13 +13,13 @@ import dev.hridaya.kubenexus.domain.clusters.ClusterHealth
 import dev.hridaya.kubenexus.domain.clusters.ClusterInfo
 import dev.hridaya.kubenexus.domain.clusters.ClusterRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceType
+import java.util.UUID
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import java.util.UUID
-import javax.inject.Inject
 
 internal class ClusterRepositoryImpl @Inject constructor(
     private val clusterDao: ClusterDao,
@@ -30,22 +30,18 @@ internal class ClusterRepositoryImpl @Inject constructor(
     private val dispatcherProvider: DispatcherProvider,
 ) : ClusterRepository {
 
-    override fun getClustersStream(): Flow<List<Cluster>> {
-        return clusterDao.observeClusters()
-            .map { list -> list.map { it.toDomain(encryptor) } }
-            .flowOn(dispatcherProvider.io)
-    }
+    override fun getClustersStream(): Flow<List<Cluster>> = clusterDao.observeClusters()
+        .map { list -> list.map { it.toDomain(encryptor) } }
+        .flowOn(dispatcherProvider.io)
 
-    override fun getActiveClusterStream(): Flow<Cluster?> {
-        return clusterDao.observeActiveCluster()
-            .map { it?.toDomain(encryptor) }
-            .flowOn(dispatcherProvider.io)
-    }
+    override fun getActiveClusterStream(): Flow<Cluster?> = clusterDao.observeActiveCluster()
+        .map { it?.toDomain(encryptor) }
+        .flowOn(dispatcherProvider.io)
 
     override suspend fun addCluster(
         kubeconfigRaw: String,
         customName: String?,
-        setAsActive: Boolean
+        setAsActive: Boolean,
     ): Result<Cluster> = guarded(unknown("Failed to add cluster due to unknown error.")) {
         val parsed = KubeconfigParser.parse(kubeconfigRaw, customName)
         connectionTester.testConnection(parsed)
@@ -59,7 +55,7 @@ internal class ClusterRepositoryImpl @Inject constructor(
             userName = parsed.userName,
             namespace = parsed.namespace,
             isActive = setAsActive,
-            skipsTlsVerify = parsed.insecureSkipTlsVerify,
+            shouldSkipTlsVerify = parsed.shouldSkipTlsVerify,
         )
 
         clusterDao.addCluster(
@@ -154,13 +150,13 @@ private val NODES = ResourceType(
     version = "v1",
     plural = "nodes",
     kind = "Node",
-    namespaced = false,
+    isNamespaced = false,
 )
 private val NODE_METRICS = ResourceType(
     group = "metrics.k8s.io",
     version = "v1beta1",
     plural = "nodes",
     kind = "NodeMetrics",
-    namespaced = false,
+    isNamespaced = false,
 )
 private val PODS = ResourceType(group = "", version = "v1", plural = "pods", kind = "Pod")

@@ -12,7 +12,7 @@ data class ManifestEditorUiState(
     val schema: SchemaNode? = null,
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
-    val loadFailed: Boolean = false,
+    val hasLoadFailed: Boolean = false,
     /** Whether the tree differs from what was loaded; saving makes no sense before that. */
     val hasChanges: Boolean = false,
     val changeCount: Int = 0,

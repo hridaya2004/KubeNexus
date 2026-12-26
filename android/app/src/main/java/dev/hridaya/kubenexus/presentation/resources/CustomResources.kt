@@ -2,15 +2,17 @@ package dev.hridaya.kubenexus.presentation.resources
 
 import dev.hridaya.kubenexus.core.di.ApplicationScope
 import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
-import dev.hridaya.kubenexus.domain.explore.APIResource
-import dev.hridaya.kubenexus.domain.explore.GetAPIResourcesUseCase
-import dev.hridaya.kubenexus.domain.explore.RefreshStaleAPIResourcesUseCase
+import dev.hridaya.kubenexus.domain.explore.ApiResource
+import dev.hridaya.kubenexus.domain.explore.GetApiResourcesUseCase
+import dev.hridaya.kubenexus.domain.explore.RefreshStaleApiResourcesUseCase
 import dev.hridaya.kubenexus.domain.resources.BUILT_IN_API_GROUPS
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceType
 import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.kinds.GenericPresentation
 import dev.hridaya.kubenexus.ui.icons.AppIcons
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,8 +24,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * The custom resources among [apiResources], shown through the generic list and detail screens.
@@ -32,14 +32,14 @@ import javax.inject.Singleton
  * CustomResourceDefinitions, so a CRD in a `*.k8s.io` group that is not named above shows too;
  * upgrade if that matters.
  */
-fun customResourcePresentations(apiResources: List<APIResource>): List<GenericPresentation> =
+fun customResourcePresentations(apiResources: List<ApiResource>): List<GenericPresentation> =
     genericPresentations(apiResources).filter { it.kind.type.group !in BUILT_IN_API_GROUPS }
 
 /**
  * Every kind among [apiResources] that can be read, built-in ones included. Look a kind up in
  * [ResourceCatalog] first: only that knows, for one, that a Secret's values are to be hidden.
  */
-fun genericPresentations(apiResources: List<APIResource>): List<GenericPresentation> =
+fun genericPresentations(apiResources: List<ApiResource>): List<GenericPresentation> =
     apiResources
         .asSequence()
         .map { it.copy(group = it.group.ifBlank { it.groupVersion.substringBefore('/', "") }) }
@@ -58,13 +58,13 @@ fun genericPresentations(apiResources: List<APIResource>): List<GenericPresentat
                         version = resource.version,
                         plural = resource.name,
                         kind = resource.kind,
-                        namespaced = resource.namespaced,
+                        isNamespaced = resource.isNamespaced,
                     ),
                 ),
                 title = gateway?.title ?: resource.kind,
                 description = gateway?.description ?: uiText(resource.name),
                 icon = gateway?.icon ?: AppIcons.Outlined.Extension,
-                creatable = "create" in resource.verbs,
+                isCreatable = "create" in resource.verbs,
             )
         }
         .toList()
@@ -78,13 +78,13 @@ fun genericPresentations(apiResources: List<APIResource>): List<GenericPresentat
 @Singleton
 class CustomResourceCatalog @Inject constructor(
     activeCluster: ActiveCluster,
-    getAPIResources: GetAPIResourcesUseCase,
-    private val refreshStale: RefreshStaleAPIResourcesUseCase,
+    getApiResources: GetApiResourcesUseCase,
+    private val refreshStale: RefreshStaleApiResourcesUseCase,
     @ApplicationScope scope: CoroutineScope,
 ) {
     private val clusterId = activeCluster.state.map { it.cluster?.id }.distinctUntilChanged()
 
-    private val apiResources = clusterId.flatMapLatest { getAPIResources.getStream(it) }
+    private val apiResources = clusterId.flatMapLatest { getApiResources.getStream(it) }
 
     val presentations: StateFlow<List<GenericPresentation>> = apiResources
         .map(::customResourcePresentations)

@@ -76,17 +76,17 @@ fun SettingsScreen(
     val context = LocalContext.current
     val messenger = LocalAppMessenger.current
     val colors = MaterialTheme.colorScheme
-    var confirmClearCache by rememberSaveable { mutableStateOf(false) }
+    var isConfirmingClearCache by rememberSaveable { mutableStateOf(false) }
 
-    if (confirmClearCache) {
+    if (isConfirmingClearCache) {
         AlertDialog(
-            onDismissRequest = { confirmClearCache = false },
+            onDismissRequest = { isConfirmingClearCache = false },
             title = { Text(stringResource(R.string.settings_clear_cached_cluster_data_question)) },
             text = { Text(stringResource(R.string.settings_your_clusters_and_credentials_are)) },
             confirmButton = {
                 TextButton(
                     onClick = withConfirmHaptic {
-                        confirmClearCache = false
+                        isConfirmingClearCache = false
                         onClearCachedData()
                     },
                     shapes = ButtonDefaults.shapes(),
@@ -94,27 +94,27 @@ fun SettingsScreen(
             },
             dismissButton = {
                 TextButton(
-                    onClick = { confirmClearCache = false },
-                    shapes = ButtonDefaults.shapes()
+                    onClick = { isConfirmingClearCache = false },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.common_cancel)) }
             },
         )
     }
-    var chooseProvider by rememberSaveable { mutableStateOf(false) }
-    if (chooseProvider) {
+    var isChoosingProvider by rememberSaveable { mutableStateOf(false) }
+    if (isChoosingProvider) {
         LogPasteProviderDialog(
             settings = logPasteSettings,
             onDetect = onDetectLogPasteServer,
             onSave = {
                 onLogPasteSettingsChange(it)
-                chooseProvider = false
+                isChoosingProvider = false
             },
-            onDismiss = { chooseProvider = false },
+            onDismiss = { isChoosingProvider = false },
         )
     }
     val currentThemeMode = LocalThemeMode.current
     val onThemeModeChange = LocalOnThemeModeChange.current
-    val amoledDark = LocalAmoledDark.current
+    val isAmoledDark = LocalAmoledDark.current
     val onAmoledDarkChange = LocalOnAmoledDarkChange.current
 
     val isDark = currentThemeMode.isDark()
@@ -167,7 +167,7 @@ fun SettingsScreen(
                         icon = AppIcons.Outlined.Contrast,
                         title = stringResource(R.string.settings_pure_black),
                         subtitle = stringResource(R.string.settings_saves_battery_on_oled_screens),
-                        checked = amoledDark && isDark,
+                        checked = isAmoledDark && isDark,
                         enabled = isDark,
                         onCheckedChange = onAmoledDarkChange,
                         shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
@@ -187,7 +187,7 @@ fun SettingsScreen(
                         icon = AppIcons.Outlined.CloudUpload,
                         title = stringResource(R.string.settings_log_upload_service),
                         subtitle = logPasteSettings.selected.host,
-                        onClick = { chooseProvider = true },
+                        onClick = { isChoosingProvider = true },
                         shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
                     )
                 }
@@ -199,7 +199,7 @@ fun SettingsScreen(
                         icon = AppIcons.Outlined.DeleteSweep,
                         iconColors = TileColors(colors.errorContainer, colors.onErrorContainer),
                         title = stringResource(R.string.settings_clear_cached_cluster_data),
-                        onClick = { confirmClearCache = true },
+                        onClick = { isConfirmingClearCache = true },
                         shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                     )
                 }
@@ -244,7 +244,7 @@ fun SettingsScreen(
                             module = module,
                             shapes = ListItemDefaults.segmentedShapes(
                                 index = index,
-                                count = modules.size
+                                count = modules.size,
                             ),
                         )
                     }

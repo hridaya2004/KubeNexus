@@ -64,7 +64,6 @@ fun EmptyClustersView(modifier: Modifier = Modifier, onAddClusterClick: (() -> U
                 textAlign = TextAlign.Center,
             )
 
-
             if (onAddClusterClick != null) {
                 Spacer(modifier = Modifier.height(24.dp))
                 Button(

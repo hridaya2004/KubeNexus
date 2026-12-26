@@ -32,18 +32,18 @@ fun ResourceListFilters(
     onAction: (ResourceListUiAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showNamespaceSheet by rememberSaveable { mutableStateOf(false) }
-    if (showNamespaceSheet) {
+    var showsNamespaceSheet by rememberSaveable { mutableStateOf(false) }
+    if (showsNamespaceSheet) {
         NamespaceFilterSheet(
             namespaces = uiState.namespaces,
             selected = uiState.selectedNamespaces,
             pinned = uiState.pinnedNamespaces,
-            showSystem = uiState.showSystemNamespaces,
+            showSystem = uiState.showsSystemNamespaces,
             offline = uiState.isOffline,
             onTogglePinned = { onAction(ResourceListUiAction.TogglePinned(it)) },
             onShowSystemChange = { onAction(ResourceListUiAction.SetShowSystemNamespaces(it)) },
             onApply = { onAction(ResourceListUiAction.SetNamespaces(it)) },
-            onDismiss = { showNamespaceSheet = false },
+            onDismiss = { showsNamespaceSheet = false },
         )
     }
 
@@ -59,14 +59,14 @@ fun ResourceListFilters(
                 placeholder = stringResource(R.string.common_search),
                 modifier = Modifier.weight(1f),
             )
-            if (presentation.namespaced) {
+            if (presentation.isNamespaced) {
                 NamespaceFilterButton(
                     selected = uiState.selectedNamespaces,
-                    onOpenPicker = { showNamespaceSheet = true },
+                    onOpenPicker = { showsNamespaceSheet = true },
                 )
             }
         }
-        if (presentation.namespaced) {
+        if (presentation.isNamespaced) {
             NamespaceChipRow(
                 selected = uiState.selectedNamespaces,
                 pinned = uiState.pinnedNamespaces,
