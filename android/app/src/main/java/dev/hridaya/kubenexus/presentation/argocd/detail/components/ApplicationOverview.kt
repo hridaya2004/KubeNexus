@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.argocd.detail.components
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,6 +31,7 @@ import dev.hridaya.kubenexus.presentation.common.components.HeroCard
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedColumn
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedListSection
 import dev.hridaya.kubenexus.presentation.common.components.StatusShape
+import dev.hridaya.kubenexus.presentation.common.timeAgo
 
 /** Whether the application is well and matches its source, large, over where it deploys. */
 @Composable
@@ -130,7 +130,7 @@ internal fun ApplicationOperationSection(operation: SyncOperation, modifier: Mod
                 val origin = listOfNotNull(
                     it.startedBy,
                     (it.finishedAtMillis ?: it.startedAtMillis)
-                        ?.let { time -> DateUtils.getRelativeTimeSpanString(time).toString() },
+                        ?.let { time -> timeAgo(time) },
                 )
                 if (origin.isNotEmpty()) {
                     Text(

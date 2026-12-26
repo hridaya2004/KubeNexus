@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.resources.detail
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +19,7 @@ import dev.hridaya.kubenexus.domain.resources.ObjectStatus
 import dev.hridaya.kubenexus.presentation.common.components.HeroCard
 import dev.hridaya.kubenexus.presentation.common.components.StatusShape
 import dev.hridaya.kubenexus.presentation.common.text
+import dev.hridaya.kubenexus.presentation.common.timeAgo
 import dev.hridaya.kubenexus.presentation.resources.kinds.detail
 import dev.hridaya.kubenexus.presentation.resources.kinds.label
 import dev.hridaya.kubenexus.presentation.resources.kinds.progress
@@ -70,7 +70,7 @@ internal fun ObjectStatusCard(
         }
         createdAtMillis?.let { createdAt ->
             Text(
-                text = DateUtils.getRelativeTimeSpanString(createdAt).toString(),
+                text = timeAgo(createdAt),
                 style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.padding(top = 16.dp),
             )

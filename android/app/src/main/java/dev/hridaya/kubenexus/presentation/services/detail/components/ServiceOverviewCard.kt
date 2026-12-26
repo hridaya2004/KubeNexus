@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.services.detail.components
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +14,7 @@ import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.resources.ServiceDetails
 import dev.hridaya.kubenexus.presentation.common.components.HeroCard
 import dev.hridaya.kubenexus.presentation.common.components.Tag
+import dev.hridaya.kubenexus.presentation.common.timeAgo
 
 /** The address other workloads reach the service at. */
 @Composable
@@ -42,7 +42,7 @@ internal fun ServiceOverviewCard(service: ServiceDetails, modifier: Modifier = M
             )
         }
         Text(
-            text = DateUtils.getRelativeTimeSpanString(service.creationTimestampMillis).toString(),
+            text = timeAgo(service.creationTimestampMillis),
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(top = 12.dp),
         )

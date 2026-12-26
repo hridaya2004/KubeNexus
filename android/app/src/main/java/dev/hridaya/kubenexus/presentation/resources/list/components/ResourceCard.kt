@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.resources.list.components
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,6 +27,7 @@ import dev.hridaya.kubenexus.presentation.common.components.StatusShape
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
 import dev.hridaya.kubenexus.presentation.common.components.Tag
 import dev.hridaya.kubenexus.presentation.common.text
+import dev.hridaya.kubenexus.presentation.common.timeAgo
 import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.presentation.resources.RowDetail
@@ -115,7 +115,7 @@ private fun FooterLine(row: ResourceRow, showNamespace: Boolean) {
         }
         row.createdAtMillis?.let { createdAt ->
             Text(
-                text = DateUtils.getRelativeTimeSpanString(createdAt).toString(),
+                text = timeAgo(createdAt),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

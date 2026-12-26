@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.common.components
 
-import android.text.format.DateUtils
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -51,6 +50,7 @@ import dev.hridaya.kubenexus.presentation.common.displayText
 import dev.hridaya.kubenexus.presentation.common.friendlyName
 import dev.hridaya.kubenexus.presentation.common.outdented
 import dev.hridaya.kubenexus.presentation.common.outline
+import dev.hridaya.kubenexus.presentation.common.timeAgo
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.LocalStatusColors
 import java.time.Instant
@@ -253,14 +253,14 @@ private fun ConditionFold(
     count: Int,
     keepChevronSpace: Boolean,
 ) {
-    val changed = remember(condition.changedAt) {
+    val changedAt = remember(condition.changedAt) {
         try {
-            DateUtils.getRelativeTimeSpanString(Instant.parse(condition.changedAt).toEpochMilli())
-                .toString()
+            Instant.parse(condition.changedAt).toEpochMilli()
         } catch (_: DateTimeParseException) {
-            condition.changedAt
+            null
         }
     }
+    val changed = changedAt?.let { timeAgo(it) } ?: condition.changedAt
 
     Accordion(
         path = condition.path,

@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.resources.detail
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +30,7 @@ import dev.hridaya.kubenexus.domain.resources.K8sEventSummary
 import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.presentation.common.components.AccordionHeader
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
+import dev.hridaya.kubenexus.presentation.common.timeAgo
 import dev.hridaya.kubenexus.presentation.resources.kinds.PodsPresentation
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceCard
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -79,7 +79,7 @@ fun EventCard(
             event.message?.let { Text(text = it, style = MaterialTheme.typography.bodySmall) }
             val seen = listOfNotNull(
                 event.lastTimestampMillis?.let {
-                    DateUtils.getRelativeTimeSpanString(it).toString()
+                    timeAgo(it)
                 },
                 stringResource(R.string.resources_times, event.count).takeIf { event.count > 1 },
             )

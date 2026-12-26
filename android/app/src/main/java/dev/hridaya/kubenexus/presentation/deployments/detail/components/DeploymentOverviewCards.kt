@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.deployments.detail.components
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +23,7 @@ import dev.hridaya.kubenexus.presentation.common.components.ImageName
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedColumn
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedListSection
 import dev.hridaya.kubenexus.presentation.common.components.StatusShape
+import dev.hridaya.kubenexus.presentation.common.timeAgo
 import dev.hridaya.kubenexus.presentation.resources.kinds.DeploymentHealth
 
 /** How many replicas are ready, large, over the rollout's progress. */
@@ -77,8 +77,7 @@ internal fun DeploymentStatusCard(
             minColumnWidth = 60.dp,
         )
         Text(
-            text = DateUtils.getRelativeTimeSpanString(deployment.creationTimestampMillis)
-                .toString(),
+            text = timeAgo(deployment.creationTimestampMillis),
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(top = 16.dp),
         )

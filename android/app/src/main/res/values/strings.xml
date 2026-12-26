@@ -63,6 +63,7 @@
     <string name="common_home">Home</string>
     <string name="common_increase_replicas">Increase replicas</string>
     <string name="common_integration">Integration</string>
+    <string name="common_just_now">Just now</string>
     <string name="common_keep_typing_to_narrow_namespaces">Keep typing to narrow %1$s namespaces</string>
     <string name="common_labels">Labels</string>
     <string name="common_later">Later</string>

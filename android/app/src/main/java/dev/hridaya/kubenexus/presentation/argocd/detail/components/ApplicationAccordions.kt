@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.argocd.detail.components
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ListItemDefaults
@@ -31,6 +30,7 @@ import dev.hridaya.kubenexus.presentation.argocd.tone
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
 import dev.hridaya.kubenexus.presentation.common.components.segmentedListItemColors
+import dev.hridaya.kubenexus.presentation.common.timeAgo
 import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.presentation.resources.RowDetail
@@ -146,7 +146,7 @@ internal fun ApplicationHistoryAccordion(
             supportingContent = {
                 val origin = listOfNotNull(
                     deployment.deployedAtMillis
-                        ?.let { DateUtils.getRelativeTimeSpanString(it).toString() },
+                        ?.let { timeAgo(it) },
                     deployment.startedBy,
                 )
                 Text(text = origin.joinToString(" \u00b7 "))
