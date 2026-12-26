@@ -192,6 +192,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
         clusterCalls.run(clusterId, "Failed to describe ${kind.type.kind} '$name'") { cluster ->
             val codec = codecs.codecFor(kind)
             nativeBridge.getResource(cluster.kubeconfig, kind.type, namespace, name)
+                .orSayGone(kind.type, name)
                 .map { objectJson ->
                     val events = if (codec.showsEvents) {
                         eventsFor(cluster.kubeconfig, kind.type, namespace, name)
@@ -200,6 +201,13 @@ internal class ResourceRepositoryImpl @Inject constructor(
                     }
                     codec.toDetails(objectJson, events)
                 }
+        }
+
+    private fun Result<String>.orSayGone(type: ResourceType, name: String): Result<String> =
+        if (exceptionOrNull() is AppError.NotFound) {
+            Result.Error(AppError.NotFound("${type.kind} \"$name\" is no longer on the cluster."))
+        } else {
+            this
         }
 
     override suspend fun events(

@@ -526,6 +526,16 @@ class ResourceRepositoryImplTest {
     }
 
     @Test
+    fun `an object deleted since it was listed is said to be gone`() = runTest(testDispatcher) {
+        givenCluster()
+        bridge.getResult = Result.Error(AppError.NotFound("getting /v1, Resource=pods: not found"))
+
+        val error = repository.describe(CLUSTER, ResourceKinds.Pods, "web", "nginx").exceptionOrNull()
+
+        assertEquals(AppError.NotFound("Pod \"nginx\" is no longer on the cluster."), error)
+    }
+
+    @Test
     fun `a service without a selector has no pods and lists none`() = runTest(testDispatcher) {
         givenCluster()
         bridge.getResult = Result.Success("""{"metadata":{"name":"nginx"},"spec":{}}""")
