@@ -90,7 +90,7 @@ fun NamespaceFilterButton(
             },
         ) {
             Icon(
-                imageVector = AppIcons.Outlined.FilterList,
+                imageVector = AppIcons.Outlined.Folder,
                 contentDescription = null,
                 modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
             )
