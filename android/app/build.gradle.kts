@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.aboutLibraries)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 val playRelease = providers.gradleProperty("playRelease").isPresent
@@ -147,6 +148,10 @@ tasks.withType<Test>().configureEach {
 }
 
 androidComponents {
+    // The baseline profile plugin only clears isMinifyEnabled, which leaves this on, and a profile
+    // recorded with R8's short names matches no other build.
+    finalizeDsl { it.buildTypes.getByName("nonMinifiedRelease").optimization.enable = false }
+
     onVariants { variant ->
         mapOf(
             "APP_COMMIT_SHA" to git("rev-parse", "--short", "HEAD"),
@@ -237,6 +242,7 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":data"))
     implementation(project(":terminal"))
+    baselineProfile(project(":baselineprofile"))
 
     // Compose
     implementation(platform(libs.androidx.compose.bom))

@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.dynamic.feature) apply false
     alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.android.test) apply false
+    alias(libs.plugins.androidx.baselineprofile) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false
@@ -34,7 +36,7 @@ listOf(":app", ":core", ":data", ":domain", ":terminal").forEach { path ->
             config.setFrom(rootProject.file("android/config/detekt.yml"))
             basePath = rootDir
             baseline = rootProject.file("android/config/detekt-baseline/$name.xml")
-            ignoredVariants = listOf("release")
+            ignoredVariants = listOf("release", "nonMinifiedRelease", "benchmarkRelease")
         }
 
         // The plain task has no type information, which half of the rules need.
