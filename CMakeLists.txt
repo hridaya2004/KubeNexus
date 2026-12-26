@@ -131,10 +131,27 @@ add_dependencies(build-play-bundle jni-go-play)
 app(install-debug installDebug)
 app(install-release installRelease)
 
+set(KONSIST :app:testDebugUnitTest --tests *ArchitectureTest --tests *NamingTest)
+
 add_custom_target(lint
   COMMAND go vet ./...
-  COMMAND ${GRADLE} lint ktlintCheck detekt
+  COMMAND ${GRADLE} --continue lint ktlintCheck detekt ${KONSIST}
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/k8s-engine USES_TERMINAL VERBATIM)
+
+add_custom_target(lint-go
+  COMMAND go vet ./...
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/k8s-engine USES_TERMINAL VERBATIM)
+
+function(gradle_lint name)
+  add_custom_target(lint-${name}
+    COMMAND ${GRADLE} ${ARGN}
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} USES_TERMINAL VERBATIM)
+endfunction()
+
+gradle_lint(android lint)
+gradle_lint(ktlint ktlintCheck)
+gradle_lint(detekt detekt)
+gradle_lint(konsist ${KONSIST})
 
 add_custom_target(fmt
   COMMAND gofmt -w k8s-engine
