@@ -1,6 +1,7 @@
 package dev.hridaya.kubenexus.presentation.navigation
 
 import androidx.navigation3.runtime.NavKey
+import dev.hridaya.kubenexus.presentation.resources.list.ResourceSort
 import kotlinx.serialization.Serializable
 
 /**
@@ -17,7 +18,11 @@ sealed interface Screen : NavKey {
     data object TopLevel : Screen
 
     @Serializable
-    data class ResourceList(val typeKey: String) : Screen
+    data class ResourceList(
+        val typeKey: String,
+        /** The order the list starts in. */
+        val sort: ResourceSort = ResourceSort.Name,
+    ) : Screen
 
     @Serializable
     data class ResourceDetail(

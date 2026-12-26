@@ -429,6 +429,8 @@
     <string name="home_connecting_to_cluster">Connecting to cluster</string>
     <string name="home_couldnt_refresh_the_cluster_check">Couldn\'t refresh the cluster. Check that it is reachable.</string>
     <string name="home_custom_resources">Custom resources</string>
+    <string name="home_needs_attention">Needs attention</string>
+    <string name="home_show_all_pods">Show all %1$d pods</string>
     <string name="home_toggle_menu">Toggle menu</string>
 
     <!-- licenses -->

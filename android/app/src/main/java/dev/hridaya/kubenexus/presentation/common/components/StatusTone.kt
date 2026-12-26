@@ -13,4 +13,7 @@ enum class StatusTone {
     Unknown,
     Healthy,
     Completed,
+    ;
+
+    val needsAttention: Boolean get() = this <= Pending
 }

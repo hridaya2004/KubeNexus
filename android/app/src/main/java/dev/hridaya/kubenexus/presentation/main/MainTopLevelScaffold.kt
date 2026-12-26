@@ -49,6 +49,8 @@ import dev.hridaya.kubenexus.presentation.home.HomeViewModel
 import dev.hridaya.kubenexus.presentation.home.ResourcesRoute
 import dev.hridaya.kubenexus.presentation.navigation.Destination
 import dev.hridaya.kubenexus.presentation.navigation.Screen
+import dev.hridaya.kubenexus.presentation.resources.kinds.PodsPresentation
+import dev.hridaya.kubenexus.presentation.resources.list.ResourceSort
 import dev.hridaya.kubenexus.presentation.settings.SettingsScreen
 import dev.hridaya.kubenexus.presentation.settings.SettingsViewModel
 import kotlin.math.abs
@@ -164,6 +166,14 @@ internal fun MainTopLevelScaffold(
                                 onAddCluster = onAddCluster,
                                 onNavigateToManageClusters = { navigation.open(Screen.ManageClusters) },
                                 onOpenResources = { navigation.open(Screen.ResourceList(it.key)) },
+                                onOpenPod = {
+                                    navigation.open(
+                                        Screen.ResourceDetail(PodsPresentation.key, it.namespace, it.name),
+                                    )
+                                },
+                                onOpenTroubledPods = {
+                                    navigation.open(Screen.ResourceList(PodsPresentation.key, ResourceSort.WorstStatus))
+                                },
                                 onOpenArgoCd = {
                                     // Explore shows the install and its progress.
                                     if (argoCdInstaller == null) {

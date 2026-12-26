@@ -87,6 +87,7 @@ internal fun ResourceListDestination(
     ResourceListRoute(
         presentation = presentation,
         viewModel = viewModel,
+        initialSort = screen.sort,
         onNavigateBack = onNavigateBack,
         onOpenResource = { row ->
             onOpen(

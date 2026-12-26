@@ -48,6 +48,7 @@ import dev.hridaya.kubenexus.presentation.common.aboveSnackbar
 import dev.hridaya.kubenexus.presentation.common.components.LoadingContent
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
+import dev.hridaya.kubenexus.presentation.common.components.itemMotion
 import dev.hridaya.kubenexus.presentation.common.rememberFabVisible
 import dev.hridaya.kubenexus.presentation.favourites.ArgoCdFavourite
 import dev.hridaya.kubenexus.presentation.favourites.FavouritesSection
@@ -55,8 +56,10 @@ import dev.hridaya.kubenexus.presentation.favourites.FavouritesUiAction
 import dev.hridaya.kubenexus.presentation.favourites.FavouritesViewModel
 import dev.hridaya.kubenexus.presentation.home.components.CreateFabMenu
 import dev.hridaya.kubenexus.presentation.home.components.HomeWorkloadsList
+import dev.hridaya.kubenexus.presentation.home.components.NeedsAttentionSection
 import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
+import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import dev.hridaya.kubenexus.ui.theme.appBarColors
@@ -69,6 +72,8 @@ fun HomeRoute(
     onAddCluster: () -> Unit,
     onNavigateToManageClusters: () -> Unit,
     onOpenResources: (ResourcePresentation<*>) -> Unit,
+    onOpenPod: (ResourceRow) -> Unit,
+    onOpenTroubledPods: () -> Unit,
     onOpenArgoCd: () -> Unit,
     onCreateResource: (ResourcePresentation<*>) -> Unit,
     modifier: Modifier = Modifier,
@@ -97,6 +102,9 @@ fun HomeRoute(
             onClusterAction = clustersViewModel::onAction,
             onManageClusters = onNavigateToManageClusters,
             listState = listState,
+            troubledPods = uiState.troubledPods,
+            onOpenPod = onOpenPod,
+            onOpenTroubledPods = onOpenTroubledPods,
         ) {
             FavouritesSection(
                 favourites = favourites,
@@ -126,13 +134,16 @@ fun HomeRoute(
     }
 }
 
-/** Home tab categories: the cluster picker, then [favourites]. */
+/** Home tab categories: the cluster picker, [favourites], then the pods that are not well. */
 @Composable
 private fun HomeCategoriesList(
     clustersState: ClustersUiState,
     onClusterAction: (ClustersUiAction) -> Unit,
     onManageClusters: () -> Unit,
     listState: LazyListState,
+    troubledPods: List<ResourceRow>,
+    onOpenPod: (ResourceRow) -> Unit,
+    onOpenTroubledPods: () -> Unit,
     favourites: @Composable () -> Unit,
 ) {
     LazyColumn(
@@ -156,6 +167,17 @@ private fun HomeCategoriesList(
 
         item(key = "category/Favourite", contentType = "favourite") {
             favourites()
+        }
+
+        if (troubledPods.isNotEmpty()) {
+            item(key = "category/Attention", contentType = "attention") {
+                NeedsAttentionSection(
+                    pods = troubledPods,
+                    onOpenPod = onOpenPod,
+                    onShowAll = onOpenTroubledPods,
+                    modifier = Modifier.itemMotion(),
+                )
+            }
         }
     }
 }

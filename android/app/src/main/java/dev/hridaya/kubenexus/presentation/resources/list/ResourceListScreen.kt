@@ -77,6 +77,7 @@ fun ResourceListRoute(
     modifier: Modifier = Modifier,
     onCreateResource: (() -> Unit)? = null,
     onOpenLogs: (ResourceRow) -> Unit = {},
+    initialSort: ResourceSort = ResourceSort.Name,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val messenger = LocalAppMessenger.current
@@ -94,6 +95,7 @@ fun ResourceListRoute(
         onOpenResource = onOpenResource,
         onCreateResource = onCreateResource,
         onOpenLogs = onOpenLogs,
+        initialSort = initialSort,
         modifier = modifier,
     )
 }
@@ -109,10 +111,11 @@ fun ResourceListScreen(
     modifier: Modifier = Modifier,
     onCreateResource: (() -> Unit)? = null,
     onOpenLogs: (ResourceRow) -> Unit = {},
+    initialSort: ResourceSort = ResourceSort.Name,
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var status by rememberSaveable { mutableStateOf<String?>(null) }
-    var sort by rememberSaveable { mutableStateOf(ResourceSort.Name) }
+    var sort by rememberSaveable { mutableStateOf(initialSort) }
     val resources = LocalResources.current
     val statusOptions = remember(uiState.rows, status, resources) {
         statusOptions(uiState.rows, status, resources)

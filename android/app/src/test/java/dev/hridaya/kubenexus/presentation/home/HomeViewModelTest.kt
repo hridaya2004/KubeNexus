@@ -5,13 +5,18 @@ import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.testing.FakeNetworkMonitor
 import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
 import dev.hridaya.kubenexus.domain.clusters.Cluster
+import dev.hridaya.kubenexus.domain.namespaces.ObserveNamespaceFilterUseCase
 import dev.hridaya.kubenexus.domain.resources.NamespaceScope
 import dev.hridaya.kubenexus.domain.resources.ObserveLastSyncedUseCase
+import dev.hridaya.kubenexus.domain.resources.ObserveResourcesUseCase
+import dev.hridaya.kubenexus.domain.resources.Pod
+import dev.hridaya.kubenexus.domain.resources.PodStatus
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
 import dev.hridaya.kubenexus.presentation.common.UiText
+import dev.hridaya.kubenexus.presentation.testing.FakeNamespaceFilterRepository
 import dev.hridaya.kubenexus.presentation.testing.customResourceCatalogOf
 import dev.hridaya.kubenexus.presentation.testing.english
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +44,7 @@ class HomeViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val clusters = FakeClusterRepository(emptyList())
     private val resources = FakeResourceRepository()
+    private val namespaceFilter = FakeNamespaceFilterRepository()
     private val network = FakeNetworkMonitor()
     private lateinit var viewModel: HomeViewModel
 
@@ -55,6 +61,8 @@ class HomeViewModelTest {
         viewModel = HomeViewModel(
             activeCluster = activeClusterOf(testDispatcher, clusters, resources, network = network),
             observeLastSynced = ObserveLastSyncedUseCase(resources),
+            observeResources = ObserveResourcesUseCase(resources),
+            observeNamespaceFilter = ObserveNamespaceFilterUseCase(namespaceFilter),
             customResourceCatalog = customResourceCatalogOf(testDispatcher),
             dispatcherProvider = TestDispatcherProvider(testDispatcher),
         )
@@ -123,6 +131,38 @@ class HomeViewModelTest {
 
         assertFalse(state.isRefreshing)
         assertEquals(JUST_NOW, state.lastRefreshedAt)
+    }
+
+    @Test
+    fun `only unwell pods of the chosen namespaces are listed, worst first`() = runTest(testDispatcher) {
+        fun pod(name: String, status: PodStatus, namespace: String = "shop") = Pod(
+            id = name,
+            name = name,
+            namespace = namespace,
+            status = status,
+            readyContainers = 1,
+            totalContainers = 1,
+        )
+        resources.givenCached(
+            ResourceKinds.Pods,
+            listOf(
+                pod("web", PodStatus.RUNNING),
+                pod("queue", PodStatus.PENDING),
+                pod("import", PodStatus.COMPLETED),
+                pod("payments", PodStatus.FAILED),
+                pod("proxy", PodStatus.FAILED, namespace = "kube-system"),
+            ),
+        )
+        namespaceFilter.select("a", setOf("shop"))
+        useClusters(activeId = "a")
+        advanceUntilIdle()
+        assertEquals(0, resources.observerCount(ResourceKinds.Pods))
+
+        val screen = launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        assertEquals(listOf("payments", "queue"), state.troubledPods.map { it.name })
+        screen.cancel()
     }
 
     @Test
