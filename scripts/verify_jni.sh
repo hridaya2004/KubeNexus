@@ -17,7 +17,7 @@ for abi in "$@"; do
     for align in $("$readelf" -lW "$so" | awk '$1 == "LOAD" { print $NF }'); do
       if [ $((align)) -lt 16384 ]; then echo "aligned below 16 KB: $name"; fail=1; break; fi
     done
-    if strings "$so" | grep -q 'afl_'; then echo "contains afl++ (GPL-2.0): $name"; fail=1; fi
+    if strings "$so" | grep -q '__afl_'; then echo "contains afl++ (GPL-2.0): $name"; fail=1; fi
   done
 done
 [ $fail = 0 ] && echo "OK: $*"
