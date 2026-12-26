@@ -3,13 +3,14 @@ package dev.hridaya.kubenexus.presentation.resources.kinds
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.GenericObjectSummary
+import dev.hridaya.kubenexus.domain.resources.ObjectStatus
 import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 
 /**
- * Presents any kind declared with `ResourceKinds.generic`: a row of name, namespace and age,
- * and the shared generic detail screen. Adding such a kind to the UI is one instance of this
+ * Presents any kind declared with `ResourceKinds.generic`: a row of name, namespace, age and,
+ * where the kind has one, status, and the shared generic detail screen. Adding such a kind to the UI is one instance of this
  * in the catalog.
  */
 class GenericPresentation(
@@ -24,6 +25,11 @@ class GenericPresentation(
         id = item.id,
         name = item.name,
         namespace = item.namespace,
+        status = item.status?.tone,
+        statusLabel = item.status?.label,
+        badge = item.status?.label.takeIf { (item.status as? ObjectStatus.Schedule)?.isSuspended == true },
+        details = listOfNotNull(item.status?.detail),
         createdAtMillis = item.creationTimestampMillis,
+        searchTerms = listOfNotNull((item.status as? ObjectStatus.Schedule)?.cron),
     )
 }

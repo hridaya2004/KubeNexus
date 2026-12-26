@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.domain.resources.ResourceEdge
+import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.groupConnected
 import dev.hridaya.kubenexus.domain.resources.withoutSuperseded
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
@@ -40,7 +41,10 @@ data class MapNode(
     val row: ResourceRow,
     /** A pod's containers; empty for every other kind. */
     val containers: List<String> = emptyList(),
-)
+) {
+    val isEmptyReplicaSet: Boolean
+        get() = presentation.kind == ResourceKinds.ReplicaSets && row.status == StatusTone.Unknown
+}
 
 /** Connected objects, named after their [main] workload, or one object connected to nothing. */
 @Immutable
@@ -53,8 +57,11 @@ data class MapGroup(
     val id: String get() = main.id
     val isSingle: Boolean get() = nodes.size == 1
 
-    /** The member in the worst state, or null when none of them has one. */
-    val worst: MapNode? = nodes.filter { it.row.status != null }
+    /**
+     * The member in the worst state, or null when none of them has one. The empty ReplicaSets
+     * that every rollout leaves behind say nothing about the group.
+     */
+    val worst: MapNode? = nodes.filter { it.row.status != null && !it.isEmptyReplicaSet }
         .minByOrNull { SEVERITY.indexOf(it.row.status) }
 }
 

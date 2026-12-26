@@ -1,8 +1,8 @@
 package dev.hridaya.kubenexus.domain.resources
 
 /**
- * The list row of any kind that has no summary fields of its own: just what every
- * Kubernetes object carries. A new resource kind that needs nothing more gets
+ * The list row of any kind that has no summary fields of its own: what every
+ * Kubernetes object carries, and its [status] where the kind has one. A new resource kind that needs nothing more gets
  * listed and described with these and no per-kind models.
  */
 data class GenericObjectSummary(
@@ -11,6 +11,8 @@ data class GenericObjectSummary(
     override val namespace: String,
     override val creationTimestampMillis: Long?,
     override val links: ObjectLinks = ObjectLinks(),
+    /** Null for a kind that reports nothing about how it is doing, such as a ConfigMap. */
+    val status: ObjectStatus? = null,
 ) : KubeObjectSummary
 
 /** One key of an object's data, such as a ConfigMap or Secret entry. */

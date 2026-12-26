@@ -659,6 +659,7 @@
     <string name="resources_bytes_of_binary_data">%1$s bytes of binary data</string>
     <string name="resources_check_that_the_cluster_is">Check that the cluster is reachable.</string>
     <string name="resources_clear_search">Clear Search</string>
+    <string name="resources_completed">%1$s completed</string>
     <string name="resources_configuration">Configuration</string>
     <string name="resources_configuration_data_for_pods">Configuration data for Pods</string>
     <string name="resources_container_instances_and_workload_state">Container instances and workload state</string>
@@ -718,14 +719,17 @@
     <string name="resources_reveal_value">Reveal value</string>
     <string name="resources_review_named">Review %1$s</string>
     <string name="resources_run_pods_to_completion">Run Pods to completion</string>
+    <string name="resources_running">Running</string>
     <string name="resources_running_not_ready">Running, not ready</string>
     <string name="resources_scaled_to_zero">Scaled to zero</string>
+    <string name="resources_scheduled">Scheduled</string>
     <string name="resources_search_all_namespaces">Search all namespaces</string>
     <string name="resources_show_actions">Show actions</string>
     <string name="resources_show_the_pods_it_leads">Show the pods it leads to</string>
     <string name="resources_stable_network_endpoints_for_pods">Stable network endpoints for Pods</string>
     <string name="resources_storage">Storage</string>
     <string name="resources_storage_requested_by_pods">Storage requested by Pods</string>
+    <string name="resources_suspended">Suspended</string>
     <string name="resources_tcp_routing_into_services">TCP routing into Services</string>
     <string name="resources_this_changed_on_the_cluster">This %1$s changed on the cluster. Reloading discards your edits.</string>
     <string name="resources_times">%1$s times</string>

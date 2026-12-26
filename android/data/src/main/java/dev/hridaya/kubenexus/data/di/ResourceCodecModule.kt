@@ -12,6 +12,7 @@ import dev.hridaya.kubenexus.data.resources.codec.GenericResourceCodec
 import dev.hridaya.kubenexus.data.resources.codec.IngressCodec
 import dev.hridaya.kubenexus.data.resources.codec.PodCodec
 import dev.hridaya.kubenexus.data.resources.codec.ServiceCodec
+import dev.hridaya.kubenexus.data.resources.codec.StatusCodec
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 
 /**
@@ -45,5 +46,11 @@ internal object ResourceCodecModule {
     fun provideGenericCodecs(): Set<ResourceCodec<*, *>> = setOf(
         GenericResourceCodec(ResourceKinds.ConfigMaps),
         GenericResourceCodec(ResourceKinds.Secrets),
+        StatusCodec.ReplicaSets,
+        StatusCodec.StatefulSets,
+        StatusCodec.DaemonSets,
+        StatusCodec.Jobs,
+        StatusCodec.CronJobs,
+        StatusCodec.PersistentVolumeClaims,
     )
 }

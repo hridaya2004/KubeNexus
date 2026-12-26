@@ -1,11 +1,17 @@
 package dev.hridaya.kubenexus.presentation.namespaces.map
 
 import androidx.compose.ui.geometry.Rect
+import dev.hridaya.kubenexus.domain.resources.GenericObjectSummary
 import dev.hridaya.kubenexus.domain.resources.ObjectLinks
+import dev.hridaya.kubenexus.domain.resources.ObjectStatus
 import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.domain.resources.PodStatus
+import dev.hridaya.kubenexus.domain.resources.ResourceKinds
+import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.namespaces.NamespaceSection
+import dev.hridaya.kubenexus.presentation.resources.kinds.GenericPresentation
 import dev.hridaya.kubenexus.presentation.resources.kinds.PodsPresentation
+import dev.hridaya.kubenexus.ui.icons.AppIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -43,6 +49,30 @@ class ResourceMapTest {
 
         assertEquals("a", group.main.row.name)
         assertEquals("c", group.worst?.row?.name)
+    }
+
+    @Test
+    fun `the empty replica sets of past rollouts do not speak for a group`() {
+        val replicaSets = GenericPresentation(ResourceKinds.ReplicaSets, "", uiText(""), AppIcons.Outlined.Layers)
+        val retired = GenericObjectSummary(
+            id = "shop_old",
+            name = "old",
+            namespace = "shop",
+            creationTimestampMillis = 0L,
+            links = ObjectLinks(uid = "old", ownerUids = listOf("a")),
+            status = ObjectStatus.Replicas(ready = 0, desired = 0),
+        )
+        val owner = pod("a")
+        val group = buildMap(
+            listOf(
+                NamespaceSection(PodsPresentation, listOf(PodsPresentation.row(owner)), listOf(owner)),
+                NamespaceSection(replicaSets, listOf(replicaSets.row(retired)), listOf(retired)),
+            ),
+            hiddenKinds = emptySet(),
+            latestOnly = false,
+        ).single()
+
+        assertEquals("a", group.worst?.row?.name)
     }
 
     @Test
