@@ -225,11 +225,7 @@ fun NamespaceResourcesScreen(
                                 Box(Modifier.itemMotion()) {
                                     AccordionHeader(
                                         title = section.presentation.title,
-                                        subtitle = pluralStringResource(
-                                            R.plurals.namespaces_objects_count,
-                                            section.rows.size,
-                                            section.rows.size,
-                                        ),
+                                        subtitle = section.summary(),
                                         expanded = isOpen,
                                         onClick = {
                                             expanded =
@@ -263,6 +259,17 @@ fun NamespaceResourcesScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun NamespaceSection.summary(): String {
+    val objects = pluralStringResource(R.plurals.namespaces_objects_count, rows.size, rows.size)
+    val unwell = rows.count { it.status?.needsAttention == true }
+    return if (unwell == 0) {
+        objects
+    } else {
+        "$objects, ${pluralStringResource(R.plurals.namespaces_need_attention_count, unwell, unwell)}"
     }
 }
 

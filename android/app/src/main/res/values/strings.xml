@@ -519,6 +519,10 @@
     <string name="namespaces_latest_replicasets_only_hint">latest ReplicaSets only</string>
     <string name="namespaces_map">Map</string>
     <string name="namespaces_namespace_details">Namespace details</string>
+    <plurals name="namespaces_need_attention_count">
+        <item quantity="one">%1$s needs attention</item>
+        <item quantity="other">%1$s need attention</item>
+    </plurals>
     <string name="namespaces_no_recent_warnings">No recent warnings</string>
     <string name="namespaces_none_of_the_kinds_you">None of the kinds you chose are in this namespace.</string>
     <string name="namespaces_nothing_in_yet">Nothing in \'%1$s\' yet.</string>
