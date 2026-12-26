@@ -216,13 +216,16 @@ static jbyteArray jniEmptyBytes(JNIEnv *env) {
 static char *jstringToUtf8(JNIEnv *env, jstring str, size_t *out_len) {
     if (!str) return NULL;
     jsize len = (*env)->GetStringLength(env, str);
+    // Copied out rather than pinned: a failure here leaves no Java exception behind, with which the
+    // caller could not go on to create its result.
+    jchar *units = malloc((size_t)len * sizeof(jchar) + 1);
     char *out = malloc((size_t)len * 3 + 1);
-    if (!out) return NULL;
-    const jchar *units = len > 0 ? (*env)->GetStringChars(env, str, NULL) : NULL;
-    if (len > 0 && !units) {
+    if (!units || !out) {
+        free(units);
         free(out);
         return NULL;
     }
+    (*env)->GetStringRegion(env, str, 0, len, units);
 
     size_t n = 0;
     bool ok = true;
@@ -255,7 +258,7 @@ static char *jstringToUtf8(JNIEnv *env, jstring str, size_t *out_len) {
             out[n++] = (char)(0x80 | (cp & 0x3F));
         }
     }
-    if (units) (*env)->ReleaseStringChars(env, str, units);
+    free(units);
     if (!ok) {
         free(out);
         return NULL;
