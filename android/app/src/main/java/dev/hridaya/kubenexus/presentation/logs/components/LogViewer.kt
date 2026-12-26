@@ -30,6 +30,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -55,6 +57,7 @@ import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -74,8 +77,8 @@ private fun LogViewerContent(
     modifier: Modifier = Modifier,
 ) {
     val resources = LocalResources.current
-    val display = remember { LogDisplay() }
-    var searchQuery by remember { mutableStateOf("") }
+    val display = rememberSaveable(saver = LogDisplay.Saver) { LogDisplay() }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     // What is being confirmed, frozen so that later lines are not sent unseen.
     var pendingUpload by remember { mutableStateOf<LogsUiAction.Upload?>(null) }
 
@@ -83,7 +86,7 @@ private fun LogViewerContent(
     val context = LocalContext.current
     val messenger = LocalAppMessenger.current
 
-    var appliedQuery by remember { mutableStateOf("") }
+    var appliedQuery by remember { mutableStateOf(searchQuery) }
     LaunchedEffect(searchQuery) {
         if (searchQuery.isNotBlank()) delay(SEARCH_DEBOUNCE_MS)
         appliedQuery = searchQuery
@@ -214,8 +217,8 @@ private fun LogViewerContent(
 
 /** A list that can stay at its newest row while rows are added. */
 @Stable
-private class TailFollower(val listState: LazyListState) {
-    var isFollowing by mutableStateOf(true)
+private class TailFollower(val listState: LazyListState, isFollowing: Boolean = true) {
+    var isFollowing by mutableStateOf(isFollowing)
 
     // Content-aware bottom detection
     val isAtBottom by derivedStateOf {
@@ -228,19 +231,22 @@ private class TailFollower(val listState: LazyListState) {
 @Composable
 private fun rememberTailFollower(state: LogsUiState, rows: LogRows): TailFollower {
     val listState = rememberLazyListState()
-    val tail = remember(listState) { TailFollower(listState) }
+    val tail = rememberSaveable(
+        saver = Saver(save = { it.isFollowing }, restore = { TailFollower(listState, it) }),
+    ) { TailFollower(listState) }
 
     // Decided when a scroll ends: scrolled away from the bottom pauses following, scrolled
     // back to it resumes. Checking when a scroll starts pulled the user back on the next line.
     LaunchedEffect(tail) {
         snapshotFlow { listState.isScrollInProgress }
+            .drop(1)
             .filter { inProgress -> !inProgress }
             .collect { tail.isFollowing = tail.isAtBottom }
     }
 
     // Re-enable auto-scroll and jump to latest when streaming starts or logs are freshly fetched
-    var previousLines by remember { mutableStateOf<List<String>?>(null) }
-    var wasStreaming by remember { mutableStateOf(false) }
+    var previousLines by remember { mutableStateOf(state.lines) }
+    var wasStreaming by remember { mutableStateOf(state.isStreaming) }
     LaunchedEffect(state.lines, state.isStreaming) {
         val shouldResume = resumesFollowing(
             wasStreaming = wasStreaming,

@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,9 +28,16 @@ import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 /** How the lines are shown, which the toolbar switches. */
 @Stable
-internal class LogDisplay {
-    var showsSearch by mutableStateOf(false)
-    var shouldWrapLines by mutableStateOf(true)
+internal class LogDisplay(showsSearch: Boolean = false, shouldWrapLines: Boolean = true) {
+    var showsSearch by mutableStateOf(showsSearch)
+    var shouldWrapLines by mutableStateOf(shouldWrapLines)
+
+    companion object {
+        val Saver = listSaver<LogDisplay, Boolean>(
+            save = { listOf(it.showsSearch, it.shouldWrapLines) },
+            restore = { (showsSearch, shouldWrapLines) -> LogDisplay(showsSearch, shouldWrapLines) },
+        )
+    }
 }
 
 internal enum class LogExport { COPY, FILE, LINK }

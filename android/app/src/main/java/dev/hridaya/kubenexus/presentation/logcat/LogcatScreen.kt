@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -37,6 +38,7 @@ import dev.hridaya.kubenexus.presentation.logcat.components.LogcatLogList
 import dev.hridaya.kubenexus.presentation.logcat.components.LogcatScrollToLatestButton
 import dev.hridaya.kubenexus.presentation.logcat.components.LogcatTopBar
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 
@@ -97,7 +99,7 @@ fun LogcatScreen(
     val listState = rememberLazyListState()
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
-    var shouldWrapLines by remember { mutableStateOf(false) }
+    var shouldWrapLines by rememberSaveable { mutableStateOf(false) }
 
     // Scroll-aware bottom detection
     val isAtBottom by remember {
@@ -113,12 +115,13 @@ fun LogcatScreen(
         }
     }
 
-    var isAutoScrollEnabled by remember { mutableStateOf(true) }
+    var isAutoScrollEnabled by rememberSaveable { mutableStateOf(true) }
 
     // Decided when a scroll ends: scrolled away from the bottom pauses following, scrolled
     // back to it resumes. Checking when a scroll starts pulled the user back on the next line.
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }
+            .drop(1)
             .filter { inProgress -> !inProgress }
             .collect { isAutoScrollEnabled = isAtBottom }
     }
