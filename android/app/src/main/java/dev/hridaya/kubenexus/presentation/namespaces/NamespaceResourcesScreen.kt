@@ -42,6 +42,7 @@ import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.presentation.common.components.AccordionHeader
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
+import dev.hridaya.kubenexus.presentation.common.components.ButtonTooltip
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
 import dev.hridaya.kubenexus.presentation.common.components.ResourcePreferenceCard
 import dev.hridaya.kubenexus.presentation.common.components.SingleChoiceButtonGroup
@@ -134,11 +135,13 @@ fun NamespaceResourcesScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onOpenDetails, shapes = IconButtonDefaults.shapes()) {
-                        Icon(
-                            AppIcons.Outlined.Info,
-                            contentDescription = stringResource(R.string.namespaces_namespace_details),
-                        )
+                    ButtonTooltip(stringResource(R.string.namespaces_namespace_details), isInAppBar = true) {
+                        IconButton(onClick = onOpenDetails, shapes = IconButtonDefaults.shapes()) {
+                            Icon(
+                                AppIcons.Outlined.Info,
+                                contentDescription = stringResource(R.string.namespaces_namespace_details),
+                            )
+                        }
                     }
                 },
                 colors = appBarColors(),

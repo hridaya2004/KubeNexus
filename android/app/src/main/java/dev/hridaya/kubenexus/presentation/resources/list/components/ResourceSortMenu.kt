@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.hridaya.kubenexus.R
+import dev.hridaya.kubenexus.presentation.common.components.ButtonTooltip
 import dev.hridaya.kubenexus.presentation.resources.list.ResourceSort
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
@@ -29,12 +30,15 @@ internal fun ResourceSortMenu(
     onSelect: (ResourceSort) -> Unit,
 ) {
     var isMenuOpen by remember { mutableStateOf(false) }
+    val label = stringResource(R.string.resources_sort_named, stringResource(selected.label))
     Box {
-        IconButton(onClick = { isMenuOpen = true }, shapes = IconButtonDefaults.shapes()) {
-            Icon(
-                imageVector = AppIcons.Outlined.SwapVert,
-                contentDescription = stringResource(R.string.resources_sort_named, stringResource(selected.label)),
-            )
+        ButtonTooltip(label, isInAppBar = true) {
+            IconButton(onClick = { isMenuOpen = true }, shapes = IconButtonDefaults.shapes()) {
+                Icon(
+                    imageVector = AppIcons.Outlined.SwapVert,
+                    contentDescription = label,
+                )
+            }
         }
         DropdownMenuPopup(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {

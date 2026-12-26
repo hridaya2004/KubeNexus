@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.hridaya.kubenexus.R
+import dev.hridaya.kubenexus.presentation.common.components.ButtonTooltip
 import dev.hridaya.kubenexus.presentation.common.components.OverflowItem
 import dev.hridaya.kubenexus.presentation.common.components.ToolbarOverflowMenu
 import dev.hridaya.kubenexus.ui.icons.AppIcons
@@ -29,37 +30,46 @@ internal fun TerminalToolbar(
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val connectLabel = stringResource(if (isActive) R.string.pods_disconnect else R.string.pods_attach)
     HorizontalFloatingToolbar(expanded = true, modifier = modifier) {
-        FilledIconButton(
-            onClick = if (isActive) onDisconnect else onAttach,
-            enabled = isActive || canAttach,
-            colors = if (isActive) {
-                IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
+        ButtonTooltip(connectLabel) {
+            FilledIconButton(
+                onClick = if (isActive) onDisconnect else onAttach,
+                enabled = isActive || canAttach,
+                colors = if (isActive) {
+                    IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    )
+                } else {
+                    IconButtonDefaults.filledIconButtonColors()
+                },
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    imageVector = if (isActive) AppIcons.Outlined.Stop else AppIcons.Outlined.PlayArrow,
+                    contentDescription = connectLabel,
                 )
-            } else {
-                IconButtonDefaults.filledIconButtonColors()
-            },
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            Icon(
-                imageVector = if (isActive) AppIcons.Outlined.Stop else AppIcons.Outlined.PlayArrow,
-                contentDescription = stringResource(if (isActive) R.string.pods_disconnect else R.string.pods_attach),
-            )
+            }
         }
-        IconButton(
-            onClick = onShowKeyboard,
-            enabled = isActive,
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            Icon(AppIcons.Outlined.Keyboard, contentDescription = stringResource(R.string.pods_show_keyboard))
+        ButtonTooltip(stringResource(R.string.pods_show_keyboard)) {
+            IconButton(
+                onClick = onShowKeyboard,
+                enabled = isActive,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(AppIcons.Outlined.Keyboard, contentDescription = stringResource(R.string.pods_show_keyboard))
+            }
         }
-        IconButton(onClick = onCopy, shapes = IconButtonDefaults.shapes()) {
-            Icon(AppIcons.Outlined.ContentCopy, contentDescription = stringResource(R.string.common_copy))
+        ButtonTooltip(stringResource(R.string.common_copy)) {
+            IconButton(onClick = onCopy, shapes = IconButtonDefaults.shapes()) {
+                Icon(AppIcons.Outlined.ContentCopy, contentDescription = stringResource(R.string.common_copy))
+            }
         }
-        IconButton(onClick = onPaste, enabled = isActive, shapes = IconButtonDefaults.shapes()) {
-            Icon(AppIcons.Outlined.ContentPaste, contentDescription = stringResource(R.string.pods_paste))
+        ButtonTooltip(stringResource(R.string.pods_paste)) {
+            IconButton(onClick = onPaste, enabled = isActive, shapes = IconButtonDefaults.shapes()) {
+                Icon(AppIcons.Outlined.ContentPaste, contentDescription = stringResource(R.string.pods_paste))
+            }
         }
         ToolbarOverflowMenu(
             contentDescription = stringResource(R.string.pods_more_terminal_options),

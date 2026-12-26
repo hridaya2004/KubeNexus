@@ -34,6 +34,7 @@ import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.domain.resources.PodStatus
 import dev.hridaya.kubenexus.presentation.common.HandleBack
 import dev.hridaya.kubenexus.presentation.common.components.AnimatedPresence
+import dev.hridaya.kubenexus.presentation.common.components.ButtonTooltip
 import dev.hridaya.kubenexus.presentation.common.components.RefreshIssue
 import dev.hridaya.kubenexus.presentation.namespaces.NamespaceResourcesUiAction
 import dev.hridaya.kubenexus.presentation.namespaces.NamespaceSection
@@ -153,50 +154,60 @@ private fun MapToolbar(
 ) {
     val filters = hiddenKinds + if (latestOnly) 1 else 0
     HorizontalFloatingToolbar(expanded = true) {
-        IconButton(onClick = onChooseKinds, shapes = IconButtonDefaults.shapes()) {
-            BadgedBox(
-                badge = {
-                    if (filters > 0) {
-                        Badge(Modifier.clearAndSetSemantics {}) { Text(filters.toString()) }
-                    }
-                },
-            ) {
-                Icon(
-                    imageVector = AppIcons.Outlined.FilterList,
-                    contentDescription = listOfNotNull(
-                        stringResource(R.string.namespaces_choose_kinds),
-                        stringResource(R.string.namespaces_hidden, hiddenKinds).takeIf { hiddenKinds > 0 },
-                        stringResource(R.string.namespaces_latest_replicasets_only_hint).takeIf { latestOnly },
-                    ).joinToString(),
-                )
+        ButtonTooltip(stringResource(R.string.namespaces_choose_kinds)) {
+            IconButton(onClick = onChooseKinds, shapes = IconButtonDefaults.shapes()) {
+                BadgedBox(
+                    badge = {
+                        if (filters > 0) {
+                            Badge(Modifier.clearAndSetSemantics {}) { Text(filters.toString()) }
+                        }
+                    },
+                ) {
+                    Icon(
+                        imageVector = AppIcons.Outlined.FilterList,
+                        contentDescription = listOfNotNull(
+                            stringResource(R.string.namespaces_choose_kinds),
+                            stringResource(R.string.namespaces_hidden, hiddenKinds).takeIf { hiddenKinds > 0 },
+                            stringResource(R.string.namespaces_latest_replicasets_only_hint).takeIf { latestOnly },
+                        ).joinToString(),
+                    )
+                }
             }
         }
-        IconButton(onClick = onRefresh, enabled = canRefresh, shapes = IconButtonDefaults.shapes()) {
-            Icon(AppIcons.Outlined.Refresh, contentDescription = stringResource(R.string.common_refresh))
+        ButtonTooltip(stringResource(R.string.common_refresh)) {
+            IconButton(onClick = onRefresh, enabled = canRefresh, shapes = IconButtonDefaults.shapes()) {
+                Icon(AppIcons.Outlined.Refresh, contentDescription = stringResource(R.string.common_refresh))
+            }
         }
-        IconButton(
-            onClick = { camera.zoom(1 / ZOOM_STEP) },
-            enabled = canMove,
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            Icon(AppIcons.Filled.Remove, contentDescription = stringResource(R.string.namespaces_zoom_out))
+        ButtonTooltip(stringResource(R.string.namespaces_zoom_out)) {
+            IconButton(
+                onClick = { camera.zoom(1 / ZOOM_STEP) },
+                enabled = canMove,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(AppIcons.Filled.Remove, contentDescription = stringResource(R.string.namespaces_zoom_out))
+            }
         }
-        IconButton(
-            onClick = { camera.zoom(ZOOM_STEP) },
-            enabled = canMove,
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            Icon(AppIcons.Filled.Add, contentDescription = stringResource(R.string.namespaces_zoom_in))
+        ButtonTooltip(stringResource(R.string.namespaces_zoom_in)) {
+            IconButton(
+                onClick = { camera.zoom(ZOOM_STEP) },
+                enabled = canMove,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(AppIcons.Filled.Add, contentDescription = stringResource(R.string.namespaces_zoom_in))
+            }
         }
-        IconButton(
-            onClick = camera::fit,
-            enabled = canMove,
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            Icon(
-                AppIcons.Outlined.FitScreen,
-                contentDescription = stringResource(R.string.namespaces_show_the_whole_map),
-            )
+        ButtonTooltip(stringResource(R.string.namespaces_show_the_whole_map)) {
+            IconButton(
+                onClick = camera::fit,
+                enabled = canMove,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    AppIcons.Outlined.FitScreen,
+                    contentDescription = stringResource(R.string.namespaces_show_the_whole_map),
+                )
+            }
         }
     }
 }

@@ -28,8 +28,10 @@ import dev.hridaya.kubenexus.ui.icons.AppIcons
 internal fun ToolbarOverflowMenu(items: List<OverflowItem>, contentDescription: String) {
     var isMenuOpen by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { isMenuOpen = true }, shapes = IconButtonDefaults.shapes()) {
-            Icon(AppIcons.Outlined.MoreVert, contentDescription = contentDescription)
+        ButtonTooltip(contentDescription) {
+            IconButton(onClick = { isMenuOpen = true }, shapes = IconButtonDefaults.shapes()) {
+                Icon(AppIcons.Outlined.MoreVert, contentDescription = contentDescription)
+            }
         }
         OverflowMenu(expanded = isMenuOpen, onDismiss = { isMenuOpen = false }, items = items)
     }

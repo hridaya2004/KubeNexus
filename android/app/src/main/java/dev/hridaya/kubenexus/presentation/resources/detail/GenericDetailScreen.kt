@@ -43,6 +43,7 @@ import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.components.ActionGroup
 import dev.hridaya.kubenexus.presentation.common.components.AnimatedPresence
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
+import dev.hridaya.kubenexus.presentation.common.components.ButtonTooltip
 import dev.hridaya.kubenexus.presentation.common.components.DeleteResourceButton
 import dev.hridaya.kubenexus.presentation.common.components.JsonFields
 import dev.hridaya.kubenexus.presentation.common.components.ObjectMetadataCard
@@ -109,11 +110,13 @@ fun GenericDetailScreen(
         modifier = modifier,
         actions = {
             if (uiState.editMode != null) {
-                IconButton(onClick = onEdit, shapes = IconButtonDefaults.shapes()) {
-                    Icon(
-                        imageVector = AppIcons.Outlined.Edit,
-                        contentDescription = stringResource(R.string.common_edit),
-                    )
+                ButtonTooltip(stringResource(R.string.common_edit), isInAppBar = true) {
+                    IconButton(onClick = onEdit, shapes = IconButtonDefaults.shapes()) {
+                        Icon(
+                            imageVector = AppIcons.Outlined.Edit,
+                            contentDescription = stringResource(R.string.common_edit),
+                        )
+                    }
                 }
             }
         },

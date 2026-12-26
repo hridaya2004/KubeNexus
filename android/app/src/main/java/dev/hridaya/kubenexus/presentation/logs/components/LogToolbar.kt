@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
+import dev.hridaya.kubenexus.presentation.common.components.ButtonTooltip
 import dev.hridaya.kubenexus.presentation.common.components.OverflowItem
 import dev.hridaya.kubenexus.presentation.common.components.ToolbarOverflowMenu
 import dev.hridaya.kubenexus.presentation.logs.LogsUiAction
@@ -52,50 +53,58 @@ internal fun LogToolbar(
     modifier: Modifier = Modifier,
 ) {
     val canFetch = state.isConnected && !state.isLoading && !state.isStreaming
+    val streamLabel =
+        stringResource(if (state.isStreaming) R.string.logs_stop_stream else R.string.logs_stream_logs)
 
     HorizontalFloatingToolbar(expanded = true, modifier = modifier) {
-        FilledIconButton(
-            onClick = { onAction(LogsUiAction.ToggleStream) },
-            enabled = state.isConnected && !state.isLoading,
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            Icon(
-                imageVector = if (state.isStreaming) AppIcons.Outlined.Stop else AppIcons.Outlined.PlayArrow,
-                contentDescription = stringResource(
-                    if (state.isStreaming) R.string.logs_stop_stream else R.string.logs_stream_logs,
-                ),
-            )
-        }
-        IconButton(
-            onClick = { onAction(LogsUiAction.Fetch()) },
-            enabled = canFetch,
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            if (state.isLoading) {
-                AppLoadingIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = LocalContentColor.current,
+        ButtonTooltip(streamLabel) {
+            FilledIconButton(
+                onClick = { onAction(LogsUiAction.ToggleStream) },
+                enabled = state.isConnected && !state.isLoading,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    imageVector = if (state.isStreaming) AppIcons.Outlined.Stop else AppIcons.Outlined.PlayArrow,
+                    contentDescription = streamLabel,
                 )
-            } else {
-                Icon(AppIcons.Outlined.Description, contentDescription = stringResource(R.string.logs_fetch_logs))
             }
         }
-        IconToggleButton(
-            checked = display.showsSearch,
-            onCheckedChange = { display.showsSearch = it },
-            shapes = IconButtonDefaults.toggleableShapes(),
-        ) {
-            Icon(AppIcons.Outlined.Search, contentDescription = stringResource(R.string.common_search))
+        ButtonTooltip(stringResource(R.string.logs_fetch_logs)) {
+            IconButton(
+                onClick = { onAction(LogsUiAction.Fetch()) },
+                enabled = canFetch,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                if (state.isLoading) {
+                    AppLoadingIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = LocalContentColor.current,
+                    )
+                } else {
+                    Icon(AppIcons.Outlined.Description, contentDescription = stringResource(R.string.logs_fetch_logs))
+                }
+            }
         }
-        IconToggleButton(
-            checked = display.shouldWrapLines,
-            onCheckedChange = { display.shouldWrapLines = it },
-            shapes = IconButtonDefaults.toggleableShapes(),
-        ) {
-            Icon(
-                AppIcons.AutoMirrored.Outlined.WrapText,
-                contentDescription = stringResource(R.string.common_wrap_lines),
-            )
+        ButtonTooltip(stringResource(R.string.common_search)) {
+            IconToggleButton(
+                checked = display.showsSearch,
+                onCheckedChange = { display.showsSearch = it },
+                shapes = IconButtonDefaults.toggleableShapes(),
+            ) {
+                Icon(AppIcons.Outlined.Search, contentDescription = stringResource(R.string.common_search))
+            }
+        }
+        ButtonTooltip(stringResource(R.string.common_wrap_lines)) {
+            IconToggleButton(
+                checked = display.shouldWrapLines,
+                onCheckedChange = { display.shouldWrapLines = it },
+                shapes = IconButtonDefaults.toggleableShapes(),
+            ) {
+                Icon(
+                    AppIcons.AutoMirrored.Outlined.WrapText,
+                    contentDescription = stringResource(R.string.common_wrap_lines),
+                )
+            }
         }
         ToolbarOverflowMenu(
             contentDescription = stringResource(R.string.logs_more_log_options),
