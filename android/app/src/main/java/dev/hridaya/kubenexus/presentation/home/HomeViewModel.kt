@@ -22,7 +22,7 @@ import dev.hridaya.kubenexus.presentation.common.whileSubscribed
 import dev.hridaya.kubenexus.presentation.resources.CustomResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.presentation.resources.RowDetail
-import dev.hridaya.kubenexus.presentation.resources.kinds.PodsPresentation
+import dev.hridaya.kubenexus.presentation.resources.kinds.troubled
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -107,11 +107,7 @@ class HomeViewModel @Inject constructor(
             observeResources(clusterId, ResourceKinds.Pods, NamespaceScope.All),
             observeNamespaceFilter(clusterId).map { it.selected },
         ) { pods, selected ->
-            pods.filter { selected.isEmpty() || it.namespace in selected }
-                .map(PodsPresentation::row)
-                .filter { it.status?.needsAttention == true }
-                .sortedBy { it.status }
-                .map { it.withStatus() }
+            pods.troubled(selected).map { it.withStatus() }
         }.distinctUntilChanged()
 
     /** Says what is wrong with the pod, in place of the address its list gives. */

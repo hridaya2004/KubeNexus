@@ -3,6 +3,7 @@ package dev.hridaya.kubenexus.presentation.common.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
@@ -18,7 +19,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.graphics.shapes.RoundedPolygon
 import dev.hridaya.kubenexus.ui.icons.AppIcons
+import dev.hridaya.kubenexus.ui.theme.StatusColors
 import dev.hridaya.kubenexus.ui.theme.statusColors
 
 /**
@@ -36,17 +39,10 @@ fun StatusShape(
     size: Dp = 48.dp,
     prominent: Boolean = false,
 ) {
-    val polygon = when (tone) {
-        StatusTone.Healthy -> MaterialShapes.Cookie9Sided
-        StatusTone.Pending, StatusTone.Warning -> MaterialShapes.Pentagon
-        StatusTone.Completed -> MaterialShapes.Cookie4Sided
-        StatusTone.Failed -> MaterialShapes.SoftBurst
-        StatusTone.Unknown -> MaterialShapes.Gem
-    }
-    val shape = if (prominent) morphingShape(polygon) else polygon.toShape()
+    val shape = if (prominent) morphingShape(tone.polygon) else tone.polygon.toShape()
     // The pale containers all but vanish on a light page.
     val isSolid = prominent || MaterialTheme.colorScheme.surface.luminance() > 0.5f
-    val toneColors = if (isSolid) tone.solidColors() else tone.containerColors()
+    val toneColors = if (isSolid) tone.solidColors(MaterialTheme.colorScheme, statusColors) else tone.containerColors()
     val colors = if (prominent) toneColors.fading() else toneColors
     val turn = rememberFirstLoadTurn(
         ready = prominent && (tone == StatusTone.Healthy || tone == StatusTone.Pending),
@@ -71,6 +67,16 @@ fun StatusShape(
         )
     }
 }
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal val StatusTone.polygon: RoundedPolygon
+    get() = when (this) {
+        StatusTone.Healthy -> MaterialShapes.Cookie9Sided
+        StatusTone.Pending, StatusTone.Warning -> MaterialShapes.Pentagon
+        StatusTone.Completed -> MaterialShapes.Cookie4Sided
+        StatusTone.Failed -> MaterialShapes.SoftBurst
+        StatusTone.Unknown -> MaterialShapes.Gem
+    }
 
 private val StatusTone.icon: ImageVector
     get() = when (this) {
@@ -99,15 +105,11 @@ private fun StatusTone.containerColors(): TileColors {
     }
 }
 
-@Composable
-private fun StatusTone.solidColors(): TileColors {
-    val scheme = MaterialTheme.colorScheme
-    return when (this) {
-        StatusTone.Healthy -> TileColors(statusColors.running, scheme.surface)
-        StatusTone.Pending, StatusTone.Warning -> TileColors(statusColors.pending, scheme.surface)
-        StatusTone.Completed -> TileColors(scheme.secondary, scheme.onSecondary)
-        // Not the scheme's error, which is a pale pink in dark theme.
-        StatusTone.Failed -> TileColors(statusColors.failed, scheme.surface)
-        StatusTone.Unknown -> TileColors(scheme.onSurfaceVariant, scheme.surface)
-    }
+internal fun StatusTone.solidColors(scheme: ColorScheme, statusColors: StatusColors): TileColors = when (this) {
+    StatusTone.Healthy -> TileColors(statusColors.running, scheme.surface)
+    StatusTone.Pending, StatusTone.Warning -> TileColors(statusColors.pending, scheme.surface)
+    StatusTone.Completed -> TileColors(scheme.secondary, scheme.onSecondary)
+    // Not the scheme's error, which is a pale pink in dark theme.
+    StatusTone.Failed -> TileColors(statusColors.failed, scheme.surface)
+    StatusTone.Unknown -> TileColors(scheme.onSurfaceVariant, scheme.surface)
 }

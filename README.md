@@ -26,6 +26,7 @@ clusters: no account, no server in between, no ads or analytics.
 - **Deployments**: scale, restart and read logs.
 - **Port forwarding**: reach a service from your phone, even with the app in the background.
 - **Argo CD**: see what is out of sync, compare, sync and roll back applications.
+- **Widgets**: pods that need attention, cluster usage, Argo CD and port forwards on the home screen.
 - **Themes**: light, dark, or colours from your wallpaper.
 
 CPU and memory usage need [metrics-server](https://github.com/kubernetes-sigs/metrics-server) in the

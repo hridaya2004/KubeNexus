@@ -51,6 +51,13 @@ object PodsPresentation : ResourcePresentation<Pod> {
     }
 }
 
+/** The pods that are not well, worst first, in the [namespaces]; none given means all of them. */
+fun List<Pod>.troubled(namespaces: Set<String>): List<ResourceRow> =
+    filter { namespaces.isEmpty() || it.namespace in namespaces }
+        .map(PodsPresentation::row)
+        .filter { it.status?.needsAttention == true }
+        .sortedBy { it.status }
+
 val PodStatus.label: String
     get() = when (this) {
         PodStatus.RUNNING -> "Running"

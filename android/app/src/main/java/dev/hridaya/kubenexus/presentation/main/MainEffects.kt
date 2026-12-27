@@ -8,9 +8,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.pm.ShortcutManagerCompat
+import dev.hridaya.kubenexus.presentation.argocd.install.ArgoCdModule
 import dev.hridaya.kubenexus.presentation.clusters.ClustersUiAction
 import dev.hridaya.kubenexus.presentation.clusters.ClustersViewModel
 import dev.hridaya.kubenexus.presentation.common.rememberLocalNetworkPermissionRequest
+import dev.hridaya.kubenexus.presentation.navigation.Destination
 import dev.hridaya.kubenexus.presentation.navigation.Screen
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -59,7 +61,7 @@ internal fun PublishLauncherShortcuts(clustersViewModel: ClustersViewModel) {
     }
 }
 
-/** Does what a notification or a launcher shortcut opened the app for. */
+/** Does what a notification, a launcher shortcut or a widget opened the app for. */
 @Composable
 internal fun HandleLaunchRequest(
     request: LaunchRequest?,
@@ -77,6 +79,16 @@ internal fun HandleLaunchRequest(
                 navigation.showTabs()
                 navigation.open(Screen.Logcat)
                 ShortcutManagerCompat.reportShortcutUsed(context, APP_LOGS_SHORTCUT)
+            }
+
+            LaunchRequest.ArgoCd -> {
+                navigation.showTabs()
+                if (ArgoCdModule.isLoaded) {
+                    navigation.open(Screen.ArgoApplications)
+                } else {
+                    // Where it can be installed.
+                    navigation.currentDestination = Destination.Explore
+                }
             }
 
             is LaunchRequest.Cluster -> if (clusters.any { it.id == request.id }) {

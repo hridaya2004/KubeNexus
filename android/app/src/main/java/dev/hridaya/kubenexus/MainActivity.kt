@@ -20,6 +20,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import dev.hridaya.kubenexus.core.di.ApplicationScope
 import dev.hridaya.kubenexus.domain.settings.ObserveThemeSettingsUseCase
 import dev.hridaya.kubenexus.domain.settings.SetAmoledDarkUseCase
 import dev.hridaya.kubenexus.domain.settings.SetDynamicColorUseCase
@@ -29,6 +30,7 @@ import dev.hridaya.kubenexus.presentation.main.LaunchRequest
 import dev.hridaya.kubenexus.presentation.main.MainScreen
 import dev.hridaya.kubenexus.presentation.main.toLaunchRequest
 import dev.hridaya.kubenexus.presentation.update.InAppUpdate
+import dev.hridaya.kubenexus.presentation.widget.WidgetUpdater
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import dev.hridaya.kubenexus.ui.theme.LocalAmoledDark
 import dev.hridaya.kubenexus.ui.theme.LocalDynamicColor
@@ -39,6 +41,7 @@ import dev.hridaya.kubenexus.ui.theme.LocalThemeMode
 import dev.hridaya.kubenexus.ui.theme.applyToSystem
 import dev.hridaya.kubenexus.ui.theme.isDark
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -56,6 +59,13 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var setDynamicColor: SetDynamicColorUseCase
+
+    @Inject
+    lateinit var widgetUpdater: WidgetUpdater
+
+    @Inject
+    @ApplicationScope
+    lateinit var applicationScope: CoroutineScope
 
     private val clustersViewModel: ClustersViewModel by viewModels()
 
@@ -124,6 +134,16 @@ class MainActivity : ComponentActivity() {
                     InAppUpdate()
                 }
             }
+        }
+    }
+
+    /** The widgets follow what was changed in the app, such as the active cluster or the theme. */
+    override fun onStop() {
+        super.onStop()
+        if (isChangingConfigurations) return
+        applicationScope.launch {
+            widgetUpdater.update()
+            widgetUpdater.updatePreviews()
         }
     }
 

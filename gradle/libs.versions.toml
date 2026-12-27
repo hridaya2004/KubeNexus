@@ -28,6 +28,8 @@ snakeyamlEngine = "3.2"
 hilt = "2.61"
 hiltLifecycleViewModelCompose = "1.4.0"
 datastore = "1.3.0"
+glance = "1.2.0"
+work = "2.12.0"
 javaxInject = "1"
 aboutLibraries = "15.3.0"
 playAppUpdate = "2.1.0"
@@ -76,6 +78,8 @@ kotlin-metadata-jvm = { group = "org.jetbrains.kotlin", name = "kotlin-metadata-
 leakcanary = { group = "com.android.tools.studio.leakcanary", name = "leakcanary", version.ref = "leakcanary" }
 json = { group = "org.json", name = "json", version.ref = "json" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
+androidx-work-runtime = { group = "androidx.work", name = "work-runtime", version.ref = "work" }
 javax-inject = { group = "javax.inject", name = "javax.inject", version.ref = "javaxInject" }
 aboutlibraries-core = { group = "com.mikepenz", name = "aboutlibraries-core", version.ref = "aboutLibraries" }
 aboutlibraries-compose-m3 = { group = "com.mikepenz", name = "aboutlibraries-compose-m3", version.ref = "aboutLibraries" }

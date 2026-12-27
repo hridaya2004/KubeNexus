@@ -822,4 +822,25 @@
     <string name="update_couldnt_restart">Couldn\'t restart.</string>
     <string name="update_restart_to_install_it">Restart to install it.</string>
     <string name="update_update_ready">Update ready</string>
+
+    <!-- widget -->
+    <plurals name="widget_applications_need_attention">
+        <item quantity="one">app needs attention</item>
+        <item quantity="other">apps need attention</item>
+    </plurals>
+    <string name="widget_applications_out_of_sync">The Argo CD applications that are unhealthy or out of sync</string>
+    <string name="widget_cluster_health">Cluster health</string>
+    <string name="widget_cluster_usage">Cluster usage</string>
+    <string name="widget_couldnt_reach_the_cluster">Couldn\'t reach the cluster</string>
+    <string name="widget_couldnt_reach_the_server">Couldn\'t reach the server</string>
+    <string name="widget_cpu_memory_and_pods">The CPU, memory and room for pods in use on the active cluster</string>
+    <string name="widget_not_installed">Not installed. Tap to get it</string>
+    <string name="widget_open_tunnels">The ports you are forwarding, with a button to stop each</string>
+    <string name="widget_pods_of_the_active_cluster">The pods of the active cluster that need attention</string>
+    <plurals name="widget_pods_need_attention">
+        <item quantity="one">pod needs attention</item>
+        <item quantity="other">pods need attention</item>
+    </plurals>
+    <string name="widget_signed_out">Signed out. Tap to sign in</string>
+    <string name="widget_stop_named">Stop %1$s</string>
 </resources>

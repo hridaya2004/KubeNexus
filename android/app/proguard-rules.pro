@@ -16,3 +16,11 @@
     public static int v(...);
     public static int d(...);
 }
+
+# Glance creates these by reflection, but its own rule keeps the class without the constructor.
+-keepclassmembers class * extends androidx.glance.appwidget.action.ActionCallback {
+    <init>();
+}
+
+# Glance tells widgets apart by class and remembers the names, so they may not be merged or renamed.
+-keep class * extends androidx.glance.appwidget.GlanceAppWidget

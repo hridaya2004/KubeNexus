@@ -41,6 +41,54 @@
             android:name=".presentation.portforward.background.PortForwardStopReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".presentation.widget.ClusterWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_cluster_health">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/cluster_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".presentation.widget.UsageWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_cluster_usage">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/usage_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".presentation.widget.ArgoCdWidgetReceiver"
+            android:exported="false"
+            android:label="@string/argocd_argo_cd">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/argocd_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".presentation.widget.PortForwardWidgetReceiver"
+            android:exported="false"
+            android:label="@string/portforward_port_forwards">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/port_forward_widget_info" />
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

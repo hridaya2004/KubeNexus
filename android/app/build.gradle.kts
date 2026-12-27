@@ -257,6 +257,11 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.glance.appwidget)
+    constraints {
+        // Glance asks for 2.7.1, whose keep rules let R8 break it: widgets would never load.
+        implementation(libs.androidx.work.runtime)
+    }
 
     // Core / Lifecycle
     implementation(libs.androidx.core.ktx)
