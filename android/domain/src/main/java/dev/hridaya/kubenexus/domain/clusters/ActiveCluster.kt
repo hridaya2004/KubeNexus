@@ -5,7 +5,6 @@ import dev.hridaya.kubenexus.core.common.network.NetworkMonitor
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.common.result.flatMap
-import dev.hridaya.kubenexus.core.common.result.onError
 import dev.hridaya.kubenexus.core.di.ApplicationScope
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -35,7 +34,7 @@ data class ActiveClusterState(
  * The cluster the app works with and whether it answers, decided here for every screen.
  *
  * The status is checked when another cluster becomes active and when the network returns, and
- * follows from every [refresh], [switchTo] and [test] of the active cluster.
+ * follows from every [refresh] and [test] of the active cluster.
  */
 @Singleton
 class ActiveCluster @Inject constructor(
@@ -93,11 +92,8 @@ class ActiveCluster @Inject constructor(
         ask(clusterId) { refreshWorkloads(clusterId) }
     }
 
-    /** Makes [clusterId] the active cluster if it answers. If not, the current one stays. */
-    suspend fun switchTo(clusterId: String): Result<Unit> = toTheEnd {
-        awaitAnswer()
-        ask(clusterId) { setActiveCluster(clusterId) }.onError { check() }
-    }
+    /** Makes [clusterId] the active cluster at once. Whether it answers shows in [state]. */
+    suspend fun switchTo(clusterId: String): Result<Unit> = toTheEnd { setActiveCluster(clusterId) }
 
     /** Tries to connect to any saved cluster, active or not. */
     suspend fun test(clusterId: String): Result<String> = toTheEnd {

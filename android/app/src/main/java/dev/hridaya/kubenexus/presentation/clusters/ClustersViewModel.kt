@@ -150,7 +150,7 @@ class ClustersViewModel @Inject constructor(
             activeCluster.switchTo(clusterId).onError { error ->
                 showError(
                     title = uiText(R.string.clusters_failed_to_activate_cluster),
-                    message = uiText(R.string.clusters_could_not_establish_connection_to),
+                    message = uiText(R.string.clusters_couldnt_switch_to_the_cluster),
                     trace = error.message,
                 )
             }

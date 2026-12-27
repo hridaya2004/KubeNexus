@@ -67,8 +67,7 @@ internal class ClusterRepositoryImpl @Inject constructor(
 
     override suspend fun setActiveCluster(id: String): Result<Unit> =
         clusterCalls.run(id, "Failed to switch active cluster.") { cluster ->
-            connectionTester.testConnection(cluster.parsed())
-            clusterDao.setActiveCluster(id)
+            clusterDao.setActiveCluster(cluster.id)
             Result.Success(Unit)
         }
 

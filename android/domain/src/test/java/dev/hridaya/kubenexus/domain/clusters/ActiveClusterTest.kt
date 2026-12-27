@@ -104,6 +104,24 @@ class ActiveClusterTest {
     }
 
     @Test
+    fun `switching shows the new cluster before it answers, even if it never does`() =
+        runTest(dispatcher) {
+            save(activeId = "a")
+            advanceUntilIdle()
+            clusters.healthDelayMs = 30_000L
+            clusters.healthResult = down
+
+            active.switchTo("b")
+            runCurrent()
+            assertEquals("b", active.id())
+            assertStatus(ClusterConnectionStatus.CONNECTING)
+
+            advanceUntilIdle()
+            assertEquals("b", active.id())
+            assertStatus(ClusterConnectionStatus.DISCONNECTED)
+        }
+
+    @Test
     fun `a failed switch leaves the current cluster active and connected`() = runTest(dispatcher) {
         save(activeId = "a")
         advanceUntilIdle()

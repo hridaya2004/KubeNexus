@@ -180,15 +180,15 @@ class ClusterRepositoryImplTest {
     }
 
     @Test
-    fun `a cluster that does not answer is not made active`() = runTest(testDispatcher) {
+    fun `a cluster that does not answer can still be made active`() = runTest(testDispatcher) {
         repository.addCluster(sampleKubeconfig, "First")
         val second = repository.addCluster(sampleKubeconfig, "Second", setAsActive = false)
         pingFailure = "connection refused"
 
         val result = repository.setActiveCluster((second as Result.Success).data.id)
 
-        assertTrue((result as Result.Error).error.message.contains("connection refused"))
-        assertEquals("First", repository.getActiveClusterStream().first()?.name)
+        assertEquals(Result.Success(Unit), result)
+        assertEquals("Second", repository.getActiveClusterStream().first()?.name)
     }
 
     @Test

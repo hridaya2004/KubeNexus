@@ -297,7 +297,6 @@
     <string name="clusters_context">Context</string>
     <string name="clusters_copy_error">Copy Error</string>
     <string name="clusters_cordoned">Cordoned</string>
-    <string name="clusters_could_not_establish_connection_to">Could not establish connection to the selected cluster.</string>
     <string name="clusters_could_not_load_cluster_information">Could not load cluster information.</string>
     <string name="clusters_couldnt_clear_cached_data">Couldn\'t clear cached data.</string>
     <string name="clusters_couldnt_connect_check_the_kubeconfig">Couldn\'t connect. Check the kubeconfig and your network.</string>
@@ -305,6 +304,7 @@
     <string name="clusters_couldnt_read_that_file">Couldn\'t read that file: %1$s</string>
     <string name="clusters_couldnt_remove_the_cluster_check">Couldn\'t remove the cluster. Check your connection.</string>
     <string name="clusters_couldnt_rename_the_cluster">Couldn\'t rename the cluster.</string>
+    <string name="clusters_couldnt_switch_to_the_cluster">Couldn\'t switch to the selected cluster.</string>
     <string name="clusters_diagnostic_error_log_label">Diagnostic Error Log:</string>
     <string name="clusters_disconnected">Disconnected</string>
     <string name="clusters_e_g_production_us_east">e.g. Production US-East</string>
