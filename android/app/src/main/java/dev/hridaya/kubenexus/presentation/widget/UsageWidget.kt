@@ -162,7 +162,7 @@ private fun UsageRing(stat: UsageStat, colors: WidgetColors, size: Dp, showsDeta
         Box(contentAlignment = Alignment.Center) {
             listOf(
                 ringTrack(stat.fraction) to colors.of { secondaryContainer },
-                wavyRing(stat.fraction) to colors.of { primary },
+                usedRing(stat.fraction) to colors.of { primary },
             ).forEach { (bitmap, color) ->
                 Image(
                     provider = ImageProvider(bitmap),
