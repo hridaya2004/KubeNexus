@@ -32,6 +32,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -556,6 +557,7 @@ private fun EditValueDialog(
                                 selected = text == choice,
                                 onClick = { text = choice },
                                 label = { Text(choice.ifEmpty { "\"\"" }) },
+                                shapes = FilterChipDefaults.shapes(),
                             )
                         }
                     }
@@ -659,6 +661,7 @@ private fun AddEntryDialog(
                                 selected = chosenType == type,
                                 onClick = { chosenType = type },
                                 label = { Text(stringResource(label)) },
+                                shapes = FilterChipDefaults.shapes(),
                             )
                         }
                     }

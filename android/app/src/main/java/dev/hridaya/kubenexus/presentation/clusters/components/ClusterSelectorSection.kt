@@ -196,7 +196,7 @@ private fun SharedTransitionScope.ClusterCard(
     )
     val corner by animateDpAsState(
         targetValue = if (active) 32.dp else 20.dp,
-        animationSpec = motion.defaultEffectsSpec(),
+        animationSpec = motion.defaultSpatialSpec(),
         label = "cluster_corner",
     )
     val shape = RoundedCornerShape(corner)

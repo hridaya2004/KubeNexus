@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -102,6 +103,7 @@ private fun ChoiceField(
                     selected = choice == selected,
                     onClick = { onSelect(choice) },
                     label = { Text(choice) },
+                    shapes = FilterChipDefaults.shapes(),
                 )
             }
         }

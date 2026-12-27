@@ -1,10 +1,7 @@
 package dev.hridaya.kubenexus.presentation.main
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -81,15 +78,17 @@ internal fun MainTopLevelScaffold(
     // A swipe is followed by the pager itself. A navigation bar tap fades through instead:
     // 0 is at rest, -1 and 1 are faded out to either side.
     val fadeShift = remember { Animatable(0f) }
+    val fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     LaunchedEffect(currentDestination) {
         val page = currentDestination.ordinal
         if (page != pagerState.currentPage) {
             val direction = if (page > pagerState.currentPage) 1f else -1f
-            fadeShift.animateTo(-direction, tween(90, easing = FastOutLinearInEasing))
+            fadeShift.animateTo(-direction, fadeOutSpec)
             pagerState.scrollToPage(page)
             fadeShift.snapTo(direction)
         }
-        fadeShift.animateTo(0f, tween(210, easing = LinearOutSlowInEasing))
+        fadeShift.animateTo(0f, fadeInSpec)
     }
     LaunchedEffect(pagerState, navigation) {
         // The first value is where the pager already was, not a swipe.

@@ -136,6 +136,7 @@ fun NamespaceFilterSheet(
                     selected = showSystem,
                     onClick = { onShowSystemChange(!showSystem) },
                     label = { Text(stringResource(R.string.common_system)) },
+                    shapes = FilterChipDefaults.shapes(),
                     leadingIcon = if (showSystem) {
                         {
                             Icon(
@@ -192,7 +193,7 @@ fun NamespaceFilterSheet(
                                     contentDescription = null,
                                 )
                             },
-                            modifier = Modifier.animateItem(),
+                            modifier = Modifier.itemMotion(),
                         ) { Text(stringResource(R.string.common_use, typedName)) }
                     }
                 }
@@ -333,7 +334,7 @@ private fun LazyItemScope.NamespaceRow(
                 )
             }
         },
-        modifier = Modifier.animateItem(),
+        modifier = Modifier.itemMotion(),
     ) { Text(name, style = MaterialTheme.typography.bodyLarge) }
 }
 

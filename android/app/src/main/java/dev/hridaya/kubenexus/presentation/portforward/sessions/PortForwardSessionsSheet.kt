@@ -35,6 +35,7 @@ import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
 import dev.hridaya.kubenexus.domain.portforward.PortForwardSessionStatus
 import dev.hridaya.kubenexus.presentation.common.components.DetachedBottomSheet
 import dev.hridaya.kubenexus.presentation.common.components.LargeActionButton
+import dev.hridaya.kubenexus.presentation.common.components.itemMotion
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
@@ -101,7 +102,7 @@ internal fun PortForwardSessionsSheetContent(
                         index = index,
                         count = rows.size,
                         onAction = onAction,
-                        modifier = Modifier.animateItem(),
+                        modifier = Modifier.itemMotion(),
                     )
                 }
             }

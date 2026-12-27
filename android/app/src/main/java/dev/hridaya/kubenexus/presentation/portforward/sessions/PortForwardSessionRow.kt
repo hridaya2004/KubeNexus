@@ -2,11 +2,11 @@ package dev.hridaya.kubenexus.presentation.portforward.sessions
 
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.animateTo
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -72,7 +72,7 @@ internal fun PortForwardSessionRow(
                         open()
                         close()
                     },
-                    shape = CircleShape,
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
                         AppIcons.AutoMirrored.Outlined.OpenInNew,
@@ -85,7 +85,7 @@ internal fun PortForwardSessionRow(
                     remove()
                     close()
                 },
-                shape = CircleShape,
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                     if (session.isStopped) AppIcons.Outlined.Close else AppIcons.Outlined.Stop,

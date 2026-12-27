@@ -147,6 +147,7 @@ private fun NamespaceChip(label: String, isSelected: Boolean, onClick: () -> Uni
         selected = isSelected,
         onClick = onClick,
         label = { Text(label) },
+        shapes = FilterChipDefaults.shapes(),
         leadingIcon = if (isSelected) {
             {
                 Icon(
