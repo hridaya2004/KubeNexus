@@ -11,9 +11,11 @@ import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.onError
 import dev.hridaya.kubenexus.core.security.LogSanitizer
 import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
+import dev.hridaya.kubenexus.domain.clusters.ClusterConnectionStatus
 import dev.hridaya.kubenexus.domain.namespaces.ObserveNamespaceFilterUseCase
 import dev.hridaya.kubenexus.domain.resources.NamespaceScope
 import dev.hridaya.kubenexus.domain.resources.ObserveLastSyncedUseCase
+import dev.hridaya.kubenexus.domain.resources.ObserveLiveIssueUseCase
 import dev.hridaya.kubenexus.domain.resources.ObserveResourcesUseCase
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.presentation.common.UiText
@@ -40,6 +42,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -49,6 +52,7 @@ import kotlinx.coroutines.launch
 class HomeViewModel @Inject constructor(
     private val activeCluster: ActiveCluster,
     private val observeLastSynced: ObserveLastSyncedUseCase,
+    private val observeLiveIssue: ObserveLiveIssueUseCase,
     private val observeResources: ObserveResourcesUseCase,
     private val observeNamespaceFilter: ObserveNamespaceFilterUseCase,
     customResourceCatalog: CustomResourceCatalog,
@@ -69,6 +73,7 @@ class HomeViewModel @Inject constructor(
     init {
         observeLastRefresh()
         observeTroubledPods()
+        observeConnection()
     }
 
     /** Follows when the active cluster's pods were last read, and reads them the first time. */
@@ -98,6 +103,27 @@ class HomeViewModel @Inject constructor(
                 activeCluster.state.map { it.cluster?.id }.distinctUntilChanged()
                     .flatMapLatest { clusterId -> if (clusterId == null) emptyFlow() else troubledPods(clusterId) }
                     .collect { pods -> _uiState.update { it.copy(troubledPods = pods) } }
+            }
+        }
+    }
+
+    /**
+     * Asks whether the cluster answers when the app is shown, and when the watch [observeTroubledPods]
+     * holds open breaks or recovers. Nothing is asked in between.
+     */
+    private fun observeConnection() {
+        viewModelScope.launch(dispatcherProvider.main) {
+            _uiState.whileSubscribed {
+                activeCluster.state.mapNotNull { it.cluster?.id }.distinctUntilChanged()
+                    .flatMapLatest { observeLiveIssue(it, ResourceKinds.Pods, NamespaceScope.All) }
+                    .map { issue -> issue != null }
+                    .distinctUntilChanged()
+                    .collect {
+                        // While connecting, the cluster is already being asked.
+                        if (activeCluster.state.value.status != ClusterConnectionStatus.CONNECTING) {
+                            activeCluster.recheck()
+                        }
+                    }
             }
         }
     }

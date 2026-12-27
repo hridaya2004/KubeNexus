@@ -5,9 +5,11 @@ import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.testing.FakeNetworkMonitor
 import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
 import dev.hridaya.kubenexus.domain.clusters.Cluster
+import dev.hridaya.kubenexus.domain.clusters.ClusterConnectionStatus
 import dev.hridaya.kubenexus.domain.namespaces.ObserveNamespaceFilterUseCase
 import dev.hridaya.kubenexus.domain.resources.NamespaceScope
 import dev.hridaya.kubenexus.domain.resources.ObserveLastSyncedUseCase
+import dev.hridaya.kubenexus.domain.resources.ObserveLiveIssueUseCase
 import dev.hridaya.kubenexus.domain.resources.ObserveResourcesUseCase
 import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.domain.resources.PodStatus
@@ -46,6 +48,7 @@ class HomeViewModelTest {
     private val resources = FakeResourceRepository()
     private val namespaceFilter = FakeNamespaceFilterRepository()
     private val network = FakeNetworkMonitor()
+    private val activeCluster = activeClusterOf(testDispatcher, clusters, resources, network = network)
     private lateinit var viewModel: HomeViewModel
 
     private val state get() = viewModel.uiState.value
@@ -59,8 +62,9 @@ class HomeViewModelTest {
             resources.syncResult
         }
         viewModel = HomeViewModel(
-            activeCluster = activeClusterOf(testDispatcher, clusters, resources, network = network),
+            activeCluster = activeCluster,
             observeLastSynced = ObserveLastSyncedUseCase(resources),
+            observeLiveIssue = ObserveLiveIssueUseCase(resources),
             observeResources = ObserveResourcesUseCase(resources),
             observeNamespaceFilter = ObserveNamespaceFilterUseCase(namespaceFilter),
             customResourceCatalog = customResourceCatalogOf(testDispatcher),
@@ -162,6 +166,31 @@ class HomeViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf("payments", "queue"), state.troubledPods.map { it.name })
+        screen.cancel()
+    }
+
+    @Test
+    fun `a cluster that goes down while shown is noticed, and so is its return`() = runTest(testDispatcher) {
+        val healthy = clusters.healthResult
+        clusters.healthDelayMs = 100L
+        useClusters(activeId = "a")
+        val screen = launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+        assertEquals(ClusterConnectionStatus.CONNECTED, activeCluster.state.value.status)
+        assertEquals(1, clusters.healthChecks)
+
+        clusters.healthResult = Result.Error(AppError.Network("no route"))
+        resources.liveIssue.value = "refused"
+        advanceUntilIdle()
+        resources.liveIssue.value = "timeout"
+        advanceUntilIdle()
+        assertEquals(ClusterConnectionStatus.DISCONNECTED, activeCluster.state.value.status)
+        assertEquals(2, clusters.healthChecks)
+
+        clusters.healthResult = healthy
+        resources.liveIssue.value = null
+        advanceUntilIdle()
+        assertEquals(ClusterConnectionStatus.CONNECTED, activeCluster.state.value.status)
         screen.cancel()
     }
 

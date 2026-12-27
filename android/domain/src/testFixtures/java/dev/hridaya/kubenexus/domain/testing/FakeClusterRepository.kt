@@ -38,6 +38,8 @@ class FakeClusterRepository(
         ),
     )
     var healthDelayMs = 0L
+    var healthChecks = 0
+        private set
     var wasCacheCleared = false
         private set
 
@@ -91,6 +93,7 @@ class FakeClusterRepository(
     override suspend fun testClusterById(id: String): Result<String> = testResult
 
     override suspend fun checkClusterHealth(id: String): Result<ClusterHealth> {
+        healthChecks++
         delay(healthDelayMs)
         return healthResult
     }
