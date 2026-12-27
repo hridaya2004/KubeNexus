@@ -29,7 +29,6 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -56,6 +55,8 @@ import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.SpoilerText
 import dev.hridaya.kubenexus.presentation.common.components.Tag
 import dev.hridaya.kubenexus.presentation.common.components.TileColors
+import dev.hridaya.kubenexus.presentation.common.components.fading
+import dev.hridaya.kubenexus.presentation.common.components.morphingShape
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import dev.hridaya.kubenexus.ui.theme.statusColors
@@ -202,13 +203,14 @@ internal fun ClusterIcon(
     insecure: Boolean = false,
     turn: () -> Float = { 0f },
 ) {
-    val shape = if (failing) MaterialShapes.SoftBurst else MaterialShapes.Cookie9Sided
+    val shape = morphingShape(if (failing) MaterialShapes.SoftBurst else MaterialShapes.Cookie9Sided)
+    val shown = colors.fading()
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(size)) {
         Box(
             modifier = Modifier
                 .matchParentSize()
                 .graphicsLayer { rotationZ = turn() }
-                .background(colors.container, shape.toShape()),
+                .background(shown.container, shape),
         )
         Icon(
             imageVector = when {
@@ -217,7 +219,7 @@ internal fun ClusterIcon(
                 else -> AppIcons.Outlined.CloudQueue
             },
             contentDescription = null,
-            tint = colors.content,
+            tint = shown.content,
             modifier = Modifier.size(size * 0.55f),
         )
     }

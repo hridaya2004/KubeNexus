@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.presentation.resources.detail
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,7 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
@@ -59,7 +62,12 @@ internal fun ObjectStatusCard(
                 }
             }
         }
-        status.progress?.let { progress ->
+        status.progress?.let { target ->
+            val progress by animateFloatAsState(
+                targetValue = target,
+                animationSpec = WavyProgressIndicatorDefaults.ProgressAnimationSpec,
+                label = "status_progress",
+            )
             LinearWavyProgressIndicator(
                 progress = { progress },
                 trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f),

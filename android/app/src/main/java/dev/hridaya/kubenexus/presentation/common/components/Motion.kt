@@ -1,13 +1,17 @@
 package dev.hridaya.kubenexus.presentation.common.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,6 +21,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.center
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Shape
+import androidx.graphics.shapes.Morph
+import androidx.graphics.shapes.RoundedPolygon
 
 /**
  * Expands and shrinks with [value], keeping the last one on screen while it leaves. What does not
@@ -51,6 +61,39 @@ fun Modifier.itemMotion(): Modifier = with(scope) {
         placementSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         fadeOutSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
     )
+}
+
+/** [polygon] as a shape, morphing from the one it was before whenever it changes. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun morphingShape(polygon: RoundedPolygon): Shape {
+    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    var from by remember { mutableStateOf(polygon) }
+    val progress = remember(polygon) { Animatable(0f) }
+    val morph = remember(from, polygon) { Morph(from, polygon) }
+    // shortcut: a change during a morph restarts from its first shape, fix if statuses flip that fast.
+    LaunchedEffect(polygon) {
+        if (from == polygon) return@LaunchedEffect
+        progress.animateTo(1f, spec)
+        from = polygon
+    }
+    val path = remember(morph, progress.value) { morph.toPath(progress.value) }
+    return remember(path) {
+        GenericShape { size, _ ->
+            addPath(path)
+            transform(Matrix().apply { scale(size.width, size.height) })
+            translate(size.center - getBounds().center)
+        }
+    }
+}
+
+/** These colours, fading from the ones they were before whenever they change. */
+@Composable
+fun TileColors.fading(): TileColors {
+    val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    val container by animateColorAsState(container, spec, label = "tile_container")
+    val content by animateColorAsState(content, spec, label = "tile_content")
+    return TileColors(container, content)
 }
 
 /**

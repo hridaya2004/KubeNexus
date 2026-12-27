@@ -24,7 +24,7 @@ import dev.hridaya.kubenexus.ui.theme.statusColors
 /**
  * A health status as a shape, a colour and an icon, so it never rests on the
  * colour alone. [prominent] is for a page's [HeroCard]: solid, and turning once on first load if
- * the thing is alive. [label] is what a screen reader says; null when the text beside it already
+ * the thing is alive, and morphing when the status changes. [label] is what a screen reader says; null when the text beside it already
  * says it.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -36,16 +36,18 @@ fun StatusShape(
     size: Dp = 48.dp,
     prominent: Boolean = false,
 ) {
-    val shape = when (tone) {
+    val polygon = when (tone) {
         StatusTone.Healthy -> MaterialShapes.Cookie9Sided
         StatusTone.Pending, StatusTone.Warning -> MaterialShapes.Pentagon
         StatusTone.Completed -> MaterialShapes.Cookie4Sided
         StatusTone.Failed -> MaterialShapes.SoftBurst
         StatusTone.Unknown -> MaterialShapes.Gem
     }
+    val shape = if (prominent) morphingShape(polygon) else polygon.toShape()
     // The pale containers all but vanish on a light page.
     val isSolid = prominent || MaterialTheme.colorScheme.surface.luminance() > 0.5f
-    val colors = if (isSolid) tone.solidColors() else tone.containerColors()
+    val toneColors = if (isSolid) tone.solidColors() else tone.containerColors()
+    val colors = if (prominent) toneColors.fading() else toneColors
     val turn = rememberFirstLoadTurn(
         ready = prominent && (tone == StatusTone.Healthy || tone == StatusTone.Pending),
     )
@@ -59,7 +61,7 @@ fun StatusShape(
             modifier = Modifier
                 .matchParentSize()
                 .graphicsLayer { rotationZ = turn() }
-                .background(colors.container, shape.toShape()),
+                .background(colors.container, shape),
         )
         Icon(
             imageVector = tone.icon,
