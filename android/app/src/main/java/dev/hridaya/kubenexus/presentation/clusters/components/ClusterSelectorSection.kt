@@ -490,8 +490,8 @@ private fun ClusterSelectorSectionPreview() {
                     activeCluster = production,
                     connectionStatus = ClusterConnectionStatus.CONNECTED,
                     usage = listOf(
-                        UsageStat(R.string.common_cpu, 0.38f, "4.56 core", "12.00 core"),
-                        UsageStat(R.string.common_memory, 0.61f, "29.3 GiB", "48.0 GiB"),
+                        UsageStat(R.string.common_cpu, 0.38f, "4.56 core", "12 core"),
+                        UsageStat(R.string.common_memory, 0.61f, "29.3 GiB", "48 GiB"),
                         UsageStat(R.string.common_pods, 0.27f, "89", "330"),
                     ),
                 ),
