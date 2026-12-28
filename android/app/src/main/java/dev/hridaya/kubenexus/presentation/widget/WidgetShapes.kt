@@ -18,6 +18,8 @@ private const val RING_STROKE = 18f
 /** What the round ends of the ring and its track take up, and some room between them. */
 private const val GAP_DEGREES = 22f
 
+private const val FULL_CIRCLE = 360f
+
 /** Where the ring starts. Android counts from the right. */
 private const val TOP_DEGREES = -90f
 
@@ -28,13 +30,13 @@ internal fun RoundedPolygon.toBitmap(): Bitmap = drawn {
 }
 
 /** The used part of a ring, clockwise from the top. */
-internal fun usedRing(fraction: Float): Bitmap = drawn { drawRing(TOP_DEGREES, 360 * fraction) }
+internal fun usedRing(fraction: Float): Bitmap = drawn { drawRing(TOP_DEGREES, FULL_CIRCLE * fraction) }
 
 /** What [usedRing] leaves of the ring. */
 internal fun ringTrack(fraction: Float): Bitmap = drawn {
-    val used = 360 * fraction
+    val used = FULL_CIRCLE * fraction
     val gap = if (used < 1) 0f else GAP_DEGREES
-    drawRing(TOP_DEGREES + used + gap, 360 - used - 2 * gap)
+    drawRing(TOP_DEGREES + used + gap, FULL_CIRCLE - used - 2 * gap)
 }
 
 private fun Canvas.drawRing(start: Float, sweep: Float) {
