@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -37,6 +36,7 @@ import dev.hridaya.kubenexus.domain.logs.LogPasteProvider
 import dev.hridaya.kubenexus.domain.logs.LogPasteSettings
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.OnTabReselect
+import dev.hridaya.kubenexus.presentation.common.components.ScalingTopAppBar
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedListSection
 import dev.hridaya.kubenexus.presentation.common.components.TileColors
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
@@ -58,7 +58,6 @@ import dev.hridaya.kubenexus.ui.theme.LocalOnAmoledDarkChange
 import dev.hridaya.kubenexus.ui.theme.LocalOnDynamicColorChange
 import dev.hridaya.kubenexus.ui.theme.LocalOnThemeModeChange
 import dev.hridaya.kubenexus.ui.theme.LocalThemeMode
-import dev.hridaya.kubenexus.ui.theme.appBarColors
 import dev.hridaya.kubenexus.ui.theme.isDark
 
 @Composable
@@ -132,14 +131,10 @@ fun SettingsScreen(
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = Color.Transparent,
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.common_settings),
-                    )
-                },
-                colors = appBarColors(),
+            ScalingTopAppBar(
+                title = stringResource(R.string.common_settings),
                 scrollBehavior = scrollBehavior,
+                isLarge = true,
             )
         },
     ) { innerPadding ->

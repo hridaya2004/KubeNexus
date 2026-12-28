@@ -31,6 +31,7 @@ fun SearchField(
     onQueryChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    iconModifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
     val textState = rememberSyncedTextFieldState(query, onQueryChange)
@@ -51,6 +52,7 @@ fun SearchField(
                 Icon(
                     imageVector = AppIcons.Outlined.Search,
                     contentDescription = stringResource(R.string.common_search),
+                    modifier = iconModifier,
                 )
             },
             trailingIcon = {

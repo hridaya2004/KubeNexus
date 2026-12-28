@@ -14,7 +14,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumExtendedFloatingActionButton
-import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -32,6 +31,7 @@ import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.presentation.clusters.components.EmptyClustersView
 import dev.hridaya.kubenexus.presentation.clusters.components.ManageClusterCard
 import dev.hridaya.kubenexus.presentation.common.aboveSnackbar
+import dev.hridaya.kubenexus.presentation.common.components.ScalingTopAppBar
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
 import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
 import dev.hridaya.kubenexus.presentation.common.components.itemMotion
@@ -39,7 +39,6 @@ import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
 import dev.hridaya.kubenexus.presentation.common.rememberFabVisible
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
-import dev.hridaya.kubenexus.ui.theme.appBarColors
 
 @Composable
 fun ManageClustersScreen(
@@ -60,12 +59,8 @@ fun ManageClustersScreen(
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = Color.Transparent,
         topBar = {
-            MediumFlexibleTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.clusters_manage_clusters),
-                    )
-                },
+            ScalingTopAppBar(
+                title = stringResource(R.string.clusters_manage_clusters),
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(
@@ -74,7 +69,6 @@ fun ManageClustersScreen(
                         )
                     }
                 },
-                colors = appBarColors(),
                 scrollBehavior = scrollBehavior,
             )
         },

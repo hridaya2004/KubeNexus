@@ -12,6 +12,7 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +32,16 @@ import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
+@Composable
+private fun namespaceFilterDescription(selected: Set<String>): String {
+    val first = selected.minOrNull()
+    return when {
+        first == null -> stringResource(R.string.common_namespace_filter_all_namespaces)
+        selected.size == 1 -> stringResource(R.string.common_namespace_filter_named, first)
+        else -> stringResource(R.string.common_namespace_filter_and_more, first, selected.size - 1)
+    }
+}
+
 /**
  * Opens the namespace picker. The badge counts the selected namespaces, and the button takes the
  * primary container colour while a filter is active. An empty [selected] means every namespace.
@@ -40,14 +51,10 @@ fun NamespaceFilterButton(
     selected: Set<String>,
     onOpenPicker: () -> Unit,
     modifier: Modifier = Modifier,
+    iconModifier: Modifier = Modifier,
 ) {
     val resources = LocalResources.current
-    val first = selected.minOrNull()
-    val description = when {
-        first == null -> stringResource(R.string.common_namespace_filter_all_namespaces)
-        selected.size == 1 -> stringResource(R.string.common_namespace_filter_named, first)
-        else -> stringResource(R.string.common_namespace_filter_and_more, first, selected.size - 1)
-    }
+    val description = namespaceFilterDescription(selected)
     val isActive = selected.isNotEmpty()
 
     FilledTonalIconButton(
@@ -80,6 +87,7 @@ fun NamespaceFilterButton(
             },
     ) {
         BadgedBox(
+            modifier = iconModifier,
             badge = {
                 if (isActive) {
                     Badge(
@@ -94,6 +102,31 @@ fun NamespaceFilterButton(
                 contentDescription = null,
                 modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
             )
+        }
+    }
+}
+
+/** [NamespaceFilterButton] as an app bar action. */
+@Composable
+internal fun NamespaceFilterAction(selected: Set<String>, onOpenPicker: () -> Unit) {
+    ButtonTooltip(stringResource(R.string.common_change_namespaces), isInAppBar = true) {
+        IconButton(onClick = onOpenPicker, shapes = IconButtonDefaults.shapes()) {
+            BadgedBox(
+                badge = {
+                    if (selected.isNotEmpty()) {
+                        Badge(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.clearAndSetSemantics {},
+                        ) { Text(selected.size.toString()) }
+                    }
+                },
+            ) {
+                Icon(
+                    imageVector = AppIcons.Outlined.Folder,
+                    contentDescription = namespaceFilterDescription(selected),
+                )
+            }
         }
     }
 }

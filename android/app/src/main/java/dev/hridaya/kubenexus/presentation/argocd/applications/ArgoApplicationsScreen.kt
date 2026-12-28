@@ -5,12 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -18,7 +15,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,12 +47,21 @@ import dev.hridaya.kubenexus.presentation.argocd.title
 import dev.hridaya.kubenexus.presentation.argocd.tone
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
-import dev.hridaya.kubenexus.presentation.common.components.ChoiceToggleButton
+import dev.hridaya.kubenexus.presentation.common.components.Choice
+import dev.hridaya.kubenexus.presentation.common.components.ChoiceMenu
+import dev.hridaya.kubenexus.presentation.common.components.ChoiceRow
+import dev.hridaya.kubenexus.presentation.common.components.HeaderAction
+import dev.hridaya.kubenexus.presentation.common.components.HeaderPart
+import dev.hridaya.kubenexus.presentation.common.components.HeaderSearchAction
+import dev.hridaya.kubenexus.presentation.common.components.HeaderSearchField
 import dev.hridaya.kubenexus.presentation.common.components.LoadingContent
-import dev.hridaya.kubenexus.presentation.common.components.SearchField
+import dev.hridaya.kubenexus.presentation.common.components.ScalingTopAppBar
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
 import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
+import dev.hridaya.kubenexus.presentation.common.components.fadingWith
+import dev.hridaya.kubenexus.presentation.common.components.freeActionsWidth
 import dev.hridaya.kubenexus.presentation.common.components.itemMotion
+import dev.hridaya.kubenexus.presentation.common.components.rememberCollapsingHeader
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
 import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
@@ -67,7 +72,6 @@ import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceCard
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListNoMatch
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
-import dev.hridaya.kubenexus.ui.theme.appBarColors
 
 /** The applications of an Argo CD server, or the way to sign in to one. */
 @Composable
@@ -116,11 +120,23 @@ fun ArgoApplicationsScreen(
     val scrollBehavior = collapsedAppBarScrollBehavior(
         TopAppBarDefaults.MediumFlexibleAppBarWithoutSubtitleExpandedHeight,
     )
+    val applications = uiState.applications.details.orEmpty()
+    val filters = ApplicationFilter.entries.map { option ->
+        Choice(option, "${stringResource(option.label)} (${applications.count(option.matches)})")
+    }
+    val selectFilter = { filter: ApplicationFilter -> onAction(ArgoApplicationsUiAction.SelectFilter(filter)) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val visible = remember(applications, uiState.filter, query) {
+        applications.filter(uiState.filter.matches).map { it to it.toRow() }
+            .filter { (_, row) -> row.matches(query) }
+    }
+    val header = rememberCollapsingHeader(scrollBehavior)
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            MediumFlexibleTopAppBar(
-                title = { Text(text = stringResource(R.string.argocd_argo_cd)) },
+            ScalingTopAppBar(
+                title = stringResource(R.string.argocd_argo_cd),
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(
@@ -130,6 +146,22 @@ fun ArgoApplicationsScreen(
                     }
                 },
                 actions = {
+                    if (uiState.applications.details != null) {
+                        HeaderSearchAction(header, query = query)
+                        HeaderAction(header) {
+                            ChoiceMenu(
+                                icon = AppIcons.Outlined.FilterList,
+                                label = stringResource(
+                                    R.string.common_filter_named,
+                                    stringResource(uiState.filter.label),
+                                ),
+                                choices = filters,
+                                selected = uiState.filter,
+                                onSelect = selectFilter,
+                                isActive = uiState.filter != ApplicationFilter.All,
+                            )
+                        }
+                    }
                     val isLoadingInfo = uiState.info?.isLoading == true
                     IconButton(
                         onClick = { onAction(ArgoApplicationsUiAction.OpenInfo) },
@@ -146,8 +178,8 @@ fun ArgoApplicationsScreen(
                         }
                     }
                 },
-                colors = appBarColors(),
                 scrollBehavior = scrollBehavior,
+                freeActionsWidth = { freeActionsWidth(header) },
             )
         },
     ) { innerPadding ->
@@ -157,15 +189,38 @@ fun ArgoApplicationsScreen(
             modifier = Modifier
                 .padding(innerPadding.excludingBottom())
                 .consumeWindowInsets(innerPadding),
-            appBarScrollConnection = scrollBehavior.nestedScrollConnection,
-        ) { applications ->
-            ApplicationList(
-                applications = applications,
-                filter = uiState.filter,
-                onSelectFilter = { onAction(ArgoApplicationsUiAction.SelectFilter(it)) },
-                onOpenApplication = onOpenApplication,
-                bottomInset = innerPadding.calculateBottomPadding(),
-            )
+            appBarScrollConnection = header.nestedScrollConnection,
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                HeaderPart(header) {
+                    Column {
+                        HeaderSearchField(
+                            header = header,
+                            query = query,
+                            onQueryChange = { query = it },
+                            placeholder = stringResource(R.string.argocd_search_applications),
+                            modifier = Modifier
+                                .fadingWith(header)
+                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                        )
+                        ChoiceRow(
+                            choices = filters,
+                            selected = uiState.filter,
+                            onSelect = selectFilter,
+                            modifier = Modifier.padding(vertical = 4.dp),
+                        )
+                    }
+                }
+                ApplicationList(
+                    visible = visible,
+                    onClearSearch = {
+                        query = ""
+                        selectFilter(ApplicationFilter.All)
+                    },
+                    onOpenApplication = onOpenApplication,
+                    bottomInset = innerPadding.calculateBottomPadding(),
+                )
+            }
         }
     }
 
@@ -187,66 +242,36 @@ fun ArgoApplicationsScreen(
 
 @Composable
 private fun ApplicationList(
-    applications: List<ArgoApplication>,
-    filter: ApplicationFilter,
-    onSelectFilter: (ApplicationFilter) -> Unit,
+    visible: List<Pair<ArgoApplication, ResourceRow>>,
+    onClearSearch: () -> Unit,
     onOpenApplication: (ArgoApplicationId) -> Unit,
     bottomInset: Dp,
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
-    val visible = remember(applications, filter, query) {
-        applications.filter(filter.matches).map { it to it.toRow() }
-            .filter { (_, row) -> row.matches(query) }
-    }
-    Column(modifier = Modifier.fillMaxSize()) {
-        SearchField(
-            query = query,
-            onQueryChange = { query = it },
-            placeholder = stringResource(R.string.argocd_search_applications),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+    if (visible.isEmpty()) {
+        ResourceListNoMatch(
+            title = stringResource(R.string.argocd_applications),
+            onClearSearch = onClearSearch,
         )
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth(),
+    } else {
+        LazyColumn(
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 8.dp,
+                bottom = 24.dp + bottomInset,
+            ),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+            modifier = Modifier.fillMaxSize(),
         ) {
-            items(ApplicationFilter.entries, key = { it }) { option ->
-                ChoiceToggleButton(
-                    selected = option == filter,
-                    onClick = { onSelectFilter(option) },
-                    label = { Text("${stringResource(option.label)} (${applications.count(option.matches)})") },
+            itemsIndexed(visible, key = { _, (_, row) -> row.id }) { index, (application, row) ->
+                ResourceCard(
+                    row = row,
+                    // Argo CD's own namespace, which says nothing about where it deploys.
+                    showNamespace = false,
+                    onClick = { onOpenApplication(application.id) },
+                    shape = segmentedShape(index, visible.size),
+                    modifier = Modifier.itemMotion(),
                 )
-            }
-        }
-        if (visible.isEmpty()) {
-            ResourceListNoMatch(
-                title = stringResource(R.string.argocd_applications),
-                onClearSearch = {
-                    query = ""
-                    onSelectFilter(ApplicationFilter.All)
-                },
-            )
-        } else {
-            LazyColumn(
-                contentPadding = PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 8.dp,
-                    bottom = 24.dp + bottomInset,
-                ),
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                itemsIndexed(visible, key = { _, (_, row) -> row.id }) { index, (application, row) ->
-                    ResourceCard(
-                        row = row,
-                        // Argo CD's own namespace, which says nothing about where it deploys.
-                        showNamespace = false,
-                        onClick = { onOpenApplication(application.id) },
-                        shape = segmentedShape(index, visible.size),
-                        modifier = Modifier.itemMotion(),
-                    )
-                }
             }
         }
     }

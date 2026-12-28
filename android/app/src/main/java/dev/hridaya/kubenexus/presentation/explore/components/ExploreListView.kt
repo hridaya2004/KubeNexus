@@ -6,26 +6,26 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SearchBarState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,12 +40,19 @@ import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.domain.explore.ApiResource
-import dev.hridaya.kubenexus.presentation.common.components.ChoiceToggleButton
+import dev.hridaya.kubenexus.presentation.common.components.Choice
+import dev.hridaya.kubenexus.presentation.common.components.ChoiceMenu
+import dev.hridaya.kubenexus.presentation.common.components.ChoiceRow
+import dev.hridaya.kubenexus.presentation.common.components.HeaderAction
+import dev.hridaya.kubenexus.presentation.common.components.HeaderPart
 import dev.hridaya.kubenexus.presentation.common.components.LoadingContent
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
 import dev.hridaya.kubenexus.presentation.common.components.ResourceGroupHeader
+import dev.hridaya.kubenexus.presentation.common.components.ScalingTopAppBar
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
+import dev.hridaya.kubenexus.presentation.common.components.freeActionsWidth
 import dev.hridaya.kubenexus.presentation.common.components.itemMotion
+import dev.hridaya.kubenexus.presentation.common.components.rememberCollapsingHeader
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
 import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.explore.ExploreCategory
@@ -53,14 +60,14 @@ import dev.hridaya.kubenexus.presentation.explore.ExploreUiAction
 import dev.hridaya.kubenexus.presentation.explore.ExploreUiState
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
-import dev.hridaya.kubenexus.ui.theme.appBarColors
 
 @Composable
 fun ExploreListView(
     uiState: ExploreUiState,
     onAction: (ExploreUiAction) -> Unit,
     onNavigateBack: () -> Unit,
-    searchBar: @Composable () -> Unit,
+    searchBarState: SearchBarState,
+    textState: TextFieldState,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -75,12 +82,16 @@ fun ExploreListView(
         listState.requestScrollToItem(0)
     }
 
+    val header = rememberCollapsingHeader(scrollBehavior)
+    val categories = ExploreCategory.entries.map { Choice(it, stringResource(it.label)) }
+    val selectCategory = { category: ExploreCategory -> onAction(ExploreUiAction.SelectCategory(category)) }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = Color.Transparent,
         topBar = {
-            MediumFlexibleTopAppBar(
-                title = { Text(text = stringResource(R.string.explore_api_resources)) },
+            ScalingTopAppBar(
+                title = stringResource(R.string.explore_api_resources),
                 subtitle = {
                     Text(text = uiState.activeCluster?.name ?: stringResource(R.string.common_no_active_cluster))
                 },
@@ -92,8 +103,24 @@ fun ExploreListView(
                         )
                     }
                 },
-                colors = appBarColors(),
+                actions = {
+                    ExploreSearchAction(header, searchBarState)
+                    HeaderAction(header) {
+                        ChoiceMenu(
+                            icon = AppIcons.Outlined.FilterList,
+                            label = stringResource(
+                                R.string.common_filter_named,
+                                stringResource(uiState.selectedCategory.label),
+                            ),
+                            choices = categories,
+                            selected = uiState.selectedCategory,
+                            onSelect = selectCategory,
+                            isActive = uiState.selectedCategory != ExploreCategory.All,
+                        )
+                    }
+                },
                 scrollBehavior = scrollBehavior,
+                freeActionsWidth = { freeActionsWidth(header) },
             )
         },
     ) { innerPadding ->
@@ -101,40 +128,34 @@ fun ExploreListView(
             isRefreshing = uiState.isRefreshing,
             onRefresh = { onAction(ExploreUiAction.Refresh) },
             showIndicatorWhileRefreshing = uiState.filteredResources.isNotEmpty(),
-            appBarScrollConnection = scrollBehavior.nestedScrollConnection,
+            appBarScrollConnection = header.nestedScrollConnection,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
-                Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { searchBar() }
+                HeaderPart(header) {
+                    Column {
+                        ExploreSearchBar(header, searchBarState, textState)
 
-                ResourceGroupHeader(
-                    title = if (uiState.filteredResources.isNotEmpty()) {
-                        stringResource(R.string.explore_categories_with_count, uiState.filteredResources.size)
-                    } else {
-                        stringResource(R.string.explore_categories)
-                    },
-                    lastRefreshedAt = uiState.lastRefreshedAt ?: 0L,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
+                        ResourceGroupHeader(
+                            title = if (uiState.filteredResources.isNotEmpty()) {
+                                stringResource(
+                                    R.string.explore_categories_with_count,
+                                    uiState.filteredResources.size,
+                                )
+                            } else {
+                                stringResource(R.string.explore_categories)
+                            },
+                            lastRefreshedAt = uiState.lastRefreshedAt ?: 0L,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
 
-                // Category Filter Chips
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    items(
-                        ExploreCategory.entries,
-                        key = { it },
-                        contentType = { "category" },
-                    ) { cat ->
-                        val isSelected = cat == uiState.selectedCategory
-                        ChoiceToggleButton(
-                            selected = isSelected,
-                            onClick = { onAction(ExploreUiAction.SelectCategory(cat)) },
-                            label = { Text(stringResource(cat.label)) },
+                        ChoiceRow(
+                            choices = categories,
+                            selected = uiState.selectedCategory,
+                            onSelect = selectCategory,
+                            modifier = Modifier.padding(vertical = 4.dp),
                         )
                     }
                 }
@@ -261,7 +282,8 @@ private fun ExploreListViewPreview() {
             ),
             onAction = {},
             onNavigateBack = {},
-            searchBar = {},
+            searchBarState = rememberSearchBarState(),
+            textState = rememberTextFieldState(),
         )
     }
 }

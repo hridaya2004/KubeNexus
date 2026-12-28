@@ -17,7 +17,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.MediumFloatingActionButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -37,16 +36,24 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.aboveSnackbar
+import dev.hridaya.kubenexus.presentation.common.components.Choice
+import dev.hridaya.kubenexus.presentation.common.components.ChoiceMenu
+import dev.hridaya.kubenexus.presentation.common.components.HeaderSearchAction
+import dev.hridaya.kubenexus.presentation.common.components.NamespaceFilterSheet
 import dev.hridaya.kubenexus.presentation.common.components.RefreshIssue
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
+import dev.hridaya.kubenexus.presentation.common.components.ScalingTopAppBar
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
 import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
+import dev.hridaya.kubenexus.presentation.common.components.freeActionsWidth
 import dev.hridaya.kubenexus.presentation.common.components.itemMotion
+import dev.hridaya.kubenexus.presentation.common.components.rememberCollapsingHeader
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
 import dev.hridaya.kubenexus.presentation.common.rememberFabVisible
 import dev.hridaya.kubenexus.presentation.common.text
@@ -57,16 +64,15 @@ import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.presentation.resources.RowDetail
 import dev.hridaya.kubenexus.presentation.resources.kinds.ServicesPresentation
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListEmpty
+import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListFilterAction
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListFilters
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListItem
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListLoading
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListNoMatch
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListSyncError
-import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceSortMenu
-import dev.hridaya.kubenexus.presentation.resources.list.components.StatusFilterRow
+import dev.hridaya.kubenexus.presentation.resources.list.components.statusChoices
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
-import dev.hridaya.kubenexus.ui.theme.appBarColors
 
 @Composable
 fun ResourceListRoute(
@@ -140,11 +146,28 @@ fun ResourceListScreen(
         )
     }
 
+    var showsNamespaceSheet by rememberSaveable { mutableStateOf(false) }
+    if (showsNamespaceSheet) {
+        NamespaceFilterSheet(
+            namespaces = uiState.namespaces,
+            selected = uiState.selectedNamespaces,
+            pinned = uiState.pinnedNamespaces,
+            showSystem = uiState.showsSystemNamespaces,
+            offline = uiState.isOffline,
+            onTogglePinned = { onAction(ResourceListUiAction.TogglePinned(it)) },
+            onShowSystemChange = { onAction(ResourceListUiAction.SetShowSystemNamespaces(it)) },
+            onApply = { onAction(ResourceListUiAction.SetNamespaces(it)) },
+            onDismiss = { showsNamespaceSheet = false },
+        )
+    }
+
     val scrollBehavior = collapsedAppBarScrollBehavior(
         TopAppBarDefaults.MediumFlexibleAppBarWithSubtitleExpandedHeight,
     )
     val listState = rememberLazyListState()
     val isFabVisible = listState.rememberFabVisible()
+    val header = rememberCollapsingHeader(scrollBehavior)
+    val statuses = statusChoices(statusOptions, status)
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -154,14 +177,28 @@ fun ResourceListScreen(
                 isOffline = uiState.isOffline,
                 onNavigateBack = onNavigateBack,
                 actions = {
-                    ResourceSortMenu(
-                        options = ResourceSort.entries
-                            .filter { it != ResourceSort.WorstStatus || statusOptions.isNotEmpty() },
+                    HeaderSearchAction(header, query = searchQuery)
+                    ResourceListFilterAction(
+                        header = header,
+                        isNamespaced = presentation.isNamespaced,
+                        selectedNamespaces = uiState.selectedNamespaces,
+                        statuses = statuses,
+                        status = status,
+                        onSelectStatus = { status = it },
+                        onOpenNamespaces = { showsNamespaceSheet = true },
+                    )
+                    ChoiceMenu(
+                        icon = AppIcons.Outlined.SwapVert,
+                        label = stringResource(R.string.resources_sort_named, stringResource(sort.label)),
+                        choices = ResourceSort.entries
+                            .filter { it != ResourceSort.WorstStatus || statusOptions.isNotEmpty() }
+                            .map { Choice(it, stringResource(it.label)) },
                         selected = sort,
                         onSelect = { sort = it },
                     )
                 },
                 scrollBehavior = scrollBehavior,
+                freeActionsWidth = { freeActionsWidth(header) },
             )
         },
         floatingActionButton = {
@@ -177,7 +214,7 @@ fun ResourceListScreen(
         RefreshableBox(
             isRefreshing = uiState.isRefreshing,
             onRefresh = refresh,
-            appBarScrollConnection = scrollBehavior.nestedScrollConnection,
+            appBarScrollConnection = header.nestedScrollConnection,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding.excludingBottom()),
@@ -185,19 +222,17 @@ fun ResourceListScreen(
             Column(modifier = Modifier.fillMaxSize()) {
                 // Above the list and not inside it, so the chips stay put while the content below changes.
                 ResourceListFilters(
-                    presentation = presentation,
+                    header = header,
+                    isNamespaced = presentation.isNamespaced,
                     uiState = uiState,
                     searchQuery = searchQuery,
                     onSearch = { searchQuery = it },
+                    statuses = statuses,
+                    status = status,
+                    onSelectStatus = { status = it },
+                    onOpenNamespaces = { showsNamespaceSheet = true },
                     onAction = onAction,
                 )
-                if (statusOptions.size > 1 || status != null) {
-                    StatusFilterRow(
-                        options = statusOptions,
-                        selected = status,
-                        onSelect = { status = it },
-                    )
-                }
 
                 when {
                     uiState.isLoading -> ResourceListLoading()
@@ -277,11 +312,12 @@ private fun ResourceListTopBar(
     onNavigateBack: () -> Unit,
     actions: @Composable RowScope.() -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
+    freeActionsWidth: Density.() -> Float,
 ) {
     val counted = if (count == 1) presentation.singularTitle else presentation.title
     val listed = "$count ${counted.lowercase()}"
-    MediumFlexibleTopAppBar(
-        title = { Text(text = presentation.title) },
+    ScalingTopAppBar(
+        title = presentation.title,
         subtitle = {
             Text(
                 text = if (isOffline) stringResource(R.string.resources_offline_named, listed) else listed,
@@ -299,8 +335,8 @@ private fun ResourceListTopBar(
             }
         },
         actions = actions,
-        colors = appBarColors(),
         scrollBehavior = scrollBehavior,
+        freeActionsWidth = freeActionsWidth,
     )
 }
 

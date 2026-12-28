@@ -12,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -35,6 +34,7 @@ import dev.hridaya.kubenexus.presentation.common.components.AnimatedPresence
 import dev.hridaya.kubenexus.presentation.common.components.ErrorBanner
 import dev.hridaya.kubenexus.presentation.common.components.LargeActionButton
 import dev.hridaya.kubenexus.presentation.common.components.NamespacePicker
+import dev.hridaya.kubenexus.presentation.common.components.ScalingTopAppBar
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
 import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
 import dev.hridaya.kubenexus.presentation.common.text
@@ -44,7 +44,6 @@ import dev.hridaya.kubenexus.presentation.create.components.ReviewFields
 import dev.hridaya.kubenexus.presentation.create.components.StepHeader
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
-import dev.hridaya.kubenexus.ui.theme.appBarColors
 
 /** Creates an object of the kind that [blank] is an empty draft of, then closes. */
 @Composable
@@ -88,8 +87,8 @@ private fun CreateResourceScreen(
             .imePadding()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            MediumFlexibleTopAppBar(
-                title = { Text(text = stringResource(R.string.create_create_named, uiState.draft.kind)) },
+            ScalingTopAppBar(
+                title = stringResource(R.string.create_create_named, uiState.draft.kind),
                 // Always visible, so the cluster the object lands on is never a guess.
                 subtitle = {
                     Text(
@@ -105,7 +104,6 @@ private fun CreateResourceScreen(
                         )
                     }
                 },
-                colors = appBarColors(),
                 scrollBehavior = scrollBehavior,
             )
         },

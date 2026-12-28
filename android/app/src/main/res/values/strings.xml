@@ -59,6 +59,7 @@
     <string name="common_failed">Failed</string>
     <string name="common_failed_to_export_log_file">Failed to export log file: %1$s</string>
     <string name="common_filter_logs">Filter logs</string>
+    <string name="common_filter_named">Filter: %1$s</string>
     <string name="common_hide">Hide</string>
     <string name="common_home">Home</string>
     <string name="common_increase_replicas">Increase replicas</string>
@@ -131,6 +132,7 @@
     </plurals>
     <string name="common_save">Save</string>
     <string name="common_search">Search</string>
+    <string name="common_search_named">Search: %1$s</string>
     <string name="common_search_namespaces">Search %1$s namespaces</string>
     <string name="common_selected">Selected</string>
     <string name="common_selector">Selector</string>

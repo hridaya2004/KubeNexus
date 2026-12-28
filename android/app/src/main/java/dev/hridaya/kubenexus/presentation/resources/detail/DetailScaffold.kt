@@ -14,7 +14,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -25,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
@@ -33,10 +31,10 @@ import dev.hridaya.kubenexus.presentation.common.components.AnimatedPresence
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.RefreshIssue
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
+import dev.hridaya.kubenexus.presentation.common.components.ScalingTopAppBar
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
 import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
 import dev.hridaya.kubenexus.ui.icons.AppIcons
-import dev.hridaya.kubenexus.ui.theme.appBarColors
 
 /**
  * A screen about one object: its name in an app bar that folds away, above its [DetailContent].
@@ -60,8 +58,8 @@ fun <D : Any> DetailScaffold(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            MediumFlexibleTopAppBar(
-                title = { Text(text = name, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
+            ScalingTopAppBar(
+                title = name,
                 subtitle = { if (namespace.isNotBlank()) Text(text = namespace) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
@@ -72,7 +70,6 @@ fun <D : Any> DetailScaffold(
                     }
                 },
                 actions = actions,
-                colors = appBarColors(),
                 scrollBehavior = scrollBehavior,
             )
         },

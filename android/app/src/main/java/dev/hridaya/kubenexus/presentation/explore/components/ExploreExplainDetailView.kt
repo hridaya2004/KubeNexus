@@ -9,15 +9,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -25,7 +33,9 @@ import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.domain.explore.ResourceField
+import dev.hridaya.kubenexus.presentation.common.components.AppBarAction
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
+import dev.hridaya.kubenexus.presentation.common.components.SearchButton
 import dev.hridaya.kubenexus.presentation.common.components.SearchField
 import dev.hridaya.kubenexus.presentation.common.components.SectionTitle
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
@@ -35,6 +45,10 @@ import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.explore.ExploreUiAction
 import dev.hridaya.kubenexus.presentation.explore.ExploreUiState
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
+import kotlinx.coroutines.launch
+
+/** Where the field search is in the list, after the overview and the title. */
+private const val SEARCH_ITEM = 2
 
 @Composable
 fun ExploreExplainDetailView(
@@ -47,6 +61,16 @@ fun ExploreExplainDetailView(
     val scrollBehavior = collapsedAppBarScrollBehavior(
         TopAppBarDefaults.MediumFlexibleAppBarWithSubtitleExpandedHeight,
     )
+    val listState = rememberLazyListState()
+    val isSearchPassed by remember {
+        derivedStateOf {
+            val first = listState.firstVisibleItemIndex
+            first > SEARCH_ITEM || (first == SEARCH_ITEM && listState.firstVisibleItemScrollOffset > 0)
+        }
+    }
+    val focusManager = LocalFocusManager.current
+    val searchFocus = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = Color.Transparent,
@@ -55,6 +79,22 @@ fun ExploreExplainDetailView(
                 resource = resource,
                 onNavigateBack = onNavigateBack,
                 scrollBehavior = scrollBehavior,
+                actions = {
+                    AppBarAction(visible = isSearchPassed) {
+                        SearchButton(
+                            onClick = {
+                                scope.launch {
+                                    listState.animateScrollToItem(SEARCH_ITEM)
+                                    // Still focused after the keyboard was closed, it would not open it again.
+                                    focusManager.clearFocus()
+                                    searchFocus.requestFocus()
+                                }
+                            },
+                            query = uiState.fieldSearchQuery,
+                            label = stringResource(R.string.explore_filter_fields),
+                        )
+                    }
+                },
             )
         },
     ) { innerPadding ->
@@ -87,6 +127,7 @@ fun ExploreExplainDetailView(
                     uiState.explainDetails != null -> {
                         val explainDetails = uiState.explainDetails
                         LazyColumn(
+                            state = listState,
                             contentPadding = PaddingValues(
                                 start = 16.dp,
                                 end = 16.dp,
@@ -128,6 +169,7 @@ fun ExploreExplainDetailView(
                                             )
                                         },
                                         placeholder = stringResource(R.string.explore_filter_fields),
+                                        modifier = Modifier.focusRequester(searchFocus),
                                     )
                                 }
                             }

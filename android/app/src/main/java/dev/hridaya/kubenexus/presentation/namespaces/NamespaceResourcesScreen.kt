@@ -18,7 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -46,6 +45,7 @@ import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.ButtonTooltip
 import dev.hridaya.kubenexus.presentation.common.components.RefreshableBox
 import dev.hridaya.kubenexus.presentation.common.components.ResourcePreferenceCard
+import dev.hridaya.kubenexus.presentation.common.components.ScalingTopAppBar
 import dev.hridaya.kubenexus.presentation.common.components.SingleChoiceButtonGroup
 import dev.hridaya.kubenexus.presentation.common.components.accordionSegments
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
@@ -61,7 +61,6 @@ import dev.hridaya.kubenexus.presentation.resources.detail.EventCard
 import dev.hridaya.kubenexus.presentation.resources.detail.isWarning
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListLoading
 import dev.hridaya.kubenexus.ui.icons.AppIcons
-import dev.hridaya.kubenexus.ui.theme.appBarColors
 
 @Composable
 fun NamespaceResourcesDestination(
@@ -106,8 +105,8 @@ fun NamespaceResourcesScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            MediumFlexibleTopAppBar(
-                title = { Text(text = uiState.namespace) },
+            ScalingTopAppBar(
+                title = uiState.namespace,
                 subtitle = {
                     Text(
                         text = when {
@@ -145,7 +144,6 @@ fun NamespaceResourcesScreen(
                         }
                     }
                 },
-                colors = appBarColors(),
                 scrollBehavior = scrollBehavior,
             )
         },

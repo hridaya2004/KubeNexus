@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -21,13 +19,13 @@ import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.argocd.install.ArgoCdEntry
 import dev.hridaya.kubenexus.presentation.common.components.ResourcePreferenceCard
+import dev.hridaya.kubenexus.presentation.common.components.ScalingTopAppBar
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedListSection
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
 import dev.hridaya.kubenexus.presentation.common.text
 import dev.hridaya.kubenexus.presentation.resources.kinds.EventsPresentation
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
-import dev.hridaya.kubenexus.ui.theme.appBarColors
 
 /** The Explore tab: what there is to look into beyond the cluster's own resources. */
 @Composable
@@ -47,10 +45,10 @@ fun ExploreHubScreen(
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = Color.Transparent,
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(text = stringResource(R.string.common_explore)) },
-                colors = appBarColors(),
+            ScalingTopAppBar(
+                title = stringResource(R.string.common_explore),
                 scrollBehavior = scrollBehavior,
+                isLarge = true,
             )
         },
     ) { innerPadding ->

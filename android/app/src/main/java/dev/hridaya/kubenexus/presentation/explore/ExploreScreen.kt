@@ -6,17 +6,16 @@ import androidx.compose.animation.core.rememberDeferredTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.HorizontalSharedAxisNavigationTransitions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -37,7 +36,6 @@ import dev.hridaya.kubenexus.presentation.common.components.rememberSyncedTextFi
 import dev.hridaya.kubenexus.presentation.common.components.roundedWhileMoving
 import dev.hridaya.kubenexus.presentation.explore.components.ExploreExplainDetailView
 import dev.hridaya.kubenexus.presentation.explore.components.ExploreListView
-import dev.hridaya.kubenexus.presentation.explore.components.ExploreSearchInput
 import dev.hridaya.kubenexus.presentation.explore.components.ExploreSearchView
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
@@ -146,23 +144,20 @@ fun ExploreScreen(
                         uiState = uiState,
                         onAction = onAction,
                         onNavigateBack = onNavigateBack,
-                        searchBar = {
-                            SearchBar(
-                                state = searchBarState,
-                                inputField = { ExploreSearchInput(searchBarState, textState) },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        },
+                        searchBarState = searchBarState,
+                        textState = textState,
                         modifier = Modifier.fillMaxSize(),
                     )
 
                     ExplorePage.Detail -> detail.selectedResource?.let { resource ->
-                        ExploreExplainDetailView(
-                            resource = resource,
-                            uiState = detail,
-                            onAction = onAction,
-                            onNavigateBack = { onAction(ExploreUiAction.DismissExplain) },
-                        )
+                        key(resource.groupVersion, resource.name) {
+                            ExploreExplainDetailView(
+                                resource = resource,
+                                uiState = detail,
+                                onAction = onAction,
+                                onNavigateBack = { onAction(ExploreUiAction.DismissExplain) },
+                            )
+                        }
                     }
                 }
             }

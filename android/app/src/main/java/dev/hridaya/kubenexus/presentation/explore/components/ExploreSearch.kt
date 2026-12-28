@@ -1,9 +1,11 @@
 package dev.hridaya.kubenexus.presentation.explore.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -16,20 +18,30 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarState
 import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.explore.ApiResource
+import dev.hridaya.kubenexus.presentation.common.components.CollapsingHeader
+import dev.hridaya.kubenexus.presentation.common.components.HeaderAction
+import dev.hridaya.kubenexus.presentation.common.components.HeaderIcon
+import dev.hridaya.kubenexus.presentation.common.components.SearchButton
+import dev.hridaya.kubenexus.presentation.common.components.fadingWith
+import dev.hridaya.kubenexus.presentation.common.components.headerIcon
 import dev.hridaya.kubenexus.presentation.common.components.segmentedShape
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import kotlinx.coroutines.launch
@@ -39,6 +51,7 @@ import kotlinx.coroutines.launch
 fun ExploreSearchInput(
     searchBarState: SearchBarState,
     textState: TextFieldState,
+    iconModifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
@@ -59,7 +72,7 @@ fun ExploreSearchInput(
                     )
                 }
             } else {
-                Icon(AppIcons.Outlined.Search, contentDescription = null)
+                Icon(AppIcons.Outlined.Search, contentDescription = null, modifier = iconModifier)
             }
         },
         trailingIcon = {
@@ -73,6 +86,62 @@ fun ExploreSearchInput(
             }
         },
     )
+}
+
+/** The search bar, which gives way to [ExploreSearchAction] as [header] slides away. */
+@Composable
+internal fun ExploreSearchBar(
+    header: CollapsingHeader,
+    searchBarState: SearchBarState,
+    textState: TextFieldState,
+) {
+    SearchBar(
+        state = originState(searchBarState, isOrigin = !header.isCollapsed),
+        inputField = {
+            ExploreSearchInput(
+                searchBarState = searchBarState,
+                textState = textState,
+                iconModifier = Modifier.headerIcon(header, HeaderIcon.Search),
+            )
+        },
+        modifier = Modifier
+            .fadingWith(header)
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    )
+}
+
+/** Opens the search from the app bar. */
+@Composable
+internal fun ExploreSearchAction(header: CollapsingHeader, searchBarState: SearchBarState) {
+    val scope = rememberCoroutineScope()
+    HeaderAction(header, HeaderIcon.Search) {
+        // A search bar, and not only a button, so that the search view grows out of it. The view
+        // keeps this height for its own input.
+        SearchBar(
+            state = originState(searchBarState, isOrigin = header.isCollapsed),
+            colors = SearchBarDefaults.colors(containerColor = Color.Transparent),
+            inputField = {
+                Box(contentAlignment = Alignment.Center) {
+                    SearchButton(
+                        onClick = { scope.launch { searchBarState.animateToExpanded() } },
+                        label = stringResource(R.string.explore_search_resources),
+                    )
+                }
+            },
+            modifier = Modifier.height(SearchBarDefaults.InputFieldHeight),
+        )
+    }
+}
+
+/**
+ * [state], or a stand-in for the search bar that is not the [isOrigin]. The search view grows out
+ * of the one that last reported its place.
+ */
+@Composable
+private fun originState(state: SearchBarState, isOrigin: Boolean): SearchBarState {
+    val standIn = rememberSearchBarState()
+    return if (isOrigin) state else standIn
 }
 
 @Composable
