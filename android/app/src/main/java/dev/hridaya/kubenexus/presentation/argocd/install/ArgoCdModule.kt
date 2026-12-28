@@ -14,7 +14,7 @@ object ArgoCdModule {
     const val NAME = "argocd"
 
     /** Whether this process can use Argo CD. */
-    var isLoaded = !BuildConfig.ARGO_CD_ON_DEMAND
+    var isLoaded = !BuildConfig.PLAY_RELEASE
         private set
 
     /** Loads the module's engine if it is installed. Call before anything uses the engine. */

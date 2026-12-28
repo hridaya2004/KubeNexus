@@ -814,6 +814,7 @@
     <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_pure_black">Pure black</string>
     <string name="settings_saves_battery_on_oled_screens">Saves battery on OLED screens</string>
+    <string name="settings_send_feedback">Send feedback</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_your_clusters_and_credentials_are">Your clusters and credentials are kept.</string>
     <string name="settings_your_own_server">Your own server</string>

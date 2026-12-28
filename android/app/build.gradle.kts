@@ -28,7 +28,7 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 130
         versionName = "1.3.0"
-        buildConfigField("boolean", "ARGO_CD_ON_DEMAND", "$playRelease")
+        buildConfigField("boolean", "PLAY_RELEASE", "$playRelease")
 
         ndk {
             // Android 15+ runs only 64-bit apps, so these are the only ABIs the JNI bridges

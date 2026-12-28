@@ -261,19 +261,25 @@ fun SettingsScreen(
                         icon = AppIcons.Outlined.Gavel,
                         title = stringResource(R.string.common_open_source_licenses),
                         onClick = onNavigateToOpenSourceLicenses,
-                        shapes = ListItemDefaults.segmentedShapes(index = 0, count = 3),
+                        shapes = ListItemDefaults.segmentedShapes(index = 0, count = 4),
                     )
                     PreferenceNavigationItem(
                         icon = AppIcons.Outlined.PrivacyTip,
                         title = stringResource(R.string.settings_privacy_policy),
                         onClick = { context.openUrl(PRIVACY_POLICY_URL, messenger) },
-                        shapes = ListItemDefaults.segmentedShapes(index = 1, count = 3),
+                        shapes = ListItemDefaults.segmentedShapes(index = 1, count = 4),
                     )
                     PreferenceNavigationItem(
                         icon = ImageVector.vectorResource(R.drawable.github),
                         title = stringResource(R.string.settings_github),
                         onClick = { context.openUrl(SOURCE_CODE_URL, messenger) },
-                        shapes = ListItemDefaults.segmentedShapes(index = 2, count = 3),
+                        shapes = ListItemDefaults.segmentedShapes(index = 2, count = 4),
+                    )
+                    PreferenceNavigationItem(
+                        icon = AppIcons.Outlined.Send,
+                        title = stringResource(R.string.settings_send_feedback),
+                        onClick = { context.openUrl(FEEDBACK_URL, messenger) },
+                        shapes = ListItemDefaults.segmentedShapes(index = 3, count = 4),
                     )
                 }
             }
@@ -296,6 +302,13 @@ private const val PRIVACY_POLICY_URL =
     "https://github.com/hridaya2004/kubenexus/blob/main/legal/PRIVACY-POLICY.md"
 
 private const val SOURCE_CODE_URL = "https://github.com/hridaya2004/kubenexus"
+
+private val FEEDBACK_URL =
+    if (BuildConfig.PLAY_RELEASE) {
+        "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
+    } else {
+        "$SOURCE_CODE_URL/issues"
+    }
 
 @PreviewScreenSizes
 @Composable
