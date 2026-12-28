@@ -25,8 +25,10 @@ terminal core, and do not use its logo.
   expressly permit.
 - **Argo CD row in Explore, and its favourite on Home and in the edit sheet:** not
   expressly permitted. We show it only to identify the product.
-- Keep the official colours and proportions. Never tint it, draw
-  over it or show it more prominently than "KubeNexus".
+- Keep the official proportions, and never draw over it or show it more prominently
+  than "KubeNexus".
+- Keep the official colours of the colour logo. The favourites show the official
+  one-colour logo in the theme's colours, which the guidelines do not expressly permit.
 - If The Linux Foundation objects, go back to a generic icon.
 
 ### Store listing

@@ -4,7 +4,6 @@ import androidx.compose.animation.animateBounds
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -56,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -63,8 +63,8 @@ import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onLongClick
@@ -362,15 +362,11 @@ private fun FavouriteTile(
                 ),
                 onClick = onOpen,
             ) {
-                if (presentation is ResourcePresentation<*>) {
-                    Icon(
-                        imageVector = presentation.icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(26.dp),
-                    )
-                } else {
-                    ArgoCdLogo()
-                }
+                Icon(
+                    imageVector = presentation.icon(),
+                    contentDescription = null,
+                    modifier = Modifier.size(26.dp),
+                )
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -523,8 +519,7 @@ private fun EditableGroup(
             ResourcePreferenceCard(
                 title = presentation.title,
                 subtitle = presentation.description.text(),
-                icon = (presentation as? ResourcePresentation<*>)?.icon,
-                leading = if (presentation is ResourcePresentation<*>) null else ({ ArgoCdLogo() }),
+                icon = presentation.icon(),
                 colors = segmentedListItemColors(MaterialTheme.colorScheme.surfaceContainerHigh),
                 onClick = { onToggle(presentation, isFavourite) },
                 shapes = ListItemDefaults.segmentedShapes(
@@ -540,15 +535,9 @@ private fun EditableGroup(
     }
 }
 
-/** Never tinted, see docs/legal-compliance.md. */
 @Composable
-private fun ArgoCdLogo() {
-    Image(
-        painter = painterResource(R.drawable.argocd),
-        contentDescription = null,
-        modifier = Modifier.size(40.dp),
-    )
-}
+private fun Favourite.icon(): ImageVector =
+    (this as? ResourcePresentation<*>)?.icon ?: ImageVector.vectorResource(R.drawable.argocd_monochrome)
 
 @Composable
 private fun SheetMessage(text: String) {

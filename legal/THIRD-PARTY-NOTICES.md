@@ -71,10 +71,12 @@ Argo CD support uses the project's own API client, unmodified.
 - **License:** [Apache License 2.0](LICENSE-Apache-2.0.txt)
 - **Copyright:** The Argo Authors
 
-The Argo logo comes from the
-[CNCF artwork repository](https://github.com/cncf/artwork/blob/main/projects/argo/icon/color/argo-icon-color.svg).
+The Argo logo comes from the CNCF artwork repository, in
+[colour](https://github.com/cncf/artwork/blob/main/projects/argo/icon/color/argo-icon-color.svg) and
+[one colour](https://github.com/cncf/artwork/blob/main/projects/argo/icon/black/argo-icon-black.svg).
 It belongs to The Linux Foundation and is not under an open-source licence. See
-the [trademark notice](TRADEMARK-NOTICE.md).
+the [trademark notice](TRADEMARK-NOTICE.md). If you have a concern about its use, email
+[info.hridayaprajapati@gmail.com](mailto:info.hridayaprajapati@gmail.com).
 
 ## Other native components
 
