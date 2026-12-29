@@ -1,6 +1,7 @@
 package dev.hridaya.kubenexus.presentation.common
 
 import android.content.res.Resources
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -20,11 +21,19 @@ sealed interface UiText {
         override fun resolve(resources: Resources): String =
             resources.getString(id, *args.toTypedArray())
     }
+
+    data class Plural(@param:PluralsRes val id: Int, val quantity: Int, val args: List<Any>) : UiText {
+        override fun resolve(resources: Resources): String =
+            resources.getQuantityString(id, quantity, *args.toTypedArray())
+    }
 }
 
 fun uiText(value: String): UiText = UiText.Plain(value)
 
 fun uiText(@StringRes id: Int, vararg args: Any): UiText = UiText.Resource(id, args.toList())
+
+fun uiPlural(@PluralsRes id: Int, quantity: Int, vararg args: Any): UiText =
+    UiText.Plural(id, quantity, args.toList())
 
 @Composable
 fun UiText.text(): String = resolve(LocalResources.current)

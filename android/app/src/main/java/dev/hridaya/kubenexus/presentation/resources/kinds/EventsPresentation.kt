@@ -7,6 +7,7 @@ import dev.hridaya.kubenexus.domain.resources.K8sEventSummary
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
+import dev.hridaya.kubenexus.presentation.common.uiPlural
 import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.ObjectKind
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
@@ -40,7 +41,7 @@ object EventsPresentation : ResourcePresentation<EventSummary> {
             details = listOfNotNull(
                 RowDetail(
                     if (event.count > 1) {
-                        uiText(R.string.resources_reason_times, reason, event.count)
+                        uiPlural(R.plurals.resources_reason_times, event.count, reason, event.count)
                     } else {
                         uiText(reason)
                     },

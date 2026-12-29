@@ -51,6 +51,7 @@ import kotlinx.coroutines.launch
 fun ExploreSearchInput(
     searchBarState: SearchBarState,
     textState: TextFieldState,
+    modifier: Modifier = Modifier,
     iconModifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
@@ -58,6 +59,7 @@ fun ExploreSearchInput(
     SearchBarDefaults.InputField(
         textFieldState = textState,
         searchBarState = searchBarState,
+        modifier = modifier,
         onSearch = { focusManager.clearFocus() },
         placeholder = { Text(stringResource(R.string.explore_search_resources)) },
         leadingIcon = {

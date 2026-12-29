@@ -433,7 +433,10 @@
     <string name="home_couldnt_refresh_the_cluster_check">Couldn\'t refresh the cluster. Check that it is reachable.</string>
     <string name="home_custom_resources">Custom resources</string>
     <string name="home_needs_attention">Needs attention</string>
-    <string name="home_show_all_pods">Show all %1$d pods</string>
+    <plurals name="home_show_all_pods">
+        <item quantity="one">Show all %1$d pod</item>
+        <item quantity="other">Show all %1$d pods</item>
+    </plurals>
     <string name="home_toggle_menu">Toggle menu</string>
 
     <!-- licenses -->
@@ -506,10 +509,16 @@
     <string name="namespaces_and">%1$s and %2$s</string>
     <string name="namespaces_choose_kinds">Choose kinds</string>
     <string name="namespaces_clear_selection">Clear selection</string>
-    <string name="namespaces_connected_objects">%1$s, %2$d connected objects</string>
+    <plurals name="namespaces_connected_objects">
+        <item quantity="one">%1$s, %2$d connected object</item>
+        <item quantity="other">%1$s, %2$d connected objects</item>
+    </plurals>
     <string name="namespaces_container_named">Container: %1$s</string>
     <string name="namespaces_couldnt_list_their_connections_are">Couldn\'t list %1$s. Their connections are missing.</string>
-    <string name="namespaces_group_connected_objects">Group %1$s, %2$d connected objects</string>
+    <plurals name="namespaces_group_connected_objects">
+        <item quantity="one">Group %1$s, %2$d connected object</item>
+        <item quantity="other">Group %1$s, %2$d connected objects</item>
+    </plurals>
     <string name="namespaces_hidden">%1$s hidden</string>
     <string name="namespaces_hide_older_ones_that_have">Hide older ones that have no pods</string>
     <plurals name="namespaces_kinds_count">
@@ -628,7 +637,10 @@
     <string name="portforward_failed_named">Failed · %1$s</string>
     <string name="portforward_forwarded_ports">Forwarded ports</string>
     <string name="portforward_forwarding_127_0_0">Forwarding 127.0.0.1:%1$s</string>
-    <string name="portforward_forwarding_ports">Forwarding %1$d ports</string>
+    <plurals name="portforward_forwarding_ports">
+        <item quantity="one">Forwarding %1$d port</item>
+        <item quantity="other">Forwarding %1$d ports</item>
+    </plurals>
     <string name="portforward_local_port">Local port</string>
     <string name="portforward_local_port_example">e.g. 8080</string>
     <string name="portforward_no_active_port_forwards">No active port forwards</string>
@@ -727,7 +739,10 @@
     <string name="resources_pods_with_stable_identity_and">Pods with stable identity and storage</string>
     <string name="resources_ready">%1$s ready</string>
     <string name="resources_ready_restarts">%1$s/%2$s ready • %3$s restarts</string>
-    <string name="resources_reason_times">%1$s · %2$d times</string>
+    <plurals name="resources_reason_times">
+        <item quantity="one">%1$s · %2$d time</item>
+        <item quantity="other">%1$s · %2$d times</item>
+    </plurals>
     <string name="resources_remove_named">Remove %1$s</string>
     <string name="resources_restart">Restart</string>
     <string name="resources_restart_question">Restart %1$s?</string>

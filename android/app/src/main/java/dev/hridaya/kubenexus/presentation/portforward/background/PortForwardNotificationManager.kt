@@ -123,7 +123,7 @@ class PortForwardNotificationManager @Inject constructor(
                         if (count == 0) {
                             context.getString(R.string.portforward_port_forwarding)
                         } else {
-                            context.getString(R.string.portforward_forwarding_ports, count)
+                            context.resources.getQuantityString(R.plurals.portforward_forwarding_ports, count, count)
                         },
                     )
                     .setContentText(

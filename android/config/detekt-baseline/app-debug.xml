@@ -73,6 +73,7 @@
     <ID>MagicNumber:Theme.kt:0.21f</ID>
     <ID>ReturnCount:JsonEdit.kt:fun JsonElement.modify: JsonElement</ID>
     <ID>ReturnCount:PodTerminalController.kt:PodTerminalController$private suspend fun runShell: Boolean</ID>
+    <ID>SpreadOperator:UiText.kt:UiText.Plural$(id, quantity, *args.toTypedArray())</ID>
     <ID>SpreadOperator:UiText.kt:UiText.Resource$(id, *args.toTypedArray())</ID>
     <ID>TooGenericExceptionCaught:AddClusterBottomSheet.kt:e: Exception</ID>
     <ID>TooGenericExceptionCaught:AndroidPortForwardKeepAlive.kt:AndroidPortForwardKeepAlive$e: Exception</ID>

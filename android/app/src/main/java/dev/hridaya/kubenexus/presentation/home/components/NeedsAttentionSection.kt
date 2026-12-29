@@ -6,6 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.common.components.SegmentedListSection
@@ -37,7 +38,7 @@ fun NeedsAttentionSection(
         }
         if (pods.size > shown.size) {
             TextButton(onClick = onShowAll, shapes = ButtonDefaults.shapes()) {
-                Text(text = stringResource(R.string.home_show_all_pods, pods.size))
+                Text(text = pluralStringResource(R.plurals.home_show_all_pods, pods.size, pods.size))
             }
         }
     }

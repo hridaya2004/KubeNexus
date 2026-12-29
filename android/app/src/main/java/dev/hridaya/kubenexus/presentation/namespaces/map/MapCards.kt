@@ -82,8 +82,9 @@ internal fun CollapsedGroupCard(group: MapGroup, onClick: () -> Unit, modifier: 
             modifier = Modifier
                 .matchParentSize()
                 .semantics {
-                    contentDescription = resources.getString(
-                        R.string.namespaces_connected_objects,
+                    contentDescription = resources.getQuantityString(
+                        R.plurals.namespaces_connected_objects,
+                        group.nodes.size,
                         group.main.kindAndName,
                         group.nodes.size,
                     )
@@ -124,8 +125,9 @@ internal fun ExpandedGroupFrame(group: MapGroup, onClick: () -> Unit, modifier: 
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics {
-                        contentDescription = resources.getString(
-                            R.string.namespaces_group_connected_objects,
+                        contentDescription = resources.getQuantityString(
+                            R.plurals.namespaces_group_connected_objects,
+                            group.nodes.size,
                             group.main.row.name,
                             group.nodes.size,
                         )
