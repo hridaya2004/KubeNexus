@@ -131,7 +131,7 @@ fun ArgoCdLoginScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             DetailTopBar(
-                title = stringResource(R.string.argocd_argo_cd),
+                title = stringResource(R.string.argocd_name),
                 subtitle = stringResource(R.string.argocd_sign_in),
                 onNavigateBack = onNavigateBack,
             )
@@ -285,7 +285,7 @@ private fun LoginHero(onOpenProjectPage: () -> Unit) {
             // The logo may be shown as a link to its project, see docs/legal-compliance.md.
             Image(
                 painter = painterResource(R.drawable.argocd),
-                contentDescription = stringResource(R.string.argocd_argo_cd),
+                contentDescription = stringResource(R.string.argocd_name),
                 modifier = Modifier
                     .size(64.dp)
                     .clickable(

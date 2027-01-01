@@ -54,7 +54,7 @@ fun ArgoCdEntry(onOpen: () -> Unit) {
         AlertDialog(
             onDismissRequest = { showsRestart = false },
             title = { Text(stringResource(R.string.argocd_restart_kubenexus_question)) },
-            text = { Text(stringResource(R.string.argocd_argo_cd_is_ready_after)) },
+            text = { Text(stringResource(R.string.argocd_is_ready_after)) },
             confirmButton = {
                 TextButton(onClick = { restart(context) }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.common_restart_now))
@@ -73,7 +73,7 @@ fun ArgoCdEntry(onOpen: () -> Unit) {
 @Composable
 private fun ArgoCdCard(install: ArgoCdInstall?, onClick: () -> Unit) {
     ResourcePreferenceCard(
-        title = stringResource(R.string.argocd_argo_cd),
+        title = stringResource(R.string.argocd_name),
         subtitle = when (install) {
             null, ArgoCdInstall.NotInstalled ->
                 stringResource(R.string.common_watch_sync_and_roll_back)

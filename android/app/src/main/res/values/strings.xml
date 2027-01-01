@@ -1,7 +1,5 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="app_name">KubeNexus</string>
-    <!-- Read by the on-demand module in android/argocd, shown by Google Play. -->
-    <string name="title_argocd" tools:ignore="UnusedResources">Argo CD</string>
 
     <!-- common -->
     <string name="common_add">Add</string>
@@ -178,10 +176,11 @@
     <!-- argocd -->
     <string name="argocd_admin">admin</string>
     <string name="argocd_applications">Applications</string>
-    <string name="argocd_argo_cd">Argo CD</string>
-    <string name="argocd_argo_cd_is_installed_tap">Argo CD is installed. Tap it in Explore to restart and use it.</string>
-    <string name="argocd_argo_cd_is_ready_after">Argo CD is ready after a restart, which stops open port forwards and terminals.</string>
-    <string name="argocd_argo_cd_single_sign_on">Argo CD single sign-on</string>
+    <!-- Also the title of the on-demand module in android/argocd, shown by Google Play. -->
+    <string name="argocd_name">Argo CD</string>
+    <string name="argocd_is_installed_tap">Argo CD is installed. Tap it in Explore to restart and use it.</string>
+    <string name="argocd_is_ready_after">Argo CD is ready after a restart, which stops open port forwards and terminals.</string>
+    <string name="argocd_single_sign_on">Argo CD single sign-on</string>
     <string name="argocd_argocd_example_com">argocd.example.com</string>
     <string name="argocd_automated_sync">Automated sync</string>
     <string name="argocd_automated_sync_rules_out_a">Automated sync rules out a rollback</string>

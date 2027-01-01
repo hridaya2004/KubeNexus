@@ -82,7 +82,7 @@ private fun ServerInfoContent(
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                text = listOfNotNull(stringResource(R.string.argocd_argo_cd), account?.serverVersion).joinToString(" "),
+                text = listOfNotNull(stringResource(R.string.argocd_name), account?.serverVersion).joinToString(" "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -221,7 +221,7 @@ private fun InfoValue(text: String) {
 internal fun signInName(identityProvider: String?, server: ArgoCdServer): UiText {
     val host = serverAddress(identityProvider ?: return uiText(R.string.argocd_local_account)).host
     return if (host == serverAddress(server.address).host) {
-        uiText(R.string.argocd_argo_cd_single_sign_on)
+        uiText(R.string.argocd_single_sign_on)
     } else {
         uiText(host)
     }

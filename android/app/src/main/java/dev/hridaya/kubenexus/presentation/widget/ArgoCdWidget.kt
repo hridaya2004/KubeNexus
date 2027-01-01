@@ -78,7 +78,7 @@ class ArgoCdWidget :
         val applications = (content as? ArgoCdContent.Troubled)?.applications
         ListWidgetContent(
             theme = state.theme,
-            title = context.getString(R.string.argocd_argo_cd),
+            title = context.getString(R.string.argocd_name),
             summary = when (content) {
                 ArgoCdContent.NotInstalled -> context.getString(R.string.widget_not_installed)
                 ArgoCdContent.SignedOut -> context.getString(R.string.widget_signed_out)

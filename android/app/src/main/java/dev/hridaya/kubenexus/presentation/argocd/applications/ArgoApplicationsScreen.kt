@@ -136,7 +136,7 @@ fun ArgoApplicationsScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             ScalingTopAppBar(
-                title = stringResource(R.string.argocd_argo_cd),
+                title = stringResource(R.string.argocd_name),
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(

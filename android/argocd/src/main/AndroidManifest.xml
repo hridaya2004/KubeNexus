@@ -4,7 +4,7 @@
 
     <dist:module
         dist:instant="false"
-        dist:title="@string/title_argocd">
+        dist:title="@string/argocd_name">
         <dist:delivery>
             <dist:on-demand />
         </dist:delivery>

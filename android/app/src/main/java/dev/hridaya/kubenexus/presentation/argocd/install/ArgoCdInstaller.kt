@@ -109,7 +109,7 @@ class ArgoCdInstaller(
     // Play also reports sessions that ended earlier, which are no news.
     private fun finish() {
         if (state is ArgoCdInstall.Running) {
-            messenger.show(uiText(R.string.argocd_argo_cd_is_installed_tap), long = true)
+            messenger.show(uiText(R.string.argocd_is_installed_tap), long = true)
         }
         state = ArgoCdInstall.RestartNeeded
     }

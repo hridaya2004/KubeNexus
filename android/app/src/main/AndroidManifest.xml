@@ -68,7 +68,7 @@
         <receiver
             android:name=".presentation.widget.ArgoCdWidgetReceiver"
             android:exported="false"
-            android:label="@string/argocd_argo_cd">
+            android:label="@string/argocd_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
