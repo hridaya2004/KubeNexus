@@ -10,7 +10,7 @@ import dev.hridaya.kubenexus.data.argocd.ArgoCdRepositoryImpl
 import dev.hridaya.kubenexus.data.clusters.ClusterRepositoryImpl
 import dev.hridaya.kubenexus.data.deployments.DeploymentRepositoryImpl
 import dev.hridaya.kubenexus.data.explore.ExploreRepositoryImpl
-import dev.hridaya.kubenexus.data.favourites.FavouriteResourcesRepositoryImpl
+import dev.hridaya.kubenexus.data.favorites.FavoriteResourcesRepositoryImpl
 import dev.hridaya.kubenexus.data.logcat.DefaultLogcatLocalDataSource
 import dev.hridaya.kubenexus.data.logcat.LogcatLocalDataSource
 import dev.hridaya.kubenexus.data.logcat.LogcatRepositoryImpl
@@ -35,7 +35,7 @@ import dev.hridaya.kubenexus.domain.argocd.ArgoCdRepository
 import dev.hridaya.kubenexus.domain.clusters.ClusterRepository
 import dev.hridaya.kubenexus.domain.deployments.DeploymentRepository
 import dev.hridaya.kubenexus.domain.explore.ExploreRepository
-import dev.hridaya.kubenexus.domain.favourites.FavouriteResourcesRepository
+import dev.hridaya.kubenexus.domain.favorites.FavoriteResourcesRepository
 import dev.hridaya.kubenexus.domain.logcat.LogcatRepository
 import dev.hridaya.kubenexus.domain.logs.LogPasteRepository
 import dev.hridaya.kubenexus.domain.namespaces.NamespaceFilterRepository
@@ -116,9 +116,9 @@ internal abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindFavouriteResourcesRepository(
-        impl: FavouriteResourcesRepositoryImpl,
-    ): FavouriteResourcesRepository
+    abstract fun bindFavoriteResourcesRepository(
+        impl: FavoriteResourcesRepositoryImpl,
+    ): FavoriteResourcesRepository
 
     @Binds
     @Singleton

@@ -23,7 +23,7 @@ class CellColorsTest {
     }
 
     @Test
-    fun `black text on a coloured background stays black`() {
+    fun `black text on a colored background stays black`() {
         val colors = cellColors(fg = black, bg = yellow, cellFlags = 0, defaultFg = white)
 
         assertEquals(CellColors(foreground = black, background = yellow), colors)

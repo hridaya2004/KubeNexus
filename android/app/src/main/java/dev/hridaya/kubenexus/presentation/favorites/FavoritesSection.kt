@@ -1,4 +1,4 @@
-package dev.hridaya.kubenexus.presentation.favourites
+package dev.hridaya.kubenexus.presentation.favorites
 
 import androidx.compose.animation.animateBounds
 import androidx.compose.animation.core.Animatable
@@ -81,7 +81,7 @@ import dev.hridaya.kubenexus.presentation.common.components.defaultTileColors
 import dev.hridaya.kubenexus.presentation.common.components.iconShape
 import dev.hridaya.kubenexus.presentation.common.components.segmentedListItemColors
 import dev.hridaya.kubenexus.presentation.common.text
-import dev.hridaya.kubenexus.presentation.resources.Favourite
+import dev.hridaya.kubenexus.presentation.resources.Favorite
 import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.ResourcePresentation
 import dev.hridaya.kubenexus.presentation.resources.groupsWith
@@ -96,27 +96,27 @@ private val ROW_GAP = 16.dp
 private val GRID_PADDING = 4.dp
 private const val DRAG_SCALE = 1.1f
 
-/** Home category of favourites. Shows nothing while [favourites] is null (not loaded yet). */
+/** Home category of favorites. Shows nothing while [favorites] is null (not loaded yet). */
 @Composable
-fun FavouritesSection(
-    favourites: List<Favourite>?,
+fun FavoritesSection(
+    favorites: List<Favorite>?,
     customResources: List<GenericPresentation>,
     lastRefreshedAt: Long?,
-    onOpen: (Favourite) -> Unit,
-    onAddFavourite: (Favourite) -> Unit,
-    onRemoveFavourite: (Favourite) -> Unit,
-    onMoveFavourite: (Favourite, toIndex: Int) -> Unit,
+    onOpen: (Favorite) -> Unit,
+    onAddFavorite: (Favorite) -> Unit,
+    onRemoveFavorite: (Favorite) -> Unit,
+    onMoveFavorite: (Favorite, toIndex: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (favourites == null) return
+    if (favorites == null) return
     var showsEditSheet by rememberSaveable { mutableStateOf(false) }
 
     if (showsEditSheet) {
-        EditFavouritesSheet(
-            favourites = favourites,
+        EditFavoritesSheet(
+            favorites = favorites,
             customResources = customResources,
-            onAddFavourite = onAddFavourite,
-            onRemoveFavourite = onRemoveFavourite,
+            onAddFavorite = onAddFavorite,
+            onRemoveFavorite = onRemoveFavorite,
             onDismiss = { showsEditSheet = false },
         )
     }
@@ -125,15 +125,15 @@ fun FavouritesSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ResourceGroupHeader(title = stringResource(R.string.favourites_favourite), lastRefreshedAt = lastRefreshedAt)
-        if (favourites.isEmpty()) {
-            EmptyFavouritesView(onAdd = { showsEditSheet = true })
+        ResourceGroupHeader(title = stringResource(R.string.favorites_favorite), lastRefreshedAt = lastRefreshedAt)
+        if (favorites.isEmpty()) {
+            EmptyFavoritesView(onAdd = { showsEditSheet = true })
         } else {
-            FavouritesGrid(
-                favourites = favourites,
+            FavoritesGrid(
+                favorites = favorites,
                 onOpen = onOpen,
-                onRemoveFavourite = onRemoveFavourite,
-                onMoveFavourite = onMoveFavourite,
+                onRemoveFavorite = onRemoveFavorite,
+                onMoveFavorite = onMoveFavorite,
                 onEdit = { showsEditSheet = true },
             )
         }
@@ -145,14 +145,14 @@ fun FavouritesSection(
  * while the others slide out of the way. The new order is saved on release.
  */
 @Composable
-private fun FavouritesGrid(
-    favourites: List<Favourite>,
-    onOpen: (Favourite) -> Unit,
-    onRemoveFavourite: (Favourite) -> Unit,
-    onMoveFavourite: (Favourite, toIndex: Int) -> Unit,
+private fun FavoritesGrid(
+    favorites: List<Favorite>,
+    onOpen: (Favorite) -> Unit,
+    onRemoveFavorite: (Favorite) -> Unit,
+    onMoveFavorite: (Favorite, toIndex: Int) -> Unit,
     onEdit: () -> Unit,
 ) {
-    var order by remember(favourites) { mutableStateOf(favourites) }
+    var order by remember(favorites) { mutableStateOf(favorites) }
     var menuKey by rememberSaveable { mutableStateOf<String?>(null) }
     var dragKey by remember { mutableStateOf<String?>(null) }
     val dragOffset = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
@@ -177,13 +177,13 @@ private fun FavouritesGrid(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(GRID_PADDING)
-                    .pointerInput(favourites, columns) {
+                    .pointerInput(favorites, columns) {
                         val gap = CELL_GAP.toPx()
                         val rowGap = ROW_GAP.toPx()
 
-                        // Every cell has the same size: the grid holds the favourites plus Edit.
+                        // Every cell has the same size: the grid holds the favorites plus Edit.
                         fun cell(): Size {
-                            val rows = (favourites.size + columns) / columns
+                            val rows = (favorites.size + columns) / columns
                             return Size(
                                 (size.width - gap * (columns - 1)) / columns,
                                 (size.height - rowGap * (rows - 1)) / rows,
@@ -245,8 +245,8 @@ private fun FavouritesGrid(
                             }
 
                             val toIndex = order.indexOf(dragged)
-                            if (toIndex != favourites.indexOf(dragged)) {
-                                onMoveFavourite(
+                            if (toIndex != favorites.indexOf(dragged)) {
+                                onMoveFavorite(
                                     dragged,
                                     toIndex,
                                 )
@@ -261,21 +261,21 @@ private fun FavouritesGrid(
                 order.forEachIndexed { index, presentation ->
                     val itemKey = presentation.key
                     key(itemKey) {
-                        FavouriteTile(
+                        FavoriteTile(
                             presentation = presentation,
                             menuExpanded = menuKey == itemKey,
                             dragging = dragKey == itemKey,
                             onShowMenu = { menuKey = itemKey },
                             onDismissMenu = { menuKey = null },
                             onOpen = { onOpen(presentation) },
-                            onRemove = { onRemoveFavourite(presentation) },
+                            onRemove = { onRemoveFavorite(presentation) },
                             onMoveLeft = if (index > 0) {
-                                { onMoveFavourite(presentation, index - 1) }
+                                { onMoveFavorite(presentation, index - 1) }
                             } else {
                                 null
                             },
                             onMoveRight = if (index < order.lastIndex) {
-                                { onMoveFavourite(presentation, index + 1) }
+                                { onMoveFavorite(presentation, index + 1) }
                             } else {
                                 null
                             },
@@ -305,12 +305,12 @@ private fun FavouritesGrid(
 }
 
 /**
- * Tile with icon inside and title label below. [FavouritesGrid] handles long-press and
+ * Tile with icon inside and title label below. [FavoritesGrid] handles long-press and
  * drag; the semantics give TalkBack the same menu and moves.
  */
 @Composable
-private fun FavouriteTile(
-    presentation: Favourite,
+private fun FavoriteTile(
+    presentation: Favorite,
     menuExpanded: Boolean,
     dragging: Boolean,
     onShowMenu: () -> Unit,
@@ -331,19 +331,19 @@ private fun FavouriteTile(
                 .fillMaxWidth()
                 .clickable(interactionSource, indication = null, onClick = onOpen)
                 .semantics {
-                    onLongClick(label = resources.getString(R.string.favourites_show_options)) {
+                    onLongClick(label = resources.getString(R.string.favorites_show_options)) {
                         onShowMenu()
                         true
                     }
                     customActions = listOfNotNull(
                         onMoveLeft?.let {
-                            CustomAccessibilityAction(resources.getString(R.string.favourites_move_left)) {
+                            CustomAccessibilityAction(resources.getString(R.string.favorites_move_left)) {
                                 it()
                                 true
                             }
                         },
                         onMoveRight?.let {
-                            CustomAccessibilityAction(resources.getString(R.string.favourites_move_right)) {
+                            CustomAccessibilityAction(resources.getString(R.string.favorites_move_right)) {
                                 it()
                                 true
                             }
@@ -383,7 +383,7 @@ private fun FavouriteTile(
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
                 DropdownMenuItem(
                     shape = MenuDefaults.itemShape(0, 1).shape,
-                    text = { Text(stringResource(R.string.favourites_remove_from_favourites)) },
+                    text = { Text(stringResource(R.string.favorites_remove_from_favorites)) },
                     leadingIcon = {
                         Icon(
                             AppIcons.Outlined.DeleteOutline,
@@ -400,7 +400,7 @@ private fun FavouriteTile(
     }
 }
 
-/** Edit tile; opens the sheet where favourites are ticked on and off. */
+/** Edit tile; opens the sheet where favorites are ticked on and off. */
 @Composable
 private fun EditTile(
     onClick: () -> Unit,
@@ -427,7 +427,7 @@ private fun EditTile(
             ) {
                 Icon(
                     imageVector = AppIcons.Outlined.Edit,
-                    contentDescription = stringResource(R.string.favourites_edit_favourites),
+                    contentDescription = stringResource(R.string.favorites_edit_favorites),
                     modifier = Modifier.size(26.dp),
                 )
             }
@@ -444,14 +444,14 @@ private fun EditTile(
     }
 }
 
-/** Every resource kind and integration with a checkbox: ticked ones are favourites. */
+/** Every resource kind and integration with a checkbox: ticked ones are favorites. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EditFavouritesSheet(
-    favourites: List<Favourite>,
+private fun EditFavoritesSheet(
+    favorites: List<Favorite>,
     customResources: List<GenericPresentation>,
-    onAddFavourite: (Favourite) -> Unit,
-    onRemoveFavourite: (Favourite) -> Unit,
+    onAddFavorite: (Favorite) -> Unit,
+    onRemoveFavorite: (Favorite) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(
@@ -459,7 +459,7 @@ private fun EditFavouritesSheet(
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
     val scope = rememberCoroutineScope()
-    val favouriteKeys = favourites.mapTo(HashSet()) { it.key }
+    val favoriteKeys = favorites.mapTo(HashSet()) { it.key }
 
     ModalBottomSheet(
         onDismissRequest = {
@@ -476,24 +476,24 @@ private fun EditFavouritesSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = stringResource(R.string.favourites_edit_favourites),
+                text = stringResource(R.string.favorites_edit_favorites),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
-            SheetMessage(stringResource(R.string.favourites_selected, favourites.size))
+            SheetMessage(stringResource(R.string.favorites_selected, favorites.size))
             val groups = ResourceCatalog.groupsWith(customResources).map { stringResource(it.title) to it.resources } +
-                (stringResource(R.string.common_integration) to listOf(ArgoCdFavourite))
+                (stringResource(R.string.common_integration) to listOf(ArgoCdFavorite))
             groups.forEach { (title, items) ->
                 EditableGroup(
                     title = title,
                     items = items,
-                    favouriteKeys = favouriteKeys,
-                    onToggle = { presentation, isFavourite ->
-                        if (isFavourite) {
-                            onRemoveFavourite(presentation)
+                    favoriteKeys = favoriteKeys,
+                    onToggle = { presentation, isFavorite ->
+                        if (isFavorite) {
+                            onRemoveFavorite(presentation)
                         } else {
-                            onAddFavourite(
+                            onAddFavorite(
                                 presentation,
                             )
                         }
@@ -508,27 +508,27 @@ private fun EditFavouritesSheet(
 @Composable
 private fun EditableGroup(
     title: String,
-    items: List<Favourite>,
-    favouriteKeys: Set<String>,
-    onToggle: (Favourite, isFavourite: Boolean) -> Unit,
+    items: List<Favorite>,
+    favoriteKeys: Set<String>,
+    onToggle: (Favorite, isFavorite: Boolean) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
         ResourceGroupHeader(title = title, lastRefreshedAt = null)
         items.forEachIndexed { index, presentation ->
-            val isFavourite = presentation.key in favouriteKeys
+            val isFavorite = presentation.key in favoriteKeys
             ResourcePreferenceCard(
                 title = presentation.title,
                 subtitle = presentation.description.text(),
                 icon = presentation.icon(),
                 colors = segmentedListItemColors(MaterialTheme.colorScheme.surfaceContainerHigh),
-                onClick = { onToggle(presentation, isFavourite) },
+                onClick = { onToggle(presentation, isFavorite) },
                 shapes = ListItemDefaults.segmentedShapes(
                     index = index,
                     count = items.size,
                 ),
                 modifier = Modifier.fillMaxWidth(),
                 trailing = {
-                    Checkbox(checked = isFavourite, onCheckedChange = null)
+                    Checkbox(checked = isFavorite, onCheckedChange = null)
                 },
             )
         }
@@ -536,7 +536,7 @@ private fun EditableGroup(
 }
 
 @Composable
-private fun Favourite.icon(): ImageVector =
+private fun Favorite.icon(): ImageVector =
     (this as? ResourcePresentation<*>)?.icon ?: ImageVector.vectorResource(R.drawable.argocd_monochrome)
 
 @Composable
@@ -550,7 +550,7 @@ private fun SheetMessage(text: String) {
 }
 
 @Composable
-private fun EmptyFavouritesView(onAdd: () -> Unit, modifier: Modifier = Modifier) {
+private fun EmptyFavoritesView(onAdd: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -581,7 +581,7 @@ private fun EmptyFavouritesView(onAdd: () -> Unit, modifier: Modifier = Modifier
             Spacer(modifier = Modifier.height(20.dp))
 
             Text(
-                text = stringResource(R.string.favourites_no_favourites_yet),
+                text = stringResource(R.string.favorites_no_favorites_yet),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -604,32 +604,32 @@ private fun EmptyFavouritesView(onAdd: () -> Unit, modifier: Modifier = Modifier
 
 @Preview(showBackground = true)
 @Composable
-private fun FavouritesSectionPreview() {
+private fun FavoritesSectionPreview() {
     KubeNexusTheme {
-        FavouritesSection(
-            favourites = ResourceCatalog.all,
+        FavoritesSection(
+            favorites = ResourceCatalog.all,
             customResources = emptyList(),
             lastRefreshedAt = System.currentTimeMillis(),
             onOpen = {},
-            onAddFavourite = {},
-            onRemoveFavourite = {},
-            onMoveFavourite = { _, _ -> },
+            onAddFavorite = {},
+            onRemoveFavorite = {},
+            onMoveFavorite = { _, _ -> },
         )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun FavouritesSectionEmptyPreview() {
+private fun FavoritesSectionEmptyPreview() {
     KubeNexusTheme {
-        FavouritesSection(
-            favourites = emptyList(),
+        FavoritesSection(
+            favorites = emptyList(),
             customResources = emptyList(),
             lastRefreshedAt = null,
             onOpen = {},
-            onAddFavourite = {},
-            onRemoveFavourite = {},
-            onMoveFavourite = { _, _ -> },
+            onAddFavorite = {},
+            onRemoveFavorite = {},
+            onMoveFavorite = { _, _ -> },
         )
     }
 }

@@ -14,7 +14,7 @@ import dev.hridaya.kubenexus.presentation.common.UiText
  * one of these is listed, searched, filtered and refreshed by the shared list
  * screen without any screen code of its own.
  */
-interface ResourcePresentation<Summary : KubeObjectSummary> : Favourite {
+interface ResourcePresentation<Summary : KubeObjectSummary> : Favorite {
 
     val kind: ResourceKind<Summary, *>
 

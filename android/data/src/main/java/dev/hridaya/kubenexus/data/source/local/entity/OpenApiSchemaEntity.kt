@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
  * multi-megabyte, so it is fetched once and reused offline instead of being
  * held in memory.
  *
- * Compression is not just a size optimisation: Android reads query results
+ * Compression is not just a size optimization: Android reads query results
  * through a CursorWindow capped at 2 MB per row, and an uncompressed schema
  * already exceeds that on a stock cluster.
  */

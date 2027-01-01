@@ -47,7 +47,7 @@ internal class LiveListFollower<S : KubeObjectSummary>(
     /**
      * Emits the current objects, ordered by namespace then name, after the first list and after
      * every change. When the first list fails, emits an empty list once so a screen can render
-     * its empty state, then keeps retrying. Runs until cancelled.
+     * its empty state, then keeps retrying. Runs until canceled.
      */
     suspend fun run(emit: suspend (List<S>) -> Unit) = coroutineScope {
         val signals = Channel<Signal<S>>(Channel.UNLIMITED)

@@ -436,15 +436,15 @@
     <string name="explore_no_resources_match">No resources match \"%1$s\"</string>
     <string name="explore_search_resources">Search resources</string>
 
-    <!-- favourites -->
-    <string name="favourites_edit_favourites">Edit favorites</string>
-    <string name="favourites_favourite">Favorite</string>
-    <string name="favourites_move_left">Move left</string>
-    <string name="favourites_move_right">Move right</string>
-    <string name="favourites_no_favourites_yet">No favorites yet</string>
-    <string name="favourites_remove_from_favourites">Remove from favorites</string>
-    <string name="favourites_selected">%1$s selected</string>
-    <string name="favourites_show_options">Show options</string>
+    <!-- favorites -->
+    <string name="favorites_edit_favorites">Edit favorites</string>
+    <string name="favorites_favorite">Favorite</string>
+    <string name="favorites_move_left">Move left</string>
+    <string name="favorites_move_right">Move right</string>
+    <string name="favorites_no_favorites_yet">No favorites yet</string>
+    <string name="favorites_remove_from_favorites">Remove from favorites</string>
+    <string name="favorites_selected">%1$s selected</string>
+    <string name="favorites_show_options">Show options</string>
 
     <!-- home -->
     <string name="home_active_port_forward_sessions_with_count">Active port forward sessions (%1$s)</string>

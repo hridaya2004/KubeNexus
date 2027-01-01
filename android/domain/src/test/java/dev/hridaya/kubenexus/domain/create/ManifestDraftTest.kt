@@ -47,7 +47,7 @@ class ManifestDraftTest {
     }
 
     @Test
-    fun `a pod is one container, named and labelled like it`() {
+    fun `a pod is one container, named and labeled like it`() {
         assertEquals(
             """
             apiVersion: v1

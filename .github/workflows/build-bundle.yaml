@@ -106,10 +106,10 @@ jobs:
           cp android/app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/kubenexus-sideload.aab"
           ./gradlew bundleRelease -PplayRelease
 
-      - name: Export licence report
+      - name: Export license report
         run: cmake -B build && cmake --build build --target licenses
 
-      - name: Upload licence report
+      - name: Upload license report
         uses: actions/upload-artifact@v7
         with:
           name: kubenexus-licenses

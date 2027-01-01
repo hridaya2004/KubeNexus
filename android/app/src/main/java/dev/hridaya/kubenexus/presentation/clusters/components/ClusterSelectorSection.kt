@@ -74,7 +74,7 @@ private val TileGap = 8.dp
 /**
  * Home category of clusters: the active one as the page's hero with its live usage, then the
  * others as tiles that switch to them, ending with Manage clusters. Switching makes the two
- * clusters trade places: each card stays the same element and moves, resizes and recolours.
+ * clusters trade places: each card stays the same element and moves, resizes and recolors.
  */
 @Composable
 fun ClusterSelectorSection(
@@ -234,7 +234,7 @@ private fun SharedTransitionScope.ClusterCard(
             val spatial = motion.defaultSpatialSpec<Rect>()
 
             @Composable
-            fun Modifier.travelling(part: String) = sharedBounds(
+            fun Modifier.traveling(part: String) = sharedBounds(
                 sharedContentState = rememberSharedContentState("$part/${cluster.id}"),
                 animatedVisibilityScope = this@AnimatedContent,
                 boundsTransform = { _, _ -> spatial },
@@ -251,16 +251,16 @@ private fun SharedTransitionScope.ClusterCard(
                     usage = usage,
                     turn = turn,
                     modifier = contentModifier,
-                    iconModifier = Modifier.travelling("icon"),
-                    nameModifier = Modifier.travelling("name"),
+                    iconModifier = Modifier.traveling("icon"),
+                    nameModifier = Modifier.traveling("name"),
                 )
             } else {
                 TileContent(
                     label = cluster.name,
                     icon = AppIcons.Outlined.CloudQueue,
                     modifier = contentModifier,
-                    iconModifier = Modifier.travelling("icon"),
-                    labelModifier = Modifier.travelling("name"),
+                    iconModifier = Modifier.traveling("icon"),
+                    labelModifier = Modifier.traveling("name"),
                 )
             }
         }

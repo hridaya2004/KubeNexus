@@ -49,7 +49,7 @@ internal class FakePodRepository : PodRepository {
     }
     val fetches = mutableListOf<LogRequest>()
 
-    /** A followed stream stays open until cancelled, like the real one. */
+    /** A followed stream stays open until canceled, like the real one. */
     var onStream: (ContainerRef) -> Flow<String> = {
         flow {
             emit("${it.container} live")

@@ -25,8 +25,8 @@ import dev.hridaya.kubenexus.ui.theme.StatusColors
 import dev.hridaya.kubenexus.ui.theme.statusColors
 
 /**
- * A health status as a shape, a colour and an icon, so it never rests on the
- * colour alone. [prominent] is for a page's [HeroCard]: solid, and turning once on first load if
+ * A health status as a shape, a color and an icon, so it never rests on the
+ * color alone. [prominent] is for a page's [HeroCard]: solid, and turning once on first load if
  * the thing is alive, and morphing when the status changes. [label] is what a screen reader says; null when the text beside it already
  * says it.
  */

@@ -78,7 +78,7 @@ fun ResourceFieldCard(
     }
 }
 
-/** Object types are capitalised (`PodSpec`, `[]Container`), plain ones are not (`string`). */
+/** Object types are capitalized (`PodSpec`, `[]Container`), plain ones are not (`string`). */
 private val ResourceField.isObject: Boolean
     get() = type.substringAfterLast(']').firstOrNull()?.isUpperCase() == true
 

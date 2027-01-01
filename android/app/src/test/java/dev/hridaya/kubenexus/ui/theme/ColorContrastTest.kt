@@ -11,10 +11,10 @@ import org.junit.Test
 class ColorContrastTest {
 
     @Test
-    fun `default light colours are readable`() = assertReadable(BlueLightColorScheme, LightStatusColors)
+    fun `default light colors are readable`() = assertReadable(BlueLightColorScheme, LightStatusColors)
 
     @Test
-    fun `default dark colours are readable`() = assertReadable(BlueDarkColorScheme, DarkStatusColors)
+    fun `default dark colors are readable`() = assertReadable(BlueDarkColorScheme, DarkStatusColors)
 
     @Test
     fun `dark containers no lighter than the page are lifted off it`() {

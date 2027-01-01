@@ -1,4 +1,4 @@
-package dev.hridaya.kubenexus.data.favourites
+package dev.hridaya.kubenexus.data.favorites
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -6,7 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.data.source.local.readablePreferences
-import dev.hridaya.kubenexus.domain.favourites.FavouriteResourcesRepository
+import dev.hridaya.kubenexus.domain.favorites.FavoriteResourcesRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -18,44 +18,44 @@ import kotlinx.coroutines.withContext
 
 /** Stored as one comma-separated preference; defaults to the kinds Home used to list. */
 @Singleton
-internal class FavouriteResourcesRepositoryImpl @Inject constructor(
+internal class FavoriteResourcesRepositoryImpl @Inject constructor(
     private val dataStore: DataStore<Preferences>,
     private val dispatcherProvider: DispatcherProvider,
-) : FavouriteResourcesRepository {
+) : FavoriteResourcesRepository {
 
-    override fun getFavouritesStream(): Flow<List<String>> = dataStore.readablePreferences
-        .map { preferences -> preferences.favourites() }
+    override fun getFavoritesStream(): Flow<List<String>> = dataStore.readablePreferences
+        .map { preferences -> preferences.favorites() }
         .distinctUntilChanged()
         .flowOn(dispatcherProvider.io)
 
-    override suspend fun addFavourite(typeKey: String) {
+    override suspend fun addFavorite(typeKey: String) {
         requireStorable(typeKey)
         withContext(dispatcherProvider.io) {
             dataStore.edit { preferences ->
-                val current = preferences.favourites()
+                val current = preferences.favorites()
                 if (typeKey !in current) {
-                    preferences[KEY_FAVOURITES] = (current + typeKey).joinToString(SEPARATOR)
+                    preferences[KEY_FAVORITES] = (current + typeKey).joinToString(SEPARATOR)
                 }
             }
         }
     }
 
-    override suspend fun removeFavourite(typeKey: String) {
+    override suspend fun removeFavorite(typeKey: String) {
         withContext(dispatcherProvider.io) {
             dataStore.edit { preferences ->
-                preferences[KEY_FAVOURITES] =
-                    (preferences.favourites() - typeKey).joinToString(SEPARATOR)
+                preferences[KEY_FAVORITES] =
+                    (preferences.favorites() - typeKey).joinToString(SEPARATOR)
             }
         }
     }
 
-    override suspend fun moveFavourite(typeKey: String, toIndex: Int) {
+    override suspend fun moveFavorite(typeKey: String, toIndex: Int) {
         withContext(dispatcherProvider.io) {
             dataStore.edit { preferences ->
-                val current = preferences.favourites().toMutableList()
+                val current = preferences.favorites().toMutableList()
                 if (current.remove(typeKey)) {
                     current.add(toIndex.coerceIn(0, current.size), typeKey)
-                    preferences[KEY_FAVOURITES] = current.joinToString(SEPARATOR)
+                    preferences[KEY_FAVORITES] = current.joinToString(SEPARATOR)
                 }
             }
         }
@@ -65,16 +65,16 @@ internal class FavouriteResourcesRepositoryImpl @Inject constructor(
         require(typeKey.isNotBlank() && SEPARATOR !in typeKey) { "Not a resource type key: '$typeKey'" }
     }
 
-    private fun Preferences.favourites(): List<String> {
-        val stored = this[KEY_FAVOURITES] ?: return DEFAULT_FAVOURITES
+    private fun Preferences.favorites(): List<String> {
+        val stored = this[KEY_FAVORITES] ?: return DEFAULT_FAVORITES
         return stored.split(SEPARATOR).filter { it.isNotBlank() }
     }
 
     companion object {
-        val KEY_FAVOURITES = stringPreferencesKey("key_favourite_resources")
+        val KEY_FAVORITES = stringPreferencesKey("key_favourite_resources")
         private const val SEPARATOR = ","
 
-        private val DEFAULT_FAVOURITES = listOf(
+        private val DEFAULT_FAVORITES = listOf(
             ResourceKinds.Pods,
             ResourceKinds.Deployments,
             ResourceKinds.Services,

@@ -141,7 +141,7 @@ val DarkStatusColors = StatusColors(
     onWarningContainer = Color(0xFFF8DFC7),
 )
 
-/** Statuses in the wallpaper's own colours, told apart by the scheme's primary, tertiary and error. */
+/** Statuses in the wallpaper's own colors, told apart by the scheme's primary, tertiary and error. */
 private fun ColorScheme.toStatusColors() = StatusColors(
     connected = primary,
     connecting = tertiary,

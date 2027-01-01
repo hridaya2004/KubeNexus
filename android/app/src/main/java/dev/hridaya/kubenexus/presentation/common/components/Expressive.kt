@@ -80,7 +80,7 @@ fun iconShape(interactionSource: InteractionSource, held: Boolean = false): Shap
 }
 
 /**
- * A decorative icon in a coloured circle, such as a row's leading icon. Give it the row's
+ * A decorative icon in a colored circle, such as a row's leading icon. Give it the row's
  * [interactionSource] so that pressing the row morphs the icon.
  */
 @Composable
@@ -125,7 +125,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 data class Fact(val label: String, val value: String, val isMonospace: Boolean = false)
 
 /**
- * Labelled values in as many equal columns as fit at [minColumnWidth], which grows with the font
+ * Labeled values in as many equal columns as fit at [minColumnWidth], which grows with the font
  * scale so nothing is cut off.
  */
 @Composable

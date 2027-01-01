@@ -41,7 +41,7 @@ class MapTransformTest {
     }
 
     @Test
-    fun `framing centres what fits`() {
+    fun `framing centers what fits`() {
         val framed = MapTransform.framing(Rect(100f, 100f, 300f, 300f), viewport)
 
         assertEquals(1f, framed.scale)

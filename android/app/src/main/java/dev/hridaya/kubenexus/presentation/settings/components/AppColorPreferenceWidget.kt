@@ -41,7 +41,7 @@ import dev.hridaya.kubenexus.ui.theme.appColorScheme
 import dev.hridaya.kubenexus.ui.theme.appStatusColors
 import dev.hridaya.kubenexus.ui.theme.isDark
 
-/** The app's own colours or the wallpaper's colours, each shown as a small status page in its own colours. */
+/** The app's own colors or the wallpaper's colors, each shown as a small status page in its own colors. */
 @Composable
 fun AppColorPreferenceWidget(
     dynamicColor: Boolean,

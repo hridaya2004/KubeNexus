@@ -23,7 +23,7 @@ Prajapati**, an independent developer ("we", "us").
 | **Cluster details:** name, server address, context, user and namespace | To list your clusters and switch between them |
 | **Cached cluster data:** namespaces, API resources and API schemas | To load faster and work offline. Pods, deployments and other resources are not saved. |
 | **Argo CD sign-in:** server address, user name, session token and the fingerprint of any certificate you chose to trust | To keep you signed in. Encrypted. Your password is never saved. |
-| **Preferences:** theme, favourite resource types, pinned namespaces and log upload services | To remember your choices |
+| **Preferences:** theme, favorite resource types, pinned namespaces and log upload services | To remember your choices |
 | **App logs:** diagnostic messages the app writes about itself | To help you troubleshoot |
 | **Log files you share** | To pass them to the app you pick. Files older than an hour are deleted the next time you share. |
 
@@ -70,7 +70,7 @@ Before every upload, the app names the service and asks you to confirm. Please
 keep in mind:
 
 - **Anyone with the link can read the logs**, and some links can be guessed.
-- The app hides the passwords, tokens and keys it recognises, but **it cannot
+- The app hides the passwords, tokens and keys it recognizes, but **it cannot
   catch every secret**. Logs may also contain server addresses or personal data.
 - The app asks the service to delete the logs after 7 days. Neither you nor we
   can delete them sooner from the app.

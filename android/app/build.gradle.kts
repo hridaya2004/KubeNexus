@@ -207,10 +207,10 @@ aboutLibraries {
         )
 
         // Native components reference these by SPDX id and AboutLibraries pulls the canonical
-        // text from spdx.org. MIT and BSD are the exception: those licence bodies carry a
+        // text from spdx.org. MIT and BSD are the exception: those license bodies carry a
         // "<year> <owner>" placeholder, and both require the project's real copyright notice, so
-        // config/licenses/ supplies them with the notices filled in. Only licences a shipped
-        // component actually uses are listed, so the licences screen shows no stray texts.
+        // config/licenses/ supplies them with the notices filled in. Only licenses a shipped
+        // component actually uses are listed, so the licenses screen shows no stray texts.
         additionalLicenses.addAll(
             "Apache-2.0",
             "mit-with-copyrights",

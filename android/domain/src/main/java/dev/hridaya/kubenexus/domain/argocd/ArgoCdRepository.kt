@@ -23,7 +23,7 @@ interface ArgoCdRepository {
     /**
      * Signs in through the server's identity provider. [openBrowser] gets the page to show.
      * Once the user is done there, [awaitOnScreen] must return only when the app is visible again,
-     * as Android gives it no network behind the browser. Cancelling the call gives the sign-in up.
+     * as Android gives it no network behind the browser. Canceling the call gives the sign-in up.
      */
     suspend fun loginWithSso(
         server: ArgoCdServer,

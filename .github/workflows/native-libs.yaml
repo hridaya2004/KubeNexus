@@ -95,12 +95,12 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-      - name: Check in-app licences are current
+      - name: Check in-app licenses are current
         if: matrix.lib == 'go'
         run: |
           cmake -B build && cmake --build build --target notices
           if ! git diff --exit-code -- android/config; then
-            echo "::error::The in-app licences are out of date. Run 'cmake --build build --target notices' and commit android/config."
+            echo "::error::The in-app licenses are out of date. Run 'cmake --build build --target notices' and commit android/config."
             exit 1
           fi
 

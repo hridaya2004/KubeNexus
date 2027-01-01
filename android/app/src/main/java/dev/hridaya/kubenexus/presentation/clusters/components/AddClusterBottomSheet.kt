@@ -173,7 +173,7 @@ fun AddClusterBottomSheet(
                         )
                     }
                 },
-                // Autocorrect and auto-capitalisation would rewrite YAML keys and tokens as they are typed.
+                // Autocorrect and auto-capitalization would rewrite YAML keys and tokens as they are typed.
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrectEnabled = false,

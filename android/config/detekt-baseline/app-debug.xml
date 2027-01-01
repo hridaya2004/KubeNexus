@@ -27,7 +27,7 @@
     <ID>LongParameterList:NamespaceFilterSheet.kt:private fun LazyListScope.section</ID>
     <ID>LongParameterList:PodTerminalController.kt:PodTerminalController</ID>
     <ID>LongParameterList:TerminalGestures.kt:internal fun Modifier.terminalGestures: Modifier</ID>
-    <ID>LoopWithTooManyJumpStatements:FavouritesSection.kt:while</ID>
+    <ID>LoopWithTooManyJumpStatements:FavoritesSection.kt:while</ID>
     <ID>LoopWithTooManyJumpStatements:FlowBatching.kt:while</ID>
     <ID>LoopWithTooManyJumpStatements:TerminalGestures.kt:while</ID>
     <ID>MagicNumber:AnsiTextParser.kt:30</ID>

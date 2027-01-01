@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the in-app attribution for the native libraries into android/config.
 
-Covers the Go engine (every linked module's licence and NOTICE text, read from the modules
+Covers the Go engine (every linked module's license and NOTICE text, read from the modules
 themselves), the Kubernetes client libraries, and the pinned Ghostty and Zig versions. Every APK
 build runs it through the Makefile, and CI fails if the committed files are out of date.
 """
@@ -83,7 +83,7 @@ def main() -> None:
         licenses = [f for f in files if LICENSE_FILE.match(f)]
         notices = [f for f in files if NOTICE_FILE.match(f)]
         if not licenses:
-            sys.exit(f"{path}@{version} has no licence file")
+            sys.exit(f"{path}@{version} has no license file")
         texts = [(directory / f).read_text(errors="replace").strip() for f in licenses]
         body = []
         if all(is_pure_apache(t) for t in texts):
@@ -97,8 +97,8 @@ def main() -> None:
     content = (
         "Go modules compiled into the Go engine (libkubenexus_client.so).\n\n"
         "Licensed under the Apache License, Version 2.0, with the full text shown under that "
-        "licence:\n\n" + "\n".join(f"  {m}" for m in apache_only) + "\n\n"
-        "The licences and notices below are reproduced from the modules themselves. The unmodified "
+        "license:\n\n" + "\n".join(f"  {m}" for m in apache_only) + "\n\n"
+        "The licenses and notices below are reproduced from the modules themselves. The unmodified "
         "source of each, including those under the Mozilla Public License, is at "
         "https://pkg.go.dev/ followed by its name and version, as in <name>@<version>.\n\n"
         + "\n\n\n".join("=" * 72 + "\n" + s for s in sections) + "\n"
@@ -106,7 +106,7 @@ def main() -> None:
     write_json(CONFIG / "licenses" / "lic_go-module-notices.json", {
         "content": content,
         "hash": "go-module-notices",
-        "name": "Go module licences and notices",
+        "name": "Go module licenses and notices",
         "url": "https://pkg.go.dev",
     })
     write_json(CONFIG / "libraries" / "lib_native_go_modules.json", {

@@ -22,7 +22,7 @@ class ArgoCdInstallerTest {
     }
 
     @Test
-    fun `a cancelled install can be started again`() {
+    fun `a canceled install can be started again`() {
         assertEquals(ArgoCdInstall.NotInstalled, of(SplitInstallSessionStatus.CANCELED))
     }
 }

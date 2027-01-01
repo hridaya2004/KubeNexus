@@ -388,7 +388,7 @@ private fun Section(node: Node, actions: TreeActions) {
                 children.forEachIndexed { index, child ->
                     key(child.path.last()) {
                         if (child.isContainer) {
-                            // Neighbouring entries sit together as one segmented group.
+                            // Neighboring entries sit together as one segmented group.
                             val before = children.take(index).takeLastWhile { it.isContainer }.size
                             val after = children.drop(index + 1).takeWhile { it.isContainer }.size
                             NestedSection(

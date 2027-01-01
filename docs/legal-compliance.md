@@ -23,12 +23,12 @@ terminal core, and do not use its logo.
 
 - **Sign-in page:** must stay a link to the project page, which the guidelines
   expressly permit.
-- **Argo CD row in Explore, and its favourite on Home and in the edit sheet:** not
+- **Argo CD row in Explore, and its favorite on Home and in the edit sheet:** not
   expressly permitted. We show it only to identify the product.
 - Keep the official proportions, and never draw over it or show it more prominently
   than "KubeNexus".
-- Keep the official colours of the colour logo. The favourites show the official
-  one-colour logo in the theme's colours, which the guidelines do not expressly permit.
+- Keep the official colors of the color logo. The favorites show the official
+  one-color logo in the theme's colors, which the guidelines do not expressly permit.
 - If The Linux Foundation objects, go back to a generic icon.
 
 ### Store listing
@@ -37,7 +37,7 @@ terminal core, and do not use its logo.
   [trademark notice](../legal/TRADEMARK-NOTICE.md).
 - Keep the Kubernetes, LF, CNCF, Argo and Ghostty logos out of screenshots and the
   feature graphic. That rules out the Argo CD sign-in page, Explore, and Home with
-  the Argo CD favourite.
+  the Argo CD favorite.
 
 ## Privacy and Play Data safety
 
@@ -52,12 +52,12 @@ not processed ephemerally:
 - **Personal info → User IDs:** the account used to sign in to a cluster or Argo CD.
 - **App activity → Other user-generated content:** logs uploaded to a paste service.
 
-## Third-party licences
+## Third-party licenses
 
 - Declare every new native component in `android/config/libraries/`. The build
   cannot detect a missing one.
 - `cmake --build build --target notices` regenerates the Go, Kubernetes, Ghostty
-  and Zig entries. CI fails if they are stale. The Ghostty, Wuffs and Zig licence
+  and Zig entries. CI fails if they are stale. The Ghostty, Wuffs and Zig license
   texts are copied by hand.
 - Update the versions in the
   [third-party notices](../legal/THIRD-PARTY-NOTICES.md) by hand when bumping

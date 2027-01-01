@@ -5,7 +5,7 @@
   https://github.com/primer/octicons/blob/main/icons/mark-github-24.svg
   Re-run that script rather than editing the path by hand.
 
-  fillColor is opaque black purely as a base; Compose's Icon(tint = ...) recolours it.
+  fillColor is opaque black purely as a base; Compose's Icon(tint = ...) recolors it.
   material-icons-extended dropped its brand icons, which is why this is a local drawable.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

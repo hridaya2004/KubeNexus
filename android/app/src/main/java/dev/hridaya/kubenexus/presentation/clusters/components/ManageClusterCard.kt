@@ -206,7 +206,7 @@ private fun DetailLine(label: String, value: @Composable () -> Unit) {
 
 /**
  * A cluster's scalloped mark. [failing] turns it spiky and [insecure] swaps the cloud for an alert,
- * so trouble shows without colour. [turn] rotates the shape in degrees, while the icon on it stays
+ * so trouble shows without color. [turn] rotates the shape in degrees, while the icon on it stays
  * upright.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

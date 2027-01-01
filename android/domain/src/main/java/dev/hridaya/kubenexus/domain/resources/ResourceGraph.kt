@@ -22,7 +22,7 @@ data class ResourceNode(val type: ResourceType, val summary: KubeObjectSummary) 
 }
 
 /**
- * A connection between two [ResourceNode.id]s, pointing towards the pods: from an owner to what
+ * A connection between two [ResourceNode.id]s, pointing toward the pods: from an owner to what
  * it owns, from an Ingress to its Service, and from a Service or a ConfigMap to the pod.
  */
 data class ResourceEdge(val from: String, val to: String)
@@ -43,10 +43,10 @@ fun groupConnected(objects: Map<ResourceType, List<KubeObjectSummary>>): List<Co
     val nodes = objects.flatMap { (type, summaries) -> summaries.map { ResourceNode(type, it) } }
         .associateBy { it.id }
     val edges = edgesBetween(nodes)
-    val neighbours = HashMap<String, MutableList<String>>()
+    val neighbors = HashMap<String, MutableList<String>>()
     edges.forEach { (from, to) ->
-        neighbours.getOrPut(from) { mutableListOf() } += to
-        neighbours.getOrPut(to) { mutableListOf() } += from
+        neighbors.getOrPut(from) { mutableListOf() } += to
+        neighbors.getOrPut(to) { mutableListOf() } += from
     }
 
     val groupOf = HashMap<String, Int>()
@@ -57,7 +57,7 @@ fun groupConnected(objects: Map<ResourceType, List<KubeObjectSummary>>): List<Co
         val pending = ArrayDeque(listOf(start))
         while (pending.isNotEmpty()) {
             val id = pending.removeLast()
-            if (groupOf.putIfAbsent(id, group) == null) pending += neighbours[id].orEmpty()
+            if (groupOf.putIfAbsent(id, group) == null) pending += neighbors[id].orEmpty()
         }
     }
 

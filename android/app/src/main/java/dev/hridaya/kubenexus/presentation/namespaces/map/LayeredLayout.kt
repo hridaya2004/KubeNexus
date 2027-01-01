@@ -61,9 +61,9 @@ private fun orderedColumns(ids: List<String>, edges: List<ResourceEdge>): List<L
         column.forEachIndexed { row, id -> depth[id] = (row + 0.5f) / column.size }
     columns.forEach(::place)
 
-    fun sortBy(index: Int, neighbours: Map<String, List<String>>) {
+    fun sortBy(index: Int, neighbors: Map<String, List<String>>) {
         columns[index] = columns[index].sortedBy { id ->
-            neighbours[id]?.map { neighbour -> depth.getValue(neighbour) }?.average()?.toFloat() ?: depth.getValue(id)
+            neighbors[id]?.map { neighbor -> depth.getValue(neighbor) }?.average()?.toFloat() ?: depth.getValue(id)
         }
         place(columns[index])
     }

@@ -87,7 +87,7 @@ fun morphingShape(polygon: RoundedPolygon): Shape {
     }
 }
 
-/** These colours, fading from the ones they were before whenever they change. */
+/** These colors, fading from the ones they were before whenever they change. */
 @Composable
 fun TileColors.fading(): TileColors {
     val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()

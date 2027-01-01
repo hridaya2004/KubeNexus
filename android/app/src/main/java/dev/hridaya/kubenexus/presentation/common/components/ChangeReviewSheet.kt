@@ -140,7 +140,7 @@ private fun ChangeRow(change: FieldChange, maskValues: Boolean) {
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f, fill = false),
             )
-            // Said in words, so the meaning never rests on colour.
+            // Said in words, so the meaning never rests on color.
             if (old == null) {
                 Tag(
                     text = stringResource(R.string.common_added),

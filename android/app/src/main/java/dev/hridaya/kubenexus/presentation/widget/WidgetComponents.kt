@@ -57,7 +57,7 @@ import dev.hridaya.kubenexus.ui.theme.appStatusColors
 /** A widget is sent to the launcher whole, so a long list has to end somewhere. */
 private const val MAX_ROWS = 20
 
-/** The app's colours for a widget, where the launcher picks between light and dark. */
+/** The app's colors for a widget, where the launcher picks between light and dark. */
 internal class WidgetColors(context: Context, private val theme: ThemeSettings) {
     private val light = appColorScheme(context, isDark = false, theme.isAmoledDark, theme.isDynamicColor)
     private val dark = appColorScheme(context, isDark = true, theme.isAmoledDark, theme.isDynamicColor)
@@ -109,7 +109,7 @@ internal fun WidgetScaffold(colors: WidgetColors, onClick: Action, content: @Com
 }
 
 /**
- * A number on the shape and colour of the worst of the [rows], what it counts, and the rows
+ * A number on the shape and color of the worst of the [rows], what it counts, and the rows
  * themselves where there is room. A null [count] is one that is not known.
  */
 @Composable

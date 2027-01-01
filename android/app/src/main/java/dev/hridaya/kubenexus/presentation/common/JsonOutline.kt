@@ -31,7 +31,7 @@ sealed interface OutlineRow {
         val isList: Boolean = false,
     ) : OutlineRow
 
-    /** [isVerbatim] when [label] is a key somebody chose rather than a humanised field name. */
+    /** [isVerbatim] when [label] is a key somebody chose rather than a humanized field name. */
     data class Value(
         override val depth: Int,
         override val path: String,

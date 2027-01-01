@@ -171,7 +171,7 @@ private fun OutlineRows(rows: List<OutlineRow>) {
     while (index < blocks.size) {
         val start = index
         if (blocks[start].isAccordion) {
-            // Neighbouring accordions sit together as one segmented group.
+            // Neighboring accordions sit together as one segmented group.
             while (index < blocks.size && blocks[index].isAccordion) index++
             val run = blocks.subList(start, index)
             val canAnyOpen = run.any { block ->
@@ -338,7 +338,7 @@ private fun Accordion(
         label = "foldChevron",
     )
 
-    // Full width, so a group has the same margin on both sides; nesting shows by colour.
+    // Full width, so a group has the same margin on both sides; nesting shows by color.
     val nesting = LocalFoldNesting.current
     Surface(
         shape = ListItemDefaults.segmentedShapes(index = position, count = count).shape,

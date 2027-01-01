@@ -162,12 +162,12 @@ class DetailLoaderTest {
     @Test
     fun `a new load cancels what followed the last one`() = runTest(dispatcher) {
         given(Result.Success(old))
-        var cancelled = 0
+        var canceled = 0
         val loader = loader { _, _ ->
             try {
                 awaitCancellation()
             } finally {
-                cancelled++
+                canceled++
             }
         }
         loader.load()
@@ -176,6 +176,6 @@ class DetailLoaderTest {
         loader.load()
         runCurrent()
 
-        assertEquals(1, cancelled)
+        assertEquals(1, canceled)
     }
 }

@@ -101,7 +101,7 @@ internal class ArgoCdRepositoryImpl @Inject constructor(
             .flatMap { login ->
                 login.use {
                     openBrowser(it.url)
-                    it.cancellableAnswer().flatMap { _ ->
+                    it.cancelableAnswer().flatMap { _ ->
                         awaitOnScreen()
                         it.token()
                     }
@@ -110,8 +110,8 @@ internal class ArgoCdRepositoryImpl @Inject constructor(
             .flatMap { store(server, it, ownsToken = true) }
     }
 
-    /** The native wait cannot be interrupted, so a cancelled one is ended by closing the login. */
-    private suspend fun ArgoCdSsoLogin.cancellableAnswer(): Result<Unit> = coroutineScope {
+    /** The native wait cannot be interrupted, so a canceled one is ended by closing the login. */
+    private suspend fun ArgoCdSsoLogin.cancelableAnswer(): Result<Unit> = coroutineScope {
         val answer = async { awaitAnswer() }
         try {
             answer.await()

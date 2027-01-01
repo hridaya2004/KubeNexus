@@ -149,7 +149,7 @@ func TestStartExecSession_StreamsToCallback(t *testing.T) {
 	}
 }
 
-// With a TTY there is no separate stderr stream, matching kubectl behaviour.
+// With a TTY there is no separate stderr stream, matching kubectl behavior.
 func TestStartExecSession_TTYHasNoStderrStream(t *testing.T) {
 	c := newOfflineClient(t)
 

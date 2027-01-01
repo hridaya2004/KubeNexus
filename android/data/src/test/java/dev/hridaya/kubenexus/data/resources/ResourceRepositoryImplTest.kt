@@ -682,7 +682,7 @@ class ResourceRepositoryImplTest {
         assertEquals(Result.Error(AppError.Network("connection reset by peer")), result)
     }
 
-    // A cancelled call (the screen closed, or a newer refresh replaced it) is not a failure:
+    // A canceled call (the screen closed, or a newer refresh replaced it) is not a failure:
     // it must reach the caller as cancellation, not be logged and returned as an error.
     @Test
     fun `cancellation propagates instead of being reported as a failed request`() =

@@ -58,7 +58,7 @@ fun EventCard(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.padding(16.dp),
         ) {
-            // The word, not only the colour, says that something is wrong.
+            // The word, not only the color, says that something is wrong.
             Text(
                 text = listOfNotNull("Warning".takeIf { event.isWarning }, event.reason)
                     .joinToString(" \u00b7 "),

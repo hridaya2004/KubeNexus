@@ -13,7 +13,7 @@ clusters: no account, no server in between, no ads or analytics.
   <img src="docs/images/5-scale.png" width="24%" alt="A deployment, with scale and restart">
   <img src="docs/images/6-edit.png" width="24%" alt="Reviewing an edit before saving it">
   <img src="docs/images/7-port-forward.png" width="24%" alt="A service with a forwarded port">
-  <img src="docs/images/8-colours.png" width="24%" alt="The app in several colour themes">
+  <img src="docs/images/8-colors.png" width="24%" alt="The app in several color themes">
 </p>
 
 ## Features
@@ -26,21 +26,24 @@ clusters: no account, no server in between, no ads or analytics.
 - **Deployments**: scale, restart and read logs.
 - **Port forwarding**: reach a service from your phone, even with the app in the background.
 - **Argo CD**: see what is out of sync, compare, sync and roll back applications.
-- **Widgets**: pods that need attention, cluster usage, Argo CD and port forwards on the home screen.
-- **Themes**: light, dark, or colours from your wallpaper.
+- **Widgets**: pods that need attention, cluster usage, Argo CD and port forwards on the home
+  screen.
+- **Themes**: light, dark, or colors from your wallpaper.
 
 CPU and memory usage need [metrics-server](https://github.com/kubernetes-sigs/metrics-server) in the
 cluster.
 
-A kubeconfig that signs in through a credential plugin, as the ones from `aws`, `gcloud` and `kubelogin`
-do, won't work: those programs don't exist on Android. Use one with a token or client certificate.
+A kubeconfig that signs in through a credential plugin, as the ones from `aws`, `gcloud` and
+`kubelogin` do, won't work: those programs don't exist on Android. Use one with a token or client
+certificate.
 
 ## Security
 
-Kubeconfigs are encrypted with AES-256-GCM, using a key held in the Android Keystore, and are left out
-of backups. If you add one with full control of its cluster, the app offers to create a service account
-with less access and an expiry date, and to save only that. Delete the `kubenexus` namespace to revoke
-every token made this way. See the [privacy policy](legal/PRIVACY-POLICY.md) for everything the app stores and sends.
+Kubeconfigs are encrypted with AES-256-GCM, using a key held in the Android Keystore, and are left
+out of backups. If you add one with full control of its cluster, the app offers to create a service
+account with less access and an expiry date, and to save only that. Delete the `kubenexus` namespace
+to revoke every token made this way. See the [privacy policy](legal/PRIVACY-POLICY.md) for
+everything the app stores and sends.
 
 ## Building
 
@@ -59,8 +62,8 @@ cmake -B build
 cmake --build build --target install-debug
 ```
 
-This also installs the pinned NDK, accepting its licence for you, and builds the native libraries.
-Afterwards the project opens in Android Studio as usual.
+This also installs the pinned NDK, accepting its license for you, and builds the native libraries.
+Afterward the project opens in Android Studio as usual.
 
 | Target | What it does |
 |---|---|
@@ -69,7 +72,8 @@ Afterwards the project opens in Android Studio as usual.
 | `lint` | Run every linter and the architecture tests |
 | `fmt` | Format the Kotlin, Go, Zig and C sources |
 
-Release builds are signed with the debug key unless `KEYSTORE_PATH` is set, so don't distribute those.
+Release builds are signed with the debug key unless `KEYSTORE_PATH` is set, so don't distribute
+those.
 
 Run the tests, once the native libraries are built, with:
 
@@ -95,7 +99,7 @@ Run the tests, once the native libraries are built, with:
 
 [Apache License 2.0](LICENSE). Third-party components are listed in [NOTICE](NOTICE) and
 [legal/THIRD-PARTY-NOTICES.md](legal/THIRD-PARTY-NOTICES.md). The KubeNexus name, logo and icons are
-not covered by the licence; see the [trademark notice](legal/TRADEMARK-NOTICE.md).
+not covered by the license; see the [trademark notice](legal/TRADEMARK-NOTICE.md).
 
-Kubernetes is a registered trademark of LF Projects, LLC, and Argo of The Linux Foundation. KubeNexus
-is not affiliated with or endorsed by either, or by the Kubernetes project.
+Kubernetes is a registered trademark of LF Projects, LLC, and Argo of The Linux Foundation.
+KubeNexus is not affiliated with or endorsed by either, or by the Kubernetes project.

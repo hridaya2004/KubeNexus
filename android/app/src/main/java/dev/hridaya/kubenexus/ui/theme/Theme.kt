@@ -43,8 +43,8 @@ fun ThemeMode.isDark(): Boolean {
 }
 
 /**
- * Material's top app bar colours, except that the bar always sits on the page background, so a
- * scrolled or collapsed bar never lifts to a contrasting container colour in any theme.
+ * Material's top app bar colors, except that the bar always sits on the page background, so a
+ * scrolled or collapsed bar never lifts to a contrasting container color in any theme.
  */
 @Composable
 fun appBarColors(): TopAppBarColors = TopAppBarDefaults.topAppBarColors(
@@ -52,7 +52,7 @@ fun appBarColors(): TopAppBarColors = TopAppBarDefaults.topAppBarColors(
     scrolledContainerColor = MaterialTheme.colorScheme.background,
 )
 
-/** The wallpaper's colours if [dynamicColor], the app's own faded blue otherwise. */
+/** The wallpaper's colors if [dynamicColor], the app's own faded blue otherwise. */
 fun appColorScheme(
     context: Context,
     isDark: Boolean,
@@ -78,7 +78,7 @@ fun appColorScheme(
 internal fun ColorScheme.withLegibleContainers(): ColorScheme =
     if (surfaceContainer.luminance() > background.luminance()) this else withTintedContainers()
 
-/** Containers that step up from the background in the scheme's own primary colour. */
+/** Containers that step up from the background in the scheme's own primary color. */
 private fun ColorScheme.withTintedContainers(): ColorScheme {
     fun tint(alpha: Float) = primary.copy(alpha = alpha).compositeOver(background)
     return copy(

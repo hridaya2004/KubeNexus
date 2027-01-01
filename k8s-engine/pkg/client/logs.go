@@ -89,7 +89,7 @@ func readTail(r io.Reader, limit int) (data []byte, truncated bool, err error) {
 	for {
 		n, readErr := r.Read(chunk)
 		buf = append(buf, chunk[:n]...)
-		// Compact only once the buffer is well past the limit, so the copy is amortised.
+		// Compact only once the buffer is well past the limit, so the copy is amortized.
 		if len(buf) > 2*limit {
 			buf = append(buf[:0], buf[len(buf)-limit:]...)
 			truncated = true

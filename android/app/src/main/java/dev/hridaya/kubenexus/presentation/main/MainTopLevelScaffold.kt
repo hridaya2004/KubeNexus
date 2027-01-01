@@ -39,7 +39,7 @@ import dev.hridaya.kubenexus.presentation.clusters.ClustersViewModel
 import dev.hridaya.kubenexus.presentation.common.HandleBack
 import dev.hridaya.kubenexus.presentation.common.LocalTabReselect
 import dev.hridaya.kubenexus.presentation.explore.ExploreHubScreen
-import dev.hridaya.kubenexus.presentation.favourites.FavouritesViewModel
+import dev.hridaya.kubenexus.presentation.favorites.FavoritesViewModel
 import dev.hridaya.kubenexus.presentation.home.HomeRoute
 import dev.hridaya.kubenexus.presentation.home.HomeUiAction
 import dev.hridaya.kubenexus.presentation.home.HomeViewModel
@@ -68,7 +68,7 @@ internal fun MainTopLevelScaffold(
     tabStateHolder: SaveableStateHolder,
     modifier: Modifier = Modifier,
 ) {
-    val favouritesViewModel: FavouritesViewModel = hiltViewModel()
+    val favoritesViewModel: FavoritesViewModel = hiltViewModel()
     val argoCdInstaller = LocalArgoCdInstaller.current
     val currentDestination = navigation.currentDestination
 
@@ -162,7 +162,7 @@ internal fun MainTopLevelScaffold(
                             HomeRoute(
                                 homeViewModel = homeViewModel,
                                 clustersViewModel = clustersViewModel,
-                                favouritesViewModel = favouritesViewModel,
+                                favoritesViewModel = favoritesViewModel,
                                 onAddCluster = onAddCluster,
                                 onNavigateToManageClusters = { navigation.open(Screen.ManageClusters) },
                                 onOpenResources = { navigation.open(Screen.ResourceList(it.key)) },

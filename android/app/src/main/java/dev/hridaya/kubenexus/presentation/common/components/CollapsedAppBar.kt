@@ -14,7 +14,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 
 /**
- * Scroll behaviour of a two-row app bar that opens collapsed, to leave room for the page, and
+ * Scroll behavior of a two-row app bar that opens collapsed, to leave room for the page, and
  * expands when pulled down from the top. [expandedHeight] is the bar's default from
  * [TopAppBarDefaults].
  */

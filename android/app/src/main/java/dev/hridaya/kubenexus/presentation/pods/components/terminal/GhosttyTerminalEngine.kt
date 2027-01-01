@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * Threading: remote output arrives on a native (Go) thread, while resize, scroll, input
  * encoding, clear and destroy come from the main thread. The native terminal is not
  * thread-safe, so every native call, and every read or write of [handle], happens under
- * [lock]; an unsynchronised resize during output or a destroy during a write would corrupt
+ * [lock]; an unsynchronized resize during output or a destroy during a write would corrupt
  * or free memory still in use.
  *
  * Writes to the remote session block until the other side reads them, so they are made on a

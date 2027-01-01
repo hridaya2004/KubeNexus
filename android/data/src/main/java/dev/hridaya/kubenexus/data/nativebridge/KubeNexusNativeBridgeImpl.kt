@@ -128,7 +128,7 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
 
     /**
      * Returns a cached Go client for this kubeconfig, creating one if needed.
-     * Synchronised because bridge methods are called from repository coroutines
+     * Synchronized because bridge methods are called from repository coroutines
      * on the IO dispatcher and [LinkedHashMap] is not thread safe.
      */
     private fun clientFor(rawKubeconfig: String): Client_ = synchronized(clientCache) {

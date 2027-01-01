@@ -16,7 +16,7 @@ import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
 /**
  * What can be done to the object of a page, side by side. A pressed button grows into its
- * neighbours, and those that do not fit move into a menu.
+ * neighbors, and those that do not fit move into a menu.
  */
 @Composable
 internal fun ActionGroup(actions: List<OverflowItem>, modifier: Modifier = Modifier) {

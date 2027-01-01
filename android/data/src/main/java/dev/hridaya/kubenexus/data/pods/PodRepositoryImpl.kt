@@ -62,7 +62,7 @@ internal class PodRepositoryImpl @Inject constructor(
 
         // Callbacks arrive on a native thread. trySendBlocking applies backpressure to
         // the Go reader instead of dropping lines once the channel buffer is full, and
-        // fails fast once the flow is cancelled and the channel closed.
+        // fails fast once the flow is canceled and the channel closed.
         val listener = object : LogStreamListener {
             override fun onLine(line: String) {
                 trySendBlocking(line)

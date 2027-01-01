@@ -18,7 +18,7 @@ built on. All other trademarks belong to their owners.
 ## The KubeNexus name and logo
 
 The KubeNexus name, logo and icon belong to Hridaya Prajapati. The open-source
-licence covers the code, not these.
+license covers the code, not these.
 
 **You may** say that your work is based on, compatible with or a fork of
 KubeNexus, as long as that is true.

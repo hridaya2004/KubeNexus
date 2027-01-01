@@ -73,7 +73,7 @@ class PortForwardNotificationManager @Inject constructor(
 
         val single = activeSessions.singleOrNull()
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            // Status bar icons are drawn as alpha masks; the full-colour launcher icon
+            // Status bar icons are drawn as alpha masks; the full-color launcher icon
             // rendered as a solid blob.
             .setSmallIcon(R.drawable.ic_stat_port_forward)
             .setOngoing(true)

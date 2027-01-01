@@ -5,7 +5,7 @@ project(KubeNexus NONE)
 # which defeats the CI cache of the native libraries.
 include(cmake/versions.cmake)
 
-set(LICENSES_DIR legal/compliance CACHE STRING "Where the licences target writes its report")
+set(LICENSES_DIR legal/compliance CACHE STRING "Where the licenses target writes its report")
 cmake_path(ABSOLUTE_PATH LICENSES_DIR BASE_DIRECTORY ${CMAKE_SOURCE_DIR} NORMALIZE OUTPUT_VARIABLE LICENSES_OUT)
 
 set(JNI_LIBS ${CMAKE_SOURCE_DIR}/android/app/src/main/jniLibs)

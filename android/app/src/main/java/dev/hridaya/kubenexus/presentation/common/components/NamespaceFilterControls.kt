@@ -44,7 +44,7 @@ private fun namespaceFilterDescription(selected: Set<String>): String {
 
 /**
  * Opens the namespace picker. The badge counts the selected namespaces, and the button takes the
- * primary container colour while a filter is active. An empty [selected] means every namespace.
+ * primary container color while a filter is active. An empty [selected] means every namespace.
  */
 @Composable
 fun NamespaceFilterButton(

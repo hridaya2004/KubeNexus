@@ -50,10 +50,10 @@ import dev.hridaya.kubenexus.presentation.common.components.ScalingTopAppBar
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
 import dev.hridaya.kubenexus.presentation.common.components.itemMotion
 import dev.hridaya.kubenexus.presentation.common.rememberFabVisible
-import dev.hridaya.kubenexus.presentation.favourites.ArgoCdFavourite
-import dev.hridaya.kubenexus.presentation.favourites.FavouritesSection
-import dev.hridaya.kubenexus.presentation.favourites.FavouritesUiAction
-import dev.hridaya.kubenexus.presentation.favourites.FavouritesViewModel
+import dev.hridaya.kubenexus.presentation.favorites.ArgoCdFavorite
+import dev.hridaya.kubenexus.presentation.favorites.FavoritesSection
+import dev.hridaya.kubenexus.presentation.favorites.FavoritesUiAction
+import dev.hridaya.kubenexus.presentation.favorites.FavoritesViewModel
 import dev.hridaya.kubenexus.presentation.home.components.CreateFabMenu
 import dev.hridaya.kubenexus.presentation.home.components.HomeWorkloadsList
 import dev.hridaya.kubenexus.presentation.home.components.NeedsAttentionSection
@@ -67,7 +67,7 @@ import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 fun HomeRoute(
     homeViewModel: HomeViewModel,
     clustersViewModel: ClustersViewModel,
-    favouritesViewModel: FavouritesViewModel,
+    favoritesViewModel: FavoritesViewModel,
     onAddCluster: () -> Unit,
     onNavigateToManageClusters: () -> Unit,
     onOpenResources: (ResourcePresentation<*>) -> Unit,
@@ -81,7 +81,7 @@ fun HomeRoute(
 ) {
     val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val clustersState by clustersViewModel.uiState.collectAsStateWithLifecycle()
-    val favourites by favouritesViewModel.favourites.collectAsStateWithLifecycle()
+    val favorites by favoritesViewModel.favorites.collectAsStateWithLifecycle()
     val customResources by homeViewModel.customResources.collectAsStateWithLifecycle()
 
     HomeScreen(
@@ -90,7 +90,7 @@ fun HomeRoute(
         clustersState = clustersState,
         onAction = homeViewModel::onAction,
         onAddCluster = onAddCluster,
-        creatableResources = favourites.orEmpty().filterIsInstance<ResourcePresentation<*>>(),
+        creatableResources = favorites.orEmpty().filterIsInstance<ResourcePresentation<*>>(),
         onCreateResource = onCreateResource,
         activePortForwardCount = activePortForwardCount,
         onOpenPortForwardSessions = onOpenPortForwardSessions,
@@ -105,27 +105,27 @@ fun HomeRoute(
             onOpenPod = onOpenPod,
             onOpenTroubledPods = onOpenTroubledPods,
         ) {
-            FavouritesSection(
-                favourites = favourites,
+            FavoritesSection(
+                favorites = favorites,
                 customResources = customResources,
                 lastRefreshedAt = uiState.lastRefreshedAt,
                 onOpen = {
                     when (it) {
                         is ResourcePresentation<*> -> onOpenResources(it)
-                        ArgoCdFavourite -> onOpenArgoCd()
+                        ArgoCdFavorite -> onOpenArgoCd()
                     }
                 },
-                onAddFavourite = { favouritesViewModel.onAction(FavouritesUiAction.AddFavourite(it)) },
-                onRemoveFavourite = {
-                    favouritesViewModel.onAction(
-                        FavouritesUiAction.RemoveFavourite(
+                onAddFavorite = { favoritesViewModel.onAction(FavoritesUiAction.AddFavorite(it)) },
+                onRemoveFavorite = {
+                    favoritesViewModel.onAction(
+                        FavoritesUiAction.RemoveFavorite(
                             it,
                         ),
                     )
                 },
-                onMoveFavourite = { presentation, toIndex ->
-                    favouritesViewModel.onAction(
-                        FavouritesUiAction.MoveFavourite(presentation, toIndex),
+                onMoveFavorite = { presentation, toIndex ->
+                    favoritesViewModel.onAction(
+                        FavoritesUiAction.MoveFavorite(presentation, toIndex),
                     )
                 },
             )
@@ -133,7 +133,7 @@ fun HomeRoute(
     }
 }
 
-/** Home tab categories: the cluster picker, [favourites], then the pods that are not well. */
+/** Home tab categories: the cluster picker, [favorites], then the pods that are not well. */
 @Composable
 private fun HomeCategoriesList(
     clustersState: ClustersUiState,
@@ -143,7 +143,7 @@ private fun HomeCategoriesList(
     troubledPods: List<ResourceRow>,
     onOpenPod: (ResourceRow) -> Unit,
     onOpenTroubledPods: () -> Unit,
-    favourites: @Composable () -> Unit,
+    favorites: @Composable () -> Unit,
 ) {
     LazyColumn(
         state = listState,
@@ -164,8 +164,8 @@ private fun HomeCategoriesList(
             )
         }
 
-        item(key = "category/Favourite", contentType = "favourite") {
-            favourites()
+        item(key = "category/Favorite", contentType = "favorite") {
+            favorites()
         }
 
         if (troubledPods.isNotEmpty()) {

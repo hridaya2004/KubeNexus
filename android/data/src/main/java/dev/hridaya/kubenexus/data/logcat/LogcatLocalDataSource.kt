@@ -54,7 +54,7 @@ internal class DefaultLogcatLocalDataSource @Inject constructor(private val disp
      *
      * Snapshots are conflated, since only the latest matters, and sent at most every
      * [EMIT_INTERVAL_MS]; a timer flushes the last lines of a burst even when nothing follows.
-     * Cancelling the collector destroys the logcat process straight away, which also unblocks
+     * Canceling the collector destroys the logcat process straight away, which also unblocks
      * the reader waiting in readLine().
      */
     override fun streamLogs(maxBufferSize: Int): Flow<List<LogcatEntry>> = callbackFlow {

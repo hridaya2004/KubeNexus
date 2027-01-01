@@ -61,9 +61,9 @@ import dev.hridaya.kubenexus.ui.icons.AppIcons
 private const val SOURCE_URL = "https://github.com/hridaya2004/kubenexus"
 
 /**
- * In-app licence attribution, reached from Settings -> About.
+ * In-app license attribution, reached from Settings -> About.
  *
- * The MIT licence covering the bundled Ghostty core requires its notice to travel with the binary
+ * The MIT license covering the bundled Ghostty core requires its notice to travel with the binary
  * a user holds, so a notice living only in the repository does not satisfy it. If this renders
  * empty in a release build, the shrinker stripped `R.raw.aboutlibraries` — see res/raw/keep.xml.
  */

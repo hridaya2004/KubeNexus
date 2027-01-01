@@ -3,8 +3,8 @@
 KubeNexus is built with the open-source software listed here. We are grateful to
 everyone who makes it.
 
-The app shows every component with its licence in **Settings → About → Open source
-licenses**. This page covers the main ones. KubeNexus's own licence is in
+The app shows every component with its license in **Settings → About → Open source
+licenses**. This page covers the main ones. KubeNexus's own license is in
 [LICENSE](../LICENSE).
 
 ## Ghostty
@@ -72,9 +72,9 @@ Argo CD support uses the project's own API client, unmodified.
 - **Copyright:** The Argo Authors
 
 The Argo logo comes from the CNCF artwork repository, in
-[colour](https://github.com/cncf/artwork/blob/main/projects/argo/icon/color/argo-icon-color.svg) and
-[one colour](https://github.com/cncf/artwork/blob/main/projects/argo/icon/black/argo-icon-black.svg).
-It belongs to The Linux Foundation and is not under an open-source licence. See
+[color](https://github.com/cncf/artwork/blob/main/projects/argo/icon/color/argo-icon-color.svg) and
+[one color](https://github.com/cncf/artwork/blob/main/projects/argo/icon/black/argo-icon-black.svg).
+It belongs to The Linux Foundation and is not under an open-source license. See
 the [trademark notice](TRADEMARK-NOTICE.md). If you have a concern about its use, email
 [info.hridayaprajapati@gmail.com](mailto:info.hridayaprajapati@gmail.com).
 
@@ -85,14 +85,14 @@ the [trademark notice](TRADEMARK-NOTICE.md). If you have a concern about its use
 | Wuffs (image decoding) | [MIT](../android/config/licenses/lic_wuffs-mit.json) | 2023 The Wuffs Authors |
 | Zig standard library | [MIT](../android/config/licenses/lic_zig-mit.json) | Zig contributors |
 | Go runtime, standard library and gomobile bindings | [BSD-3-Clause](../android/config/licenses/lic_go-bsd-3-clause.json) | 2009 The Go Authors |
-| Other Go modules | [Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC and MPL-2.0](../android/config/licenses/lic_go-module-notices.json) | Listed with each licence |
+| Other Go modules | [Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC and MPL-2.0](../android/config/licenses/lic_go-module-notices.json) | Listed with each license |
 
 Four of the Go modules are under the Mozilla Public License 2.0 and are used
 unmodified: `filepath-securejoin`, `go-cleanhttp`, `go-retryablehttp` and
-`r3labs/diff`. The licences screen in the app says where to find their source.
+`r3labs/diff`. The licenses screen in the app says where to find their source.
 
 Some packages are downloaded to build Ghostty but are not part of the app: aro,
-translate_c, uucode, zlib, afl++ (GPL-2.0), Nerd Fonts (SIL OFL 1.1) and colour
+translate_c, uucode, zlib, afl++ (GPL-2.0), Nerd Fonts (SIL OFL 1.1) and color
 themes.
 
 ## Android libraries
