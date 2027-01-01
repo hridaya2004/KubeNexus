@@ -1,7 +1,13 @@
 package dev.hridaya.kubenexus.data.clusters
 
 import dev.hridaya.kubenexus.core.common.util.K8sNames
+import dev.hridaya.kubenexus.data.source.remote.dto.K8sJson
 import dev.hridaya.kubenexus.domain.clusters.Cluster
+import java.time.Instant
+import java.util.Base64
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
 import org.snakeyaml.engine.v2.api.Load
 import org.snakeyaml.engine.v2.api.LoadSettings
 
@@ -65,21 +71,31 @@ internal object KubeconfigParser {
             "No Kubernetes API server URL found in kubeconfig. Please verify the 'clusters.cluster.server' field."
         }
 
+        val userName = context.string("user")
         val finalClusterName = customName?.trim()?.takeIf { it.isNotEmpty() } ?: clusterRef
 
         return ParsedKubeconfig(
             clusterName = finalClusterName,
             serverUrl = serverUrl,
             contextName = currentContext,
-            userName = context.string("user"),
+            userName = userName,
             namespace = context.string("namespace").ifBlank { K8sNames.DEFAULT_NAMESPACE },
             rawKubeconfig = trimmed,
             certificateAuthorityData = cluster.string("certificate-authority-data")
                 .ifBlank { null },
             shouldSkipTlsVerify = cluster.string("insecure-skip-tls-verify")
                 .equals("true", ignoreCase = true),
+            tokenExpiresAt = root.namedEntry("users", "user", userName)?.string("token")
+                ?.let(::jwtExpiry),
         )
     }
+
+    /** The `exp` claim of a JWT, or null for a token that is not one or never expires. */
+    private fun jwtExpiry(token: String): Instant? = runCatching {
+        val claims = Base64.getUrlDecoder().decode(token.split(".")[1]).decodeToString()
+        K8sJson.parseToJsonElement(claims).jsonObject["exp"]?.jsonPrimitive?.long
+            ?.let(Instant::ofEpochSecond)
+    }.getOrNull()
 
     /**
      * Finds `name` in a kubeconfig list such as `clusters:` and returns its body, e.g. the

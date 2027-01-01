@@ -12,6 +12,7 @@ import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.domain.clusters.ClusterHealth
 import dev.hridaya.kubenexus.domain.clusters.ClusterInfo
 import dev.hridaya.kubenexus.domain.clusters.ClusterRepository
+import dev.hridaya.kubenexus.domain.clusters.LimitedAccess
 import dev.hridaya.kubenexus.domain.resources.ResourceType
 import java.util.UUID
 import javax.inject.Inject
@@ -38,12 +39,29 @@ internal class ClusterRepositoryImpl @Inject constructor(
         .map { it?.toDomain(encryptor) }
         .flowOn(dispatcherProvider.io)
 
+    override suspend fun hasAdminAccess(kubeconfigRaw: String): Result<Boolean> =
+        guarded(unknown("Failed to connect to the cluster.")) {
+            val parsed = KubeconfigParser.parse(kubeconfigRaw)
+            connectionTester.testConnection(parsed)
+            // A reachable cluster that cannot answer this can still be added as it is.
+            Result.Success(nativeBridge.hasAdminAccess(parsed.rawKubeconfig).getOrNull() == true)
+        }
+
     override suspend fun addCluster(
         kubeconfigRaw: String,
         customName: String?,
         setAsActive: Boolean,
+        limitedAccess: LimitedAccess?,
     ): Result<Cluster> = guarded(unknown("Failed to add cluster due to unknown error.")) {
-        val parsed = KubeconfigParser.parse(kubeconfigRaw, customName)
+        val given = KubeconfigParser.parse(kubeconfigRaw, customName)
+        val parsed = if (limitedAccess == null) {
+            given
+        } else {
+            when (val limited = nativeBridge.createLimitedKubeconfig(given.rawKubeconfig, limitedAccess)) {
+                is Result.Success -> KubeconfigParser.parse(limited.data, customName)
+                is Result.Error -> return@guarded limited
+            }
+        }
         connectionTester.testConnection(parsed)
 
         val clusterId = UUID.randomUUID().toString()
@@ -56,11 +74,13 @@ internal class ClusterRepositoryImpl @Inject constructor(
             namespace = parsed.namespace,
             isActive = setAsActive,
             shouldSkipTlsVerify = parsed.shouldSkipTlsVerify,
+            accessExpiresAt = parsed.tokenExpiresAt,
         )
 
         clusterDao.addCluster(
             newCluster.toEntity(parsed.rawKubeconfig, encryptor, System.currentTimeMillis()),
         )
+        if (limitedAccess != null) nativeBridge.forgetClient(given.rawKubeconfig)
 
         Result.Success(newCluster)
     }

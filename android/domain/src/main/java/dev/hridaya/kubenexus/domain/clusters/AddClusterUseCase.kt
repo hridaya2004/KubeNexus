@@ -8,5 +8,7 @@ class AddClusterUseCase @Inject constructor(private val repository: ClusterRepos
         kubeconfigRaw: String,
         customName: String?,
         setAsActive: Boolean,
-    ): Result<Cluster> = repository.addCluster(kubeconfigRaw, customName, setAsActive)
+        limitedAccess: LimitedAccess? = null,
+    ): Result<Cluster> =
+        repository.addCluster(kubeconfigRaw, customName, setAsActive, limitedAccess)
 }

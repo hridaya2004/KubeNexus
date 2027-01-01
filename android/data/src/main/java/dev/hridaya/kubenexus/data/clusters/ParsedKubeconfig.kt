@@ -1,5 +1,7 @@
 package dev.hridaya.kubenexus.data.clusters
 
+import java.time.Instant
+
 /** A kubeconfig as parsed for adding a cluster. It holds credentials, so it stays in the data layer. */
 internal data class ParsedKubeconfig(
     val clusterName: String,
@@ -10,6 +12,7 @@ internal data class ParsedKubeconfig(
     val rawKubeconfig: String,
     val certificateAuthorityData: String? = null,
     val shouldSkipTlsVerify: Boolean = false,
+    val tokenExpiresAt: Instant? = null,
 ) {
     // The generated toString would print the kubeconfig's credentials.
     override fun toString(): String =

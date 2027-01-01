@@ -38,7 +38,9 @@ do, won't work: those programs don't exist on Android. Use one with a token or c
 ## Security
 
 Kubeconfigs are encrypted with AES-256-GCM, using a key held in the Android Keystore, and are left out
-of backups. See the [privacy policy](legal/PRIVACY-POLICY.md) for everything the app stores and sends.
+of backups. If you add one with full control of its cluster, the app offers to create a service account
+with less access and an expiry date, and to save only that. Delete the `kubenexus` namespace to revoke
+every token made this way. See the [privacy policy](legal/PRIVACY-POLICY.md) for everything the app stores and sends.
 
 ## Building
 

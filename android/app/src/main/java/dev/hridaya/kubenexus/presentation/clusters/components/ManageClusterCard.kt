@@ -60,6 +60,10 @@ import dev.hridaya.kubenexus.presentation.common.components.morphingShape
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import dev.hridaya.kubenexus.ui.theme.statusColors
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @Composable
 fun ManageClusterCard(
@@ -74,7 +78,9 @@ fun ManageClusterCard(
 ) {
     val isActive = cluster.isActive
     val scheme = MaterialTheme.colorScheme
-    val isFailing = testStatus == ClusterTestStatus.UNHEALTHY || cluster.areCredentialsUnavailable
+    val isExpired = cluster.accessExpiresAt?.isBefore(Instant.now()) == true
+    val isFailing =
+        testStatus == ClusterTestStatus.UNHEALTHY || cluster.areCredentialsUnavailable || isExpired
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = shape,
@@ -128,7 +134,9 @@ fun ManageClusterCard(
             }
 
             if (cluster.areCredentialsUnavailable) {
-                CredentialsWarning()
+                CredentialsWarning(stringResource(R.string.clusters_cant_read_saved_credentials_delete))
+            } else if (isExpired) {
+                CredentialsWarning(stringResource(R.string.clusters_access_expired))
             }
 
             Row(
@@ -164,6 +172,13 @@ private fun ClusterDetails(cluster: Cluster) {
     }
     address.port?.let { DetailLine(stringResource(R.string.common_port), it.toString()) }
     DetailLine(stringResource(R.string.clusters_context), cluster.contextName)
+    cluster.accessExpiresAt?.let { expiresAt ->
+        val date = remember(expiresAt) {
+            DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+                .format(expiresAt.atZone(ZoneId.systemDefault()))
+        }
+        DetailLine(stringResource(R.string.clusters_access_until), date)
+    }
 }
 
 @Composable
@@ -347,7 +362,7 @@ private fun StatusPills(
 }
 
 @Composable
-private fun CredentialsWarning() {
+private fun CredentialsWarning(text: String) {
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.errorContainer,
@@ -362,7 +377,7 @@ private fun CredentialsWarning() {
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = stringResource(R.string.clusters_cant_read_saved_credentials_delete),
+                text = text,
                 style = MaterialTheme.typography.bodySmall,
             )
         }

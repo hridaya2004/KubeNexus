@@ -283,8 +283,28 @@
     <string name="argocd_your_password_is_not_stored">Your password is not stored, only the session it opens.</string>
 
     <!-- clusters -->
+    <string name="clusters_access_expired">Access has expired. Delete this cluster and add it again with your original kubeconfig.</string>
+    <string name="clusters_access_until">Access until</string>
     <string name="clusters_active">Active</string>
     <string name="clusters_add_kubernetes_cluster">Add Kubernetes Cluster</string>
+    <plurals name="clusters_admin_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="clusters_admin_create_limited">Create limited access</string>
+    <string name="clusters_admin_edit_details">Adds changes, terminals and port forwarding. For stronger security, limit editing to one namespace.</string>
+    <string name="clusters_admin_edit_only_in_namespace">Namespace (optional)</string>
+    <string name="clusters_admin_expires_after">Expires after</string>
+    <string name="clusters_admin_explanation">These credentials have full control of the cluster. KubeNexus can create a limited service account to use instead.</string>
+    <string name="clusters_admin_failed">Couldn\'t set up limited access, so nothing was saved. The log below says why.</string>
+    <string name="clusters_admin_failed_title">Limited Access Failed</string>
+    <string name="clusters_admin_namespace_blank">Leave blank for all namespaces</string>
+    <string name="clusters_admin_namespace_invalid">Use lowercase letters, numbers and hyphens</string>
+    <string name="clusters_admin_title">Administrator access</string>
+    <string name="clusters_admin_use_as_is">Use as is</string>
+    <string name="clusters_admin_view_and_edit">View and edit</string>
+    <string name="clusters_admin_view_details">Read-only, including Secrets. No terminals or port forwarding.</string>
+    <string name="clusters_admin_view_only">View only</string>
     <string name="clusters_apiversion_v1_kind_config_clusters">"apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n    server: https://…\n…"</string>
     <string name="clusters_cached_cluster_data_cleared">Cached cluster data cleared</string>
     <string name="clusters_cant_read_saved_credentials_delete">Can\'t read saved credentials. Delete this cluster and add it again.</string>

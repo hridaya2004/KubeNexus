@@ -8,6 +8,10 @@ import dev.hridaya.kubenexus.data.nativebridge.FakeKubeNexusNativeBridge
 import dev.hridaya.kubenexus.data.source.local.entity.ClusterEntity
 import dev.hridaya.kubenexus.data.testing.InMemoryClusterDao
 import dev.hridaya.kubenexus.domain.clusters.ClusterInfo
+import dev.hridaya.kubenexus.domain.clusters.LimitedAccess
+import java.time.Duration
+import java.time.Instant
+import java.util.Base64
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -27,6 +31,7 @@ class ClusterRepositoryImplTest {
     private lateinit var encryptor: AesGcmKubeconfigEncryptor
     private lateinit var fakeTester: ClusterConnectionTester
     private var pingFailure: String? = null
+    private var limitedResult: Result<String> = Result.Success("")
     private lateinit var repository: ClusterRepositoryImpl
 
     private val sampleKubeconfig = """
@@ -59,7 +64,10 @@ class ClusterRepositoryImplTest {
         val secretKey = AesGcmKubeconfigEncryptor.generateKey()
         encryptor = AesGcmKubeconfigEncryptor(secretKey)
 
-        val fakeNativeBridge = FakeKubeNexusNativeBridge()
+        val fakeNativeBridge = object : FakeKubeNexusNativeBridge() {
+            override fun createLimitedKubeconfig(adminKubeconfig: String, access: LimitedAccess) =
+                limitedResult
+        }
 
         fakeTester = object : ClusterConnectionTester(fakeNativeBridge) {
             override fun testConnection(parsed: ParsedKubeconfig): String {
@@ -76,6 +84,38 @@ class ClusterRepositoryImplTest {
             encryptor = encryptor,
             dispatcherProvider = testDispatcherProvider,
         )
+    }
+
+    @Test
+    fun `limited access saves the service account's kubeconfig, not the admin one`() = runTest(testDispatcher) {
+        val claims = Base64.getUrlEncoder().withoutPadding().encodeToString("""{"exp":1799385407}""".toByteArray())
+        limitedResult = Result.Success(
+            """
+            current-context: minikube
+            contexts: [{name: minikube, context: {cluster: minikube, user: kubenexus-view}}]
+            clusters: [{name: minikube, cluster: {server: "https://192.168.49.2:8443"}}]
+            users: [{name: kubenexus-view, user: {token: eyJhbGciOiJSUzI1NiJ9.$claims.c2ln}}]
+            """.trimIndent(),
+        )
+
+        val result = repository.addCluster(sampleKubeconfig, null, true, LIMITED_ACCESS)
+
+        assertTrue(result is Result.Success)
+        val stored = encryptor.decrypt(fakeDao.getAllClusters().single().rawKubeconfig)
+        assertFalse("secret-token-12345" in stored)
+        val cluster = repository.getClustersStream().first().single()
+        assertEquals("kubenexus-view", cluster.userName)
+        assertEquals(Instant.ofEpochSecond(1799385407), cluster.accessExpiresAt)
+    }
+
+    @Test
+    fun `when the service account cannot be made nothing is saved`() = runTest(testDispatcher) {
+        limitedResult = Result.Error(AppError.Forbidden("namespaces is forbidden"))
+
+        val result = repository.addCluster(sampleKubeconfig, null, true, LIMITED_ACCESS)
+
+        assertEquals("namespaces is forbidden", (result as Result.Error).error.message)
+        assertTrue(fakeDao.getAllClusters().isEmpty())
     }
 
     @Test
@@ -200,3 +240,5 @@ class ClusterRepositoryImplTest {
         assertEquals(Result.Success(ClusterInfo(emptyList(), hasMetrics = true)), result)
     }
 }
+
+private val LIMITED_ACCESS = LimitedAccess(canEdit = false, editNamespace = "", duration = Duration.ofDays(7))

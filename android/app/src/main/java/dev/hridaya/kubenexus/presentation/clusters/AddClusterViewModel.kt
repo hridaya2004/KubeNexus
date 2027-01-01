@@ -5,8 +5,12 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
+import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.clusters.AddClusterUseCase
+import dev.hridaya.kubenexus.domain.clusters.CheckAdminAccessUseCase
+import dev.hridaya.kubenexus.domain.clusters.LimitedAccess
+import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.uiText
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
@@ -24,6 +28,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class AddClusterViewModel @Inject constructor(
     private val addCluster: AddClusterUseCase,
+    private val checkAdminAccess: CheckAdminAccessUseCase,
     private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
 
@@ -65,6 +70,12 @@ class AddClusterViewModel @Inject constructor(
 
             AddClusterUiAction.Submit -> submit()
 
+            AddClusterUiAction.UseAdminKubeconfig -> save(limitedAccess = null)
+
+            is AddClusterUiAction.CreateLimitedAccess -> save(action.access)
+
+            AddClusterUiAction.DismissAdminDialog -> _uiState.update { it.copy(isAdminDialogOpen = false) }
+
             AddClusterUiAction.DismissErrorDialog -> _uiState.update { it.copy(errorDialogData = null) }
         }
     }
@@ -79,10 +90,27 @@ class AddClusterViewModel @Inject constructor(
         _uiState.update { it.copy(isConnecting = true, kubeconfigError = null) }
 
         viewModelScope.launch(dispatcherProvider.main) {
+            when (val isAdmin = checkAdminAccess(input)) {
+                is Result.Success -> if (isAdmin.data) {
+                    _uiState.update { it.copy(isConnecting = false, isAdminDialogOpen = true) }
+                } else {
+                    save(limitedAccess = null)
+                }
+
+                is Result.Error -> showFailure(isAdmin.error)
+            }
+        }
+    }
+
+    private fun save(limitedAccess: LimitedAccess?) {
+        _uiState.update { it.copy(isConnecting = true, isAdminDialogOpen = false) }
+
+        viewModelScope.launch(dispatcherProvider.main) {
             val result = addCluster(
-                kubeconfigRaw = input,
+                kubeconfigRaw = _uiState.value.kubeconfigInput.trim(),
                 customName = _uiState.value.customClusterName.ifBlank { null },
                 setAsActive = true,
+                limitedAccess = limitedAccess,
             )
 
             when (result) {
@@ -91,17 +119,31 @@ class AddClusterViewModel @Inject constructor(
                     _added.send(result.data.name)
                 }
 
-                is Result.Error -> _uiState.update {
-                    it.copy(
-                        isConnecting = false,
-                        errorDialogData = ErrorDialogData(
-                            title = uiText(R.string.clusters_cluster_connection_failed),
-                            errorMessage = uiText(R.string.clusters_couldnt_connect_check_the_kubeconfig),
-                            rawErrorTrace = result.error.message,
-                        ),
+                is Result.Error -> if (limitedAccess == null) {
+                    showFailure(result.error)
+                } else {
+                    showFailure(
+                        result.error,
+                        title = uiText(R.string.clusters_admin_failed_title),
+                        message = uiText(R.string.clusters_admin_failed),
                     )
                 }
             }
         }
+    }
+
+    private fun showFailure(
+        error: AppError,
+        title: UiText = uiText(R.string.clusters_cluster_connection_failed),
+        message: UiText = uiText(R.string.clusters_couldnt_connect_check_the_kubeconfig),
+    ) = _uiState.update {
+        it.copy(
+            isConnecting = false,
+            errorDialogData = ErrorDialogData(
+                title = title,
+                errorMessage = message,
+                rawErrorTrace = error.message,
+            ),
+        )
     }
 }

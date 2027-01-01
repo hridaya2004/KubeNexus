@@ -5,6 +5,7 @@ import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.domain.clusters.ClusterHealth
 import dev.hridaya.kubenexus.domain.clusters.ClusterInfo
 import dev.hridaya.kubenexus.domain.clusters.ClusterRepository
+import dev.hridaya.kubenexus.domain.clusters.LimitedAccess
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +25,12 @@ class FakeClusterRepository(
 
     /** When set, [addCluster] returns it and stores nothing. */
     var addResult: Result<Cluster>? = null
+
+    /** What [hasAdminAccess] answers. */
+    var adminResult: Result<Boolean> = Result.Success(false)
+
+    /** The access asked for in each [addCluster] call. */
+    val requestedAccess = mutableListOf<LimitedAccess?>()
 
     /** When set, [setActiveCluster] returns it and switches nothing. */
     var setActiveResult: Result<Unit>? = null
@@ -50,11 +57,15 @@ class FakeClusterRepository(
     override fun getActiveClusterStream(): Flow<Cluster?> =
         clustersFlow.map { list -> list.firstOrNull { it.isActive } }
 
+    override suspend fun hasAdminAccess(kubeconfigRaw: String): Result<Boolean> = adminResult
+
     override suspend fun addCluster(
         kubeconfigRaw: String,
         customName: String?,
         setAsActive: Boolean,
+        limitedAccess: LimitedAccess?,
     ): Result<Cluster> {
+        requestedAccess += limitedAccess
         addResult?.let { return it }
         val cluster = Cluster(
             id = "added-${++added}",

@@ -1,6 +1,7 @@
 package dev.hridaya.kubenexus.domain.clusters
 
 import dev.hridaya.kubenexus.core.common.util.K8sNames
+import java.time.Instant
 
 data class Cluster(
     val id: String,
@@ -17,6 +18,8 @@ data class Cluster(
     val areCredentialsUnavailable: Boolean = false,
     /** The kubeconfig says to accept any certificate from the server. */
     val shouldSkipTlsVerify: Boolean = false,
+    /** When the kubeconfig's token stops working; null when it does not say. */
+    val accessExpiresAt: Instant? = null,
 ) {
     companion object {
         /**

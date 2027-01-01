@@ -8,11 +8,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.presentation.clusters.components.AddClusterBottomSheet
+import dev.hridaya.kubenexus.presentation.clusters.components.AdminAccessDialog
 import dev.hridaya.kubenexus.presentation.clusters.components.ErrorDialog
 import dev.hridaya.kubenexus.presentation.common.rememberLocalNetworkPermissionRequest
 import kotlinx.coroutines.launch
 
-/** The add-cluster sheet and its failure dialog, shown over whichever screen opened them. */
+/** The add-cluster sheet and its dialogs, shown over whichever screen opened them. */
 @Composable
 fun AddClusterHost(viewModel: AddClusterViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -46,6 +47,14 @@ fun AddClusterHost(viewModel: AddClusterViewModel) {
                 scope.launch { askForLocalNetwork(state.kubeconfigInput) }
             },
             onDismiss = { onAction(AddClusterUiAction.Dismiss) },
+        )
+    }
+
+    if (state.isAdminDialogOpen) {
+        AdminAccessDialog(
+            onUseAsIs = { onAction(AddClusterUiAction.UseAdminKubeconfig) },
+            onCreateLimited = { onAction(AddClusterUiAction.CreateLimitedAccess(it)) },
+            onDismiss = { onAction(AddClusterUiAction.DismissAdminDialog) },
         )
     }
 

@@ -23,6 +23,7 @@ import dev.hridaya.kubenexus.data.source.remote.dto.PodMetricsDto
 import dev.hridaya.kubenexus.data.source.remote.dto.toNamespace
 import dev.hridaya.kubenexus.data.source.remote.dto.toSample
 import dev.hridaya.kubenexus.domain.clusters.ClusterHealth
+import dev.hridaya.kubenexus.domain.clusters.LimitedAccess
 import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.namespaces.Namespace
 import dev.hridaya.kubenexus.domain.pods.ContainerRef
@@ -426,6 +427,24 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
     override fun checkHealth(rawKubeconfig: String): Result<ClusterHealth> =
         nativeCatching("Failed to check cluster health") {
             jsonParser.parseClusterHealth(clientFor(rawKubeconfig).checkHealthJSON())
+        }
+
+    override fun hasAdminAccess(rawKubeconfig: String): Result<Boolean> =
+        nativeCatching("Failed to check access") {
+            clientFor(rawKubeconfig).hasAdminAccess()
+        }
+
+    override fun createLimitedKubeconfig(
+        adminKubeconfig: String,
+        access: LimitedAccess,
+    ): Result<String> =
+        nativeCatching("Failed to create limited access") {
+            Client.createLimitedKubeconfig(
+                adminKubeconfig,
+                access.canEdit,
+                access.editNamespace,
+                access.duration.seconds,
+            )
         }
 }
 

@@ -6,13 +6,15 @@ import dev.hridaya.kubenexus.domain.clusters.Cluster
 
 internal fun ClusterEntity.toDomain(encryptor: KubeconfigEncryptor): Cluster {
     val kubeconfig = encryptor.decryptOrEmpty(rawKubeconfig)
+    val parsed = parseIfNeeded(kubeconfig)
 
     return Cluster(
         id = id,
         name = name,
         serverUrl = serverUrl,
         areCredentialsUnavailable = rawKubeconfig.isNotBlank() && kubeconfig.isBlank(),
-        shouldSkipTlsVerify = skipsTlsVerify(kubeconfig),
+        shouldSkipTlsVerify = parsed?.shouldSkipTlsVerify == true,
+        accessExpiresAt = parsed?.tokenExpiresAt,
         contextName = contextName,
         userName = userName,
         namespace = namespace,
@@ -20,11 +22,16 @@ internal fun ClusterEntity.toDomain(encryptor: KubeconfigEncryptor): Cluster {
     )
 }
 
-/** Looks for the setting before parsing, as this runs for every cluster on every database change. */
-private fun skipsTlsVerify(kubeconfig: String): Boolean =
-    "insecure-skip-tls-verify" in kubeconfig &&
-        runCatching { KubeconfigParser.parse(kubeconfig).shouldSkipTlsVerify }
-            .getOrDefault(false)
+/**
+ * Looks for the TLS setting or a JWT ("eyJ") before parsing, as this runs for every cluster on
+ * every database change.
+ */
+private fun parseIfNeeded(kubeconfig: String): ParsedKubeconfig? =
+    if ("insecure-skip-tls-verify" in kubeconfig || "eyJ" in kubeconfig) {
+        runCatching { KubeconfigParser.parse(kubeconfig) }.getOrNull()
+    } else {
+        null
+    }
 
 /** The kubeconfig is not part of the domain model, so it is passed in to be stored encrypted. */
 internal fun Cluster.toEntity(

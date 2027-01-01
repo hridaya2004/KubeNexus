@@ -4,9 +4,12 @@ import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
 import dev.hridaya.kubenexus.domain.clusters.AddClusterUseCase
+import dev.hridaya.kubenexus.domain.clusters.CheckAdminAccessUseCase
+import dev.hridaya.kubenexus.domain.clusters.LimitedAccess
 import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.testing.english
+import java.time.Duration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -36,7 +39,11 @@ class AddClusterViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        viewModel = AddClusterViewModel(AddClusterUseCase(repository), dispatchers)
+        viewModel = AddClusterViewModel(
+            AddClusterUseCase(repository),
+            CheckAdminAccessUseCase(repository),
+            dispatchers,
+        )
     }
 
     @After
@@ -114,5 +121,57 @@ class AddClusterViewModelTest {
 
         viewModel.onAction(AddClusterUiAction.DismissErrorDialog)
         assertNull(viewModel.uiState.value.errorDialogData)
+    }
+
+    private fun submitAdminKubeconfig() {
+        repository.adminResult = Result.Success(true)
+        viewModel.onAction(AddClusterUiAction.Open)
+        viewModel.onAction(AddClusterUiAction.KubeconfigInputChanged("apiVersion: v1"))
+        viewModel.onAction(AddClusterUiAction.Submit)
+    }
+
+    @Test
+    fun `an admin kubeconfig is not saved until the user chooses`() = runTest(testDispatcher) {
+        submitAdminKubeconfig()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.isAdminDialogOpen)
+        assertFalse(viewModel.uiState.value.isConnecting)
+        assertTrue(repository.requestedAccess.isEmpty())
+
+        viewModel.onAction(AddClusterUiAction.DismissAdminDialog)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.isSheetOpen)
+        assertTrue(repository.requestedAccess.isEmpty())
+    }
+
+    @Test
+    fun `the chosen access is what the cluster is added with`() = runTest(testDispatcher) {
+        val access = LimitedAccess(canEdit = true, editNamespace = "shop", Duration.ofDays(7))
+        submitAdminKubeconfig()
+        advanceUntilIdle()
+        viewModel.onAction(AddClusterUiAction.CreateLimitedAccess(access))
+        advanceUntilIdle()
+
+        submitAdminKubeconfig()
+        advanceUntilIdle()
+        viewModel.onAction(AddClusterUiAction.UseAdminKubeconfig)
+        advanceUntilIdle()
+
+        assertEquals(listOf(access, null), repository.requestedAccess)
+        assertEquals(AddClusterUiState(), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `a cluster that cannot be reached shows the error and saves nothing`() = runTest(testDispatcher) {
+        repository.adminResult = Result.Error(AppError.Unknown("no route to host"))
+        viewModel.onAction(AddClusterUiAction.KubeconfigInputChanged("apiVersion: v1"))
+        viewModel.onAction(AddClusterUiAction.Submit)
+        advanceUntilIdle()
+
+        assertEquals("no route to host", viewModel.uiState.value.errorDialogData?.rawErrorTrace)
+        assertFalse(viewModel.uiState.value.isConnecting)
+        assertTrue(repository.requestedAccess.isEmpty())
     }
 }

@@ -3,6 +3,7 @@ package dev.hridaya.kubenexus.data.nativebridge
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.clusters.ClusterHealth
+import dev.hridaya.kubenexus.domain.clusters.LimitedAccess
 import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.namespaces.Namespace
 import dev.hridaya.kubenexus.domain.pods.ContainerRef
@@ -147,6 +148,13 @@ internal open class FakeKubeNexusNativeBridge : KubeNexusNativeBridge {
 
     override fun ping(rawKubeconfig: String): Result<String> =
         Result.Success("Cluster ready & healthy (Kubernetes v1.30.0)")
+
+    override fun hasAdminAccess(rawKubeconfig: String): Result<Boolean> = Result.Success(false)
+
+    override fun createLimitedKubeconfig(
+        adminKubeconfig: String,
+        access: LimitedAccess,
+    ): Result<String> = Result.Success(adminKubeconfig)
 
     override fun checkHealth(rawKubeconfig: String): Result<ClusterHealth> = Result.Success(
         ClusterHealth(

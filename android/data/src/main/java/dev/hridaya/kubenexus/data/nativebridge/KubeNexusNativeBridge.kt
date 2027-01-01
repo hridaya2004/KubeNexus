@@ -2,6 +2,7 @@ package dev.hridaya.kubenexus.data.nativebridge
 
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.clusters.ClusterHealth
+import dev.hridaya.kubenexus.domain.clusters.LimitedAccess
 import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.namespaces.Namespace
 import dev.hridaya.kubenexus.domain.pods.ContainerRef
@@ -270,6 +271,15 @@ internal interface KubeNexusNativeBridge {
      * Returns detailed cluster health inspection data.
      */
     fun checkHealth(rawKubeconfig: String): Result<ClusterHealth>
+
+    /** Whether [rawKubeconfig] may do anything to anything in its cluster. */
+    fun hasAdminAccess(rawKubeconfig: String): Result<Boolean>
+
+    /**
+     * Uses [adminKubeconfig] to set up a service account with [access], and returns a kubeconfig
+     * holding only a token for it.
+     */
+    fun createLimitedKubeconfig(adminKubeconfig: String, access: LimitedAccess): Result<String>
 
     /** Drops the cached client for [rawKubeconfig], e.g. when its cluster is deleted. */
     fun forgetClient(rawKubeconfig: String) = Unit
