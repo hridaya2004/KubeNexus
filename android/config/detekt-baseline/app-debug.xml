@@ -13,8 +13,6 @@
     <ID>CyclomaticComplexMethod:TerminalGestures.kt:internal fun Modifier.terminalGestures: Modifier</ID>
     <ID>CyclomaticComplexMethod:TerminalSelection.kt:internal fun TerminalSnapshot.wordAt: IntRange?</ID>
     <ID>CyclomaticComplexMethod:TerminalSelection.kt:internal fun extractSelectionText: String?</ID>
-    <ID>ExplicitCollectionElementAccessMethod:JsonTree.kt:actions.set(node.path, JsonPrimitive(new))</ID>
-    <ID>ExplicitCollectionElementAccessMethod:JsonTree.kt:actions.set(node.path, null)</ID>
     <ID>ImplicitDefaultLocale:MetricFormatters.kt:"%.1f GiB".format(bytes / (1024.0 * 1024 * 1024))</ID>
     <ID>ImplicitDefaultLocale:MetricFormatters.kt:"%.2f core".format(cores)</ID>
     <ID>InjectDispatcher:AddClusterBottomSheet.kt:IO</ID>
@@ -27,7 +25,6 @@
     <ID>LongParameterList:NamespaceFilterSheet.kt:private fun LazyListScope.section</ID>
     <ID>LongParameterList:PodTerminalController.kt:PodTerminalController</ID>
     <ID>LongParameterList:TerminalGestures.kt:internal fun Modifier.terminalGestures: Modifier</ID>
-    <ID>LoopWithTooManyJumpStatements:FavoritesSection.kt:while</ID>
     <ID>LoopWithTooManyJumpStatements:FlowBatching.kt:while</ID>
     <ID>LoopWithTooManyJumpStatements:TerminalGestures.kt:while</ID>
     <ID>MagicNumber:AnsiTextParser.kt:30</ID>
