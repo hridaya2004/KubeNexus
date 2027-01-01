@@ -36,7 +36,7 @@ class FlowBatchingTest {
         flow {
             emit("a")
             emit("b")
-            throw IllegalStateException("stream closed")
+            error("stream closed")
         }.batched(100)
             .catch { seen += it.message.orEmpty() }
             .toList(seen)

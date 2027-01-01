@@ -91,13 +91,11 @@ fun InAppUpdate() {
                 TextButton(
                     onClick = {
                         scope.launch {
-                            try {
-                                ready.completeUpdate()
-                            } catch (e: Exception) {
-                                if (e is CancellationException) throw e
+                            runCatching { ready.completeUpdate() }.onFailure { cause ->
+                                if (cause is CancellationException) throw cause
                                 Log.w(
                                     TAG,
-                                    "Completing the update failed: ${LogSanitizer.sanitize(e.message)}",
+                                    "Completing the update failed: ${LogSanitizer.sanitize(cause.message)}",
                                 )
                                 Toast.makeText(
                                     context,

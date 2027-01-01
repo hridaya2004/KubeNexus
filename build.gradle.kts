@@ -35,7 +35,6 @@ listOf(":app", ":core", ":data", ":domain", ":terminal").forEach { path ->
             parallel = true
             config.setFrom(rootProject.file("android/config/detekt.yml"))
             basePath = rootDir
-            baseline = rootProject.file("android/config/detekt-baseline/$name.xml")
             ignoredVariants = listOf("release", "nonMinifiedRelease", "benchmarkRelease")
         }
 

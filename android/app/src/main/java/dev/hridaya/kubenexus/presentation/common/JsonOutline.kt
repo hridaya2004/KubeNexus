@@ -113,23 +113,7 @@ private fun MutableList<OutlineRow>.addField(
     list: Boolean = false,
 ) {
     when {
-        value is JsonObject && value.isNotEmpty() -> {
-            // An object holding only another object shares its heading, to save a level.
-            var title = label
-            var parent = key
-            var fields: JsonObject = value
-            var at = path
-            while (fields.size == 1) {
-                val (childKey, child) = fields.entries.single()
-                if (child !is JsonObject || child.isEmpty()) break
-                title = "$title \u203a ${fieldLabel(parent, childKey)}"
-                parent = childKey
-                fields = child
-                at = "$at/$childKey"
-            }
-            add(OutlineRow.Heading(depth, path, title, list))
-            addFields(fields, parent, at, depth + 1)
-        }
+        value is JsonObject && value.isNotEmpty() -> addObject(label, key, path, value, depth, list)
 
         value !is JsonArray || value.isEmpty() ->
             add(OutlineRow.Value(depth, path, label, emptyText(value), verbatim))
@@ -164,6 +148,31 @@ private fun MutableList<OutlineRow>.addField(
             }
         }
     }
+}
+
+/** An object holding only another object shares its heading, to save a level. */
+private fun MutableList<OutlineRow>.addObject(
+    label: String,
+    key: String,
+    path: String,
+    value: JsonObject,
+    depth: Int,
+    list: Boolean = false,
+) {
+    var title = label
+    var parent = key
+    var fields = value
+    var at = path
+    while (fields.size == 1) {
+        val (childKey, child) = fields.entries.single()
+        if (child !is JsonObject || child.isEmpty()) break
+        title = "$title \u203a ${fieldLabel(parent, childKey)}"
+        parent = childKey
+        fields = child
+        at = "$at/$childKey"
+    }
+    add(OutlineRow.Heading(depth, path, title, list))
+    addFields(fields, parent, at, depth + 1)
 }
 
 private fun condition(fields: JsonObject, path: String, depth: Int): OutlineRow {

@@ -18,6 +18,9 @@ private const val ROW_GAP = 12f
 private const val MAX_ROWS = 12
 private const val ORDERING_PASSES = 4
 
+/** From the top of a row to the middle of its card. */
+private const val HALF_ROW = 0.5f
+
 /** Where each card of a connected group sits, relative to the group's own corner. */
 data class LayeredLayout(val cards: Map<String, Rect>, val size: Size)
 
@@ -47,7 +50,7 @@ internal fun layoutLayered(ids: List<String>, edges: List<ResourceEdge>): Layere
 private fun columnHeight(rows: Int) = rows * CARD.height + (rows - 1) * ROW_GAP
 
 private fun rowsFor(count: Int): Int =
-    if (count <= MAX_ROWS) count else max(MAX_ROWS, ceil(sqrt(count * 4f)).toInt())
+    if (count <= MAX_ROWS) count else max(MAX_ROWS, ceil(2 * sqrt(count.toFloat())).toInt())
 
 private fun orderedColumns(ids: List<String>, edges: List<ResourceEdge>): List<List<String>> {
     val columnOf = columnOf(ids, edges)
@@ -58,7 +61,7 @@ private fun orderedColumns(ids: List<String>, edges: List<ResourceEdge>): List<L
     /** How far down its own column each card is, from 0 to 1. */
     val depth = HashMap<String, Float>()
     fun place(column: List<String>) =
-        column.forEachIndexed { row, id -> depth[id] = (row + 0.5f) / column.size }
+        column.forEachIndexed { row, id -> depth[id] = (row + HALF_ROW) / column.size }
     columns.forEach(::place)
 
     fun sortBy(index: Int, neighbors: Map<String, List<String>>) {

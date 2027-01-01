@@ -48,6 +48,7 @@ import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -82,7 +83,7 @@ fun AddClusterBottomSheet(
             // The provider may be slow (a cloud document) and the file arbitrarily large, so it is
             // read off the main thread and never beyond the size a kubeconfig can have.
             scope.launch {
-                when (val file = withContext(Dispatchers.IO) { readKubeconfigFile(context, uri) }) {
+                when (val file = readKubeconfigFile(context, uri)) {
                     is KubeconfigFile.Loaded -> onFileImported(file.content, file.name)
                     is KubeconfigFile.Failed -> onFileImportFailed(file.message)
                 }
@@ -207,20 +208,28 @@ private sealed interface KubeconfigFile {
     data class Failed(val message: UiText) : KubeconfigFile
 }
 
-private fun readKubeconfigFile(context: Context, uri: Uri): KubeconfigFile = try {
-    val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
-        input.readNBytes(Cluster.MAX_KUBECONFIG_BYTES + 1)
-    }
-    when {
-        bytes == null -> KubeconfigFile.Failed(uiText(R.string.clusters_couldnt_open_that_file))
-        bytes.size > Cluster.MAX_KUBECONFIG_BYTES ->
-            KubeconfigFile.Failed(uiText(R.string.clusters_that_file_is_too_large))
+private suspend fun readKubeconfigFile(
+    context: Context,
+    uri: Uri,
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+): KubeconfigFile = withContext(dispatcher) {
+    runCatching {
+        val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
+            input.readNBytes(Cluster.MAX_KUBECONFIG_BYTES + 1)
+        }
+        when {
+            bytes == null -> KubeconfigFile.Failed(uiText(R.string.clusters_couldnt_open_that_file))
+            bytes.size > Cluster.MAX_KUBECONFIG_BYTES ->
+                KubeconfigFile.Failed(uiText(R.string.clusters_that_file_is_too_large))
 
-        else -> KubeconfigFile.Loaded(bytes.decodeToString(), getFileName(context, uri))
+            else -> KubeconfigFile.Loaded(bytes.decodeToString(), getFileName(context, uri))
+        }
+    }.getOrElse { cause ->
+        if (cause is CancellationException) throw cause
+        KubeconfigFile.Failed(
+            uiText(R.string.clusters_couldnt_read_that_file, cause.message ?: cause.javaClass.simpleName),
+        )
     }
-} catch (e: Exception) {
-    if (e is CancellationException) throw e
-    KubeconfigFile.Failed(uiText(R.string.clusters_couldnt_read_that_file, e.message ?: e.javaClass.simpleName))
 }
 
 private fun getFileName(context: Context, uri: Uri): String? {

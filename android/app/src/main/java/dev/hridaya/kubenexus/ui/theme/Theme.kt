@@ -24,6 +24,12 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import dev.hridaya.kubenexus.domain.settings.ThemeMode
 
+/** How much of the primary color each tinted container shows over the background. */
+private const val LOW_TINT = 0.05f
+private const val MEDIUM_TINT = 0.10f
+private const val HIGH_TINT = 0.15f
+private const val HIGHEST_TINT = 0.21f
+
 val LocalThemeMode = compositionLocalOf { ThemeMode.SYSTEM }
 val LocalOnThemeModeChange = compositionLocalOf<(ThemeMode) -> Unit> { {} }
 val LocalAmoledDark = compositionLocalOf { false }
@@ -83,11 +89,11 @@ private fun ColorScheme.withTintedContainers(): ColorScheme {
     fun tint(alpha: Float) = primary.copy(alpha = alpha).compositeOver(background)
     return copy(
         surfaceContainerLowest = background,
-        surfaceContainerLow = tint(0.05f),
-        surfaceContainer = tint(0.10f),
-        surfaceContainerHigh = tint(0.15f),
-        surfaceContainerHighest = tint(0.21f),
-        surfaceVariant = tint(0.21f),
+        surfaceContainerLow = tint(LOW_TINT),
+        surfaceContainer = tint(MEDIUM_TINT),
+        surfaceContainerHigh = tint(HIGH_TINT),
+        surfaceContainerHighest = tint(HIGHEST_TINT),
+        surfaceVariant = tint(HIGHEST_TINT),
     )
 }
 

@@ -16,24 +16,17 @@ fun JsonElement.modify(path: JsonPath, change: (JsonElement) -> JsonElement?): J
     if (path.isEmpty()) return change(this) ?: this
     val step = path.first()
     val rest = path.drop(1)
+    fun updatedChild(child: JsonElement) = if (rest.isEmpty()) change(child) else child.modify(rest, change)
     return when (this) {
         is JsonObject -> {
             val child = this[step] ?: return this
-            val updated = if (rest.isEmpty()) change(child) else child.modify(rest, change)
+            val updated = updatedChild(child)
             JsonObject(if (updated == null) this - step else this + (step to updated))
         }
 
         is JsonArray -> {
-            val index = step.toIntOrNull()?.takeIf { it in indices } ?: return this
-            val updated =
-                if (rest.isEmpty()) change(this[index]) else this[index].modify(rest, change)
-            JsonArray(
-                if (updated == null) {
-                    filterIndexed { position, _ -> position != index }
-                } else {
-                    mapIndexed { position, old -> if (position == index) updated else old }
-                },
-            )
+            val index = step.toIntOrNull()
+            JsonArray(mapIndexedNotNull { position, child -> if (position == index) updatedChild(child) else child })
         }
 
         else -> this

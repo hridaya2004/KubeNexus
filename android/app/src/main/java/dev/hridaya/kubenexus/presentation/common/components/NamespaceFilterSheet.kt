@@ -93,6 +93,11 @@ fun NamespaceFilterSheet(
     val selectedRows = openSelected.filter { it.contains(needle, ignoreCase = true) }
     val pinnedRows = openPinned.filter { it !in openSelected && it in matches }
     val otherRows = matches.filter { it !in openSelected && it !in openPinned }
+    val sections = listOf(
+        R.string.common_selected to selectedRows,
+        R.string.common_pinned to pinnedRows,
+        R.string.common_all_a_z to otherRows,
+    )
     val hiddenSystem = remember(namespaces, listed, needle) {
         namespaces.count { it !in listed && it.contains(needle, ignoreCase = true) }
     }
@@ -197,17 +202,21 @@ fun NamespaceFilterSheet(
                         ) { Text(stringResource(R.string.common_use, typedName)) }
                     }
                 }
-                section(resources.getString(R.string.common_selected), selectedRows, draft, pinned, onTogglePinned) {
-                    draft = draft.toggled(it)
-                }
-                section(resources.getString(R.string.common_pinned), pinnedRows, draft, pinned, onTogglePinned) {
-                    draft = draft.toggled(it)
-                }
-                section(resources.getString(R.string.common_all_a_z), otherRows, draft, pinned, onTogglePinned) {
-                    draft = draft.toggled(it)
+                sections.forEach { (title, names) ->
+                    section(resources.getString(title), names) { index, name ->
+                        NamespaceRow(
+                            name = name,
+                            checked = name in draft,
+                            pinned = name in pinned,
+                            index = index,
+                            count = names.size,
+                            onToggle = { draft = draft.toggled(name) },
+                            onTogglePinned = { onTogglePinned(name) },
+                        )
+                    }
                 }
 
-                if (selectedRows.isEmpty() && pinnedRows.isEmpty() && otherRows.isEmpty() && typedName == null) {
+                if (typedName == null && sections.all { (_, names) -> names.isEmpty() }) {
                     item(key = "_empty", contentType = "empty") {
                         Text(
                             text = if (needle.isEmpty()) {
@@ -269,10 +278,7 @@ private fun List<String>.toggled(name: String): List<String> =
 private fun LazyListScope.section(
     title: String,
     names: List<String>,
-    draft: List<String>,
-    pinned: Set<String>,
-    onTogglePinned: (String) -> Unit,
-    onToggle: (String) -> Unit,
+    row: @Composable LazyItemScope.(index: Int, name: String) -> Unit,
 ) {
     if (names.isEmpty()) return
     item(key = "_header-$title", contentType = "header") {
@@ -289,17 +295,8 @@ private fun LazyListScope.section(
         names,
         key = { _, name -> name },
         contentType = { _, _ -> "namespace" },
-    ) { index, name ->
-        NamespaceRow(
-            name = name,
-            checked = name in draft,
-            pinned = name in pinned,
-            index = index,
-            count = names.size,
-            onToggle = { onToggle(name) },
-            onTogglePinned = { onTogglePinned(name) },
-        )
-    }
+        itemContent = row,
+    )
 }
 
 @Composable

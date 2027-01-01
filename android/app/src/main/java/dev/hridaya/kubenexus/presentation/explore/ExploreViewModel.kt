@@ -10,6 +10,7 @@ import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
 import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.explore.ExplainResourceUseCase
 import dev.hridaya.kubenexus.domain.explore.GetApiResourcesUseCase
+import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.domain.explore.ResourceField
 import dev.hridaya.kubenexus.presentation.common.uiText
 import javax.inject.Inject
@@ -250,41 +251,45 @@ class ExploreViewModel @Inject constructor(
                 resource.groupVersion,
                 forceRefresh,
             )
-            when (result) {
-                is Result.Success -> {
-                    _uiState.update { state ->
+            showExplainResult(resource, result)
+        }
+    }
+
+    private suspend fun showExplainResult(resource: ApiResource, result: Result<ResourceExplain>) {
+        when (result) {
+            is Result.Success -> {
+                _uiState.update { state ->
+                    state.copy(
+                        selectedResource = resource,
+                        explainDetails = result.data,
+                        filteredFields = filterFields(
+                            result.data.fields,
+                            state.fieldSearchQuery,
+                        ),
+                        isLoadingExplain = false,
+                        explainError = null,
+                    )
+                }
+            }
+
+            is Result.Error -> {
+                _uiState.update { state ->
+                    if (state.explainDetails == null) {
                         state.copy(
-                            selectedResource = resource,
-                            explainDetails = result.data,
-                            filteredFields = filterFields(
-                                result.data.fields,
-                                state.fieldSearchQuery,
-                            ),
                             isLoadingExplain = false,
-                            explainError = null,
+                            explainError = uiText(result.error.message),
                         )
+                    } else {
+                        state.copy(isLoadingExplain = false)
                     }
                 }
-
-                is Result.Error -> {
-                    _uiState.update { state ->
-                        if (state.explainDetails == null) {
-                            state.copy(
-                                isLoadingExplain = false,
-                                explainError = uiText(result.error.message),
-                            )
-                        } else {
-                            state.copy(isLoadingExplain = false)
-                        }
-                    }
-                    // With nothing on screen the error page already says why.
-                    if (_uiState.value.explainDetails != null) {
-                        _effects.send(
-                            ExploreUiEffect.ShowMessage(
-                                uiText(R.string.explore_couldnt_load_details_for, resource.kind),
-                            ),
-                        )
-                    }
+                // With nothing on screen the error page already says why.
+                if (_uiState.value.explainDetails != null) {
+                    _effects.send(
+                        ExploreUiEffect.ShowMessage(
+                            uiText(R.string.explore_couldnt_load_details_for, resource.kind),
+                        ),
+                    )
                 }
             }
         }

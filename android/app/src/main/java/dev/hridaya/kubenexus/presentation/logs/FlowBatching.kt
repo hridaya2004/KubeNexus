@@ -19,22 +19,14 @@ import kotlinx.coroutines.flow.flow
 internal fun <T> Flow<T>.batched(windowMs: Long): Flow<List<T>> = flow {
     coroutineScope {
         // Closed with the failure rather than failing, which would cancel the gathered group.
-        val upstream = produce(capacity = Channel.UNLIMITED) {
-            try {
-                this@batched.collect { send(it) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Throwable) {
-                close(e)
+        val upstream = produce<T>(capacity = Channel.UNLIMITED) {
+            runCatching { this@batched.collect { send(it) } }.onFailure { failure ->
+                if (failure is CancellationException) throw failure
+                close(failure)
             }
         }
-        while (true) {
-            val first = upstream.receiveCatching()
-            if (first.isClosed) {
-                first.exceptionOrNull()?.let { throw it }
-                break
-            }
-            val group = mutableListOf(first.getOrThrow())
+        for (first in upstream) {
+            val group = mutableListOf(first)
             delay(windowMs)
             var next = upstream.tryReceive()
             while (next.isSuccess) {
@@ -42,10 +34,6 @@ internal fun <T> Flow<T>.batched(windowMs: Long): Flow<List<T>> = flow {
                 next = upstream.tryReceive()
             }
             emit(group)
-            if (next.isClosed) {
-                next.exceptionOrNull()?.let { throw it }
-                break
-            }
         }
     }
 }

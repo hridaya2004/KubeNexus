@@ -72,14 +72,14 @@ class ArgoCdInstaller(
     fun install() {
         state = ArgoCdInstall.Waiting
         scope.launch {
-            try {
+            runCatching {
                 manager.requestInstall(modules = listOf(ArgoCdModule.NAME))
                 // Play starts no session for a module it already installed.
                 if (isInstalled()) finish()
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                Log.w(TAG, "Install failed: ${LogSanitizer.sanitize(e.message)}")
-                fail((e as? SplitInstallException)?.errorCode)
+            }.onFailure { cause ->
+                if (cause is CancellationException) throw cause
+                Log.w(TAG, "Install failed: ${LogSanitizer.sanitize(cause.message)}")
+                fail((cause as? SplitInstallException)?.errorCode)
             }
         }
     }

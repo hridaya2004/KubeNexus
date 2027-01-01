@@ -55,6 +55,7 @@ import dev.hridaya.kubenexus.presentation.logs.LogsUiAction
 import dev.hridaya.kubenexus.presentation.logs.LogsUiState
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
@@ -75,6 +76,7 @@ private fun LogViewerContent(
     title: String,
     onAction: (LogsUiAction) -> Unit,
     modifier: Modifier = Modifier,
+    defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
     val resources = LocalResources.current
     val display = rememberSaveable(saver = LogDisplay.Saver) { LogDisplay() }
@@ -96,7 +98,7 @@ private fun LogViewerContent(
         value = if (appliedQuery.isBlank()) {
             null
         } else {
-            withContext(Dispatchers.Default) {
+            withContext(defaultDispatcher) {
                 lines.indices.filter { lines[it].contains(appliedQuery, ignoreCase = true) }
             }
         }
@@ -179,7 +181,7 @@ private fun LogViewerContent(
                             return@LogToolbar
                         }
                         scope.launch {
-                            val text = withContext(Dispatchers.Default) { lines.joinToString("\n") }
+                            val text = withContext(defaultDispatcher) { lines.joinToString("\n") }
                             when (target) {
                                 LogExport.COPY ->
                                     LogExporter.copyToClipboard(

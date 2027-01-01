@@ -48,13 +48,13 @@ fun <D : Any> DetailState<D>.after(result: Result<D>): DetailState<D> = when (re
 
 /** Makes the [DetailLoader] of an object of any kind. */
 class DetailLoaders @Inject constructor(
-    private val activeCluster: ActiveCluster,
-    private val describeResource: DescribeResourceUseCase,
-    private val observeResources: ObserveResourcesUseCase,
-    private val getEvents: GetEventsUseCase,
-    private val getRelatedPods: GetRelatedPodsUseCase,
-    private val networkMonitor: NetworkMonitor,
-    private val dispatcherProvider: DispatcherProvider,
+    internal val activeCluster: ActiveCluster,
+    internal val describeResource: DescribeResourceUseCase,
+    internal val observeResources: ObserveResourcesUseCase,
+    internal val getEvents: GetEventsUseCase,
+    internal val getRelatedPods: GetRelatedPodsUseCase,
+    internal val networkMonitor: NetworkMonitor,
+    internal val dispatcherProvider: DispatcherProvider,
 ) {
     /**
      * [withEvents] is for a kind whose details do not hold its events. [onLoaded] follows each
@@ -69,20 +69,19 @@ class DetailLoaders @Inject constructor(
         onLoaded: suspend (clusterId: String?, details: D) -> Unit = { _, _ -> },
     ): DetailLoader<D> = DetailLoader(
         scope,
-        kind,
-        namespace,
-        name,
+        DetailTarget(kind, namespace, name),
         withEvents,
         onLoaded,
-        activeCluster,
-        describeResource,
-        observeResources,
-        getEvents,
-        getRelatedPods,
-        networkMonitor,
-        dispatcherProvider,
+        loaders = this,
     )
 }
+
+/** Which object a [DetailLoader] reads. */
+internal data class DetailTarget<D : Any>(
+    val kind: ResourceKind<*, D>,
+    val namespace: String,
+    val name: String,
+)
 
 /**
  * Reads one object of the active cluster. A load that fails keeps the last good copy beside the
@@ -92,18 +91,10 @@ class DetailLoaders @Inject constructor(
  */
 class DetailLoader<D : Any> internal constructor(
     private val scope: CoroutineScope,
-    private val kind: ResourceKind<*, D>,
-    private val namespace: String,
-    private val name: String,
+    private val target: DetailTarget<D>,
     private val shouldLoadEvents: Boolean,
     private val onLoaded: suspend (clusterId: String?, details: D) -> Unit,
-    private val activeCluster: ActiveCluster,
-    private val describeResource: DescribeResourceUseCase,
-    private val observeResources: ObserveResourcesUseCase,
-    private val getEvents: GetEventsUseCase,
-    private val getRelatedPods: GetRelatedPodsUseCase,
-    networkMonitor: NetworkMonitor,
-    private val dispatcherProvider: DispatcherProvider,
+    private val loaders: DetailLoaders,
 ) {
     private val _state = MutableStateFlow(DetailState<D>())
     val state: StateFlow<DetailState<D>> = _state.asStateFlow()
@@ -116,7 +107,7 @@ class DetailLoader<D : Any> internal constructor(
     private var podsJob: Job? = null
 
     init {
-        scope.launch(dispatcherProvider.main) { networkMonitor.onReconnected(::load) }
+        scope.launch(loaders.dispatcherProvider.main) { loaders.networkMonitor.onReconnected(::load) }
     }
 
     /** Reads the object, its events and, once they were asked for, its pods. */
@@ -133,8 +124,8 @@ class DetailLoader<D : Any> internal constructor(
      * name if that gets costly.
      */
     suspend fun follow() {
-        observeResources(activeCluster.id(), kind, NamespaceScope.of(namespace))
-            .map { items -> items.find { it.name == name } }
+        loaders.observeResources(loaders.activeCluster.id(), target.kind, NamespaceScope.of(target.namespace))
+            .map { items -> items.find { it.name == target.name } }
             .distinctUntilChanged()
             .conflate()
             .collect { row ->
@@ -151,9 +142,9 @@ class DetailLoader<D : Any> internal constructor(
         if (shouldLoadEvents) loadEvents()
         if (podsJob != null) readPods()
         loadJob?.cancel()
-        loadJob = scope.launch(dispatcherProvider.main) {
-            val clusterId = activeCluster.id()
-            val result = describeResource(clusterId, kind, namespace, name)
+        loadJob = scope.launch(loaders.dispatcherProvider.main) {
+            val clusterId = loaders.activeCluster.id()
+            val result = loaders.describeResource(clusterId, target.kind, target.namespace, target.name)
             _state.update { it.after(result) }
             if (result is Result.Success) onLoaded(clusterId, result.data)
         }
@@ -161,8 +152,8 @@ class DetailLoader<D : Any> internal constructor(
 
     fun loadEvents() {
         eventsJob?.cancel()
-        eventsJob = scope.launch(dispatcherProvider.main) {
-            val events = getEvents(activeCluster.id(), kind.type, namespace, name)
+        eventsJob = scope.launch(loaders.dispatcherProvider.main) {
+            val events = loaders.getEvents(loaders.activeCluster.id(), target.kind.type, target.namespace, target.name)
             _state.update { it.copy(events = events) }
         }
     }
@@ -174,8 +165,13 @@ class DetailLoader<D : Any> internal constructor(
 
     private fun readPods() {
         podsJob?.cancel()
-        podsJob = scope.launch(dispatcherProvider.main) {
-            val pods = getRelatedPods(activeCluster.id(), kind.type, namespace, name)
+        podsJob = scope.launch(loaders.dispatcherProvider.main) {
+            val pods = loaders.getRelatedPods(
+                loaders.activeCluster.id(),
+                target.kind.type,
+                target.namespace,
+                target.name,
+            )
             _state.update { it.copy(pods = pods) }
         }
     }

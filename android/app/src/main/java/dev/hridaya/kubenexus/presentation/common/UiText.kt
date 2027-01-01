@@ -19,12 +19,12 @@ sealed interface UiText {
 
     data class Resource(@param:StringRes val id: Int, val args: List<Any>) : UiText {
         override fun resolve(resources: Resources): String =
-            resources.getString(id, *args.toTypedArray())
+            resources.getString(id, *Array(args.size) { args[it] })
     }
 
     data class Plural(@param:PluralsRes val id: Int, val quantity: Int, val args: List<Any>) : UiText {
         override fun resolve(resources: Resources): String =
-            resources.getQuantityString(id, quantity, *args.toTypedArray())
+            resources.getQuantityString(id, quantity, *Array(args.size) { args[it] })
     }
 }
 

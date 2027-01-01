@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.URI
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -43,11 +44,14 @@ fun rememberLocalNetworkPermissionRequest(
  * Whether a URL in [text] is on a local network and the app has not been allowed to reach those.
  * Android 17 then drops the connection silently, so it fails only by timing out.
  */
-suspend fun Context.needsLocalNetworkPermission(text: String): Boolean =
+suspend fun Context.needsLocalNetworkPermission(
+    text: String,
+    ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN &&
         ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_LOCAL_NETWORK) !=
         PackageManager.PERMISSION_GRANTED &&
-        withContext(Dispatchers.IO) { hasLocalUrl(text) }
+        withContext(ioDispatcher) { hasLocalUrl(text) }
 
 private val URL_PATTERN = Regex("""\w+://[^\s"',}]+""")
 
@@ -64,6 +68,9 @@ internal fun hasLocalUrl(text: String): Boolean = URL_PATTERN.findAll(text)
 private fun InetAddress.isPrivate(): Boolean =
     isSiteLocalAddress || isLinkLocalAddress || isUniqueLocal()
 
+private const val UNIQUE_LOCAL_MASK = 0xfe
+private const val UNIQUE_LOCAL_PREFIX = 0xfc
+
 /** In fc00::/7, the IPv6 private range, which [InetAddress.isSiteLocalAddress] leaves out. */
 private fun InetAddress.isUniqueLocal(): Boolean =
-    this is Inet6Address && (address[0].toInt() and 0xfe) == 0xfc
+    this is Inet6Address && (address[0].toInt() and UNIQUE_LOCAL_MASK) == UNIQUE_LOCAL_PREFIX

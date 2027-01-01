@@ -34,11 +34,12 @@ internal class MainNavigation(
      */
     fun openFromList(screen: Screen) {
         val opened = backStack.lastOrNull()
-        if ((screen is Screen.ResourceDetail && opened is Screen.ResourceDetail) ||
-            (screen is Screen.ArgoApplication && opened is Screen.ArgoApplication)
-        ) {
-            backStack.removeLastOrNull()
+        val shouldReplaceOpened = when (screen) {
+            is Screen.ResourceDetail -> opened is Screen.ResourceDetail
+            is Screen.ArgoApplication -> opened is Screen.ArgoApplication
+            else -> false
         }
+        if (shouldReplaceOpened) backStack.removeLastOrNull()
         backStack.add(screen)
     }
 

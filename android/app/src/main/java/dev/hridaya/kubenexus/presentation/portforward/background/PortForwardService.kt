@@ -93,17 +93,17 @@ class PortForwardService : Service() {
 
     private fun promoteToForeground() {
         val activeSessions = observeSessions().value.filter { it.isActive }
-        try {
+        runCatching {
             ServiceCompat.startForeground(
                 this,
                 PortForwardNotificationManager.NOTIFICATION_ID,
                 notificationManager.buildNotification(activeSessions),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
             )
-        } catch (e: Exception) {
+        }.onFailure { cause ->
             // ForegroundServiceStartNotAllowedException, for example once the daily dataSync
             // budget is spent. Tunnels keep working while the app is visible.
-            Log.w(TAG, LogSanitizer.withStackTrace("Could not promote the port-forward service", e))
+            Log.w(TAG, LogSanitizer.withStackTrace("Could not promote the port-forward service", cause))
             stop()
         }
     }

@@ -131,7 +131,7 @@ internal data class PlacedMap(
 
 /** How wide the map may be on a screen of [width]: zoomed out to fit two cards if they stay readable. */
 internal fun mapWidth(width: Float): Float =
-    max(width, min(2 * CARD.width + 3 * GROUP_GAP, width / READABLE_SCALE))
+    max(width, min(2 * (CARD.width + GROUP_GAP) + GROUP_GAP, width / READABLE_SCALE))
 
 /** Places [groups] in rows no wider than [maxWidth], except for an expanded group that is wider. */
 internal fun placeMap(groups: List<MapGroup>, expanded: Set<String>, maxWidth: Float): PlacedMap {

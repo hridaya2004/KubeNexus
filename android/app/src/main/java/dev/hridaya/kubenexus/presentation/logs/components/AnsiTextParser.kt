@@ -6,6 +6,25 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 
+/** The first of the eight consecutive codes for the [ForegroundColors]. */
+private const val FIRST_FOREGROUND = 30
+private const val DEFAULT_FOREGROUND = 39
+
+/** The first of the eight consecutive codes for the [BrightForegroundColors]. */
+private const val FIRST_BRIGHT_FOREGROUND = 90
+
+private val ForegroundColors = listOf(
+    TerminalGutter,
+    TerminalRed,
+    TerminalGreen,
+    TerminalYellow,
+    TerminalCyan,
+    TerminalPurple,
+    TerminalCyan,
+    TerminalText,
+)
+private val BrightForegroundColors = ForegroundColors.dropLast(1) + Color.White
+
 internal fun parseAnsiToAnnotatedString(
     rawText: String,
     highlightQuery: String = "",
@@ -40,26 +59,7 @@ internal fun parseAnsiToAnnotatedString(
         }
         if (codes.contains(1)) isBold = true
 
-        for (code in codes) {
-            when (code) {
-                30 -> currentColor = TerminalGutter
-                31 -> currentColor = TerminalRed
-                32 -> currentColor = TerminalGreen
-                33 -> currentColor = TerminalYellow
-                34 -> currentColor = TerminalCyan
-                35 -> currentColor = TerminalPurple
-                36 -> currentColor = TerminalCyan
-                37, 39 -> currentColor = TerminalText
-                90 -> currentColor = TerminalGutter
-                91 -> currentColor = TerminalRed
-                92 -> currentColor = TerminalGreen
-                93 -> currentColor = TerminalYellow
-                94 -> currentColor = TerminalCyan
-                95 -> currentColor = TerminalPurple
-                96 -> currentColor = TerminalCyan
-                97 -> currentColor = Color.White
-            }
-        }
+        codes.mapNotNull(::foregroundColor).lastOrNull()?.let { currentColor = it }
 
         lastIndex = match.range.last + 1
     }
@@ -71,6 +71,15 @@ internal fun parseAnsiToAnnotatedString(
 
     return builder.toAnnotatedString()
 }
+
+/** The text color that an ANSI style [code] selects, or null if it does not set one. */
+private fun foregroundColor(code: Int): Color? =
+    if (code == DEFAULT_FOREGROUND) {
+        TerminalText
+    } else {
+        ForegroundColors.getOrNull(code - FIRST_FOREGROUND)
+            ?: BrightForegroundColors.getOrNull(code - FIRST_BRIGHT_FOREGROUND)
+    }
 
 private fun appendWithHighlight(
     builder: AnnotatedString.Builder,

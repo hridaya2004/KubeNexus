@@ -230,9 +230,11 @@ internal fun signInName(identityProvider: String?, server: ArgoCdServer): UiText
 internal fun withoutHost(message: String, server: ArgoCdServer): String =
     message.replace(serverAddress(server.address).host, "•••")
 
-/** Eight bytes a line, so no byte is broken in two. */
+private const val FINGERPRINT_BYTES_PER_LINE = 8
+
+/** Breaks the lines between bytes, so no byte is broken in two. */
 internal fun fingerprintLines(fingerprint: String): String =
-    fingerprint.split(':').chunked(8).joinToString("\n") { it.joinToString(":") }
+    fingerprint.split(':').chunked(FINGERPRINT_BYTES_PER_LINE).joinToString("\n") { it.joinToString(":") }
 
 @Preview(showBackground = true)
 @Composable

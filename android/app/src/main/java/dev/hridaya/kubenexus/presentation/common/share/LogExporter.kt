@@ -23,6 +23,8 @@ object LogExporter {
     /** Exports older than this are deleted before a new one is written. */
     private const val EXPORT_MAX_AGE_MS = 60 * 60 * 1000L
 
+    private const val MAX_FILE_NAME_LENGTH = 120
+
     /**
      * Writes logs to a file in the app's cache directory and shares it as an actual file
      * attachment via Android's share sheet and [FileProvider].
@@ -43,7 +45,7 @@ object LogExporter {
         }
 
         val safeName = safeFileName(filename)
-        try {
+        runCatching {
             val logFile = withContext(ioDispatcher) {
                 val logsDir = File(context.cacheDir, "logs").apply { mkdirs() }
                 pruneExports(logsDir, System.currentTimeMillis())
@@ -77,10 +79,13 @@ object LogExporter {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             context.startActivity(chooser)
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
+        }.onFailure { cause ->
+            if (cause is CancellationException || cause !is Exception) throw cause
             messenger.show(
-                context.getString(R.string.common_failed_to_export_log_file, e.localizedMessage ?: e.message),
+                context.getString(
+                    R.string.common_failed_to_export_log_file,
+                    cause.localizedMessage ?: cause.message,
+                ),
                 long = true,
             )
         }
@@ -104,7 +109,7 @@ object LogExporter {
      */
     internal fun safeFileName(filename: String): String {
         val cleaned = filename.replace(Regex("[^A-Za-z0-9._-]"), "-").trimStart('.', '-')
-        return cleaned.ifEmpty { "logs.log" }.take(120)
+        return cleaned.ifEmpty { "logs.log" }.take(MAX_FILE_NAME_LENGTH)
     }
 
     /** Deletes exports older than [EXPORT_MAX_AGE_MS]; a share target may still be reading newer ones. */

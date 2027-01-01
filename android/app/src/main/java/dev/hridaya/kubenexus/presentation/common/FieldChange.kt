@@ -99,7 +99,7 @@ fun FieldChange.sides(): Pair<String?, String?> {
     val new = after?.shown(key)
     val hasTypeChanged = before is JsonPrimitive && after is JsonPrimitive &&
         before.isString != after.isString
-    return if (before != null && after != null && (old == new || hasTypeChanged)) {
+    return if (hasTypeChanged || (old != null && old == new)) {
         before.toString() to after.toString()
     } else {
         old to new

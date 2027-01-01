@@ -14,7 +14,7 @@ import org.w3c.dom.NodeList
 val UiText.english: String
     get() = when (this) {
         is UiText.Plain -> value
-        is UiText.Resource -> english(id).format(*args.toTypedArray())
+        is UiText.Resource -> english(id).format(Locale.ENGLISH, *args.toTypedArray())
         is UiText.Plural -> english(id, quantity).format(Locale.ENGLISH, *args.toTypedArray())
     }
 
@@ -51,6 +51,6 @@ private val Element.text: String
 object EnglishContext : ContextWrapper(null) {
     override fun getResources(): Resources = object : Resources(null, null, null) {
         override fun getString(id: Int, vararg formatArgs: Any?): String =
-            english(id).format(*formatArgs)
+            english(id).format(Locale.ENGLISH, *formatArgs)
     }
 }

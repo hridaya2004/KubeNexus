@@ -17,15 +17,15 @@ class AndroidPortForwardKeepAlive @Inject constructor(
 ) : PortForwardKeepAlive {
 
     override fun start() {
-        try {
+        runCatching {
             ContextCompat.startForegroundService(
                 context,
                 Intent(context, PortForwardService::class.java),
             )
-        } catch (e: Exception) {
+        }.onFailure { cause ->
             // IllegalStateException / ForegroundServiceStartNotAllowedException: the tunnel
             // still works while the app is visible, it just will not survive backgrounding.
-            Log.w(TAG, LogSanitizer.withStackTrace("Could not start the port-forward service", e))
+            Log.w(TAG, LogSanitizer.withStackTrace("Could not start the port-forward service", cause))
         }
     }
 
