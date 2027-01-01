@@ -1,5 +1,7 @@
 package dev.hridaya.kubenexus.core.common.result
 
+import kotlin.coroutines.cancellation.CancellationException
+
 sealed interface Result<out T> {
     data class Success<out T>(val data: T) : Result<T>
     data class Error(val error: AppError) : Result<Nothing>
@@ -25,6 +27,16 @@ sealed interface Result<out T> {
         else -> null
     }
 }
+
+/**
+ * Runs [block], turning whatever it throws into the error [toError] makes of it. Cancellation is
+ * thrown on.
+ */
+inline fun <T> catchingResult(toError: (Throwable) -> AppError, block: () -> Result<T>): Result<T> =
+    runCatching(block).getOrElse { cause ->
+        if (cause is CancellationException) throw cause
+        Result.Error(toError(cause))
+    }
 
 inline fun <T, R> Result<T>.map(transform: (T) -> R): Result<R> = when (this) {
     is Result.Success -> Result.Success(transform(data))

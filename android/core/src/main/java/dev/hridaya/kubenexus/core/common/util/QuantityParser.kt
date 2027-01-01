@@ -72,17 +72,9 @@ object QuantityParser {
     }
 
     private fun parse(raw: String?): BigDecimal? {
-        if (raw.isNullOrBlank()) return null
-        val match = QUANTITY.matchEntire(raw.trim()) ?: return null
+        val match = raw?.let { QUANTITY.matchEntire(it.trim()) } ?: return null
         val (numberPart, exponentPart, suffix) = match.destructured
-
-        var value = numberPart.toBigDecimalOrNull() ?: return null
-
-        if (exponentPart.isNotEmpty()) {
-            val exponent = exponentPart.drop(1).toIntOrNull() ?: return null
-            if (exponent !in -MAX_EXPONENT..MAX_EXPONENT) return null
-            value = value.scaleByPowerOfTen(exponent)
-        }
+        val value = numberPart.toBigDecimalOrNull()?.scaledBy(exponentPart) ?: return null
 
         return when {
             suffix.isEmpty() -> value
@@ -95,4 +87,14 @@ object QuantityParser {
             else -> null
         }
     }
+
+    /** Applies an exponent such as "e3", or none; null when it is out of range. */
+    private fun BigDecimal.scaledBy(exponentPart: String): BigDecimal? =
+        if (exponentPart.isEmpty()) {
+            this
+        } else {
+            exponentPart.drop(1).toIntOrNull()
+                ?.takeIf { it in -MAX_EXPONENT..MAX_EXPONENT }
+                ?.let(::scaleByPowerOfTen)
+        }
 }

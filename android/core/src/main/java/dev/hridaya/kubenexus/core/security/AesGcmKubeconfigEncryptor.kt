@@ -23,6 +23,7 @@ open class AesGcmKubeconfigEncryptor(private val keyProvider: () -> SecretKey) :
     companion object {
         const val ENCRYPTION_PREFIX = "enc:v1:"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
+        private const val KEY_LENGTH_BITS = 256
         private const val GCM_IV_LENGTH_BYTES = 12
         private const val GCM_TAG_LENGTH_BITS = 128
         private const val MIN_PAYLOAD_BYTES = GCM_IV_LENGTH_BYTES + (GCM_TAG_LENGTH_BITS / 8)
@@ -32,7 +33,7 @@ open class AesGcmKubeconfigEncryptor(private val keyProvider: () -> SecretKey) :
          */
         fun generateKey(): SecretKey {
             val keyGen = KeyGenerator.getInstance("AES")
-            keyGen.init(256, SecureRandom())
+            keyGen.init(KEY_LENGTH_BITS, SecureRandom())
             return keyGen.generateKey()
         }
 
@@ -82,39 +83,38 @@ open class AesGcmKubeconfigEncryptor(private val keyProvider: () -> SecretKey) :
             return ""
         }
 
+        val combinedBytes = unpack(base64Payload)
+        return runCatching { open(combinedBytes) }.getOrElse { cause ->
+            throw KubeconfigDecryptionException(
+                // AEADBadTagException when the key was replaced (the Keystore entry was lost and
+                // regenerated) or the payload was altered.
+                if (cause is GeneralSecurityException) {
+                    "Stored credentials cannot be decrypted with this device's key."
+                } else {
+                    "The device's key store could not decrypt the stored credentials."
+                },
+                cause,
+            )
+        }
+    }
+
+    private fun unpack(base64Payload: String): ByteArray {
         val combinedBytes = try {
             decodeBase64(base64Payload)
-        } catch (e: Exception) {
+        } catch (e: IllegalArgumentException) {
             throw KubeconfigDecryptionException("Corrupted base64 encrypted payload.", e)
         }
-
         if (combinedBytes.size < MIN_PAYLOAD_BYTES) {
             throw KubeconfigDecryptionException("Malformed ciphertext payload: insufficient length.")
         }
+        return combinedBytes
+    }
 
+    private fun open(combinedBytes: ByteArray): String {
         val iv = combinedBytes.copyOfRange(0, GCM_IV_LENGTH_BYTES)
         val encryptedData = combinedBytes.copyOfRange(GCM_IV_LENGTH_BYTES, combinedBytes.size)
-
-        return try {
-            val secretKey = keyProvider()
-            val cipher = Cipher.getInstance(TRANSFORMATION)
-            val spec = GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv)
-            cipher.init(Cipher.DECRYPT_MODE, secretKey, spec)
-            String(cipher.doFinal(encryptedData), Charsets.UTF_8)
-        } catch (e: GeneralSecurityException) {
-            // AEADBadTagException when the key was replaced (the Keystore entry was lost and
-            // regenerated) or the payload was altered.
-            throw KubeconfigDecryptionException(
-                "Stored credentials cannot be decrypted with this device's key.",
-                e,
-            )
-        } catch (e: KubeconfigDecryptionException) {
-            throw e
-        } catch (e: RuntimeException) {
-            throw KubeconfigDecryptionException(
-                "The device's key store could not decrypt the stored credentials.",
-                e,
-            )
-        }
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.DECRYPT_MODE, keyProvider(), GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv))
+        return String(cipher.doFinal(encryptedData), Charsets.UTF_8)
     }
 }

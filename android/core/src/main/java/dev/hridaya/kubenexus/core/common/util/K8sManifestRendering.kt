@@ -103,7 +103,7 @@ private fun doubleQuoted(text: String): String = buildString(text.length + 2) {
             '\r' -> append("\\r")
             '\t' -> append("\\t")
             else -> if (ch < ' ' || ch == '\u007F') {
-                append("\\u").append(ch.code.toString(16).padStart(4, '0'))
+                append("\\u%04x".format(ch.code))
             } else {
                 append(ch)
             }
