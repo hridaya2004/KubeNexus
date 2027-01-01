@@ -4,7 +4,6 @@ import android.util.Log
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.core.security.LogSanitizer
 import dev.hridaya.kubenexus.core.terminal.GhosttyBridge
-import dev.hridaya.kubenexus.core.terminal.GhosttyKeyAction
 import dev.hridaya.kubenexus.core.terminal.KeyMapper
 import dev.hridaya.kubenexus.core.terminal.TerminalSnapshot
 import dev.hridaya.kubenexus.domain.pods.TerminalSession
@@ -161,17 +160,12 @@ class GhosttyTerminalEngine(
         submitWrite { session.write(text) }
     }
 
-    fun sendKey(
-        keyCode: Int,
-        codepoint: Int = 0,
-        metaState: Int = 0,
-        action: Int = GhosttyKeyAction.PRESS,
-    ): Boolean {
+    fun sendKey(keyCode: Int, codepoint: Int = 0, metaState: Int = 0): Boolean {
         val mapped = KeyMapper.map(keyCode, codepoint, metaState) ?: return false
         val utf8 = if (mapped.charCode != 0) String(Character.toChars(mapped.charCode)) else null
         val encoded = synchronized(lock) {
             if (handle == 0L) return false
-            bridge.nativeEncodeKey(handle, mapped.key, mapped.codepoint, mapped.mods, action, utf8)
+            bridge.nativeEncodeKey(handle, mapped.key, mapped.codepoint, mapped.mods, utf8)
         }
         if (encoded == null || encoded.isEmpty()) return false
         sendBytes(encoded)
@@ -206,12 +200,12 @@ class GhosttyTerminalEngine(
 
     private fun updateSnapshotLocked() {
         if (handle == 0L) return
-        try {
+        runCatching {
             val buf: ByteBuffer = bridge.nativeSnapshot(handle)
             // Copied out of the native buffer here, while the lock still guarantees it is valid.
             _snapshot.value = TerminalSnapshot.fromByteBuffer(buf)
-        } catch (e: Exception) {
-            Log.w(TAG, LogSanitizer.withStackTrace("Could not read the terminal snapshot", e))
+        }.onFailure {
+            Log.w(TAG, LogSanitizer.withStackTrace("Could not read the terminal snapshot", it))
         }
     }
 
@@ -231,10 +225,6 @@ class GhosttyTerminalEngine(
             rows * cellHeight,
             cellWidth,
             cellHeight,
-            0,
-            0,
-            0,
-            0,
         )
     }
 
@@ -251,10 +241,8 @@ class GhosttyTerminalEngine(
     private fun submitWrite(write: () -> Unit) {
         try {
             writer.execute {
-                try {
-                    write()
-                } catch (e: Exception) {
-                    Log.d(TAG, "Terminal write dropped: ${LogSanitizer.sanitize(e.message)}")
+                runCatching(write).onFailure {
+                    Log.d(TAG, "Terminal write dropped: ${LogSanitizer.sanitize(it.message)}")
                 }
             }
         } catch (_: RejectedExecutionException) {

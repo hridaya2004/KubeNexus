@@ -2,6 +2,7 @@ package dev.hridaya.kubenexus.core.terminal
 
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -85,5 +86,37 @@ class TerminalSnapshotTest {
         assertEquals('b'.code, snapshot.codepoints[2])
         assertEquals('e'.code, snapshot.codepoints[3])
         assertEquals(TerminalSnapshot.CELL_FLAG_BOLD.toByte(), snapshot.flags[0])
+        assertEquals(0xFFC8C8C8.toInt(), snapshot.fgArgb[1])
+        assertEquals(0xFF0A0A0A.toInt(), snapshot.bgArgb[1])
+        assertEquals(0xFF0D1117.toInt(), snapshot.defaultBgArgb)
+    }
+
+    @Test
+    fun `fromByteBuffer decodes the extra codepoints of a cell`() {
+        val extras = TerminalSnapshot.fromByteBuffer(oneCellWith(1, 0, 2, 0x200D, 0x1F4BB)).graphemeExtras
+
+        assertEquals(setOf(0), extras.keys)
+        assertArrayEquals(intArrayOf(0x200D, 0x1F4BB), extras[0])
+    }
+
+    @Test
+    fun `fromByteBuffer drops malformed extras`() {
+        val unknownCell = oneCellWith(1, 5, 1, 0x200D)
+        val moreThanThereAre = oneCellWith(1, 0, 9, 0x200D)
+        val cutOff = oneCellWith(2, 0, 1, 0x200D)
+
+        listOf(unknownCell, moreThanThereAre, cutOff).forEach {
+            assertTrue(TerminalSnapshot.fromByteBuffer(it).graphemeExtras.isEmpty())
+        }
+    }
+
+    /** One blank cell followed by [extras], the grapheme section as the native side writes it. */
+    private fun oneCellWith(vararg extras: Int): ByteBuffer {
+        val extrasOffset = 14 * 4 + 11
+        val buffer = ByteBuffer.allocate(extrasOffset + extras.size * 4).order(ByteOrder.LITTLE_ENDIAN)
+        buffer.putInt(0, 1).putInt(4, 1).putInt(11 * 4, extrasOffset)
+        buffer.position(extrasOffset)
+        extras.forEach(buffer::putInt)
+        return buffer
     }
 }

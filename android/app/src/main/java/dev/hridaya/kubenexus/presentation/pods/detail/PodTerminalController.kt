@@ -30,8 +30,6 @@ internal class PodTerminalController(
     private val engine: GhosttyTerminalEngine,
     private val startExecSession: StartExecSessionUseCase,
     private val state: MutableStateFlow<PodDetailUiState>,
-    private val namespace: String,
-    private val podName: String,
     private val resources: Resources,
 ) {
     private var terminalJob: Job? = null
@@ -88,11 +86,7 @@ internal class PodTerminalController(
      * Runs [command] as the terminal's shell until it ends. Returns false if the container has no
      * such shell, which a slow connection reports only after the terminal was opened.
      */
-    private suspend fun runShell(
-        clusterId: String,
-        container: String,
-        command: String,
-    ): Boolean {
+    private suspend fun runShell(clusterId: String, container: String, command: String): Boolean {
         val attempt = ++terminalAttempt
         // Why the shell ended, or null if it does not exist. Completed from native callback threads.
         val ended = CompletableDeferred<UiText?>()
@@ -102,7 +96,7 @@ internal class PodTerminalController(
 
         val sessionResult = startExecSession(
             clusterId = clusterId,
-            container = ContainerRef(namespace, podName, container),
+            container = state.value.run { ContainerRef(namespace, podName, container) },
             command = command,
             listener = object : TerminalListener {
                 override fun onOutput(bytes: ByteArray) {
@@ -137,23 +131,24 @@ internal class PodTerminalController(
         try {
             // A missing shell is mostly reported by the runtime just after the stream opens.
             val isMissing = withTimeoutOrNull(SHELL_PROBE_MS) { ended.await() == null } == true
-            if (isMissing) return false
-
-            engine.attachSession(session)
-            synchronized(probeOutput) {
-                isLive = true
-                engine.feedRemoteOutput(probeOutput.toByteArray())
+            val notice = if (isMissing) {
+                null
+            } else {
+                engine.attachSession(session)
+                synchronized(probeOutput) {
+                    isLive = true
+                    engine.feedRemoteOutput(probeOutput.toByteArray())
+                }
+                state.update {
+                    it.copy(isTerminalActive = true, activeShellCommand = command.substringAfterLast('/'))
+                }
+                ended.await().also { engine.detachSession() }
             }
-            state.update {
-                it.copy(isTerminalActive = true, activeShellCommand = command.substringAfterLast('/'))
+            if (notice != null) {
+                state.update { it.copy(isTerminalActive = false) }
+                showNotice(notice)
             }
-
-            val notice = ended.await()
-            engine.detachSession()
-            if (notice == null) return false
-            state.update { it.copy(isTerminalActive = false) }
-            showNotice(notice)
-            return true
+            return notice != null
         } finally {
             closeQuietly(session)
         }

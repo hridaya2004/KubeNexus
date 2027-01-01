@@ -663,11 +663,10 @@ static jobject nativeSnapshot(JNIEnv *env, jobject thiz, jlong handle) {
 }
 
 static jbyteArray nativeEncodeKey(JNIEnv *env, jobject thiz, jlong handle, jint key, jint codepoint,
-                                                  jint mods, jint action, jstring utf8_jstring) {
+                                                  jint mods, jstring utf8_jstring) {
     (void)thiz;
     Terminal *term = fromHandle(handle);
     if (!term) return jniEmptyBytes(env);
-    if (action < GHOSTTY_KEY_ACTION_RELEASE || action > GHOSTTY_KEY_ACTION_REPEAT) return jniEmptyBytes(env);
     if (key < GHOSTTY_KEY_UNIDENTIFIED || key > GHOSTTY_KEY_PASTE) return jniEmptyBytes(env);
 
     // For printable characters the text lets the legacy encoding emit raw text
@@ -677,7 +676,7 @@ static jbyteArray nativeEncodeKey(JNIEnv *env, jobject thiz, jlong handle, jint 
     if (utf8 && utf8_len > 256) utf8_len = 0;
 
     GhosttyKeyEvent event = term->key_event;
-    ghostty_key_event_set_action(event, (GhosttyKeyAction)action);
+    ghostty_key_event_set_action(event, GHOSTTY_KEY_ACTION_PRESS);
     ghostty_key_event_set_key(event, (GhosttyKey)key);
     ghostty_key_event_set_mods(event, (GhosttyMods)mods);
     ghostty_key_event_set_consumed_mods(event, 0);
@@ -731,9 +730,7 @@ static jbyteArray nativeEncodePaste(JNIEnv *env, jobject thiz, jlong handle, jst
 }
 
 static void nativeSetMouseEncodingSize(JNIEnv *env, jobject thiz, jlong handle, jint screen_width,
-                                                       jint screen_height, jint cell_width, jint cell_height,
-                                                       jint padding_top, jint padding_bottom, jint padding_left,
-                                                       jint padding_right) {
+                                                       jint screen_height, jint cell_width, jint cell_height) {
     (void)env;
     (void)thiz;
     Terminal *term = fromHandle(handle);
@@ -743,10 +740,6 @@ static void nativeSetMouseEncodingSize(JNIEnv *env, jobject thiz, jlong handle, 
     size.screen_height = (uint32_t)boundedOr(screen_height, 1, MAX_SCREEN_PIXELS, 1);
     size.cell_width = (uint32_t)boundedOr(cell_width, 1, MAX_CELL_PIXELS, 1);
     size.cell_height = (uint32_t)boundedOr(cell_height, 1, MAX_CELL_PIXELS, 1);
-    size.padding_top = (uint32_t)boundedOr(padding_top, 0, MAX_SCREEN_PIXELS, 0);
-    size.padding_bottom = (uint32_t)boundedOr(padding_bottom, 0, MAX_SCREEN_PIXELS, 0);
-    size.padding_left = (uint32_t)boundedOr(padding_left, 0, MAX_SCREEN_PIXELS, 0);
-    size.padding_right = (uint32_t)boundedOr(padding_right, 0, MAX_SCREEN_PIXELS, 0);
     ghostty_mouse_encoder_set(term->mouse_encoder, GHOSTTY_MOUSE_ENCODER_OPT_SIZE, &size);
 }
 
@@ -772,9 +765,9 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *reserved) {
         {"nativeResize", "(JIIII)V", (void *)nativeResize},
         {"nativeScroll", "(JIFF)V", (void *)nativeScroll},
         {"nativeSnapshot", "(J)Ljava/nio/ByteBuffer;", (void *)nativeSnapshot},
-        {"nativeEncodeKey", "(JIIIILjava/lang/String;)[B", (void *)nativeEncodeKey},
+        {"nativeEncodeKey", "(JIIILjava/lang/String;)[B", (void *)nativeEncodeKey},
         {"nativeEncodePaste", "(JLjava/lang/String;)[B", (void *)nativeEncodePaste},
-        {"nativeSetMouseEncodingSize", "(JIIIIIIII)V", (void *)nativeSetMouseEncodingSize},
+        {"nativeSetMouseEncodingSize", "(JIIII)V", (void *)nativeSetMouseEncodingSize},
         {"nativeDrainPtyWrites", "(J)[B", (void *)nativeDrainPtyWrites},
     };
     if ((*env)->RegisterNatives(env, bridge, methods, sizeof(methods) / sizeof(methods[0])) != JNI_OK) return JNI_ERR;

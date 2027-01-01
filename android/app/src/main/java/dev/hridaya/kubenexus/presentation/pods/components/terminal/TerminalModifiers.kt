@@ -24,7 +24,7 @@ internal data class TerminalModifiers(val hasCtrl: Boolean = false, val hasAlt: 
 
     companion object {
         fun controlCode(char: Char): Char? = when (val upper = char.uppercaseChar()) {
-            in '@'..'_' -> (upper.code - 0x40).toChar()
+            in '@'..'_' -> (upper - '@').toChar()
             ' ' -> '\u0000'
             '?' -> '\u007F'
             else -> null

@@ -3,190 +3,96 @@ package dev.hridaya.kubenexus.core.terminal
 import android.view.KeyEvent
 
 object KeyMapper {
+    private val KEYS = mapOf(
+        KeyEvent.KEYCODE_DPAD_UP to GhosttyKey.ARROW_UP,
+        KeyEvent.KEYCODE_DPAD_DOWN to GhosttyKey.ARROW_DOWN,
+        KeyEvent.KEYCODE_DPAD_LEFT to GhosttyKey.ARROW_LEFT,
+        KeyEvent.KEYCODE_DPAD_RIGHT to GhosttyKey.ARROW_RIGHT,
+        KeyEvent.KEYCODE_PAGE_UP to GhosttyKey.PAGE_UP,
+        KeyEvent.KEYCODE_PAGE_DOWN to GhosttyKey.PAGE_DOWN,
+        KeyEvent.KEYCODE_MOVE_HOME to GhosttyKey.HOME,
+        KeyEvent.KEYCODE_MOVE_END to GhosttyKey.END,
+        KeyEvent.KEYCODE_INSERT to GhosttyKey.INSERT,
+        KeyEvent.KEYCODE_FORWARD_DEL to GhosttyKey.DELETE,
+        KeyEvent.KEYCODE_DEL to GhosttyKey.BACKSPACE,
+        KeyEvent.KEYCODE_TAB to GhosttyKey.TAB,
+        KeyEvent.KEYCODE_ESCAPE to GhosttyKey.ESCAPE,
+        KeyEvent.KEYCODE_ENTER to GhosttyKey.ENTER,
+        KeyEvent.KEYCODE_SPACE to GhosttyKey.SPACE,
+        KeyEvent.KEYCODE_F1 to GhosttyKey.F1,
+        KeyEvent.KEYCODE_F2 to GhosttyKey.F2,
+        KeyEvent.KEYCODE_F3 to GhosttyKey.F3,
+        KeyEvent.KEYCODE_F4 to GhosttyKey.F4,
+        KeyEvent.KEYCODE_F5 to GhosttyKey.F5,
+        KeyEvent.KEYCODE_F6 to GhosttyKey.F6,
+        KeyEvent.KEYCODE_F7 to GhosttyKey.F7,
+        KeyEvent.KEYCODE_F8 to GhosttyKey.F8,
+        KeyEvent.KEYCODE_F9 to GhosttyKey.F9,
+        KeyEvent.KEYCODE_F10 to GhosttyKey.F10,
+        KeyEvent.KEYCODE_F11 to GhosttyKey.F11,
+        KeyEvent.KEYCODE_F12 to GhosttyKey.F12,
+        KeyEvent.KEYCODE_A to GhosttyKey.KEY_A,
+        KeyEvent.KEYCODE_B to GhosttyKey.KEY_B,
+        KeyEvent.KEYCODE_C to GhosttyKey.KEY_C,
+        KeyEvent.KEYCODE_D to GhosttyKey.KEY_D,
+        KeyEvent.KEYCODE_E to GhosttyKey.KEY_E,
+        KeyEvent.KEYCODE_F to GhosttyKey.KEY_F,
+        KeyEvent.KEYCODE_G to GhosttyKey.KEY_G,
+        KeyEvent.KEYCODE_H to GhosttyKey.KEY_H,
+        KeyEvent.KEYCODE_I to GhosttyKey.KEY_I,
+        KeyEvent.KEYCODE_J to GhosttyKey.KEY_J,
+        KeyEvent.KEYCODE_K to GhosttyKey.KEY_K,
+        KeyEvent.KEYCODE_L to GhosttyKey.KEY_L,
+        KeyEvent.KEYCODE_M to GhosttyKey.KEY_M,
+        KeyEvent.KEYCODE_N to GhosttyKey.KEY_N,
+        KeyEvent.KEYCODE_O to GhosttyKey.KEY_O,
+        KeyEvent.KEYCODE_P to GhosttyKey.KEY_P,
+        KeyEvent.KEYCODE_Q to GhosttyKey.KEY_Q,
+        KeyEvent.KEYCODE_R to GhosttyKey.KEY_R,
+        KeyEvent.KEYCODE_S to GhosttyKey.KEY_S,
+        KeyEvent.KEYCODE_T to GhosttyKey.KEY_T,
+        KeyEvent.KEYCODE_U to GhosttyKey.KEY_U,
+        KeyEvent.KEYCODE_V to GhosttyKey.KEY_V,
+        KeyEvent.KEYCODE_W to GhosttyKey.KEY_W,
+        KeyEvent.KEYCODE_X to GhosttyKey.KEY_X,
+        KeyEvent.KEYCODE_Y to GhosttyKey.KEY_Y,
+        KeyEvent.KEYCODE_Z to GhosttyKey.KEY_Z,
+        KeyEvent.KEYCODE_0 to GhosttyKey.DIGIT_0,
+        KeyEvent.KEYCODE_1 to GhosttyKey.DIGIT_1,
+        KeyEvent.KEYCODE_2 to GhosttyKey.DIGIT_2,
+        KeyEvent.KEYCODE_3 to GhosttyKey.DIGIT_3,
+        KeyEvent.KEYCODE_4 to GhosttyKey.DIGIT_4,
+        KeyEvent.KEYCODE_5 to GhosttyKey.DIGIT_5,
+        KeyEvent.KEYCODE_6 to GhosttyKey.DIGIT_6,
+        KeyEvent.KEYCODE_7 to GhosttyKey.DIGIT_7,
+        KeyEvent.KEYCODE_8 to GhosttyKey.DIGIT_8,
+        KeyEvent.KEYCODE_9 to GhosttyKey.DIGIT_9,
+        KeyEvent.KEYCODE_GRAVE to GhosttyKey.BACKQUOTE,
+        KeyEvent.KEYCODE_MINUS to GhosttyKey.MINUS,
+        KeyEvent.KEYCODE_EQUALS to GhosttyKey.EQUAL,
+        KeyEvent.KEYCODE_LEFT_BRACKET to GhosttyKey.BRACKET_LEFT,
+        KeyEvent.KEYCODE_RIGHT_BRACKET to GhosttyKey.BRACKET_RIGHT,
+        KeyEvent.KEYCODE_BACKSLASH to GhosttyKey.BACKSLASH,
+        KeyEvent.KEYCODE_SEMICOLON to GhosttyKey.SEMICOLON,
+        KeyEvent.KEYCODE_APOSTROPHE to GhosttyKey.QUOTE,
+        KeyEvent.KEYCODE_COMMA to GhosttyKey.COMMA,
+        KeyEvent.KEYCODE_PERIOD to GhosttyKey.PERIOD,
+        KeyEvent.KEYCODE_SLASH to GhosttyKey.SLASH,
+    )
+
+    /** Modifier bits as Ghostty takes them. */
+    private const val MOD_SHIFT = 0x1
+    private const val MOD_CTRL = 0x2
+    private const val MOD_ALT = 0x4
+    private const val MOD_SUPER = 0x8
+
     fun map(keyCode: Int, codepoint: Int, metaState: Int): MappedKey? {
         val mods = translateMods(metaState)
-        val mapped = when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_UP -> MappedKey(
-                key = GhosttyKey.ARROW_UP,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_DPAD_DOWN -> MappedKey(
-                key = GhosttyKey.ARROW_DOWN,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_DPAD_LEFT -> MappedKey(
-                key = GhosttyKey.ARROW_LEFT,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_DPAD_RIGHT -> MappedKey(
-                key = GhosttyKey.ARROW_RIGHT,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_PAGE_UP -> MappedKey(
-                key = GhosttyKey.PAGE_UP,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_PAGE_DOWN -> MappedKey(
-                key = GhosttyKey.PAGE_DOWN,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_MOVE_HOME -> MappedKey(
-                key = GhosttyKey.HOME,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_MOVE_END -> MappedKey(key = GhosttyKey.END, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_INSERT -> MappedKey(
-                key = GhosttyKey.INSERT,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_FORWARD_DEL -> MappedKey(
-                key = GhosttyKey.DELETE,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_DEL -> MappedKey(
-                key = GhosttyKey.BACKSPACE,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_TAB -> MappedKey(key = GhosttyKey.TAB, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_ESCAPE -> MappedKey(
-                key = GhosttyKey.ESCAPE,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_ENTER -> MappedKey(key = GhosttyKey.ENTER, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_SPACE -> MappedKey(key = GhosttyKey.SPACE, codepoint = 0, mods = mods)
-
-            KeyEvent.KEYCODE_F1 -> MappedKey(key = GhosttyKey.F1, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_F2 -> MappedKey(key = GhosttyKey.F2, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_F3 -> MappedKey(key = GhosttyKey.F3, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_F4 -> MappedKey(key = GhosttyKey.F4, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_F5 -> MappedKey(key = GhosttyKey.F5, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_F6 -> MappedKey(key = GhosttyKey.F6, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_F7 -> MappedKey(key = GhosttyKey.F7, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_F8 -> MappedKey(key = GhosttyKey.F8, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_F9 -> MappedKey(key = GhosttyKey.F9, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_F10 -> MappedKey(key = GhosttyKey.F10, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_F11 -> MappedKey(key = GhosttyKey.F11, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_F12 -> MappedKey(key = GhosttyKey.F12, codepoint = 0, mods = mods)
-
-            KeyEvent.KEYCODE_A -> MappedKey(key = GhosttyKey.KEY_A, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_B -> MappedKey(key = GhosttyKey.KEY_B, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_C -> MappedKey(key = GhosttyKey.KEY_C, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_D -> MappedKey(key = GhosttyKey.KEY_D, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_E -> MappedKey(key = GhosttyKey.KEY_E, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_F -> MappedKey(key = GhosttyKey.KEY_F, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_G -> MappedKey(key = GhosttyKey.KEY_G, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_H -> MappedKey(key = GhosttyKey.KEY_H, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_I -> MappedKey(key = GhosttyKey.KEY_I, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_J -> MappedKey(key = GhosttyKey.KEY_J, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_K -> MappedKey(key = GhosttyKey.KEY_K, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_L -> MappedKey(key = GhosttyKey.KEY_L, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_M -> MappedKey(key = GhosttyKey.KEY_M, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_N -> MappedKey(key = GhosttyKey.KEY_N, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_O -> MappedKey(key = GhosttyKey.KEY_O, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_P -> MappedKey(key = GhosttyKey.KEY_P, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_Q -> MappedKey(key = GhosttyKey.KEY_Q, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_R -> MappedKey(key = GhosttyKey.KEY_R, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_S -> MappedKey(key = GhosttyKey.KEY_S, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_T -> MappedKey(key = GhosttyKey.KEY_T, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_U -> MappedKey(key = GhosttyKey.KEY_U, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_V -> MappedKey(key = GhosttyKey.KEY_V, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_W -> MappedKey(key = GhosttyKey.KEY_W, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_X -> MappedKey(key = GhosttyKey.KEY_X, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_Y -> MappedKey(key = GhosttyKey.KEY_Y, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_Z -> MappedKey(key = GhosttyKey.KEY_Z, codepoint = 0, mods = mods)
-
-            KeyEvent.KEYCODE_0 -> MappedKey(key = GhosttyKey.DIGIT_0, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_1 -> MappedKey(key = GhosttyKey.DIGIT_1, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_2 -> MappedKey(key = GhosttyKey.DIGIT_2, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_3 -> MappedKey(key = GhosttyKey.DIGIT_3, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_4 -> MappedKey(key = GhosttyKey.DIGIT_4, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_5 -> MappedKey(key = GhosttyKey.DIGIT_5, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_6 -> MappedKey(key = GhosttyKey.DIGIT_6, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_7 -> MappedKey(key = GhosttyKey.DIGIT_7, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_8 -> MappedKey(key = GhosttyKey.DIGIT_8, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_9 -> MappedKey(key = GhosttyKey.DIGIT_9, codepoint = 0, mods = mods)
-
-            KeyEvent.KEYCODE_GRAVE -> MappedKey(
-                key = GhosttyKey.BACKQUOTE,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_MINUS -> MappedKey(key = GhosttyKey.MINUS, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_EQUALS -> MappedKey(key = GhosttyKey.EQUAL, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_LEFT_BRACKET -> MappedKey(
-                key = GhosttyKey.BRACKET_LEFT,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_RIGHT_BRACKET -> MappedKey(
-                key = GhosttyKey.BRACKET_RIGHT,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_BACKSLASH -> MappedKey(
-                key = GhosttyKey.BACKSLASH,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_SEMICOLON -> MappedKey(
-                key = GhosttyKey.SEMICOLON,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_APOSTROPHE -> MappedKey(
-                key = GhosttyKey.QUOTE,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_COMMA -> MappedKey(key = GhosttyKey.COMMA, codepoint = 0, mods = mods)
-            KeyEvent.KEYCODE_PERIOD -> MappedKey(
-                key = GhosttyKey.PERIOD,
-                codepoint = 0,
-                mods = mods,
-            )
-
-            KeyEvent.KEYCODE_SLASH -> MappedKey(key = GhosttyKey.SLASH, codepoint = 0, mods = mods)
-
-            else -> {
-                if (codepoint == 0) return null
-                MappedKey(key = 0, codepoint = codepoint, mods = mods)
-            }
-        }
-
-        if (mapped.codepoint != 0) return mapped.copy(charCode = codepoint)
-        val unshiftedCodepoint = unshiftedCodepointFor(keyCode)
-        return if (unshiftedCodepoint != 0) {
-            mapped.copy(codepoint = unshiftedCodepoint, charCode = codepoint)
-        } else {
-            mapped.copy(charCode = codepoint)
+        val key = KEYS[keyCode]
+        return when {
+            key != null -> MappedKey(key, unshiftedCodepointFor(keyCode), mods, charCode = codepoint)
+            codepoint != 0 -> MappedKey(key = 0, codepoint, mods, charCode = codepoint)
+            else -> null
         }
     }
 
@@ -214,10 +120,10 @@ object KeyMapper {
 
     private fun translateMods(metaState: Int): Int {
         var mods = 0
-        if (metaState and KeyEvent.META_SHIFT_ON != 0) mods = mods or (1 shl 0)
-        if (metaState and KeyEvent.META_CTRL_ON != 0) mods = mods or (1 shl 1)
-        if (metaState and KeyEvent.META_ALT_ON != 0) mods = mods or (1 shl 2)
-        if (metaState and KeyEvent.META_META_ON != 0) mods = mods or (1 shl 3)
+        if (metaState and KeyEvent.META_SHIFT_ON != 0) mods = mods or MOD_SHIFT
+        if (metaState and KeyEvent.META_CTRL_ON != 0) mods = mods or MOD_CTRL
+        if (metaState and KeyEvent.META_ALT_ON != 0) mods = mods or MOD_ALT
+        if (metaState and KeyEvent.META_META_ON != 0) mods = mods or MOD_SUPER
         return mods
     }
 }
@@ -226,5 +132,5 @@ data class MappedKey(
     val key: Int,
     val codepoint: Int,
     val mods: Int,
-    val charCode: Int = 0,
+    val charCode: Int,
 )

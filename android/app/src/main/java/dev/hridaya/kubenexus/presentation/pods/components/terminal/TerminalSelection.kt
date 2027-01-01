@@ -15,7 +15,16 @@ data class TerminalSelection(
 }
 
 internal fun TerminalSnapshot.isSpacerContinuation(cellIndex: Int): Boolean =
-    ((flags[cellIndex].toInt() and 0xFF) and TerminalSnapshot.CELL_FLAG_SPACER) != 0
+    (flags[cellIndex].toInt() and TerminalSnapshot.CELL_FLAG_SPACER) != 0
+
+private const val SPACE_CODEPOINT = 0x20
+private const val REPLACEMENT_CODEPOINT = 0xFFFD
+
+/** A cell with nothing in it, or a space typed there rather than the tail of a wide character. */
+private fun TerminalSnapshot.isBlankAt(cellIndex: Int): Boolean {
+    val codepoint = codepoints[cellIndex]
+    return codepoint == 0 || (codepoint == SPACE_CODEPOINT && !isSpacerContinuation(cellIndex))
+}
 
 /** Codepoints below this (ASCII, Latin, box drawing, CJK punctuation) have cached glyph strings. */
 private const val GLYPH_CACHE_SIZE = 0x3000
@@ -40,34 +49,21 @@ internal fun TerminalSnapshot.glyphAt(cellIndex: Int): String {
     val extras = graphemeExtras[cellIndex]
     if (extras == null || extras.isEmpty()) return glyphString(codepoint)
     val builder = StringBuilder(1 + extras.size)
-    builder.appendCodePoint(if (Character.isValidCodePoint(codepoint)) codepoint else 0xFFFD)
+    builder.appendCodePoint(if (Character.isValidCodePoint(codepoint)) codepoint else REPLACEMENT_CODEPOINT)
     for (cp in extras) if (Character.isValidCodePoint(cp)) builder.appendCodePoint(cp)
     return builder.toString()
 }
 
 internal fun TerminalSnapshot.wordAt(cellIndex: Int): IntRange? {
-    if (cols <= 0 || cellIndex !in codepoints.indices) return null
+    if (cols <= 0 || cellIndex !in codepoints.indices || isBlankAt(cellIndex)) return null
     val row = cellIndex / cols
     val rowStart = row * cols
     val rowEnd = rowStart + cols - 1
 
-    val cp = codepoints[cellIndex]
-    if (cp == 0 || (cp == 32 && !isSpacerContinuation(cellIndex))) return null
-
     var start = cellIndex
-    while (start > rowStart) {
-        val prev = start - 1
-        val prevCp = codepoints[prev]
-        if (prevCp == 0 || (prevCp == 32 && !isSpacerContinuation(prev))) break
-        start--
-    }
+    while (start > rowStart && !isBlankAt(start - 1)) start--
     var end = cellIndex
-    while (end < rowEnd) {
-        val next = end + 1
-        val nextCp = codepoints[next]
-        if (nextCp == 0 || (nextCp == 32 && !isSpacerContinuation(next))) break
-        end++
-    }
+    while (end < rowEnd && !isBlankAt(end + 1)) end++
     return start..end
 }
 
@@ -88,16 +84,11 @@ internal fun extractSelectionText(snapshot: TerminalSnapshot, range: IntRange): 
         val from = maxOf(normalizedRange.first, rowStart)
         val until = minOf(normalizedRange.last, rowStart + snapshot.cols - 1)
         var lastContentIdx = until
-        while (lastContentIdx >= from) {
-            val cp = snapshot.codepoints[lastContentIdx]
-            if (cp != 0 && (cp != 32 || snapshot.isSpacerContinuation(lastContentIdx))) break
-            lastContentIdx--
-        }
+        while (lastContentIdx >= from && snapshot.isBlankAt(lastContentIdx)) lastContentIdx--
         for (index in from..lastContentIdx) {
-            val codepoint = snapshot.codepoints[index]
-            if (codepoint == 0 || (codepoint == 32 && !snapshot.isSpacerContinuation(index))) {
+            if (snapshot.isBlankAt(index)) {
                 builder.append(' ')
-            } else if (codepoint != 32) {
+            } else if (snapshot.codepoints[index] != SPACE_CODEPOINT) {
                 builder.append(snapshot.glyphAt(index))
             }
         }

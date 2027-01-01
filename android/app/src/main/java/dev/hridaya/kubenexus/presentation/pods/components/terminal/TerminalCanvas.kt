@@ -93,7 +93,7 @@ fun TerminalCanvas(
     }
 
     LaunchedEffect(canvasSize, cellWidth, cellHeight) {
-        if (canvasSize.width > 0 && canvasSize.height > 0 && cellWidth > 0f && cellHeight > 0f) {
+        if (canvasSize.width > 0 && canvasSize.height > 0) {
             val cols = max(1, floor(canvasSize.width / cellWidth).toInt())
             val rows = max(1, floor(canvasSize.height / cellHeight).toInt())
             if (lastResizedGrid != Pair(cols, rows)) {
@@ -135,15 +135,19 @@ fun TerminalCanvas(
                 }
             }
             .terminalGestures(
-                cellWidth = cellWidth,
-                cellHeight = cellHeight,
-                touchSlopPx = touchSlopPx,
-                longPressTimeoutMs = longPressTimeoutMs,
-                snapshot = { currentSnapshot },
-                selection = { currentSelection },
-                onSelectionChange = { currentOnSelectionChange(it) },
-                onTap = { currentOnTap() },
-                onScroll = { delta, x, y -> currentOnScroll(delta, x, y) },
+                metrics = TerminalGestureMetrics(
+                    cellWidth = cellWidth,
+                    cellHeight = cellHeight,
+                    touchSlopPx = touchSlopPx,
+                    longPressTimeoutMs = longPressTimeoutMs,
+                ),
+                callbacks = TerminalGestureCallbacks(
+                    snapshot = { currentSnapshot },
+                    selection = { currentSelection },
+                    onSelectionChange = { currentOnSelectionChange(it) },
+                    onTap = { currentOnTap() },
+                    onScroll = { delta, x, y -> currentOnScroll(delta, x, y) },
+                ),
             ),
     ) {
         drawRect(Color.Black)

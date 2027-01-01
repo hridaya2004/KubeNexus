@@ -99,8 +99,6 @@ class PodDetailViewModel @AssistedInject constructor(
         engine = terminalEngine,
         startExecSession = startExecSession,
         state = _uiState,
-        namespace = namespace,
-        podName = podName,
         resources = context.resources,
     )
 
