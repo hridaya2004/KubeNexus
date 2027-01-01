@@ -37,34 +37,28 @@ internal object KubeconfigParser {
             "This kubeconfig is larger than 1 MB, which is more than any kubeconfig needs. Check that it is the right file."
         }
 
-        val document = try {
+        val document = runCatching {
             Load(LoadSettings.builder().setLabel("kubeconfig").build()).loadFromString(trimmed)
-        } catch (e: Exception) {
-            throw IllegalArgumentException(
-                "This kubeconfig is not valid YAML or JSON: ${e.message}",
-                e,
-            )
+        }.getOrElse {
+            throw IllegalArgumentException("This kubeconfig is not valid YAML or JSON: ${it.message}", it)
         }
 
-        val root = document as? Map<*, *>
-            ?: throw IllegalArgumentException("This kubeconfig is not a YAML or JSON object.")
+        val root = requireNotNull(document as? Map<*, *>) { "This kubeconfig is not a YAML or JSON object." }
 
         val currentContext = root.string("current-context")
         require(currentContext.isNotBlank()) {
             "This kubeconfig has no current-context. Choose one with `kubectl config use-context <name>` and paste it again."
         }
 
-        val context = root.namedEntry("contexts", "context", currentContext)
-            ?: throw IllegalArgumentException(
-                "current-context is \"$currentContext\", but the kubeconfig has no context with that name.",
-            )
+        val context = requireNotNull(root.namedEntry("contexts", "context", currentContext)) {
+            "current-context is \"$currentContext\", but the kubeconfig has no context with that name."
+        }
         val clusterRef = context.string("cluster")
         require(clusterRef.isNotBlank()) { "Context \"$currentContext\" does not name a cluster." }
 
-        val cluster = root.namedEntry("clusters", "cluster", clusterRef)
-            ?: throw IllegalArgumentException(
-                "Context \"$currentContext\" uses cluster \"$clusterRef\", which is not defined in the kubeconfig.",
-            )
+        val cluster = requireNotNull(root.namedEntry("clusters", "cluster", clusterRef)) {
+            """Context "$currentContext" uses cluster "$clusterRef", which is not defined in the kubeconfig."""
+        }
         val serverUrl = cluster.string("server")
         require(serverUrl.isNotBlank()) {
             "No Kubernetes API server URL found in kubeconfig. Check the 'clusters.cluster.server' field."

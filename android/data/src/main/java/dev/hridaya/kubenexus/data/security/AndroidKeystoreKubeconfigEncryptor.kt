@@ -22,60 +22,38 @@ internal class AndroidKeystoreKubeconfigEncryptor @Inject constructor() : AesGcm
     companion object {
         const val DEFAULT_KEY_ALIAS = "kubenexus_kubeconfig_master_key"
         const val ANDROID_KEYSTORE_PROVIDER = "AndroidKeyStore"
+        private const val KEY_LENGTH_BITS = 256
 
         @Synchronized
         fun getOrCreateSecretKey(
             alias: String = DEFAULT_KEY_ALIAS,
             provider: String = ANDROID_KEYSTORE_PROVIDER,
         ): SecretKey {
-            val keyStore = KeyStore.getInstance(provider).apply {
-                load(null)
-            }
+            val keyStore = KeyStore.getInstance(provider).apply { load(null) }
+            // Not every device has the StrongBox security chip; the others keep the key in the TEE.
+            return existingKey(keyStore, alias)
+                ?: runCatching { generateKey(alias, provider, useStrongBox = true) }
+                    .getOrElse { generateKey(alias, provider, useStrongBox = false) }
+        }
 
-            if (keyStore.containsAlias(alias)) {
-                val entry = keyStore.getEntry(alias, null) as? KeyStore.SecretKeyEntry
-                if (entry != null) {
-                    return entry.secretKey
-                }
-                val key = keyStore.getKey(alias, null) as? SecretKey
-                if (key != null) {
-                    return key
-                }
-            }
+        private fun existingKey(keyStore: KeyStore, alias: String): SecretKey? =
+            (keyStore.getEntry(alias, null) as? KeyStore.SecretKeyEntry)?.secretKey
+                ?: keyStore.getKey(alias, null) as? SecretKey
 
-            val keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, provider)
-
-            // Attempt StrongBox dedicated hardware security module on supported devices (API 28+)
-            try {
-                val strongBoxSpec = KeyGenParameterSpec.Builder(
-                    alias,
-                    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
-                )
-                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                    .setKeySize(256)
-                    .setRandomizedEncryptionRequired(true)
-                    .setIsStrongBoxBacked(true)
-                    .build()
-
-                keyGenerator.init(strongBoxSpec)
-                return keyGenerator.generateKey()
-            } catch (t: Throwable) {
-                // StrongBox hardware not available on this device, fall back to standard TEE
-            }
-
+        private fun generateKey(alias: String, provider: String, useStrongBox: Boolean): SecretKey {
             val spec = KeyGenParameterSpec.Builder(
                 alias,
                 KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
             )
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .setKeySize(256)
+                .setKeySize(KEY_LENGTH_BITS)
                 .setRandomizedEncryptionRequired(true)
+                .setIsStrongBoxBacked(useStrongBox)
                 .build()
-
-            keyGenerator.init(spec)
-            return keyGenerator.generateKey()
+            return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, provider)
+                .apply { init(spec) }
+                .generateKey()
         }
     }
 }

@@ -9,6 +9,7 @@ import dev.hridaya.kubenexus.data.source.local.entity.ClusterEntity
 import dev.hridaya.kubenexus.data.testing.InMemoryClusterDao
 import dev.hridaya.kubenexus.domain.clusters.ClusterInfo
 import dev.hridaya.kubenexus.domain.clusters.LimitedAccess
+import java.io.IOException
 import java.time.Duration
 import java.time.Instant
 import java.util.Base64
@@ -71,7 +72,7 @@ class ClusterRepositoryImplTest {
 
         fakeTester = object : ClusterConnectionTester(fakeNativeBridge) {
             override fun testConnection(parsed: ParsedKubeconfig): String {
-                pingFailure?.let { throw Exception(it) }
+                pingFailure?.let { throw IOException(it) }
                 return "Reachable & Healthy (HTTP 200 OK)"
             }
         }

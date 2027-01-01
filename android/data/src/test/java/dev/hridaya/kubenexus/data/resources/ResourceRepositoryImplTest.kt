@@ -38,16 +38,13 @@ class ResourceRepositoryImplTest {
     private val clusterDao = InMemoryClusterDao()
     private val bridge = RecordingResourceBridge()
 
-    private val repository = ResourceRepositoryImpl(
-        clusterCalls = ClusterCallRunner(
-            clusterDao,
-            encryptor,
-            TestDispatcherProvider(testDispatcher),
-        ),
-        nativeBridge = bridge,
-        codecs = ResourceCodecRegistry(setOf(PodCodec, DeploymentCodec, ServiceCodec)),
-        dispatcherProvider = TestDispatcherProvider(testDispatcher),
-    )
+    private val clusterCalls =
+        ClusterCallRunner(clusterDao, encryptor, TestDispatcherProvider(testDispatcher))
+    private val codecs = ResourceCodecRegistry(setOf(PodCodec, DeploymentCodec, ServiceCodec))
+
+    private val repository =
+        ResourceRepositoryImpl(clusterCalls, bridge, codecs, TestDispatcherProvider(testDispatcher))
+    private val changes = ResourceChangeRepositoryImpl(clusterCalls, bridge, codecs)
 
     private fun givenCluster() =
         clusterDao.seed(id = CLUSTER, rawKubeconfig = encryptor.encrypt(KUBECONFIG))
@@ -57,9 +54,9 @@ class ResourceRepositoryImplTest {
         givenCluster()
         val manifest = "apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: backup\n"
 
-        assertTrue(repository.create(CLUSTER, manifest) is Result.Error)
-        repository.create(CLUSTER, manifest, ResourceKinds.CronJobs.type).getOrThrow()
-        repository.checkCreate(CLUSTER, manifest, ResourceKinds.CronJobs.type).getOrThrow()
+        assertTrue(changes.create(CLUSTER, manifest) is Result.Error)
+        changes.create(CLUSTER, manifest, ResourceKinds.CronJobs.type).getOrThrow()
+        changes.checkCreate(CLUSTER, manifest, ResourceKinds.CronJobs.type).getOrThrow()
     }
 
     // region events and pods
@@ -573,7 +570,7 @@ class ResourceRepositoryImplTest {
     fun `delete removes the object from the cluster`() = runTest(testDispatcher) {
         givenCluster()
 
-        val result = repository.delete(CLUSTER, ResourceKinds.Services, "web", "nginx")
+        val result = changes.delete(CLUSTER, ResourceKinds.Services, "web", "nginx")
 
         assertEquals(Result.Success(Unit), result)
         val call = bridge.calls.single()
@@ -587,7 +584,7 @@ class ResourceRepositoryImplTest {
         givenCluster()
         bridge.deleteResult = Result.Error(AppError.Unknown("forbidden"))
 
-        val result = repository.delete(CLUSTER, ResourceKinds.Services, "web", "nginx")
+        val result = changes.delete(CLUSTER, ResourceKinds.Services, "web", "nginx")
 
         assertTrue(result is Result.Error)
     }
@@ -601,7 +598,7 @@ class ResourceRepositoryImplTest {
         runTest(testDispatcher) {
             givenCluster()
 
-            val result = repository.create(CLUSTER, "$DEPLOYMENT_MANIFEST\n---\n$SERVICE_MANIFEST")
+            val result = changes.create(CLUSTER, "$DEPLOYMENT_MANIFEST\n---\n$SERVICE_MANIFEST")
 
             assertEquals(Result.Success(Unit), result)
             val creates = bridge.calls.filter { it.operation == "create" }
@@ -619,7 +616,7 @@ class ResourceRepositoryImplTest {
             givenCluster()
 
             val result =
-                repository.create(CLUSTER, "apiVersion: v1\nkind: Secret\nmetadata:\n  name: db")
+                changes.create(CLUSTER, "apiVersion: v1\nkind: Secret\nmetadata:\n  name: db")
 
             assertTrue((result as Result.Error).error is AppError.Validation)
             assertTrue(bridge.calls.isEmpty())
@@ -632,10 +629,10 @@ class ResourceRepositoryImplTest {
             val widgets = ResourceType("acme.io", "v1", "widgets", "Widget")
             val manifest = "apiVersion: acme.io/v1\nkind: Widget\nmetadata:\n  name: w"
 
-            assertEquals(Result.Success(Unit), repository.create(CLUSTER, manifest, widgets))
+            assertEquals(Result.Success(Unit), changes.create(CLUSTER, manifest, widgets))
             assertEquals(widgets, bridge.calls.single().type)
 
-            val other = repository.create(CLUSTER, manifest.replace("Widget", "Gadget"), widgets)
+            val other = changes.create(CLUSTER, manifest.replace("Widget", "Gadget"), widgets)
             assertTrue((other as Result.Error).error is AppError.Validation)
         }
 
@@ -644,7 +641,7 @@ class ResourceRepositoryImplTest {
         givenCluster()
         bridge.createResults = listOf(Result.Error(AppError.Unknown("deployments are forbidden")))
 
-        val result = repository.create(CLUSTER, "$DEPLOYMENT_MANIFEST\n---\n$SERVICE_MANIFEST")
+        val result = changes.create(CLUSTER, "$DEPLOYMENT_MANIFEST\n---\n$SERVICE_MANIFEST")
 
         assertEquals(Result.Error(AppError.Network("deployments are forbidden")), result)
         assertEquals(1, bridge.calls.count { it.operation == "create" })
@@ -656,18 +653,18 @@ class ResourceRepositoryImplTest {
             givenCluster()
             val manifest = "$DEPLOYMENT_MANIFEST\n---\n$SERVICE_MANIFEST"
 
-            assertEquals(Result.Success(Unit), repository.checkCreate(CLUSTER, manifest))
+            assertEquals(Result.Success(Unit), changes.checkCreate(CLUSTER, manifest))
             assertEquals(listOf("check", "check"), bridge.calls.map { it.operation })
 
             bridge.calls.clear()
             bridge.checkResult = Result.Error(AppError.Validation("unknown field"))
-            assertEquals(bridge.checkResult, repository.checkCreate(CLUSTER, manifest))
+            assertEquals(bridge.checkResult, changes.checkCreate(CLUSTER, manifest))
             assertEquals(listOf("check"), bridge.calls.map { it.operation })
         }
 
     @Test
     fun `create fails when the cluster id is unknown`() = runTest(testDispatcher) {
-        val result = repository.create("missing", SERVICE_MANIFEST)
+        val result = changes.create("missing", SERVICE_MANIFEST)
 
         assertTrue((result as Result.Error).error is AppError.NotFound)
     }
@@ -677,7 +674,7 @@ class ResourceRepositoryImplTest {
         givenCluster()
         bridge.errorToThrow = RuntimeException("connection reset by peer")
 
-        val result = repository.create(CLUSTER, SERVICE_MANIFEST)
+        val result = changes.create(CLUSTER, SERVICE_MANIFEST)
 
         assertEquals(Result.Error(AppError.Network("connection reset by peer")), result)
     }

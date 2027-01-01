@@ -19,8 +19,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 
 internal class ConnectivityNetworkMonitor @Inject constructor(
-    @param:ApplicationContext private val context: Context,
-    private val dispatcherProvider: DispatcherProvider,
+    @ApplicationContext context: Context,
+    dispatcherProvider: DispatcherProvider,
 ) : NetworkMonitor {
 
     override val isOnline: Flow<Boolean> = callbackFlow {

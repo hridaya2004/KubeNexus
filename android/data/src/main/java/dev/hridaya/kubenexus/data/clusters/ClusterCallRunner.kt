@@ -5,11 +5,11 @@ import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
+import dev.hridaya.kubenexus.core.common.result.catchingResult
 import dev.hridaya.kubenexus.core.security.KubeconfigEncryptor
 import dev.hridaya.kubenexus.core.security.LogSanitizer
 import dev.hridaya.kubenexus.data.source.local.dao.ClusterDao
 import javax.inject.Inject
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 
 /**
@@ -40,14 +40,13 @@ internal class ClusterCallRunner @Inject constructor(
             is Result.Error -> return resolved
         }
         return withContext(dispatcherProvider.io) {
-            try {
-                call(cluster).asClusterFailure(failureMessage)
-            } catch (t: Throwable) {
-                if (t is CancellationException) throw t
-                val message = LogSanitizer.sanitize(t.message)
-                Log.e(TAG, LogSanitizer.withStackTrace("$failureMessage: $message", t))
-                Result.Error(AppError.Network(message.ifEmpty { failureMessage }))
-            }
+            catchingResult(
+                toError = { cause ->
+                    val message = LogSanitizer.sanitize(cause.message)
+                    Log.e(TAG, LogSanitizer.withStackTrace("$failureMessage: $message", cause))
+                    AppError.Network(message.ifEmpty { failureMessage })
+                },
+            ) { call(cluster).asClusterFailure(failureMessage) }
         }
     }
 

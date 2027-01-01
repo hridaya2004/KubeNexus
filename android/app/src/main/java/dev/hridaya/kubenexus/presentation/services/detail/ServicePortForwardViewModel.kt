@@ -12,6 +12,7 @@ import dev.hridaya.kubenexus.core.di.ApplicationScope
 import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
 import dev.hridaya.kubenexus.domain.portforward.ObservePortForwardSessionsUseCase
 import dev.hridaya.kubenexus.domain.portforward.ResolveServiceForwardTargetUseCase
+import dev.hridaya.kubenexus.domain.portforward.ServiceForward
 import dev.hridaya.kubenexus.domain.portforward.StartServicePortForwardUseCase
 import dev.hridaya.kubenexus.domain.resources.ServiceDetails
 import dev.hridaya.kubenexus.presentation.portforward.PortForwardUiState
@@ -76,11 +77,13 @@ class ServicePortForwardViewModel @AssistedInject constructor(
                 .flatMap { target ->
                     startServicePortForward(
                         clusterId = clusterId,
-                        namespace = namespace,
-                        serviceName = serviceName,
-                        localPort = localPort,
-                        servicePort = servicePort,
-                        target = target,
+                        forward = ServiceForward(
+                            namespace = namespace,
+                            serviceName = serviceName,
+                            localPort = localPort,
+                            servicePort = servicePort,
+                            target = target,
+                        ),
                     )
                 }
             _uiState.update {

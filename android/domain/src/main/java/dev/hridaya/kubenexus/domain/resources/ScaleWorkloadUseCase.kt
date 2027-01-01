@@ -5,7 +5,7 @@ import javax.inject.Inject
 
 /** Sets how many Pods an object with a `spec.replicas`, such as a StatefulSet, should run. */
 class ScaleWorkloadUseCase @Inject constructor(
-    private val resourceRepository: ResourceRepository,
+    private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(
         clusterId: String?,
@@ -14,5 +14,5 @@ class ScaleWorkloadUseCase @Inject constructor(
         name: String,
         replicas: Int,
     ): Result<Unit> =
-        resourceRepository.patch(clusterId, kind, namespace, name, """{"spec":{"replicas":$replicas}}""")
+        changes.patch(clusterId, kind, namespace, name, """{"spec":{"replicas":$replicas}}""")
 }

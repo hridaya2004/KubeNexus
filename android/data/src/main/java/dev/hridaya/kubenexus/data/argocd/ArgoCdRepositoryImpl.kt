@@ -156,41 +156,25 @@ internal class ArgoCdRepositoryImpl @Inject constructor(
         id: ArgoApplicationId,
         refresh: ApplicationRefresh?,
     ): Result<ArgoApplicationDetails> = signedIn { account ->
-        bridge.getApplication(account, id.namespace, id.name, refresh?.name.orEmpty().lowercase())
+        bridge.getApplication(account, id, refresh?.name.orEmpty().lowercase())
             .decoded(ArgoApplicationDto.serializer()) { it.toArgoApplicationDetails() }
     }
 
     override suspend fun sync(id: ArgoApplicationId, options: SyncOptions): Result<Unit> =
-        signedIn { account ->
-            bridge.sync(
-                account,
-                id.namespace,
-                id.name,
-                prune = options.shouldPrune,
-                dryRun = options.isDryRun,
-                force = options.shouldForce,
-            )
-        }
+        signedIn { bridge.sync(it, id, options) }
 
     override suspend fun rollback(id: ArgoApplicationId, historyId: Long): Result<Unit> =
-        signedIn { bridge.rollback(it, id.namespace, id.name, historyId) }
+        signedIn { bridge.rollback(it, id, historyId) }
 
     override suspend fun terminateSync(id: ArgoApplicationId): Result<Unit> =
-        signedIn { bridge.terminateOperation(it, id.namespace, id.name) }
+        signedIn { bridge.terminateOperation(it, id) }
 
     override suspend fun resourceDiff(
         id: ArgoApplicationId,
         resource: ManagedResource,
     ): Result<ArgoResourceDiff> = signedIn { account ->
-        bridge.resourceDiff(
-            account,
-            appNamespace = id.namespace,
-            appName = id.name,
-            group = resource.group,
-            kind = resource.kind,
-            namespace = resource.namespace,
-            name = resource.name,
-        ).decoded(ArgoResourceDiffDto.serializer()) { it.toDomain() }
+        bridge.resourceDiff(account, id, resource)
+            .decoded(ArgoResourceDiffDto.serializer()) { it.toDomain() }
     }
 
     /** Runs [call] with the token, and drops a token the server no longer accepts. */

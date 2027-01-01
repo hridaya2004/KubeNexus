@@ -7,10 +7,13 @@ import argocd.SSOLogin
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.core.common.result.Result
+import dev.hridaya.kubenexus.domain.argocd.ArgoApplicationId
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdServer
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdServerCheck
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdSignInOptions
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdUntrustedCertificate
+import dev.hridaya.kubenexus.domain.argocd.ManagedResource
+import dev.hridaya.kubenexus.domain.argocd.SyncOptions
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -72,51 +75,52 @@ internal class ArgoCdBridgeImpl @Inject constructor(
 
     override fun getApplication(
         account: ArgoCdAccount,
-        namespace: String,
-        name: String,
+        id: ArgoApplicationId,
         refresh: String,
-    ): Result<String> = argoCatching("Failed to read application '$name'") {
-        clientFor(account).getApplicationJSON(namespace, name, refresh)
+    ): Result<String> = argoCatching("Failed to read application '${id.name}'") {
+        clientFor(account).getApplicationJSON(id.namespace, id.name, refresh)
     }
 
     override fun sync(
         account: ArgoCdAccount,
-        namespace: String,
-        name: String,
-        prune: Boolean,
-        dryRun: Boolean,
-        force: Boolean,
-    ): Result<Unit> = argoCatching("Failed to sync application '$name'") {
-        clientFor(account).sync(namespace, name, prune, dryRun, force)
+        id: ArgoApplicationId,
+        options: SyncOptions,
+    ): Result<Unit> = argoCatching("Failed to sync application '${id.name}'") {
+        clientFor(account).sync(
+            id.namespace,
+            id.name,
+            options.shouldPrune,
+            options.isDryRun,
+            options.shouldForce,
+        )
     }
 
     override fun rollback(
         account: ArgoCdAccount,
-        namespace: String,
-        name: String,
+        id: ArgoApplicationId,
         historyId: Long,
-    ): Result<Unit> = argoCatching("Failed to roll back application '$name'") {
-        clientFor(account).rollback(namespace, name, historyId)
+    ): Result<Unit> = argoCatching("Failed to roll back application '${id.name}'") {
+        clientFor(account).rollback(id.namespace, id.name, historyId)
     }
 
-    override fun terminateOperation(
-        account: ArgoCdAccount,
-        namespace: String,
-        name: String,
-    ): Result<Unit> = argoCatching("Failed to stop syncing application '$name'") {
-        clientFor(account).terminateOperation(namespace, name)
-    }
+    override fun terminateOperation(account: ArgoCdAccount, id: ArgoApplicationId): Result<Unit> =
+        argoCatching("Failed to stop syncing application '${id.name}'") {
+            clientFor(account).terminateOperation(id.namespace, id.name)
+        }
 
     override fun resourceDiff(
         account: ArgoCdAccount,
-        appNamespace: String,
-        appName: String,
-        group: String,
-        kind: String,
-        namespace: String,
-        name: String,
-    ): Result<String> = argoCatching("Failed to compare $kind '$name'") {
-        clientFor(account).resourceDiffJSON(appNamespace, appName, group, kind, namespace, name)
+        id: ArgoApplicationId,
+        resource: ManagedResource,
+    ): Result<String> = argoCatching("Failed to compare ${resource.kind} '${resource.name}'") {
+        clientFor(account).resourceDiffJSON(
+            id.namespace,
+            id.name,
+            resource.group,
+            resource.kind,
+            resource.namespace,
+            resource.name,
+        )
     }
 
     private inner class NativeSsoLogin(private val login: SSOLogin) : ArgoCdSsoLogin {

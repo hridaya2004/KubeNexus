@@ -6,8 +6,10 @@ import dev.hridaya.kubenexus.core.common.result.map
 import dev.hridaya.kubenexus.domain.resources.EditableManifest
 import dev.hridaya.kubenexus.domain.resources.K8sEventSummary
 import dev.hridaya.kubenexus.domain.resources.KubeObjectSummary
+import dev.hridaya.kubenexus.domain.resources.ManifestEdit
 import dev.hridaya.kubenexus.domain.resources.NamespaceScope
 import dev.hridaya.kubenexus.domain.resources.Pod
+import dev.hridaya.kubenexus.domain.resources.ResourceChangeRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.domain.resources.ResourceRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceType
@@ -17,10 +19,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
 /**
- * An in-memory [ResourceRepository]: a per-kind cache tests fill with
+ * An in-memory [ResourceRepository] and [ResourceChangeRepository]: a per-kind cache tests fill with
  * [givenCached], configurable results, and a record of every call.
  */
-class FakeResourceRepository : ResourceRepository {
+class FakeResourceRepository :
+    ResourceRepository,
+    ResourceChangeRepository {
 
     data class SyncCall(
         val clusterId: String?,
@@ -200,9 +204,8 @@ class FakeResourceRepository : ResourceRepository {
         kind: ResourceKind<*, *>,
         namespace: String,
         name: String,
-        original: EditableManifest,
-        editedText: String,
-    ): Result<Unit> = onPatchManifest(original)
+        edit: ManifestEdit,
+    ): Result<Unit> = onPatchManifest(edit.original)
 
     /** Answers each manifest save; replace it to vary the answer per call. */
     var onPatchManifest: (EditableManifest) -> Result<Unit> = { patchResult }

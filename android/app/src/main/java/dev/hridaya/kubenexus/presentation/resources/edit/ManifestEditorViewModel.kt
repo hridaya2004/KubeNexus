@@ -15,6 +15,7 @@ import dev.hridaya.kubenexus.domain.explore.GetResourceSchemaUseCase
 import dev.hridaya.kubenexus.domain.resources.EditableManifest
 import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.GetEditableManifestUseCase
+import dev.hridaya.kubenexus.domain.resources.ManifestEdit
 import dev.hridaya.kubenexus.domain.resources.UpdateManifestUseCase
 import dev.hridaya.kubenexus.presentation.common.diffJson
 import dev.hridaya.kubenexus.presentation.common.uiText
@@ -173,8 +174,8 @@ class ManifestEditorViewModel @AssistedInject constructor(
         if (state.isSaving || state.isLoading || state.hasLoadFailed) return
         _uiState.update { it.copy(isSaving = true, errorMessage = null) }
         viewModelScope.launch(dispatcherProvider.main) {
-            var result =
-                updateManifest(clusterId, kind, namespace, name, before, state.root.toString())
+            val editedText = state.root.toString()
+            var result = updateManifest(clusterId, kind, namespace, name, ManifestEdit(before, editedText))
             var isOutdated = false
             if ((result as? Result.Error)?.error is AppError.Conflict) {
                 // A version conflict would fail forever. A newer version that reads the same
@@ -189,8 +190,7 @@ class ManifestEditorViewModel @AssistedInject constructor(
                             kind,
                             namespace,
                             name,
-                            latest,
-                            state.root.toString(),
+                            ManifestEdit(latest, editedText),
                         )
                     } else {
                         isOutdated = true

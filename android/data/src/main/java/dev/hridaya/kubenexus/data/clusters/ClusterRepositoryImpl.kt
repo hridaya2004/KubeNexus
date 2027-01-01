@@ -3,6 +3,7 @@ package dev.hridaya.kubenexus.data.clusters
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
+import dev.hridaya.kubenexus.core.common.result.catchingResult
 import dev.hridaya.kubenexus.core.security.KubeconfigEncryptor
 import dev.hridaya.kubenexus.core.security.LogSanitizer
 import dev.hridaya.kubenexus.data.nativebridge.KubeNexusNativeBridge
@@ -16,7 +17,6 @@ import dev.hridaya.kubenexus.domain.clusters.LimitedAccess
 import dev.hridaya.kubenexus.domain.resources.ResourceType
 import java.util.UUID
 import javax.inject.Inject
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -149,12 +149,7 @@ internal class ClusterRepositoryImpl @Inject constructor(
         crossinline toError: (message: String, cause: Throwable) -> AppError,
         crossinline block: suspend () -> Result<T>,
     ): Result<T> = withContext(dispatcherProvider.io) {
-        try {
-            block()
-        } catch (t: Throwable) {
-            if (t is CancellationException) throw t
-            Result.Error(toError(LogSanitizer.sanitize(t.message), t))
-        }
+        catchingResult({ toError(LogSanitizer.sanitize(it.message), it) }) { block() }
     }
 
     private fun unknown(fallback: String): (String, Throwable) -> AppError =

@@ -3,6 +3,7 @@ package dev.hridaya.kubenexus.presentation.portforward.sessions
 import dev.hridaya.kubenexus.domain.portforward.DismissPortForwardUseCase
 import dev.hridaya.kubenexus.domain.portforward.ObservePortForwardSessionsUseCase
 import dev.hridaya.kubenexus.domain.portforward.RestartPortForwardUseCase
+import dev.hridaya.kubenexus.domain.portforward.ServiceForward
 import dev.hridaya.kubenexus.domain.portforward.ServiceForwardTarget
 import dev.hridaya.kubenexus.domain.portforward.StopPortForwardUseCase
 import dev.hridaya.kubenexus.presentation.testing.FakePortForwardSessionRepository
@@ -88,10 +89,12 @@ class PortForwardSessionsViewModelTest {
 
     private suspend fun forward(serviceName: String, localPort: Int) = sessions.start(
         clusterId = "cluster-a",
-        namespace = "default",
-        serviceName = serviceName,
-        localPort = localPort,
-        servicePort = 80,
-        target = ServiceForwardTarget(podName = "pod-1", podPort = 8080),
+        forward = ServiceForward(
+            namespace = "default",
+            serviceName = serviceName,
+            localPort = localPort,
+            servicePort = 80,
+            target = ServiceForwardTarget(podName = "pod-1", podPort = 8080),
+        ),
     )
 }

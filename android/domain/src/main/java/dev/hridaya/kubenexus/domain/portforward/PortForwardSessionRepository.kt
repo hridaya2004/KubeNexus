@@ -11,15 +11,8 @@ interface PortForwardSessionRepository {
     /** True while any forward is open or being opened, which is as long as the app must stay alive. */
     val isForwarding: StateFlow<Boolean>
 
-    /** Opens 127.0.0.1:[localPort] to [servicePort] through the pod [target] resolved for it. */
-    suspend fun start(
-        clusterId: String?,
-        namespace: String,
-        serviceName: String,
-        localPort: Int,
-        servicePort: Int,
-        target: ServiceForwardTarget,
-    ): Result<String>
+    /** Opens [forward] and returns its handle id. */
+    suspend fun start(clusterId: String?, forward: ServiceForward): Result<String>
 
     suspend fun stop(handleId: String): Result<Unit>
 

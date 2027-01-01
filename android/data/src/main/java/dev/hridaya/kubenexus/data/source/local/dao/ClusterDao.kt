@@ -10,116 +10,42 @@ import dev.hridaya.kubenexus.data.source.local.entity.ClusterEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-internal abstract class ClusterDao {
+internal interface ClusterDao : ClusterCleanupDao {
 
     @Query("SELECT * FROM clusters ORDER BY createdAt DESC")
-    abstract fun observeClusters(): Flow<List<ClusterEntity>>
+    fun observeClusters(): Flow<List<ClusterEntity>>
 
     @Query("SELECT * FROM clusters WHERE isActive = 1 LIMIT 1")
-    abstract fun observeActiveCluster(): Flow<ClusterEntity?>
+    fun observeActiveCluster(): Flow<ClusterEntity?>
 
     @Query("SELECT * FROM clusters WHERE id = :id LIMIT 1")
-    abstract suspend fun getClusterById(id: String): ClusterEntity?
+    suspend fun getClusterById(id: String): ClusterEntity?
 
     @Query("SELECT * FROM clusters")
-    abstract suspend fun getAllClusters(): List<ClusterEntity>
+    suspend fun getAllClusters(): List<ClusterEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    abstract suspend fun insertCluster(cluster: ClusterEntity)
+    suspend fun insertCluster(cluster: ClusterEntity)
 
     @Update
-    abstract suspend fun updateCluster(cluster: ClusterEntity)
+    suspend fun updateCluster(cluster: ClusterEntity)
 
-    @Query("DELETE FROM clusters WHERE id = :id")
-    abstract suspend fun deleteCluster(id: String)
-
-    @Query("DELETE FROM namespaces WHERE clusterId = :id")
-    abstract suspend fun deleteNamespacesForCluster(id: String)
-
-    @Query("DELETE FROM api_resources WHERE clusterId = :id")
-    abstract suspend fun deleteApiResourcesForCluster(id: String)
-
-    @Query("DELETE FROM explained_resources WHERE clusterId = :id")
-    abstract suspend fun deleteExplainedResourcesForCluster(id: String)
-
-    @Query("DELETE FROM open_api_schemas WHERE clusterId = :id")
-    abstract suspend fun deleteOpenApiSchemaForCluster(id: String)
-
-    @Query("DELETE FROM sync_metadata WHERE clusterId = :id")
-    abstract suspend fun deleteSyncMetadataForCluster(id: String)
+    /** Makes the cluster with [id] active and every other one inactive. */
+    @Query("UPDATE clusters SET isActive = (id = :id)")
+    suspend fun setActiveCluster(id: String)
 
     /**
-     * Removes a cluster and everything cached against it.
-     *
-     * The child tables carry a plain `clusterId` column with no foreign key, so
-     * nothing cascades automatically. Deleting only the cluster row left behind its
-     * cached data permanently; the OpenAPI schema blob in particular is the
-     * largest row in the database.
+     * Inserts [cluster], deactivating every other cluster if it is the active one. Both
+     * happen in one transaction, so observers of the active cluster never see two.
      */
     @Transaction
-    open suspend fun deleteClusterWithCachedData(id: String) {
-        deleteOpenApiSchemaForCluster(id)
-        deleteExplainedResourcesForCluster(id)
-        deleteApiResourcesForCluster(id)
-        deleteNamespacesForCluster(id)
-        deleteSyncMetadataForCluster(id)
-        deleteCluster(id)
-    }
-
-    @Query("DELETE FROM namespaces")
-    abstract suspend fun deleteAllNamespaces()
-
-    @Query("DELETE FROM api_resources")
-    abstract suspend fun deleteAllApiResources()
-
-    @Query("DELETE FROM explained_resources")
-    abstract suspend fun deleteAllExplainedResources()
-
-    @Query("DELETE FROM open_api_schemas")
-    abstract suspend fun deleteAllOpenApiSchemas()
-
-    @Query("DELETE FROM sync_metadata")
-    abstract suspend fun deleteAllSyncMetadata()
-
-    /**
-     * Removes everything cached from every cluster (namespaces, discovery, explains, schemas
-     * and sync timestamps) and keeps the clusters themselves, credentials included. It is
-     * all re-fetched on the next refresh.
-     */
-    @Transaction
-    open suspend fun clearCachedData() {
-        deleteAllNamespaces()
-        deleteAllApiResources()
-        deleteAllExplainedResources()
-        deleteAllOpenApiSchemas()
-        deleteAllSyncMetadata()
-    }
-
-    @Query("UPDATE clusters SET isActive = 0")
-    abstract suspend fun deactivateAllClusters()
-
-    @Query("UPDATE clusters SET isActive = 1 WHERE id = :id")
-    abstract suspend fun activateCluster(id: String)
-
-    @Transaction
-    open suspend fun setActiveCluster(id: String) {
-        deactivateAllClusters()
-        activateCluster(id)
-    }
-
-    /**
-     * Inserts [cluster], first deactivating every other cluster if it is the active one. Both
-     * happen in one transaction, so observers of the active cluster never see a moment where
-     * there is none.
-     */
-    @Transaction
-    open suspend fun addCluster(cluster: ClusterEntity) {
-        if (cluster.isActive) {
-            deactivateAllClusters()
-        }
+    suspend fun addCluster(cluster: ClusterEntity) {
         insertCluster(cluster)
+        if (cluster.isActive) {
+            setActiveCluster(cluster.id)
+        }
     }
 
     @Query("UPDATE clusters SET name = :name WHERE id = :id")
-    abstract suspend fun updateClusterName(id: String, name: String)
+    suspend fun updateClusterName(id: String, name: String)
 }

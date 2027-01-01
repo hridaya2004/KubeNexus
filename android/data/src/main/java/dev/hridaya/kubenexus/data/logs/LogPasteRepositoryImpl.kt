@@ -1,10 +1,12 @@
 package dev.hridaya.kubenexus.data.logs
 
+import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
+import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.data.source.local.readablePreferences
@@ -23,11 +25,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 
 /** What one upload sends, and how the paste's URL is read from the answer. */
 internal class PasteRequest(
@@ -80,6 +86,7 @@ internal class LogPasteRepositoryImpl @Inject constructor(
                     Result.Success(LogPasteProvider(host, api))
                 }
             } catch (e: IOException) {
+                Log.w(TAG, "Couldn't reach $host: ${e.message}")
                 Result.Error(AppError.Network("Couldn't reach $host"))
             }
         }
@@ -142,14 +149,20 @@ internal class LogPasteRepositoryImpl @Inject constructor(
             } else {
                 Result.Error(AppError.Network("Invalid response URL from $host"))
             }
-        } catch (e: Exception) {
-            Result.Error(AppError.Network("$host upload failed: ${e.localizedMessage ?: e.message}"))
+        } catch (e: IOException) {
+            uploadFailed(host, e)
+        } catch (e: SerializationException) {
+            uploadFailed(host, e)
         } finally {
             connection?.disconnect()
         }
     }
 
+    private fun uploadFailed(host: String, cause: Exception): Result<String> =
+        Result.Error(AppError.Network("$host upload failed: ${cause.localizedMessage}"))
+
     internal companion object {
+        private const val TAG = "$APP_LOG_TAG_PREFIX/LogPasteRepository"
         val KEY_PROVIDER = stringPreferencesKey("key_log_paste_provider")
         val KEY_PROVIDERS = stringPreferencesKey("key_log_paste_providers")
         private const val SEPARATOR = ","
@@ -163,6 +176,7 @@ internal class LogPasteRepositoryImpl @Inject constructor(
             return LogPasteProvider.custom(stored.substringAfter('|'), api)
         }
 
+        private const val JSON_CONTENT_TYPE = "application/json; charset=utf-8"
         const val CONNECT_TIMEOUT_MS = 10_000
         const val READ_TIMEOUT_MS = 30_000
 
@@ -187,79 +201,78 @@ internal class LogPasteRepositoryImpl @Inject constructor(
             val page = frontPage()
             return when {
                 page.startsWith("rustbin") -> PasteApi.RUSTBIN
-                "name=\"generator\" content=\"wastebin" in page -> PasteApi.WASTEBIN
+                """name="generator" content="wastebin""" in page -> PasteApi.WASTEBIN
                 else -> null
             }
         }
 
         fun request(provider: LogPasteProvider, content: String): PasteRequest =
             when (provider.api) {
-                PasteApi.DPASTE -> PasteRequest(
-                    url = "https://${provider.host}/api/",
-                    contentType = "application/x-www-form-urlencoded; charset=utf-8",
-                    body = "format=url&lexer=_text&expires=$EXPIRES_SECONDS&content=" +
-                        URLEncoder.encode(content, "UTF-8"),
-                    linkOf = { it.trim() },
-                )
-
-                PasteApi.RUSTBIN -> {
-                    // Random, so that no log line can end the part early.
-                    val boundary = UUID.randomUUID().toString()
-                    PasteRequest(
-                        url = "https://${provider.host}/",
-                        contentType = "multipart/form-data; boundary=$boundary",
-                        body = "--$boundary\r\n" +
-                            "Content-Disposition: form-data; name=\"expires_in\"\r\n\r\n" +
-                            "$EXPIRES_SECONDS\r\n" +
-                            "--$boundary\r\n" +
-                            "Content-Disposition: form-data; name=\"file\"; filename=\"log.txt\"\r\n" +
-                            "Content-Type: text/plain; charset=utf-8\r\n\r\n" +
-                            "$content\r\n" +
-                            "--$boundary--\r\n",
-                        linkOf = { it.trim() },
-                    )
-                }
-
-                PasteApi.WASTEBIN -> PasteRequest(
-                    url = "https://${provider.host}/",
-                    contentType = "application/json; charset=utf-8",
-                    body = JsonObject(
-                        mapOf(
-                            "text" to JsonPrimitive(content),
-                            "expires" to JsonPrimitive(EXPIRES_SECONDS),
-                        ),
-                    ).toString(),
-                    linkOf = { answer ->
-                        val path = (Json.parseToJsonElement(answer) as? JsonObject)?.get("path")
-                        (path as? JsonPrimitive)?.contentOrNull
-                            ?.takeIf { it.startsWith("/") }
-                            ?.let { "https://${provider.host}$it" }
-                    },
-                )
-
-                PasteApi.PINNWAND -> PasteRequest(
-                    url = "https://${provider.host}/api/v1/paste",
-                    contentType = "application/json; charset=utf-8",
-                    body = JsonObject(
-                        mapOf(
-                            "expiry" to JsonPrimitive("1week"),
-                            "files" to JsonArray(
-                                listOf(
-                                    JsonObject(
-                                        mapOf(
-                                            "lexer" to JsonPrimitive("text"),
-                                            "content" to JsonPrimitive(content),
-                                        ),
-                                    ),
-                                ),
-                            ),
-                        ),
-                    ).toString(),
-                    linkOf = { answer ->
-                        val link = (Json.parseToJsonElement(answer) as? JsonObject)?.get("link")
-                        (link as? JsonPrimitive)?.contentOrNull
-                    },
-                )
+                PasteApi.DPASTE -> dpasteRequest(provider.host, content)
+                PasteApi.RUSTBIN -> rustbinRequest(provider.host, content)
+                PasteApi.WASTEBIN -> wastebinRequest(provider.host, content)
+                PasteApi.PINNWAND -> pinnwandRequest(provider.host, content)
             }
+
+        private fun dpasteRequest(host: String, content: String) = PasteRequest(
+            url = "https://$host/api/",
+            contentType = "application/x-www-form-urlencoded; charset=utf-8",
+            body = "format=url&lexer=_text&expires=$EXPIRES_SECONDS&content=" +
+                URLEncoder.encode(content, "UTF-8"),
+            linkOf = { it.trim() },
+        )
+
+        private fun rustbinRequest(host: String, content: String): PasteRequest {
+            // Random, so that no log line can end the part early.
+            val boundary = UUID.randomUUID().toString()
+            return PasteRequest(
+                url = "https://$host/",
+                contentType = "multipart/form-data; boundary=$boundary",
+                body = listOf(
+                    "--$boundary",
+                    """Content-Disposition: form-data; name="expires_in"""",
+                    "",
+                    "$EXPIRES_SECONDS",
+                    "--$boundary",
+                    """Content-Disposition: form-data; name="file"; filename="log.txt"""",
+                    "Content-Type: text/plain; charset=utf-8",
+                    "",
+                    content,
+                    "--$boundary--",
+                    "",
+                ).joinToString("\r\n"),
+                linkOf = { it.trim() },
+            )
+        }
+
+        private fun wastebinRequest(host: String, content: String) = PasteRequest(
+            url = "https://$host/",
+            contentType = JSON_CONTENT_TYPE,
+            body = buildJsonObject {
+                put("text", content)
+                put("expires", EXPIRES_SECONDS)
+            }.toString(),
+            linkOf = { answer ->
+                stringIn(answer, "path")?.takeIf { it.startsWith("/") }?.let { "https://$host$it" }
+            },
+        )
+
+        private fun pinnwandRequest(host: String, content: String) = PasteRequest(
+            url = "https://$host/api/v1/paste",
+            contentType = JSON_CONTENT_TYPE,
+            body = buildJsonObject {
+                put("expiry", "1week")
+                putJsonArray("files") {
+                    addJsonObject {
+                        put("lexer", "text")
+                        put("content", content)
+                    }
+                }
+            }.toString(),
+            linkOf = { answer -> stringIn(answer, "link") },
+        )
+
+        private fun stringIn(json: String, key: String): String? =
+            ((Json.parseToJsonElement(json) as? JsonObject)?.get(key) as? JsonPrimitive)?.contentOrNull
     }
 }

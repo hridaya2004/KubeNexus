@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
 /** Holds clusters in memory; cached-data cleanup is a no-op. */
-internal class InMemoryClusterDao : ClusterDao() {
+internal class InMemoryClusterDao : ClusterDao {
 
     private val clusters = MutableStateFlow<Map<String, ClusterEntity>>(emptyMap())
 
@@ -45,23 +45,14 @@ internal class InMemoryClusterDao : ClusterDao() {
         clusters.value -= id
     }
 
-    override suspend fun deleteNamespacesForCluster(id: String) = Unit
-    override suspend fun deleteApiResourcesForCluster(id: String) = Unit
-    override suspend fun deleteExplainedResourcesForCluster(id: String) = Unit
-    override suspend fun deleteOpenApiSchemaForCluster(id: String) = Unit
-    override suspend fun deleteSyncMetadataForCluster(id: String) = Unit
-    override suspend fun deleteAllNamespaces() = Unit
-    override suspend fun deleteAllApiResources() = Unit
-    override suspend fun deleteAllExplainedResources() = Unit
-    override suspend fun deleteAllOpenApiSchemas() = Unit
-    override suspend fun deleteAllSyncMetadata() = Unit
+    override suspend fun deleteNamespaces(clusterId: String?) = Unit
+    override suspend fun deleteApiResources(clusterId: String?) = Unit
+    override suspend fun deleteExplainedResources(clusterId: String?) = Unit
+    override suspend fun deleteOpenApiSchemas(clusterId: String?) = Unit
+    override suspend fun deleteSyncMetadata(clusterId: String?) = Unit
 
-    override suspend fun deactivateAllClusters() {
-        clusters.value = clusters.value.mapValues { (_, cluster) -> cluster.copy(isActive = false) }
-    }
-
-    override suspend fun activateCluster(id: String) {
-        clusters.value[id]?.let { clusters.value += id to it.copy(isActive = true) }
+    override suspend fun setActiveCluster(id: String) {
+        clusters.value = clusters.value.mapValues { (key, cluster) -> cluster.copy(isActive = key == id) }
     }
 
     override suspend fun updateClusterName(id: String, name: String) {

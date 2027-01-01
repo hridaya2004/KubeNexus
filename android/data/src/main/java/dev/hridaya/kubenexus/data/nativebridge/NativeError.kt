@@ -47,11 +47,12 @@ internal inline fun <T> nativeResult(
     errorMsg: String,
     reasonOf: (Exception) -> String,
     call: () -> T,
-): Result<T> = try {
-    Result.Success(call())
-} catch (t: Throwable) {
-    val message = LogSanitizer.sanitize(t.message)
-    Log.e(tag, LogSanitizer.withStackTrace("$errorMsg: $message", t))
-    val reason = if (t is Exception && t is Seq.Proxy) reasonOf(t) else ""
-    Result.Error(nativeError(reason, message.ifEmpty { errorMsg }, t))
-}
+): Result<T> = runCatching(call).fold(
+    onSuccess = { Result.Success(it) },
+    onFailure = { cause ->
+        val message = LogSanitizer.sanitize(cause.message)
+        Log.e(tag, LogSanitizer.withStackTrace("$errorMsg: $message", cause))
+        val reason = if (cause is Exception && cause is Seq.Proxy) reasonOf(cause) else ""
+        Result.Error(nativeError(reason, message.ifEmpty { errorMsg }, cause))
+    },
+)

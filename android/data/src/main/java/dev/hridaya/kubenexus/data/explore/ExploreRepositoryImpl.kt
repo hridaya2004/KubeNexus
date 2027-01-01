@@ -6,6 +6,9 @@ import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
+import dev.hridaya.kubenexus.core.common.result.catchingResult
+import dev.hridaya.kubenexus.core.common.result.flatMap
+import dev.hridaya.kubenexus.core.common.result.map
 import dev.hridaya.kubenexus.core.common.result.onSuccess
 import dev.hridaya.kubenexus.core.security.LogSanitizer
 import dev.hridaya.kubenexus.data.clusters.ClusterCallRunner
@@ -27,7 +30,6 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 import javax.inject.Inject
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -144,18 +146,19 @@ internal class ExploreRepositoryImpl @Inject constructor(
         resourceOrKind: String,
         read: suspend () -> Result<T>,
     ): Result<T> =
-        try {
-            read()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, LogSanitizer.withStackTrace("Explaining $resourceOrKind failed", e))
-            Result.Error(
-                AppError.Unknown("Couldn't read the API documentation for $resourceOrKind.", e),
-            )
-        } catch (e: OutOfMemoryError) {
-            Result.Error(AppError.Unknown("The cluster's API documentation is too large to load on this device."))
-        }
+        catchingResult(
+            toError = { cause ->
+                Log.w(TAG, LogSanitizer.withStackTrace("Explaining $resourceOrKind failed", cause))
+                AppError.Unknown(
+                    if (cause is OutOfMemoryError) {
+                        "The cluster's API documentation is too large to load on this device."
+                    } else {
+                        "Couldn't read the API documentation for $resourceOrKind."
+                    },
+                    cause,
+                )
+            },
+        ) { read() }
 
     private suspend fun explainResourceUnchecked(
         cluster: ResolvedCluster,
@@ -201,21 +204,18 @@ internal class ExploreRepositoryImpl @Inject constructor(
     ): Result<T> {
         val now = System.currentTimeMillis()
         val stored = if (forceRefresh) null else storedSchema(cluster.id)
-        stored?.let(jsonParser::parseDefinitions)?.let(find)?.let { return Result.Success(it) }
-
         val wasFetchedRecently = stored != null &&
             schemaFetchedAt[cluster.id]?.let { now - it < SCHEMA_REFETCH_INTERVAL_MS } == true
-        if (!wasFetchedRecently) {
-            when (val fetched = fetchFreshSchema(cluster)) {
-                is Result.Success -> jsonParser.parseDefinitions(fetched.data)?.let(find)
-                    ?.let { return Result.Success(it) }
-
-                is Result.Error -> return fetched
-            }
+        val storedMatch = stored?.let(jsonParser::parseDefinitions)?.let(find)
+        val match = when {
+            storedMatch != null || wasFetchedRecently -> Result.Success(storedMatch)
+            else -> fetchFreshSchema(cluster).map { jsonParser.parseDefinitions(it)?.let(find) }
         }
-        return Result.Error(
-            AppError.NotFound("This cluster publishes no documentation for $resourceOrKind."),
-        )
+        return match.flatMap { found ->
+            found?.let { Result.Success(it) } ?: Result.Error(
+                AppError.NotFound("This cluster publishes no documentation for $resourceOrKind."),
+            )
+        }
     }
 
     private suspend fun fetchFreshSchema(cluster: ResolvedCluster): Result<String> =
@@ -248,16 +248,16 @@ internal class ExploreRepositoryImpl @Inject constructor(
         return try {
             openApiSchemaDao.getForCluster(clusterId)?.let { gunzip(it.schemaGzip) }
         } catch (e: SQLiteException) {
-            Log.w(
-                TAG,
-                "Dropping an unreadable cached OpenAPI schema: ${LogSanitizer.sanitize(e.message)}",
-            )
-            openApiSchemaDao.deleteForCluster(clusterId)
-            null
+            dropStoredSchema(clusterId, e)
         } catch (e: IOException) {
-            openApiSchemaDao.deleteForCluster(clusterId)
-            null
+            dropStoredSchema(clusterId, e)
         }
+    }
+
+    private suspend fun dropStoredSchema(clusterId: String, cause: Exception): String? {
+        Log.w(TAG, "Dropping an unreadable cached OpenAPI schema: ${LogSanitizer.sanitize(cause.message)}")
+        openApiSchemaDao.deleteForCluster(clusterId)
+        return null
     }
 
     private fun gzip(text: String): ByteArray = ByteArrayOutputStream().also { out ->

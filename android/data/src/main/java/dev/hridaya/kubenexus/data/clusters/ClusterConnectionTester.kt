@@ -6,6 +6,7 @@ import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.security.LogSanitizer
 import dev.hridaya.kubenexus.data.nativebridge.KubeNexusNativeBridge
+import java.io.IOException
 import javax.inject.Inject
 
 internal open class ClusterConnectionTester @Inject constructor(
@@ -20,7 +21,7 @@ internal open class ClusterConnectionTester @Inject constructor(
      * Delegates all TLS validation, CA certs, mTLS authentication, and health checks (/readyz, /livez, /version)
      * directly to the native Go client (`client-go`).
      *
-     * Returns a descriptive string on success, or throws an exception on failure.
+     * Returns a descriptive string on success, or throws an [IOException] on failure.
      */
     open fun testConnection(parsed: ParsedKubeconfig): String {
         Log.d(
@@ -45,7 +46,7 @@ internal open class ClusterConnectionTester @Inject constructor(
                     appendLine("Message: $errorMsg")
                 }
                 val cause = (pingResult.error as? AppError.Unknown)?.throwable
-                throw Exception(errorReport, cause)
+                throw IOException(errorReport, cause)
             }
         }
     }

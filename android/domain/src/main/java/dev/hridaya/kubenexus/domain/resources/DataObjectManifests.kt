@@ -13,7 +13,7 @@ object DataObjectManifests {
         val fields = mutableListOf(
             "\"apiVersion\":${quoted(kind.type.apiVersion)}",
             "\"kind\":${quoted(kind.type.kind)}",
-            "\"metadata\":{\"name\":${quoted(draft.name)},\"namespace\":${quoted(draft.namespace)}}",
+            """"metadata":{"name":${quoted(draft.name)},"namespace":${quoted(draft.namespace)}}""",
         )
         if (draft.type.isNotBlank()) fields += "\"type\":${quoted(draft.type)}"
         val data = draft.entries.map { quoted(it.key) to quoted(encoded(kind, it.value)) }

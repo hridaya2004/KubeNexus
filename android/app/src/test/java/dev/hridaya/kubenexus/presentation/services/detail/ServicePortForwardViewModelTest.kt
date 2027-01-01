@@ -4,6 +4,7 @@ import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
 import dev.hridaya.kubenexus.domain.portforward.ObservePortForwardSessionsUseCase
 import dev.hridaya.kubenexus.domain.portforward.ResolveServiceForwardTargetUseCase
+import dev.hridaya.kubenexus.domain.portforward.ServiceForward
 import dev.hridaya.kubenexus.domain.portforward.ServiceForwardTarget
 import dev.hridaya.kubenexus.domain.portforward.StartServicePortForwardUseCase
 import dev.hridaya.kubenexus.domain.resources.Pod
@@ -116,11 +117,13 @@ class ServicePortForwardViewModelTest {
             runCurrent()
             sessions.start(
                 clusterId = "another-cluster",
-                namespace = "other",
-                serviceName = "api",
-                localPort = 2080,
-                servicePort = 80,
-                target = ServiceForwardTarget(podName = "api-pod", podPort = 80),
+                forward = ServiceForward(
+                    namespace = "other",
+                    serviceName = "api",
+                    localPort = 2080,
+                    servicePort = 80,
+                    target = ServiceForwardTarget(podName = "api-pod", podPort = 80),
+                ),
             )
             runCurrent()
 
@@ -134,11 +137,13 @@ class ServicePortForwardViewModelTest {
         runTest(testDispatcher) {
             sessions.start(
                 clusterId = "c-1",
-                namespace = "default",
-                serviceName = "web-svc",
-                localPort = 3000,
-                servicePort = 80,
-                target = ServiceForwardTarget(podName = "web-pod-1", podPort = 8080),
+                forward = ServiceForward(
+                    namespace = "default",
+                    serviceName = "web-svc",
+                    localPort = 3000,
+                    servicePort = 80,
+                    target = ServiceForwardTarget(podName = "web-pod-1", podPort = 8080),
+                ),
             )
             sessions.stop("pf-1")
             runCurrent()

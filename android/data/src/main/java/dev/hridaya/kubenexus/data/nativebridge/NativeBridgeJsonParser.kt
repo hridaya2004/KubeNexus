@@ -25,40 +25,28 @@ internal class NativeBridgeJsonParser @Inject constructor() {
      */
     fun parseApiResources(payload: String): List<ApiResource> {
         if (payload.isBlank()) return emptyList()
-        val seen = HashSet<String>()
-        val result = ArrayList<ApiResource>()
-        val listings = JSONArray(payload)
-        for (i in 0 until listings.length()) {
-            val listing = listings.getJSONObject(i)
-            val groupVersion = listing.optString("groupVersion", "")
-            val slash = groupVersion.indexOf('/')
-            val group = if (slash >= 0) groupVersion.take(slash) else ""
-            val version = if (slash >= 0) groupVersion.substring(slash + 1) else groupVersion
-            val resources = listing.optJSONArray("resources") ?: continue
-            for (j in 0 until resources.length()) {
-                val resource = resources.getJSONObject(j)
-                val name = resource.optString("name", "")
-                if (!seen.add("$groupVersion/$name")) continue
-                val verbs = resource.optJSONArray("verbs")?.toStringList().orEmpty()
-                if (verbs.isEmpty()) continue
-                result.add(
-                    ApiResource(
-                        name = name,
-                        singularName = resource.optString("singularName", ""),
-                        isNamespaced = resource.optBoolean("namespaced", true),
-                        kind = resource.optString("kind", ""),
-                        group = group,
-                        version = version,
-                        groupVersion = groupVersion,
-                        verbs = verbs,
-                        shortNames = resource.optJSONArray("shortNames")?.toStringList().orEmpty(),
-                        categories = resource.optJSONArray("categories")?.toStringList().orEmpty(),
-                    ),
-                )
-            }
+        return JSONArray(payload).objects().flatMap(::parseListing)
+            .distinctBy { it.groupVersion to it.name }
+            .filter { it.verbs.isNotEmpty() }
+            .sortedWith(compareBy({ it.group }, { it.name }, { it.groupVersion }))
+    }
+
+    private fun parseListing(listing: JSONObject): List<ApiResource> {
+        val groupVersion = listing.optString("groupVersion", "")
+        return listing.optJSONArray("resources")?.objects().orEmpty().map { resource ->
+            ApiResource(
+                name = resource.optString("name", ""),
+                singularName = resource.optString("singularName", ""),
+                isNamespaced = resource.optBoolean("namespaced", true),
+                kind = resource.optString("kind", ""),
+                group = groupVersion.substringBefore('/', missingDelimiterValue = ""),
+                version = groupVersion.substringAfter('/'),
+                groupVersion = groupVersion,
+                verbs = resource.optJSONArray("verbs")?.toStringList().orEmpty(),
+                shortNames = resource.optJSONArray("shortNames")?.toStringList().orEmpty(),
+                categories = resource.optJSONArray("categories")?.toStringList().orEmpty(),
+            )
         }
-        result.sortWith(compareBy({ it.group }, { it.name }, { it.groupVersion }))
-        return result
     }
 
     /**
@@ -80,30 +68,17 @@ internal class NativeBridgeJsonParser @Inject constructor() {
         groupVersion: String,
         nowMillis: Long,
     ): ResourceExplain? {
-        val target = resourceOrKind.lowercase()
-
-        // Sorted for deterministic match order across JVMs.
-        for (key in definitions.sortedKeys()) {
-            val definition = definitions.optJSONObject(key) ?: continue
-            val gvks = definition.optJSONArray("x-kubernetes-group-version-kind") ?: continue
-            for (i in 0 until gvks.length()) {
-                val gvk = gvks.getJSONObject(i)
-                val kind = gvk.optString("kind", "")
-                val group = gvk.optString("group", "")
-                val version = gvk.optString("version", "")
-
-                val isKindMatch =
-                    kind.equals(target, ignoreCase = true) || kind.plus("s")
-                        .equals(target, ignoreCase = true)
-                val isVersionMatch = groupVersion.isBlank() ||
-                    version.equals(groupVersion, ignoreCase = true) ||
-                    "$group/$version".equals(groupVersion, ignoreCase = true)
-                if (!isKindMatch || !isVersionMatch) continue
-
-                return buildExplainFromDefinition(definition, kind, group, version, nowMillis)
-            }
-        }
-        return null
+        val (definition, gvk) = definitionsByGvk(definitions).firstOrNull { (_, gvk) ->
+            val kind = gvk.optString("kind")
+            val version = gvk.optString("version")
+            val isKindMatch = kind.equals(resourceOrKind, ignoreCase = true) ||
+                "${kind}s".equals(resourceOrKind, ignoreCase = true)
+            val isVersionMatch = groupVersion.isBlank() ||
+                version.equals(groupVersion, ignoreCase = true) ||
+                "${gvk.optString("group")}/$version".equals(groupVersion, ignoreCase = true)
+            isKindMatch && isVersionMatch
+        } ?: return null
+        return buildExplainFromDefinition(definition, gvk, nowMillis)
     }
 
     /**
@@ -120,13 +95,7 @@ internal class NativeBridgeJsonParser @Inject constructor() {
         nowMillis: Long,
     ): ResourceExplain? {
         val (definition, gvk) = definitionByGvk(definitions, group, version, kind) ?: return null
-        return buildExplainFromDefinition(
-            definition,
-            gvk.optString("kind"),
-            gvk.optString("group"),
-            gvk.optString("version"),
-            nowMillis,
-        )
+        return buildExplainFromDefinition(definition, gvk, nowMillis)
     }
 
     /**
@@ -182,30 +151,29 @@ internal class NativeBridgeJsonParser @Inject constructor() {
         kind: String,
     ): Pair<JSONObject, JSONObject>? {
         if (kind.isBlank()) return null
-
-        for (key in definitions.sortedKeys()) {
-            val definition = definitions.optJSONObject(key) ?: continue
-            val gvks = definition.optJSONArray("x-kubernetes-group-version-kind") ?: continue
-            for (i in 0 until gvks.length()) {
-                val gvk = gvks.getJSONObject(i)
-                if (gvk.optString("kind").equals(kind, ignoreCase = true) &&
-                    gvk.optString("group").equals(group, ignoreCase = true) &&
-                    gvk.optString("version").equals(version, ignoreCase = true)
-                ) {
-                    return definition to gvk
-                }
-            }
+        return definitionsByGvk(definitions).firstOrNull { (_, gvk) ->
+            gvk.optString("kind").equals(kind, ignoreCase = true) &&
+                gvk.optString("group").equals(group, ignoreCase = true) &&
+                gvk.optString("version").equals(version, ignoreCase = true)
         }
-        return null
     }
+
+    /** Every definition with each entry of its GVK list, sorted so that lookups always match the same one. */
+    private fun definitionsByGvk(definitions: JSONObject): Sequence<Pair<JSONObject, JSONObject>> =
+        definitions.sortedKeys().asSequence()
+            .mapNotNull(definitions::optJSONObject)
+            .flatMap { definition ->
+                definition.optJSONArray("x-kubernetes-group-version-kind")?.objects().orEmpty()
+                    .map { gvk -> definition to gvk }
+            }
 
     private fun buildExplainFromDefinition(
         definition: JSONObject,
-        kind: String,
-        group: String,
-        version: String,
+        gvk: JSONObject,
         nowMillis: Long,
     ): ResourceExplain {
+        val group = gvk.optString("group")
+        val version = gvk.optString("version")
         val required = mutableSetOf<String>()
         definition.optJSONArray("required")?.let { arr ->
             for (r in 0 until arr.length()) required.add(arr.getString(r))
@@ -231,7 +199,7 @@ internal class NativeBridgeJsonParser @Inject constructor() {
         }
 
         return ResourceExplain(
-            kind = kind,
+            kind = gvk.optString("kind"),
             group = group,
             version = version,
             groupVersion = if (group.isEmpty()) version else "$group/$version",
@@ -262,6 +230,8 @@ internal class NativeBridgeJsonParser @Inject constructor() {
         while (iter.hasNext()) names.add(iter.next())
         return names.sorted()
     }
+
+    private fun JSONArray.objects(): List<JSONObject> = List(length(), ::getJSONObject)
 
     private fun JSONArray.toStringList(): List<String> {
         val stringList = ArrayList<String>(length())

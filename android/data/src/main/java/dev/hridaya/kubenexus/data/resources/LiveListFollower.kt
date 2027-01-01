@@ -52,137 +52,128 @@ internal class LiveListFollower<S : KubeObjectSummary>(
     suspend fun run(emit: suspend (List<S>) -> Unit) = coroutineScope {
         val signals = Channel<Signal<S>>(Channel.UNLIMITED)
         launch { adopted.collect { signals.send(Signal.Listed(it)) } }
+        val session = Session(signals, emit)
+        while (true) session.followOnce()
+    }
 
-        var hasEmitted = false
-        var backoffMillis = MIN_BACKOFF_MILLIS
-        suspend fun publish() {
-            emit(objects.values.sortedWith(ORDER).map { it.summary })
-            hasEmitted = true
-        }
+    /** One [run]: what it emits to, and how long it backs off after the next failure. */
+    private inner class Session(
+        private val signals: Channel<Signal<S>>,
+        private val emit: suspend (List<S>) -> Unit,
+    ) {
+        private var hasEmitted = false
+        private var backoffMillis = MIN_BACKOFF_MILLIS
 
-        /** Waits, but takes a list handed in meanwhile instead of sitting on it; true if one arrived. */
-        suspend fun wait(millis: Long): Boolean {
-            val handedIn = withTimeoutOrNull(millis) {
-                var listed: LiveList<S>? = null
-                // Anything else is a leftover of a watch that has already ended.
-                while (listed == null) listed = (signals.receive() as? Signal.Listed)?.list
-                listed
-            } ?: return false
-            adopt(handedIn)
-            publish()
-            backoffMillis = MIN_BACKOFF_MILLIS
-            return true
-        }
-
-        suspend fun backOff() {
-            if (!wait(backoffMillis)) {
-                backoffMillis =
-                    (backoffMillis * 2).coerceAtMost(MAX_BACKOFF_MILLIS)
-            }
-        }
-
-        while (true) {
+        /** Lists if there is no version to watch from, then watches until that watch is over. */
+        suspend fun followOnce() {
             if (version == null) {
                 when (val listed = list()) {
-                    is Result.Success -> {
-                        adopt(listed.data)
-                        publish()
-                        backoffMillis = MIN_BACKOFF_MILLIS
-                    }
-
+                    is Result.Success -> publishListed(listed.data)
                     is Result.Error -> {
                         onIssue(listed.error.message)
                         if (!hasEmitted) publish()
                         backOff()
-                        continue
+                        return
                     }
                 }
             }
 
             val watchGeneration = ++generation
-            val listener = object : WatchListener {
-                override fun onEvent(type: String, objectJson: String) {
-                    signals.trySend(Signal.Event(watchGeneration, type, objectJson))
-                }
-
-                override fun onError(message: String) {
-                    signals.trySend(Signal.Failed(watchGeneration, message))
-                }
-
-                override fun onDone() {
-                    signals.trySend(Signal.Ended(watchGeneration))
-                }
-            }
+            val listener = SignalingListener(signals, watchGeneration)
             val handle = when (val started = startWatch(version.orEmpty(), listener)) {
                 is Result.Success -> started.data.also { onIssue(null) }
                 is Result.Error -> {
                     onIssue(started.error.message)
                     version = null
                     backOff()
-                    continue
+                    return
                 }
             }
 
             val outcome = try {
-                consume(signals, watchGeneration, ::publish)
+                consume(watchGeneration)
             } finally {
                 handle.cancel()
             }
             when (outcome) {
                 Outcome.Ended -> wait(REWATCH_DELAY_MILLIS)
                 Outcome.Failed -> backOff()
-                Outcome.Adopted -> Unit
+                else -> Unit
+            }
+        }
+
+        /** Applies signals until the watch is over, publishing after each batch. */
+        private suspend fun consume(watchGeneration: Int): Outcome {
+            while (true) {
+                var outcome = handle(signals.receive(), watchGeneration)
+                var hasChanged = outcome.hasChanged
+                while (!outcome.isOver) {
+                    val next = signals.tryReceive().getOrNull() ?: break
+                    outcome = handle(next, watchGeneration)
+                    hasChanged = hasChanged || outcome.hasChanged
+                }
+                if (hasChanged) publish()
+                if (outcome.isOver) return outcome
+            }
+        }
+
+        private suspend fun publish() {
+            emit(objects.values.sortedWith(ORDER).map { it.summary })
+            hasEmitted = true
+        }
+
+        private suspend fun publishListed(listed: LiveList<S>) {
+            adopt(listed)
+            publish()
+            backoffMillis = MIN_BACKOFF_MILLIS
+        }
+
+        /** Waits, but takes a list handed in meanwhile instead of sitting on it; true if one arrived. */
+        private suspend fun wait(millis: Long): Boolean {
+            val handedIn = withTimeoutOrNull(millis) {
+                var listed: LiveList<S>? = null
+                // Anything else is a leftover of a watch that has already ended.
+                while (listed == null) listed = (signals.receive() as? Signal.Listed)?.list
+                listed
+            } ?: return false
+            publishListed(handedIn)
+            return true
+        }
+
+        private suspend fun backOff() {
+            if (!wait(backoffMillis)) {
+                backoffMillis = (backoffMillis * 2).coerceAtMost(MAX_BACKOFF_MILLIS)
             }
         }
     }
 
-    /** Applies signals until the watch ends, fails, or a list is adopted; publishes after each batch. */
-    private suspend fun consume(
-        signals: Channel<Signal<S>>,
-        watchGeneration: Int,
-        publish: suspend () -> Unit,
-    ): Outcome {
-        while (true) {
-            var signal: Signal<S>? = signals.receive()
-            var hasChanged = false
-            var outcome: Outcome? = null
-            while (signal != null && outcome == null) {
-                when (signal) {
-                    is Signal.Listed -> {
-                        adopt(signal.list)
-                        hasChanged = true
-                        outcome = Outcome.Adopted
-                    }
-
-                    is Signal.Event -> if (signal.generation == watchGeneration) {
-                        if (apply(signal)) {
-                            hasChanged = true
-                        } else {
-                            onIssue("Received an update it could not read")
-                            version = null
-                            outcome = Outcome.Failed
-                        }
-                    }
-
-                    is Signal.Failed -> if (signal.generation == watchGeneration) {
-                        Log.w(
-                            TAG,
-                            "Watch failed, relisting: ${LogSanitizer.sanitize(signal.message)}",
-                        )
-                        onIssue(LogSanitizer.sanitize(signal.message).ifBlank { "The watch failed" })
-                        version = null
-                        outcome = Outcome.Failed
-                    }
-
-                    is Signal.Ended -> if (signal.generation == watchGeneration) {
-                        outcome = Outcome.Ended
-                    }
-                }
-                if (outcome == null) signal = signals.tryReceive().getOrNull()
-            }
-            if (hasChanged) publish()
-            if (outcome != null) return outcome
+    private fun handle(signal: Signal<S>, watchGeneration: Int): Outcome = when (signal) {
+        is Signal.Listed -> {
+            adopt(signal.list)
+            Outcome.Adopted
         }
+
+        is Signal.OfWatch ->
+            if (signal.generation == watchGeneration) handleCurrent(signal) else Outcome.Unchanged
+    }
+
+    private fun handleCurrent(signal: Signal.OfWatch): Outcome = when (signal) {
+        is Signal.Event ->
+            if (apply(signal)) Outcome.Changed else failed("Received an update it could not read")
+
+        is Signal.Failed -> {
+            val message = LogSanitizer.sanitize(signal.message)
+            Log.w(TAG, "Watch failed, relisting: $message")
+            failed(message.ifBlank { "The watch failed" })
+        }
+
+        is Signal.Ended -> Outcome.Ended
+    }
+
+    private fun failed(issue: String): Outcome {
+        onIssue(issue)
+        version = null
+        return Outcome.Failed
     }
 
     private fun adopt(listed: LiveList<S>) {
@@ -219,13 +210,43 @@ internal class LiveListFollower<S : KubeObjectSummary>(
         if (!resourceVersion.isNullOrBlank()) version = resourceVersion
     }
 
-    private enum class Outcome { Ended, Failed, Adopted }
+    /** What a signal did to the list, and whether it is the last one of its watch. */
+    private enum class Outcome(val hasChanged: Boolean, val isOver: Boolean) {
+        Unchanged(hasChanged = false, isOver = false),
+        Changed(hasChanged = true, isOver = false),
+        Ended(hasChanged = false, isOver = true),
+        Failed(hasChanged = false, isOver = true),
+        Adopted(hasChanged = true, isOver = true),
+    }
 
     private sealed interface Signal<out S> {
-        class Event(val generation: Int, val type: String, val json: String) : Signal<Nothing>
-        class Failed(val generation: Int, val message: String) : Signal<Nothing>
-        class Ended(val generation: Int) : Signal<Nothing>
         class Listed<S>(val list: LiveList<S>) : Signal<S>
+
+        /** Sent by the watch numbered [generation]. */
+        sealed interface OfWatch : Signal<Nothing> {
+            val generation: Int
+        }
+
+        class Event(override val generation: Int, val type: String, val json: String) : OfWatch
+        class Failed(override val generation: Int, val message: String) : OfWatch
+        class Ended(override val generation: Int) : OfWatch
+    }
+
+    private class SignalingListener(
+        private val signals: Channel<in Signal<Nothing>>,
+        private val generation: Int,
+    ) : WatchListener {
+        override fun onEvent(type: String, objectJson: String) {
+            signals.trySend(Signal.Event(generation, type, objectJson))
+        }
+
+        override fun onError(message: String) {
+            signals.trySend(Signal.Failed(generation, message))
+        }
+
+        override fun onDone() {
+            signals.trySend(Signal.Ended(generation))
+        }
     }
 
     @Serializable

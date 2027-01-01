@@ -5,7 +5,7 @@ import javax.inject.Inject
 
 /** Reads one object as JSON text the user can edit. */
 class GetEditableManifestUseCase @Inject constructor(
-    private val resourceRepository: ResourceRepository,
+    private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(
         clusterId: String?,
@@ -13,5 +13,5 @@ class GetEditableManifestUseCase @Inject constructor(
         namespace: String,
         name: String,
     ): Result<EditableManifest> =
-        resourceRepository.editableManifest(clusterId, kind, namespace, name)
+        changes.editableManifest(clusterId, kind, namespace, name)
 }

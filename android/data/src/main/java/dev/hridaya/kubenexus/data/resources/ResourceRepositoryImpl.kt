@@ -20,8 +20,6 @@ import dev.hridaya.kubenexus.data.source.remote.dto.K8sJson
 import dev.hridaya.kubenexus.data.source.remote.dto.K8sListDto
 import dev.hridaya.kubenexus.data.source.remote.dto.MetadataOnlyDto
 import dev.hridaya.kubenexus.data.source.remote.dto.ObjectMetaDto
-import dev.hridaya.kubenexus.domain.resources.EditableManifest
-import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.K8sEventSummary
 import dev.hridaya.kubenexus.domain.resources.KubeObjectSummary
 import dev.hridaya.kubenexus.domain.resources.NamespaceScope
@@ -31,7 +29,6 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceType
 import dev.hridaya.kubenexus.domain.resources.podIntermediates
-import java.time.Instant
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -338,127 +335,6 @@ internal class ResourceRepositoryImpl @Inject constructor(
             .map { it.toEventSummary() }
             .sortedByDescending { it.lastTimestampMillis ?: 0 }
 
-    override suspend fun delete(
-        clusterId: String?,
-        kind: ResourceKind<*, *>,
-        namespace: String,
-        name: String,
-    ): Result<Unit> =
-        clusterCalls.run(clusterId, "Failed to delete ${kind.type.kind} '$name'") { cluster ->
-            nativeBridge.deleteResource(cluster.kubeconfig, kind.type, namespace, name)
-        }
-
-    override suspend fun patch(
-        clusterId: String?,
-        kind: ResourceKind<*, *>,
-        namespace: String,
-        name: String,
-        mergePatch: String,
-    ): Result<Unit> =
-        clusterCalls.run(clusterId, "Failed to update ${kind.type.kind} '$name'") { cluster ->
-            nativeBridge.patchResource(cluster.kubeconfig, kind.type, namespace, name, mergePatch)
-                .map { }
-        }
-
-    override suspend fun startCronJob(clusterId: String?, namespace: String, name: String): Result<String> =
-        clusterCalls.run(clusterId, "Failed to run CronJob '$name'") { cluster ->
-            // The controller names its Jobs in the same form, so the name stays within the limit.
-            val jobName = "$name-${Instant.now().epochSecond}"
-            nativeBridge.getResource(cluster.kubeconfig, ResourceKinds.CronJobs.type, namespace, name)
-                .flatMap { json ->
-                    jobOfCronJob(json, jobName)
-                        ?.let { nativeBridge.createResource(cluster.kubeconfig, ResourceKinds.Jobs.type, it) }
-                        ?: Result.Error(AppError.Unknown("Could not read the object the cluster returned"))
-                }
-                .map { jobName }
-        }
-
-    override suspend fun editableManifest(
-        clusterId: String?,
-        kind: ResourceKind<*, *>,
-        namespace: String,
-        name: String,
-    ): Result<EditableManifest> {
-        if ((kind as? GenericKind)?.isSensitive == true) {
-            return Result.Error(AppError.Validation("${kind.type.kind} values can only be edited as entries"))
-        }
-        return clusterCalls.run(clusterId, "Failed to read ${kind.type.kind} '$name'") { cluster ->
-            nativeBridge.getResource(cluster.kubeconfig, kind.type, namespace, name)
-                .flatMap { ManifestEditing.editable(it) }
-        }
-    }
-
-    override suspend fun patchManifest(
-        clusterId: String?,
-        kind: ResourceKind<*, *>,
-        namespace: String,
-        name: String,
-        original: EditableManifest,
-        editedText: String,
-    ): Result<Unit> = when (val patch = ManifestEditing.patch(original, editedText)) {
-        is Result.Error -> patch
-        is Result.Success -> patch.data?.let { patch(clusterId, kind, namespace, name, it) }
-            ?: Result.Success(Unit)
-    }
-
-    override suspend fun create(
-        clusterId: String?,
-        manifest: String,
-        formType: ResourceType?,
-    ): Result<Unit> =
-        withTypedDocuments(manifest, formType) { documents ->
-            clusterCalls.run(clusterId, "Failed to create resources") { cluster ->
-                for ((index, pair) in documents.withIndex()) {
-                    val (document, type) = pair
-                    val created =
-                        nativeBridge.createResource(cluster.kubeconfig, type, document.text)
-                    if (created is Result.Error && index > 0) {
-                        return@run Result.Error(
-                            AppError.Unknown(
-                                "Created ${documents.take(index).joinToString { it.first.label }}, " +
-                                    "but ${document.label} failed: ${created.error.message}",
-                            ),
-                        )
-                    }
-                    if (created is Result.Error) return@run created
-                }
-                Result.Success(Unit)
-            }
-        }
-
-    override suspend fun checkCreate(
-        clusterId: String?,
-        manifest: String,
-        formType: ResourceType?,
-    ): Result<Unit> =
-        withTypedDocuments(manifest, formType) { documents ->
-            clusterCalls.run(clusterId, "Failed to check the manifest") { cluster ->
-                documents.firstNotNullOfOrNull { (document, type) ->
-                    nativeBridge.checkResource(cluster.kubeconfig, type, document.text) as? Result.Error
-                } ?: Result.Success(Unit)
-            }
-        }
-
-    /** Hands [use] each document of [manifest] with the resource it is one of. */
-    private suspend fun withTypedDocuments(
-        manifest: String,
-        formType: ResourceType?,
-        use: suspend (List<Pair<ManifestDocument, ResourceType>>) -> Result<Unit>,
-    ): Result<Unit> = ManifestParser.parse(manifest).flatMap { documents ->
-        use(
-            documents.map { document ->
-                val type = codecs.typeOf(document.apiVersion, document.kind)
-                    ?: formType?.takeIf {
-                        it.apiVersion == document.apiVersion && it.kind == document.kind
-                    }
-                    ?: return@flatMap Result.Error(
-                        AppError.Validation("Creating '${document.kind}' (${document.apiVersion}) is not supported"),
-                    )
-                document to type
-            },
-        )
-    }
-
     /**
      * Events are a separate, field-selected list. Failing to load them must not
      * lose the object itself, which is the primary payload, so it returns null.
@@ -474,7 +350,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
                 K8sJson.decodeFromString(EventListDto.serializer(), events.data).items
                     // The server does not order them; RFC 3339 times sort as text.
                     .sortedByDescending {
-                        it.lastTimestamp ?: it.eventTime ?: it.firstTimestamp ?: ""
+                        (it.lastTimestamp ?: it.eventTime ?: it.firstTimestamp).orEmpty()
                     }
             } catch (e: SerializationException) {
                 Log.w(

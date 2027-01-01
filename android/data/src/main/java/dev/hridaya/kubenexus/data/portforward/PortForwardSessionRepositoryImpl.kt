@@ -5,7 +5,7 @@ import dev.hridaya.kubenexus.core.common.result.flatMap
 import dev.hridaya.kubenexus.data.clusters.ClusterCallRunner
 import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
 import dev.hridaya.kubenexus.domain.portforward.PortForwardSessionRepository
-import dev.hridaya.kubenexus.domain.portforward.ServiceForwardTarget
+import dev.hridaya.kubenexus.domain.portforward.ServiceForward
 import javax.inject.Inject
 import kotlinx.coroutines.flow.StateFlow
 
@@ -17,16 +17,8 @@ internal class PortForwardSessionRepositoryImpl @Inject constructor(
     override val sessions: StateFlow<List<ActivePortForwardSession>> = sessionManager.sessions
     override val isForwarding: StateFlow<Boolean> = sessionManager.isForwarding
 
-    override suspend fun start(
-        clusterId: String?,
-        namespace: String,
-        serviceName: String,
-        localPort: Int,
-        servicePort: Int,
-        target: ServiceForwardTarget,
-    ): Result<String> = clusterCalls.resolve(clusterId).flatMap { cluster ->
-        sessionManager.start(cluster, namespace, serviceName, localPort, servicePort, target)
-    }
+    override suspend fun start(clusterId: String?, forward: ServiceForward): Result<String> =
+        clusterCalls.resolve(clusterId).flatMap { cluster -> sessionManager.start(cluster, forward) }
 
     override suspend fun stop(handleId: String): Result<Unit> = sessionManager.stop(handleId)
 

@@ -5,14 +5,14 @@ import javax.inject.Inject
 
 /** Holds a CronJob back from starting Jobs, or lets it start them again. */
 class SetCronJobSuspendedUseCase @Inject constructor(
-    private val resourceRepository: ResourceRepository,
+    private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(
         clusterId: String?,
         namespace: String,
         name: String,
         isSuspended: Boolean,
-    ): Result<Unit> = resourceRepository.patch(
+    ): Result<Unit> = changes.patch(
         clusterId,
         ResourceKinds.CronJobs,
         namespace,

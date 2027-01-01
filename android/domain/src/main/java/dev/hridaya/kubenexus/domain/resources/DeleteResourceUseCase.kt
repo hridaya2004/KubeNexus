@@ -6,7 +6,7 @@ import javax.inject.Inject
 
 /** Deletes one object from the cluster. */
 class DeleteResourceUseCase @Inject constructor(
-    private val resourceRepository: ResourceRepository,
+    private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(
         clusterId: String?,
@@ -17,6 +17,6 @@ class DeleteResourceUseCase @Inject constructor(
         if (name.isBlank()) {
             return Result.Error(AppError.Validation("${kind.type.kind} name is required"))
         }
-        return resourceRepository.delete(clusterId, kind, namespace, name)
+        return changes.delete(clusterId, kind, namespace, name)
     }
 }

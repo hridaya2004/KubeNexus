@@ -137,10 +137,7 @@ internal open class FakeKubeNexusNativeBridge : KubeNexusNativeBridge {
 
     override fun startPortForward(
         rawKubeconfig: String,
-        namespace: String,
-        podName: String,
-        localPort: Int,
-        remotePort: Int,
+        tunnel: PodTunnel,
         listener: PortForwardListener,
     ): Result<String> = Result.Error(AppError.Unknown("port-forward unavailable on the JVM"))
 

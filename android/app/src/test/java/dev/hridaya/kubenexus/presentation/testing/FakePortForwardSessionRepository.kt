@@ -4,7 +4,7 @@ import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
 import dev.hridaya.kubenexus.domain.portforward.PortForwardSessionRepository
 import dev.hridaya.kubenexus.domain.portforward.PortForwardSessionStatus
-import dev.hridaya.kubenexus.domain.portforward.ServiceForwardTarget
+import dev.hridaya.kubenexus.domain.portforward.ServiceForward
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -14,25 +14,18 @@ class FakePortForwardSessionRepository : PortForwardSessionRepository {
     override val sessions = MutableStateFlow<List<ActivePortForwardSession>>(emptyList())
     override val isForwarding = MutableStateFlow(false)
 
-    override suspend fun start(
-        clusterId: String?,
-        namespace: String,
-        serviceName: String,
-        localPort: Int,
-        servicePort: Int,
-        target: ServiceForwardTarget,
-    ): Result<String> {
+    override suspend fun start(clusterId: String?, forward: ServiceForward): Result<String> {
         val handleId = "pf-${sessions.value.size + 1}"
         sessions.update {
             it + ActivePortForwardSession(
                 handleId = handleId,
                 clusterId = clusterId,
-                namespace = namespace,
-                serviceName = serviceName,
-                podName = target.podName,
-                localPort = localPort,
-                remotePort = servicePort,
-                podPort = target.podPort,
+                namespace = forward.namespace,
+                serviceName = forward.serviceName,
+                podName = forward.target.podName,
+                localPort = forward.localPort,
+                remotePort = forward.servicePort,
+                podPort = forward.target.podPort,
                 status = PortForwardSessionStatus.READY,
             )
         }

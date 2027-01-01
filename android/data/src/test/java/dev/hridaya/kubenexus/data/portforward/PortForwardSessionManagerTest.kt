@@ -5,10 +5,12 @@ import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.testing.TestDispatcherProvider
 import dev.hridaya.kubenexus.data.clusters.ResolvedCluster
 import dev.hridaya.kubenexus.data.nativebridge.FakeKubeNexusNativeBridge
+import dev.hridaya.kubenexus.data.nativebridge.PodTunnel
 import dev.hridaya.kubenexus.data.nativebridge.PortForwardListener
 import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
 import dev.hridaya.kubenexus.domain.portforward.PortForwardKeepAlive
 import dev.hridaya.kubenexus.domain.portforward.PortForwardSessionStatus
+import dev.hridaya.kubenexus.domain.portforward.ServiceForward
 import dev.hridaya.kubenexus.domain.portforward.ServiceForwardTarget
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -54,11 +56,13 @@ class PortForwardSessionManagerTest {
         runTest(testDispatcher) {
             val result = manager.start(
                 cluster = ResolvedCluster("cluster-a", "cluster-a", kubeconfig = "test-kubeconfig"),
-                namespace = "prod",
-                serviceName = "web-svc",
-                localPort = 3000,
-                servicePort = 80,
-                target = ServiceForwardTarget(podName = "web-pod", podPort = 8080),
+                forward = ServiceForward(
+                    namespace = "prod",
+                    serviceName = "web-svc",
+                    localPort = 3000,
+                    servicePort = 80,
+                    target = ServiceForwardTarget(podName = "web-pod", podPort = 8080),
+                ),
             )
 
             assertEquals(Result.Success("pf-1"), result)
@@ -232,11 +236,13 @@ class PortForwardSessionManagerTest {
         runTest(testDispatcher) {
             manager.start(
                 cluster = ResolvedCluster("cluster-a", "cluster-a", kubeconfig = "cfg"),
-                namespace = "prod",
-                serviceName = "web-svc",
-                localPort = 3000,
-                servicePort = 80,
-                target = ServiceForwardTarget(podName = "web-pod", podPort = 8080),
+                forward = ServiceForward(
+                    namespace = "prod",
+                    serviceName = "web-svc",
+                    localPort = 3000,
+                    servicePort = 80,
+                    target = ServiceForwardTarget(podName = "web-pod", podPort = 8080),
+                ),
             )
             val original = manager.sessions.value.single()
             manager.stop("pf-1")
@@ -294,11 +300,13 @@ class PortForwardSessionManagerTest {
     /** Opens a forward to [service], through a pod of the same name. */
     private suspend fun forward(service: String, localPort: Int): Result<String> = manager.start(
         cluster = ResolvedCluster("cluster-a", "cluster-a", kubeconfig = "cfg"),
-        namespace = "default",
-        serviceName = service,
-        localPort = localPort,
-        servicePort = 80,
-        target = ServiceForwardTarget(podName = service, podPort = 80),
+        forward = ServiceForward(
+            namespace = "default",
+            serviceName = service,
+            localPort = localPort,
+            servicePort = 80,
+            target = ServiceForwardTarget(podName = service, podPort = 80),
+        ),
     )
 
     private class PortForwardBridge : FakeKubeNexusNativeBridge() {
@@ -312,14 +320,11 @@ class PortForwardSessionManagerTest {
 
         override fun startPortForward(
             rawKubeconfig: String,
-            namespace: String,
-            podName: String,
-            localPort: Int,
-            remotePort: Int,
+            tunnel: PodTunnel,
             listener: PortForwardListener,
         ): Result<String> {
             this.listener = listener
-            started += "$podName $localPort:$remotePort"
+            started += "${tunnel.podName} ${tunnel.localPort}:${tunnel.podPort}"
             onStart(listener)
             return nextResult ?: Result.Success(nextHandleId)
         }

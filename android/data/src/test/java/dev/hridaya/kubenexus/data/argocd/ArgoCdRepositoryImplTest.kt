@@ -226,52 +226,42 @@ class ArgoCdRepositoryImplTest {
 
         override fun getApplication(
             account: ArgoCdAccount,
-            namespace: String,
-            name: String,
+            id: ArgoApplicationId,
             refresh: String,
         ): Result<String> {
-            calls += "get $namespace/$name $refresh"
+            calls += "get ${id.namespace}/${id.name} $refresh"
             return authorized(account, "{}")
         }
 
         override fun sync(
             account: ArgoCdAccount,
-            namespace: String,
-            name: String,
-            prune: Boolean,
-            dryRun: Boolean,
-            force: Boolean,
+            id: ArgoApplicationId,
+            options: SyncOptions,
         ): Result<Unit> {
-            calls += "sync $namespace/$name prune=$prune dryRun=$dryRun force=$force"
+            calls += "sync ${id.namespace}/${id.name} prune=${options.shouldPrune} " +
+                "dryRun=${options.isDryRun} force=${options.shouldForce}"
             return authorized(account, Unit)
         }
 
         override fun rollback(
             account: ArgoCdAccount,
-            namespace: String,
-            name: String,
+            id: ArgoApplicationId,
             historyId: Long,
         ): Result<Unit> {
-            calls += "rollback $namespace/$name $historyId"
+            calls += "rollback ${id.namespace}/${id.name} $historyId"
             return authorized(account, Unit)
         }
 
-        override fun terminateOperation(
-            account: ArgoCdAccount,
-            namespace: String,
-            name: String,
-        ): Result<Unit> = authorized(account, Unit)
+        override fun terminateOperation(account: ArgoCdAccount, id: ArgoApplicationId): Result<Unit> =
+            authorized(account, Unit)
 
         override fun resourceDiff(
             account: ArgoCdAccount,
-            appNamespace: String,
-            appName: String,
-            group: String,
-            kind: String,
-            namespace: String,
-            name: String,
+            id: ArgoApplicationId,
+            resource: ManagedResource,
         ): Result<String> {
-            calls += "diff $appNamespace/$appName $group/$kind $namespace/$name"
+            calls += "diff ${id.namespace}/${id.name} " +
+                "${resource.group}/${resource.kind} ${resource.namespace}/${resource.name}"
             return authorized(account, "{}")
         }
     }

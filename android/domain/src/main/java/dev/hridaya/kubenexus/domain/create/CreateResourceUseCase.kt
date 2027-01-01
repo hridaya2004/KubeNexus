@@ -2,7 +2,7 @@ package dev.hridaya.kubenexus.domain.create
 
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
-import dev.hridaya.kubenexus.domain.resources.ResourceRepository
+import dev.hridaya.kubenexus.domain.resources.ResourceChangeRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceType
 import javax.inject.Inject
 
@@ -12,7 +12,7 @@ import javax.inject.Inject
  * other than what they confirmed.
  */
 class CreateResourceUseCase @Inject constructor(
-    private val resourceRepository: ResourceRepository,
+    private val changes: ResourceChangeRepository,
 ) {
     /** The manifest of [draft] to review. Only a draft without errors has one. */
     fun preview(draft: ManifestDraft): Result<String> {
@@ -28,12 +28,12 @@ class CreateResourceUseCase @Inject constructor(
         clusterId: String?,
         manifest: String,
         formType: ResourceType? = null,
-    ): Result<Unit> = resourceRepository.checkCreate(clusterId, manifest, formType)
+    ): Result<Unit> = changes.checkCreate(clusterId, manifest, formType)
 
     /** Applies the reviewed [manifest]. */
     suspend operator fun invoke(
         clusterId: String?,
         manifest: String,
         formType: ResourceType? = null,
-    ): Result<Unit> = resourceRepository.create(clusterId, manifest, formType)
+    ): Result<Unit> = changes.create(clusterId, manifest, formType)
 }

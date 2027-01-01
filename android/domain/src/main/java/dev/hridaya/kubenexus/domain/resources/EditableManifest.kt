@@ -8,3 +8,6 @@ data class EditableManifest(
     val text: String,
     val resourceVersion: String,
 )
+
+/** An [original] manifest and the [editedText] to save in its place. */
+data class ManifestEdit(val original: EditableManifest, val editedText: String)

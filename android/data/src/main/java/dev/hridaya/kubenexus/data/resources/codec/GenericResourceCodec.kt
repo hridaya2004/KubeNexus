@@ -17,7 +17,6 @@ import java.util.Base64
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -112,8 +111,6 @@ internal class GenericResourceCodec(
         (this[field] as? JsonObject).orEmpty().mapNotNull { (key, value) ->
             (value as? JsonPrimitive)?.contentOrNull?.let { key to it }
         }.toMap()
-
-    private fun JsonObject?.orEmpty(): Map<String, JsonElement> = this ?: emptyMap()
 
     /** A Secret value is base64; anything that is not valid UTF-8 text is shown as a size. */
     private fun decoded(key: String, base64: String): DataEntry {

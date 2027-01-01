@@ -9,7 +9,7 @@ import javax.inject.Inject
  * sent, so a concurrent edit to another key is not overwritten.
  */
 class UpdateDataObjectUseCase @Inject constructor(
-    private val resourceRepository: ResourceRepository,
+    private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(
         clusterId: String?,
@@ -23,6 +23,6 @@ class UpdateDataObjectUseCase @Inject constructor(
             return Result.Error(AppError.Validation(errors.values.first()))
         }
         val patch = DataObjectManifests.patch(kind, original, draft) ?: return Result.Success(Unit)
-        return resourceRepository.patch(clusterId, kind, original.namespace, original.name, patch)
+        return changes.patch(clusterId, kind, original.namespace, original.name, patch)
     }
 }

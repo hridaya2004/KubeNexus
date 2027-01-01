@@ -5,8 +5,8 @@ import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.logcat.LogcatEntry
 import dev.hridaya.kubenexus.domain.logcat.LogcatRepository
+import java.io.IOException
 import javax.inject.Inject
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -23,11 +23,8 @@ internal class LogcatRepositoryImpl @Inject constructor(
     override suspend fun dumpLogs(maxLines: Int): Result<List<LogcatEntry>> =
         withContext(dispatcherProvider.io) {
             try {
-                val logs = localDataSource.dumpLogs(maxLines)
-                Result.Success(logs)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+                Result.Success(localDataSource.dumpLogs(maxLines))
+            } catch (e: IOException) {
                 Result.Error(AppError.Unknown(e.message ?: "Failed to dump logcat", e))
             }
         }
@@ -36,9 +33,7 @@ internal class LogcatRepositoryImpl @Inject constructor(
         try {
             collector.clear()
             Result.Success(Unit)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
+        } catch (e: IOException) {
             Result.Error(AppError.Unknown(e.message ?: "Failed to clear logcat", e))
         }
     }

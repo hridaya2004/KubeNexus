@@ -10,7 +10,7 @@ import javax.inject.Inject
  * restart` does: by noting the time in the Pod template.
  */
 class RestartWorkloadUseCase @Inject constructor(
-    private val resourceRepository: ResourceRepository,
+    private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(
         clusterId: String?,
@@ -19,7 +19,7 @@ class RestartWorkloadUseCase @Inject constructor(
         name: String,
     ): Result<Unit> {
         val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
-        return resourceRepository.patch(
+        return changes.patch(
             clusterId,
             kind,
             namespace,

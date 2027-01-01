@@ -6,7 +6,7 @@ import javax.inject.Inject
 
 /** Creates an object that holds key/value data, such as a ConfigMap or a Secret. */
 class CreateDataObjectUseCase @Inject constructor(
-    private val resourceRepository: ResourceRepository,
+    private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(
         clusterId: String?,
@@ -17,6 +17,6 @@ class CreateDataObjectUseCase @Inject constructor(
         if (errors.isNotEmpty()) {
             return Result.Error(AppError.Validation(errors.values.first()))
         }
-        return resourceRepository.create(clusterId, DataObjectManifests.create(kind, draft))
+        return changes.create(clusterId, DataObjectManifests.create(kind, draft))
     }
 }

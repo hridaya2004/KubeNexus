@@ -57,8 +57,9 @@ internal fun PodDto.toDomain(): Pod = Pod(
     image = spec.containers.firstOrNull()?.image?.ifBlank { null },
     namedContainerPorts = spec.containers
         .flatMap { it.ports }
-        .filter { !it.name.isNullOrBlank() && it.containerPort > 0 }
-        .associate { it.name!! to it.containerPort },
+        .filter { it.containerPort > 0 }
+        .mapNotNull { port -> port.name?.ifBlank { null }?.let { it to port.containerPort } }
+        .toMap(),
     containerNames = spec.containers.map { it.name },
     links = metadata.toLinks().copy(labels = metadata.labels, uses = spec.references()),
 )

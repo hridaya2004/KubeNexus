@@ -5,11 +5,12 @@ import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.di.ApplicationScope
 import dev.hridaya.kubenexus.data.clusters.ResolvedCluster
 import dev.hridaya.kubenexus.data.nativebridge.KubeNexusNativeBridge
+import dev.hridaya.kubenexus.data.nativebridge.PodTunnel
 import dev.hridaya.kubenexus.data.nativebridge.PortForwardListener
 import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
 import dev.hridaya.kubenexus.domain.portforward.PortForwardKeepAlive
 import dev.hridaya.kubenexus.domain.portforward.PortForwardSessionStatus
-import dev.hridaya.kubenexus.domain.portforward.ServiceForwardTarget
+import dev.hridaya.kubenexus.domain.portforward.ServiceForward
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -109,29 +110,24 @@ internal class PortForwardSessionManager @Inject constructor(
         }
     }
 
-    suspend fun start(
-        cluster: ResolvedCluster,
-        namespace: String,
-        serviceName: String,
-        localPort: Int,
-        servicePort: Int,
-        target: ServiceForwardTarget,
-    ): Result<String> = startForward(
+    suspend fun start(cluster: ResolvedCluster, forward: ServiceForward): Result<String> = startForward(
         rawKubeconfig = cluster.kubeconfig,
-        namespace = namespace,
-        podName = target.podName,
-        localPort = localPort,
-        remotePort = target.podPort,
+        tunnel = PodTunnel(
+            namespace = forward.namespace,
+            podName = forward.target.podName,
+            localPort = forward.localPort,
+            podPort = forward.target.podPort,
+        ),
     ) { handleId ->
         ActivePortForwardSession(
             handleId = handleId,
             clusterId = cluster.id,
-            namespace = namespace,
-            serviceName = serviceName,
-            podName = target.podName,
-            localPort = localPort,
-            remotePort = servicePort,
-            podPort = target.podPort,
+            namespace = forward.namespace,
+            serviceName = forward.serviceName,
+            podName = forward.target.podName,
+            localPort = forward.localPort,
+            remotePort = forward.servicePort,
+            podPort = forward.target.podPort,
             status = PortForwardSessionStatus.READY,
         )
     }
@@ -146,24 +142,14 @@ internal class PortForwardSessionManager @Inject constructor(
      */
     private suspend fun startForward(
         rawKubeconfig: String,
-        namespace: String,
-        podName: String,
-        localPort: Int,
-        remotePort: Int,
+        tunnel: PodTunnel,
         session: (handleId: String) -> ActivePortForwardSession,
     ): Result<String> {
         pendingStarts.update { it + 1 }
         try {
             keepAlive.start()
             val result = withContext(dispatcherProvider.io) {
-                nativeBridge.startPortForward(
-                    rawKubeconfig = rawKubeconfig,
-                    namespace = namespace,
-                    podName = podName,
-                    localPort = localPort,
-                    remotePort = remotePort,
-                    listener = internalListener,
-                )
+                nativeBridge.startPortForward(rawKubeconfig, tunnel, internalListener)
             }
             if (result is Result.Success) {
                 addSession(session(result.data))
@@ -205,10 +191,12 @@ internal class PortForwardSessionManager @Inject constructor(
         var wasStoppedMeanwhile = false
         val result = startForward(
             rawKubeconfig = rawKubeconfig,
-            namespace = session.namespace,
-            podName = session.podName,
-            localPort = session.localPort,
-            remotePort = session.podPort,
+            tunnel = PodTunnel(
+                namespace = session.namespace,
+                podName = session.podName,
+                localPort = session.localPort,
+                podPort = session.podPort,
+            ),
         ) { newHandleId ->
             wasStoppedMeanwhile = _sessions.value.none { it.handleId == handleId && it.isActive }
             session.copy(

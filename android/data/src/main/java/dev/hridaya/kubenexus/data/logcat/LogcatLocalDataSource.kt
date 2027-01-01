@@ -5,9 +5,7 @@ import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.domain.logcat.LogLevel
 import dev.hridaya.kubenexus.domain.logcat.LogcatEntry
-import java.io.BufferedReader
 import java.io.IOException
-import java.io.InputStreamReader
 import java.util.concurrent.atomic.AtomicLong
 import java.util.regex.Pattern
 import javax.inject.Inject
@@ -74,24 +72,23 @@ internal class DefaultLogcatLocalDataSource @Inject constructor(private val disp
 
         val process = try {
             ProcessBuilder("logcat", "-v", "threadtime", "--pid=$pid").start()
-        } catch (e: Exception) {
+        } catch (e: IOException) {
             close(e)
             return@callbackFlow
         }
 
         val reader = launch(dispatcherProvider.io) {
             try {
-                BufferedReader(InputStreamReader(process.inputStream)).use { input ->
-                    while (isActive) {
-                        val line = input.readLine() ?: break
-                        val entry = parseLogLine(line)
-                        if (entry.pid != pid || !isKubeNexusLog(entry.tag)) continue
-                        synchronized(lock) {
-                            if (buffer.size >= maxBufferSize) buffer.removeFirst()
-                            buffer.addLast(entry)
-                            hasPendingChanges = true
+                process.inputStream.bufferedReader().useLines { lines ->
+                    lines.takeWhile { isActive }.map(::parseLogLine)
+                        .filter { it.pid == pid && isKubeNexusLog(it.tag) }
+                        .forEach { entry ->
+                            synchronized(lock) {
+                                if (buffer.size >= maxBufferSize) buffer.removeFirst()
+                                buffer.addLast(entry)
+                                hasPendingChanges = true
+                            }
                         }
-                    }
                 }
             } catch (_: IOException) {
                 // The process was destroyed because the collector went away.

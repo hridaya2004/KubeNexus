@@ -17,7 +17,11 @@ internal class AndroidUndoWindow @Inject constructor(
 
     override fun millis(): Long =
         context.getSystemService(AccessibilityManager::class.java).getRecommendedTimeoutMillis(
-            10_000,
+            DEFAULT_MILLIS,
             AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS,
         ).toLong()
+
+    private companion object {
+        const val DEFAULT_MILLIS = 10_000
+    }
 }

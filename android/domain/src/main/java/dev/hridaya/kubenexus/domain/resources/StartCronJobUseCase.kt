@@ -5,8 +5,8 @@ import javax.inject.Inject
 
 /** Runs a CronJob once, now, whatever its schedule. Returns the name of the Job that it started. */
 class StartCronJobUseCase @Inject constructor(
-    private val resourceRepository: ResourceRepository,
+    private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(clusterId: String?, namespace: String, name: String): Result<String> =
-        resourceRepository.startCronJob(clusterId, namespace, name)
+        changes.startCronJob(clusterId, namespace, name)
 }

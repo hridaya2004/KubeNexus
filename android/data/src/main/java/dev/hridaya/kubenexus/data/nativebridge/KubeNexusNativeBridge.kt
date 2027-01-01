@@ -50,23 +50,19 @@ internal fun interface WatchHandle {
     fun cancel()
 }
 
-/**
- * Bridge interface defining the contract for interacting with the native Go
- * runtime provided by kubenexus.aar.
- *
- * Resources cross the boundary as verbatim Kubernetes JSON through the generic
- * [listResources] / [getResource] / [createResource] / [deleteResource] calls,
- * keyed by [ResourceType], so supporting a new kind needs no new bridge method.
- *
- * No `client.*` type crosses this seam: they are JNI proxies that cannot exist on the
- * JVM, so callers could not be tested with them.
- */
-internal interface KubeNexusNativeBridge {
-    /**
-     * Initializes the Go Mobile Seq context and loads native client bindings.
-     */
-    fun initialize()
+/** A tunnel from 127.0.0.1:[localPort] to [podPort] of a pod. */
+internal data class PodTunnel(
+    val namespace: String,
+    val podName: String,
+    val localPort: Int,
+    val podPort: Int,
+)
 
+/**
+ * Any resource, as verbatim Kubernetes JSON and keyed by [ResourceType], so supporting a new kind
+ * needs no new bridge method.
+ */
+internal interface ResourceBridge {
     /**
      * Lists objects of [type] and returns the verbatim Kubernetes list as JSON.
      *
@@ -150,23 +146,10 @@ internal interface KubeNexusNativeBridge {
         involvedKind: String,
         involvedName: String,
     ): Result<String>
+}
 
-    /**
-     * Retrieves existing cluster namespaces from native runtime.
-     */
-    fun listNamespaces(rawKubeconfig: String): Result<List<Namespace>>
-
-    /**
-     * Creates an empty namespace with [name]. The name must be a valid
-     * DNS-1123 label; callers validate UX-side, the API server has final say.
-     */
-    fun createNamespace(rawKubeconfig: String, name: String): Result<Unit>
-
-    /**
-     * Retrieves all discovered Kubernetes API resources from native runtime.
-     */
-    fun listApiResources(rawKubeconfig: String): Result<List<ApiResource>>
-
+/** What only pods and deployments can do. */
+internal interface WorkloadBridge {
     /**
      * Fetches metrics.k8s.io usage for a single pod, with container usage
      * summed. Returns null on success when the pod has no usable sample, which
@@ -177,12 +160,6 @@ internal interface KubeNexusNativeBridge {
         namespace: String,
         podName: String,
     ): Result<PodMetricSample?>
-
-    /**
-     * Fetches the cluster's OpenAPI v2 schema document verbatim. The document
-     * is large; callers are expected to persist it rather than refetch.
-     */
-    fun openApiSchemaJson(rawKubeconfig: String): Result<String>
 
     /**
      * Scales an apps/v1 Deployment to [replicas] count.
@@ -235,8 +212,7 @@ internal interface KubeNexusNativeBridge {
     ): Result<TerminalSession>
 
     /**
-     * Opens a port-forward tunnel localhost:[localPort] -> pod [remotePort] and
-     * returns its opaque handle id.
+     * Opens [tunnel] and returns its opaque handle id.
      *
      * Readiness is asynchronous: the Go core dials the pod in the background and
      * reports progress through [listener]. Ports are bound as int32 on the Go
@@ -244,10 +220,7 @@ internal interface KubeNexusNativeBridge {
      */
     fun startPortForward(
         rawKubeconfig: String,
-        namespace: String,
-        podName: String,
-        localPort: Int,
-        remotePort: Int,
+        tunnel: PodTunnel,
         listener: PortForwardListener,
     ): Result<String>
 
@@ -261,6 +234,36 @@ internal interface KubeNexusNativeBridge {
      * is a package-level call rather than a per-client method.
      */
     fun stopPortForward(handleId: String): Result<Unit>
+}
+
+/** The cluster itself, and the client that talks to it. */
+internal interface ClusterBridge {
+    /**
+     * Initializes the Go Mobile Seq context and loads native client bindings.
+     */
+    fun initialize()
+
+    /**
+     * Retrieves existing cluster namespaces from native runtime.
+     */
+    fun listNamespaces(rawKubeconfig: String): Result<List<Namespace>>
+
+    /**
+     * Creates an empty namespace with [name]. The name must be a valid
+     * DNS-1123 label; callers validate UX-side, the API server has final say.
+     */
+    fun createNamespace(rawKubeconfig: String, name: String): Result<Unit>
+
+    /**
+     * Retrieves all discovered Kubernetes API resources from native runtime.
+     */
+    fun listApiResources(rawKubeconfig: String): Result<List<ApiResource>>
+
+    /**
+     * Fetches the cluster's OpenAPI v2 schema document verbatim. The document
+     * is large; callers are expected to persist it rather than refetch.
+     */
+    fun openApiSchemaJson(rawKubeconfig: String): Result<String>
 
     /**
      * Pings the Kubernetes cluster verifying connectivity and health endpoints (/readyz, /livez, /healthz, /version).
@@ -284,3 +287,15 @@ internal interface KubeNexusNativeBridge {
     /** Drops the cached client for [rawKubeconfig], e.g. when its cluster is deleted. */
     fun forgetClient(rawKubeconfig: String) = Unit
 }
+
+/**
+ * Bridge interface defining the contract for interacting with the native Go
+ * runtime provided by kubenexus.aar.
+ *
+ * No `client.*` type crosses this seam: they are JNI proxies that cannot exist on the
+ * JVM, so callers could not be tested with them.
+ */
+internal interface KubeNexusNativeBridge :
+    ResourceBridge,
+    WorkloadBridge,
+    ClusterBridge

@@ -2,6 +2,8 @@ package dev.hridaya.kubenexus.data.resources
 
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
+import dev.hridaya.kubenexus.core.common.result.catchingResult
+import dev.hridaya.kubenexus.core.common.result.flatMap
 import org.snakeyaml.engine.v2.api.Load
 import org.snakeyaml.engine.v2.api.LoadSettings
 import org.snakeyaml.engine.v2.exceptions.YamlEngineException
@@ -30,45 +32,46 @@ internal object ManifestParser {
 
     fun parse(manifest: String): Result<List<ManifestDocument>> {
         val documents = mutableListOf<ManifestDocument>()
-        for (text in DOCUMENT_SEPARATOR.split(manifest).map(String::trim)
-            .filter(String::isNotEmpty)) {
-            val content = try {
-                Load(LoadSettings.builder().setLabel("manifest").build()).loadFromString(text)
-            } catch (e: YamlEngineException) {
-                return invalid(
-                    "The manifest is not valid YAML: ${
-                        e.message?.lineSequence()?.firstOrNull().orEmpty()
-                    }",
-                )
-            } catch (e: RuntimeException) {
-                return invalid(
-                    "The manifest could not be read: ${
-                        e.message?.lineSequence()?.firstOrNull().orEmpty()
-                    }",
-                )
-            } catch (e: StackOverflowError) {
-                return invalid("The manifest is nested too deeply to read")
+        for (text in DOCUMENT_SEPARATOR.split(manifest).map(String::trim).filter(String::isNotEmpty)) {
+            when (val document = parseDocument(text)) {
+                is Result.Success -> document.data?.let(documents::add)
+                is Result.Error -> return document
             }
-            when (content) {
-                // A document holding only comments.
-                null -> continue
-                is Map<*, *> -> documents += ManifestDocument(
+        }
+        return if (documents.isEmpty()) invalid("The manifest is empty") else Result.Success(documents)
+    }
+
+    /** The object [text] declares, or null when it holds only comments. */
+    private fun parseDocument(text: String): Result<ManifestDocument?> = load(text).flatMap { content ->
+        when (content) {
+            null -> Result.Success(null)
+
+            is Map<*, *> -> Result.Success(
+                ManifestDocument(
                     apiVersion = content["apiVersion"]?.toString().orEmpty(),
                     kind = content["kind"]?.toString().orEmpty(),
                     text = text,
                     name = (content["metadata"] as? Map<*, *>)?.get("name")?.toString().orEmpty(),
-                )
-
-                else -> return invalid("Each document in the manifest must be an object")
-            }
-        }
-        return if (documents.isEmpty()) {
-            invalid("The manifest is empty")
-        } else {
-            Result.Success(
-                documents,
+                ),
             )
+
+            else -> invalid("Each document in the manifest must be an object")
         }
+    }
+
+    private fun load(text: String): Result<Any?> = catchingResult(
+        toError = { cause ->
+            val reason = cause.message?.lineSequence()?.firstOrNull().orEmpty()
+            AppError.Validation(
+                when (cause) {
+                    is StackOverflowError -> "The manifest is nested too deeply to read"
+                    is YamlEngineException -> "The manifest is not valid YAML: $reason"
+                    else -> "The manifest could not be read: $reason"
+                },
+            )
+        },
+    ) {
+        Result.Success(Load(LoadSettings.builder().setLabel("manifest").build()).loadFromString(text))
     }
 
     private fun invalid(message: String): Result<Nothing> =

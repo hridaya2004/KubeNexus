@@ -101,15 +101,14 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
 
     override fun initialize() {
         synchronized(initLock) {
-            try {
+            isInitialized = runCatching {
                 Seq.setContext(context)
                 Client.touch()
-                isInitialized = true
+            }.onSuccess {
                 Log.d(TAG, "Successfully initialized Go runtime Seq context and Client package")
-            } catch (t: Throwable) {
-                isInitialized = false
-                Log.e(TAG, LogSanitizer.withStackTrace("Failed to initialize native Go runtime", t))
-            }
+            }.onFailure {
+                Log.e(TAG, LogSanitizer.withStackTrace("Failed to initialize native Go runtime", it))
+            }.isSuccess
         }
     }
 
@@ -387,13 +386,10 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
 
     override fun startPortForward(
         rawKubeconfig: String,
-        namespace: String,
-        podName: String,
-        localPort: Int,
-        remotePort: Int,
+        tunnel: PodTunnel,
         listener: PortForwardListener,
     ): Result<String> =
-        nativeCatching("Failed to start port-forward for pod '$podName'") {
+        nativeCatching("Failed to start port-forward for pod '${tunnel.podName}'") {
             // gomobile binds the Go interface as client.PortForwardCallback with
             // camelCase methods; adapt our listener rather than leaking the
             // binding type upward.
@@ -411,7 +407,7 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
                 }
             }
             clientFor(rawKubeconfig)
-                .startPortForward(namespace, podName, localPort, remotePort, callback)
+                .startPortForward(tunnel.namespace, tunnel.podName, tunnel.localPort, tunnel.podPort, callback)
         }
 
     override fun stopPortForward(handleId: String): Result<Unit> =
