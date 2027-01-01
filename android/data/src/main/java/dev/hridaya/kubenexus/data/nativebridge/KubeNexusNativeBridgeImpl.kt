@@ -277,7 +277,7 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
     }
 
     override fun listApiResources(rawKubeconfig: String): Result<List<ApiResource>> =
-        nativeCatching("Failed to listApiResources from native client") {
+        nativeCatching("Failed to list API resources from native client") {
             jsonParser.parseApiResources(clientFor(rawKubeconfig).listAPIResourcesJSON())
         }
 
@@ -321,7 +321,7 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
         tailLines: Long,
         isPrevious: Boolean,
     ): Result<String> =
-        nativeCatching("Failed to getPodLogs for '${container.podName}' from native client") {
+        nativeCatching("Failed to get pod logs for '${container.podName}' from native client") {
             clientFor(rawKubeconfig).logsWithTail(
                 container.namespace,
                 container.podName,
@@ -337,7 +337,7 @@ internal class KubeNexusNativeBridgeImpl @Inject constructor(
         tailLines: Long,
         listener: LogStreamListener,
     ): Result<LogStreamHandle> =
-        nativeCatching("Failed to streamPodLogs for '${container.podName}' from native client") {
+        nativeCatching("Failed to stream pod logs for '${container.podName}' from native client") {
             val callback = object : LogCallback {
                 override fun onLogLine(line: String) = listener.onLine(line)
 

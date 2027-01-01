@@ -5,7 +5,7 @@
 
     <!-- common -->
     <string name="common_add">Add</string>
-    <string name="common_add_cluster">Add Cluster</string>
+    <string name="common_add_cluster">Add cluster</string>
     <string name="common_add_field">Add field</string>
     <string name="common_add_item">Add item</string>
     <string name="common_add_named">Add %1$s</string>
@@ -33,7 +33,7 @@
     <string name="common_cpu">CPU</string>
     <string name="common_create">Create</string>
     <string name="common_create_new_namespace">Create new namespace</string>
-    <string name="common_created">%1$s \'%2$s\' created</string>
+    <string name="common_created">%1$s \"%2$s\" created</string>
     <string name="common_data">Data</string>
     <string name="common_decrease_replicas">Decrease replicas</string>
     <string name="common_delete">Delete</string>
@@ -55,7 +55,7 @@
     <string name="common_expand_named">Expand %1$s</string>
     <string name="common_expanded">Expanded</string>
     <string name="common_explore">Explore</string>
-    <string name="common_export_logs_with_count">Export Logs (%1$s)</string>
+    <string name="common_export_logs_with_count">Export logs (%1$s)</string>
     <string name="common_failed">Failed</string>
     <string name="common_failed_to_export_log_file">Failed to export log file: %1$s</string>
     <string name="common_filter_logs">Filter logs</string>
@@ -139,7 +139,7 @@
     <string name="common_server_address_hidden">Server address hidden</string>
     <string name="common_settings">Settings</string>
     <string name="common_share_as_link">Share as link</string>
-    <string name="common_share_log_link">Share Log Link</string>
+    <string name="common_share_log_link">Share log link</string>
     <string name="common_show">Show</string>
     <string name="common_show_all">Show all</string>
     <string name="common_show_all_namespaces">Show all namespaces</string>
@@ -171,7 +171,7 @@
         <item quantity="one">%1$s warning</item>
         <item quantity="other">%1$s warnings</item>
     </plurals>
-    <string name="common_watch_sync_and_roll_back">Watch, sync and roll back applications</string>
+    <string name="common_watch_sync_and_roll_back">Watch, sync, and roll back applications</string>
     <string name="common_wrap_lines">Wrap lines</string>
     <string name="common_yes_no">Yes/no</string>
 
@@ -180,7 +180,7 @@
     <string name="argocd_applications">Applications</string>
     <string name="argocd_argo_cd">Argo CD</string>
     <string name="argocd_argo_cd_is_installed_tap">Argo CD is installed. Tap it in Explore to restart and use it.</string>
-    <string name="argocd_argo_cd_is_ready_after">Argo CD is ready after a restart. Open port forwards and terminals will stop.</string>
+    <string name="argocd_argo_cd_is_ready_after">Argo CD is ready after a restart, which stops open port forwards and terminals.</string>
     <string name="argocd_argo_cd_single_sign_on">Argo CD single sign-on</string>
     <string name="argocd_argocd_example_com">argocd.example.com</string>
     <string name="argocd_automated_sync">Automated sync</string>
@@ -211,7 +211,7 @@
     <string name="argocd_installed_tap_to_restart_and">Installed. Tap to restart and use it.</string>
     <string name="argocd_installing">Installing</string>
     <string name="argocd_it_may_have_been_renewed">It may have been renewed, or something else may be answering in its place. Trust it only if you know why it changed.</string>
-    <string name="argocd_its_certificate_cant_be_verified">Its certificate can\'t be verified, which is usual for a self-signed one. KubeNexus will remember it and refuse any other.</string>
+    <string name="argocd_its_certificate_cant_be_verified">Its certificate can\'t be verified, which is usual for a self-signed one. KubeNexus remembers it and refuses any other.</string>
     <string name="argocd_last_sync">Last sync</string>
     <string name="argocd_local_account">Local account</string>
     <string name="argocd_made_with_argocd_account_generate">Made with argocd account generate-token. Signing out does not revoke it.</string>
@@ -227,7 +227,7 @@
     <string name="argocd_only_try_it_changing_nothing">Only try it, changing nothing</string>
     <string name="argocd_open_the_projects_page">Open the project\'s page</string>
     <string name="argocd_opened_in">, opened in %1$s</string>
-    <string name="argocd_opens_your_identity_provider_in">Opens your identity provider in the browser, where passkeys work too. Come back here afterwards to finish, even if the page is still loading.</string>
+    <string name="argocd_opens_your_identity_provider_in">Opens your identity provider in the browser, where passkeys work too. Come back here afterward to finish, even if the page is still loading.</string>
     <string name="argocd_out_of_sync">Out of sync</string>
     <string name="argocd_out_of_sync_suffix">, %1$s out of sync</string>
     <string name="argocd_password">Password</string>
@@ -286,20 +286,20 @@
     <string name="clusters_access_expired">Access has expired. Delete this cluster and add it again with your original kubeconfig.</string>
     <string name="clusters_access_until">Access until</string>
     <string name="clusters_active">Active</string>
-    <string name="clusters_add_kubernetes_cluster">Add Kubernetes Cluster</string>
+    <string name="clusters_add_kubernetes_cluster">Add Kubernetes cluster</string>
     <plurals name="clusters_admin_days">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
     <string name="clusters_admin_create_limited">Create limited access</string>
-    <string name="clusters_admin_edit_details">Adds changes, terminals and port forwarding. For stronger security, limit editing to one namespace.</string>
+    <string name="clusters_admin_edit_details">Adds changes, terminals, and port forwarding. For stronger security, limit editing to one namespace.</string>
     <string name="clusters_admin_edit_only_in_namespace">Namespace (optional)</string>
     <string name="clusters_admin_expires_after">Expires after</string>
     <string name="clusters_admin_explanation">These credentials have full control of the cluster. KubeNexus can create a limited service account to use instead.</string>
     <string name="clusters_admin_failed">Couldn\'t set up limited access, so nothing was saved. The log below says why.</string>
-    <string name="clusters_admin_failed_title">Limited Access Failed</string>
+    <string name="clusters_admin_failed_title">Limited access failed</string>
     <string name="clusters_admin_namespace_blank">Leave blank for all namespaces</string>
-    <string name="clusters_admin_namespace_invalid">Use lowercase letters, numbers and hyphens</string>
+    <string name="clusters_admin_namespace_invalid">Use lowercase letters, numbers, and hyphens</string>
     <string name="clusters_admin_title">Administrator access</string>
     <string name="clusters_admin_use_as_is">Use as is</string>
     <string name="clusters_admin_view_and_edit">View and edit</string>
@@ -308,18 +308,18 @@
     <string name="clusters_apiversion_v1_kind_config_clusters">"apiVersion: v1\nkind: Config\nclusters:\n- cluster:\n    server: https://…\n…"</string>
     <string name="clusters_cached_cluster_data_cleared">Cached cluster data cleared</string>
     <string name="clusters_cant_read_saved_credentials_delete">Can\'t read saved credentials. Delete this cluster and add it again.</string>
-    <string name="clusters_cluster_alias">Cluster Alias</string>
-    <string name="clusters_cluster_alias_name_optional">Cluster Alias / Name (Optional)</string>
-    <string name="clusters_cluster_connection_failed">Cluster Connection Failed</string>
+    <string name="clusters_cluster_alias">Cluster alias</string>
+    <string name="clusters_cluster_alias_name_optional">Cluster alias or name (optional)</string>
+    <string name="clusters_cluster_connection_failed">Cluster connection failed</string>
     <string name="clusters_cluster_removed">Cluster removed</string>
-    <string name="clusters_connect_save">Connect &amp; Save</string>
+    <string name="clusters_connect_save">Connect and save</string>
     <string name="clusters_connected">Connected</string>
     <string name="clusters_connecting">Connecting</string>
-    <string name="clusters_connection_check_failed">Connection Check Failed</string>
+    <string name="clusters_connection_check_failed">Connection check failed</string>
     <string name="clusters_context">Context</string>
-    <string name="clusters_copy_error">Copy Error</string>
+    <string name="clusters_copy_error">Copy error</string>
     <string name="clusters_cordoned">Cordoned</string>
-    <string name="clusters_could_not_load_cluster_information">Could not load cluster information.</string>
+    <string name="clusters_could_not_load_cluster_information">Couldn\'t load cluster information.</string>
     <string name="clusters_couldnt_clear_cached_data">Couldn\'t clear cached data.</string>
     <string name="clusters_couldnt_connect_check_the_kubeconfig">Couldn\'t connect. Check the kubeconfig and your network.</string>
     <string name="clusters_couldnt_open_that_file">Couldn\'t open that file.</string>
@@ -327,22 +327,22 @@
     <string name="clusters_couldnt_remove_the_cluster_check">Couldn\'t remove the cluster. Check your connection.</string>
     <string name="clusters_couldnt_rename_the_cluster">Couldn\'t rename the cluster.</string>
     <string name="clusters_couldnt_switch_to_the_cluster">Couldn\'t switch to the selected cluster.</string>
-    <string name="clusters_diagnostic_error_log_label">Diagnostic Error Log:</string>
+    <string name="clusters_diagnostic_error_log_label">Diagnostic error log:</string>
     <string name="clusters_disconnected">Disconnected</string>
-    <string name="clusters_e_g_production_us_east">e.g. Production US-East</string>
-    <string name="clusters_edit_cluster_alias">Edit Cluster Alias</string>
+    <string name="clusters_e_g_production_us_east">For example, Production US-East</string>
+    <string name="clusters_edit_cluster_alias">Edit cluster alias</string>
     <string name="clusters_error_details">Error details</string>
-    <string name="clusters_failed_to_activate_cluster">Failed to Activate Cluster</string>
+    <string name="clusters_failed_to_activate_cluster">Failed to activate cluster</string>
     <string name="clusters_failed_to_connect_to_cluster">Failed to connect to cluster.</string>
     <string name="clusters_host">Host</string>
     <string name="clusters_if_this_cluster_is_on">If this cluster is on your local network, turn on Nearby devices in KubeNexus\'s app permissions.</string>
-    <string name="clusters_import_kubeconfig_file">Import Kubeconfig File</string>
+    <string name="clusters_import_kubeconfig_file">Import kubeconfig file</string>
     <string name="clusters_info">Info</string>
     <string name="clusters_insecure">Insecure</string>
     <string name="clusters_ip">IP</string>
     <string name="clusters_its_saved_kubeconfig_is_deleted">Its saved kubeconfig is deleted too.</string>
     <string name="clusters_kubeconfig_yaml">Kubeconfig (YAML)</string>
-    <string name="clusters_manage_clusters">Manage Clusters</string>
+    <string name="clusters_manage_clusters">Manage clusters</string>
     <string name="clusters_manage_clusters_action">Manage clusters</string>
     <string name="clusters_more_options">More options</string>
     <string name="clusters_no_clusters_configured">No clusters configured</string>
@@ -368,7 +368,7 @@
     <string name="clusters_unreachable">Unreachable</string>
     <string name="clusters_usage_unavailable_cant_reach_a">Usage unavailable: can\'t reach a metrics server</string>
     <string name="clusters_used_of_total">%1$s of %2$s</string>
-    <string name="clusters_validating_connecting">Validating &amp; Connecting</string>
+    <string name="clusters_validating_connecting">Validating and connecting</string>
 
     <!-- create -->
     <string name="create_apply">Apply</string>
@@ -391,9 +391,9 @@
     <string name="create_step_of">Step %1$s of %2$s</string>
 
     <!-- deployments -->
-    <string name="deployments_associated_pods">Associated Pods</string>
+    <string name="deployments_associated_pods">Associated pods</string>
     <string name="deployments_available">Available</string>
-    <string name="deployments_delete_deployment">Delete Deployment</string>
+    <string name="deployments_delete_deployment">Delete deployment</string>
     <string name="deployments_deleted_deployment">Deleted deployment \"%1$s\"</string>
     <string name="deployments_desired">Desired</string>
     <string name="deployments_discovering_associated_pods">Discovering associated pods…</string>
@@ -418,7 +418,7 @@
     <string name="explore_copy_kubectl_explain_command">Copy kubectl explain command</string>
     <string name="explore_core_v1">Core (v1)</string>
     <string name="explore_couldnt_load_details_for">Couldn\'t load details for %1$s.</string>
-    <string name="explore_couldnt_load_resources">Couldn\'t Load Resources</string>
+    <string name="explore_couldnt_load_resources">Couldn\'t load resources</string>
     <string name="explore_couldnt_refresh_your_resources_check">Couldn\'t refresh your resources. Check your connection.</string>
     <string name="explore_every_kind_the_cluster_serves">Every kind the cluster serves, explained</string>
     <string name="explore_failed_to_load_explanation">Failed to load explanation</string>
@@ -428,21 +428,21 @@
     <string name="explore_loading_resources">Loading resources</string>
     <string name="explore_more_info">More info</string>
     <string name="explore_namespaced">Namespaced</string>
-    <string name="explore_no_active_cluster">No Active Cluster</string>
+    <string name="explore_no_active_cluster">No active cluster</string>
     <string name="explore_no_description_available_for_this">No description available for this resource.</string>
-    <string name="explore_no_fields_match">No fields match \'%1$s\'</string>
-    <string name="explore_no_resources_found">No Resources Found</string>
+    <string name="explore_no_fields_match">No fields match \"%1$s\"</string>
+    <string name="explore_no_resources_found">No resources found</string>
     <string name="explore_no_resources_in">No resources in %1$s</string>
-    <string name="explore_no_resources_match">No resources match \'%1$s\'</string>
+    <string name="explore_no_resources_match">No resources match \"%1$s\"</string>
     <string name="explore_search_resources">Search resources</string>
 
     <!-- favourites -->
-    <string name="favourites_edit_favourites">Edit favourites</string>
-    <string name="favourites_favourite">Favourite</string>
+    <string name="favourites_edit_favourites">Edit favorites</string>
+    <string name="favourites_favourite">Favorite</string>
     <string name="favourites_move_left">Move left</string>
     <string name="favourites_move_right">Move right</string>
-    <string name="favourites_no_favourites_yet">No favourites yet</string>
-    <string name="favourites_remove_from_favourites">Remove from favourites</string>
+    <string name="favourites_no_favourites_yet">No favorites yet</string>
+    <string name="favourites_remove_from_favourites">Remove from favorites</string>
     <string name="favourites_selected">%1$s selected</string>
     <string name="favourites_show_options">Show options</string>
 
@@ -462,7 +462,7 @@
     <!-- licenses -->
     <string name="licenses_bundled_components">Bundled components</string>
     <string name="licenses_copyright_2026_hridaya_prajapati_apache">Copyright 2026 Hridaya Prajapati · Apache License 2.0</string>
-    <string name="licenses_full_texts_versions_and_pinned">Full texts, versions and pinned commit hashes are recorded in THIRD-PARTY-NOTICES.md and NOTICE in the source repository.</string>
+    <string name="licenses_full_texts_versions_and_pinned">Full texts, versions, and pinned commit hashes are recorded in THIRD-PARTY-NOTICES.md and NOTICE in the source repository.</string>
     <string name="licenses_hide_trademark_notice">Hide trademark notice</string>
     <string name="licenses_includes_native_code_compiled_into">Includes native code compiled into this app that is not visible to the Android build system, plus the Go client libraries.</string>
     <string name="licenses_the_kubenexus_name_and_logo">The “KubeNexus” name and logo are not licensed under Apache-2.0. “Kubernetes” is a registered trademark of LF Projects, LLC, and “Argo” of The Linux Foundation, both used here descriptively only.</string>
@@ -471,26 +471,26 @@
 
     <!-- logcat -->
     <string name="logcat_all_with_count">All (%1$s)</string>
-    <string name="logcat_clear_logs">Clear Logs</string>
-    <string name="logcat_copy_all">Copy All</string>
+    <string name="logcat_clear_logs">Clear logs</string>
+    <string name="logcat_copy_all">Copy all</string>
     <string name="logcat_copy_log_entry">Copy log entry</string>
     <string name="logcat_couldnt_clear_the_logs">Couldn\'t clear the logs.</string>
     <string name="logcat_couldnt_refresh_your_logs">Couldn\'t refresh your logs.</string>
     <string name="logcat_kubenexus_logcat">KubeNexus Logcat</string>
-    <string name="logcat_log_entry">Log Entry</string>
+    <string name="logcat_log_entry">Log entry</string>
     <string name="logcat_log_link">Log link</string>
     <string name="logcat_logs_cleared">Logs cleared</string>
-    <string name="logcat_more_options">More Options</string>
+    <string name="logcat_more_options">More options</string>
     <string name="logcat_no_logcat_entries_available">No logcat entries available</string>
     <string name="logcat_no_logs_match_your_filter">No logs match your filter</string>
     <string name="logcat_no_logs_to_copy">No logs to copy</string>
     <string name="logcat_no_logs_to_share">No logs to share</string>
     <string name="logcat_no_logs_to_upload">No logs to upload</string>
     <string name="logcat_pause">Pause</string>
-    <string name="logcat_refresh_dump">Refresh Dump</string>
+    <string name="logcat_refresh_dump">Refresh dump</string>
     <string name="logcat_resume">Resume</string>
     <string name="logcat_scroll_to_latest_log">Scroll to latest log</string>
-    <string name="logcat_share_logs">Share Logs</string>
+    <string name="logcat_share_logs">Share logs</string>
     <string name="logcat_upload_failed_named">Upload failed: %1$s</string>
 
     <!-- logs -->
@@ -504,16 +504,16 @@
     <string name="logs_fetch_previous_logs">Fetch logs from before restart</string>
     <string name="logs_from_before_the_last_restart">From before the last restart</string>
     <string name="logs_go_to_latest_log">Go to latest log</string>
-    <string name="logs_live_logs">LIVE LOGS</string>
+    <string name="logs_live_logs">Live logs</string>
     <string name="logs_loading_logs">Loading logs</string>
     <string name="logs_log_stream_closed">%1$sLog stream closed: %2$s</string>
     <string name="logs_log_stream_ended">%1$sLog stream ended</string>
-    <string name="logs_logs_caps">LOGS</string>
+    <string name="logs_logs_caps">Logs</string>
     <string name="logs_more_log_options">More log options</string>
-    <string name="logs_network_disconnected_log_stream_stopped">Network disconnected - log stream stopped</string>
+    <string name="logs_network_disconnected_log_stream_stopped">Network disconnected. Log stream stopped</string>
     <string name="logs_no_log_output_available">No log output available</string>
     <string name="logs_offline">(%1$s) · offline</string>
-    <string name="logs_pod_logs">Pod Logs</string>
+    <string name="logs_pod_logs">Pod logs</string>
     <string name="logs_stop_stream">Stop stream</string>
     <string name="logs_stream_logs">Stream logs</string>
     <string name="logs_there_are_no_pods_to">There are no pods to read logs from</string>
@@ -556,7 +556,7 @@
     </plurals>
     <string name="namespaces_no_recent_warnings">No recent warnings</string>
     <string name="namespaces_none_of_the_kinds_you">None of the kinds you chose are in this namespace.</string>
-    <string name="namespaces_nothing_in_yet">Nothing in \'%1$s\' yet.</string>
+    <string name="namespaces_nothing_in_yet">Nothing in \"%1$s\" yet.</string>
     <plurals name="namespaces_objects_count">
         <item quantity="one">%1$s object</item>
         <item quantity="other">%1$s objects</item>
@@ -577,8 +577,8 @@
     <string name="pods_5_min">5 min</string>
     <string name="pods_alt">ALT</string>
     <string name="pods_attach">Attach</string>
-    <string name="pods_attached">ATTACHED</string>
-    <string name="pods_attaching_to_container">Attaching to container \'%1$s\'…</string>
+    <string name="pods_attached">Attached</string>
+    <string name="pods_attaching_to_container">Attaching to container \"%1$s\"…</string>
     <string name="pods_collecting_usage_samples">Collecting usage samples…</string>
     <string name="pods_completed">Completed</string>
     <string name="pods_container_label">Container:</string>
@@ -589,10 +589,10 @@
     <string name="pods_copy_caps">COPY</string>
     <string name="pods_ctrl">CTRL</string>
     <string name="pods_default_container">default</string>
-    <string name="pods_delete_pod">Delete Pod</string>
+    <string name="pods_delete_pod">Delete pod</string>
     <string name="pods_describe">Describe</string>
     <string name="pods_detached">Detached</string>
-    <string name="pods_detached_caps">DETACHED</string>
+    <string name="pods_detached_caps">Detached</string>
     <string name="pods_disconnect">Disconnect</string>
     <string name="pods_disconnected">(disconnected)</string>
     <string name="pods_down_arrow">Down arrow</string>
@@ -602,43 +602,43 @@
     <string name="pods_host_ip">Host IP</string>
     <string name="pods_inactive">(inactive)</string>
     <string name="pods_init">Init</string>
-    <string name="pods_init_containers_with_count">Init Containers (%1$s)</string>
+    <string name="pods_init_containers_with_count">Init containers (%1$s)</string>
     <string name="pods_is_not_available_trying">%1$s is not available, trying %2$s…</string>
     <string name="pods_left_arrow">Left arrow</string>
     <string name="pods_more_terminal_options">More terminal options</string>
-    <string name="pods_network_disconnected_terminal_session_closed">Network disconnected - terminal session closed</string>
-    <string name="pods_no_shell_found_in_container">No shell found in container \'%1$s\' (tried %2$s).</string>
+    <string name="pods_network_disconnected_terminal_session_closed">Network disconnected. Terminal session closed</string>
+    <string name="pods_no_shell_found_in_container">No shell found in container \"%1$s\" (tried %2$s).</string>
     <string name="pods_node">Node</string>
     <string name="pods_not_assigned">Not assigned</string>
     <string name="pods_not_enough_samples_yet">Not enough samples yet</string>
-    <string name="pods_not_ready">Not Ready</string>
+    <string name="pods_not_ready">Not ready</string>
     <string name="pods_now_peak_over_the_last">%1$s, now %2$s, peak %3$s over the last %4$s</string>
-    <string name="pods_offline_caps">OFFLINE</string>
+    <string name="pods_offline_caps">Offline</string>
     <string name="pods_paste">Paste</string>
     <string name="pods_paste_caps">PASTE</string>
     <string name="pods_peak_named">Peak %1$s</string>
     <string name="pods_pending">Pending</string>
-    <string name="pods_pod_deleted">Pod \'%1$s\' deleted</string>
+    <string name="pods_pod_deleted">Pod \"%1$s\" deleted</string>
     <string name="pods_pod_ip">Pod IP</string>
-    <string name="pods_resource_usage">Resource Usage</string>
-    <string name="pods_restart_policy">Restart Policy</string>
+    <string name="pods_resource_usage">Resource usage</string>
+    <string name="pods_restart_policy">Restart policy</string>
     <string name="pods_restarts">Restarts</string>
     <string name="pods_right_arrow">Right arrow</string>
     <string name="pods_select_all">Select all</string>
     <string name="pods_session_closed">Session closed</string>
     <string name="pods_shell_error_named">Shell error: %1$s</string>
     <string name="pods_show_keyboard">Show keyboard</string>
-    <string name="pods_start_time">Start Time</string>
+    <string name="pods_start_time">Start time</string>
     <string name="pods_state">State</string>
     <string name="pods_status">Status</string>
-    <string name="pods_switched_to_container_start_a">Switched to container \'%1$s\'. Start a shell to attach.</string>
+    <string name="pods_switched_to_container_start_a">Switched to container \"%1$s\". Start a shell to attach.</string>
     <string name="pods_tab">TAB</string>
     <string name="pods_tap_play_to_attach">Tap play to attach</string>
     <string name="pods_terminal">Terminal</string>
-    <string name="pods_terminal_detached">Terminal Detached</string>
+    <string name="pods_terminal_detached">Terminal detached</string>
     <string name="pods_terminal_disconnected">Terminal disconnected</string>
     <string name="pods_terminal_named">Terminal: %1$s</string>
-    <string name="pods_terminal_output">Terminal Output</string>
+    <string name="pods_terminal_output">Terminal output</string>
     <string name="pods_the_pods_containers_havent_loaded">The pod\'s containers haven\'t loaded yet.</string>
     <string name="pods_type_a_command">Type a command</string>
     <string name="pods_up_arrow">Up arrow</string>
@@ -662,7 +662,7 @@
         <item quantity="other">Forwarding %1$d ports</item>
     </plurals>
     <string name="portforward_local_port">Local port</string>
-    <string name="portforward_local_port_example">e.g. 8080</string>
+    <string name="portforward_local_port_example">For example, 8080</string>
     <string name="portforward_no_active_port_forwards">No active port forwards</string>
     <string name="portforward_no_free_port_to_suggest">No free port to suggest. Enter one.</string>
     <string name="portforward_nothing_forwarded">Nothing forwarded</string>
@@ -694,7 +694,7 @@
     <string name="resources_api_version_named">API version: %1$s</string>
     <string name="resources_bytes_of_binary_data">%1$s bytes of binary data</string>
     <string name="resources_check_that_the_cluster_is">Check that the cluster is reachable.</string>
-    <string name="resources_clear_search">Clear Search</string>
+    <string name="resources_clear_search">Clear search</string>
     <string name="resources_completed">%1$s completed</string>
     <string name="resources_configuration">Configuration</string>
     <string name="resources_configuration_data_for_pods">Configuration data for Pods</string>
@@ -703,10 +703,10 @@
     <string name="resources_cordon">Cordon</string>
     <string name="resources_cordoned">Cordoned</string>
     <string name="resources_cordoned_named">Cordoned \"%1$s\"</string>
-    <string name="resources_could_not_read_the">Could not read the %1$s</string>
+    <string name="resources_could_not_read_the">Couldn\'t read the %1$s</string>
     <string name="resources_couldnt_delete">Couldn\'t delete %1$s: %2$s</string>
     <string name="resources_couldnt_load">Couldn\'t load</string>
-    <string name="resources_couldnt_load_named">Couldn\'t Load %1$s</string>
+    <string name="resources_couldnt_load_named">Couldn\'t load %1$s</string>
     <string name="resources_couldnt_refresh_showing_saved_data">Couldn\'t refresh · showing saved data</string>
     <string name="resources_couldnt_refresh_showing_the_last">Couldn\'t refresh. Showing the last known state.\n%1$s</string>
     <string name="resources_credentials_and_keys_hidden_until">Credentials and keys, hidden until revealed</string>
@@ -748,7 +748,7 @@
     <string name="resources_newest_first">Newest first</string>
     <string name="resources_no_data">No data</string>
     <string name="resources_no_linked_pods_found">No linked pods found</string>
-    <string name="resources_no_matching_named">No Matching %1$s</string>
+    <string name="resources_no_matching_named">No matching %1$s</string>
     <string name="resources_no_named">No %1$s</string>
     <string name="resources_normal">Normal</string>
     <string name="resources_not_ready">Not ready</string>
@@ -773,7 +773,7 @@
     <string name="resources_reveal_value">Reveal value</string>
     <string name="resources_review_named">Review %1$s</string>
     <string name="resources_run_now">Run now</string>
-    <string name="resources_run_now_question">Run cronjob now?</string>
+    <string name="resources_run_now_question">Run CronJob now?</string>
     <string name="resources_run_pods_to_completion">Run Pods to completion</string>
     <string name="resources_running">Running</string>
     <string name="resources_running_not_ready">Running, not ready</string>
@@ -817,7 +817,7 @@
     <string name="services_cluster_ip">Cluster IP</string>
     <string name="services_external_ips">External IPs</string>
     <string name="services_no_selector">No selector</string>
-    <string name="services_port_forward">Port Forward</string>
+    <string name="services_port_forward">Port forward</string>
     <string name="services_port_to_target">%1$s to %2$s/%3$s</string>
     <string name="services_ports">Ports</string>
     <string name="services_service_ports">Service ports</string>
@@ -828,7 +828,7 @@
 
     <!-- settings -->
     <string name="settings_about">About</string>
-    <string name="settings_android_app">Android App</string>
+    <string name="settings_android_app">Android app</string>
     <string name="settings_argo_cd_go_client_library">Argo CD Go client library</string>
     <string name="settings_clear_cached_cluster_data">Clear cached cluster data</string>
     <string name="settings_clear_cached_cluster_data_question">Clear cached cluster data?</string>
@@ -842,11 +842,11 @@
     <string name="settings_github">GitHub</string>
     <string name="settings_go_wrapper_around_client_go">Go wrapper around client-go and Argo CD</string>
     <string name="settings_hostname">Hostname</string>
-    <string name="settings_kubenexus_is_an_independent_app">KubeNexus is an independent app and is not affiliated with, endorsed by, or sponsored by The Linux Foundation, the Kubernetes® project or the Argo® project. Kubernetes® is a registered trademark of LF Projects, LLC. Argo® is a registered trademark of The Linux Foundation.</string>
+    <string name="settings_kubenexus_is_an_independent_app">KubeNexus is an independent app and is not affiliated with, endorsed by, or sponsored by The Linux Foundation, the Kubernetes® project, or the Argo® project. Kubernetes® is a registered trademark of LF Projects, LLC. Argo® is a registered trademark of The Linux Foundation.</string>
     <string name="settings_kubernetes_go_client_library">Kubernetes Go client library</string>
     <string name="settings_light">Light</string>
     <string name="settings_log_upload_service">Log upload service</string>
-    <string name="settings_modules_versions">Modules &amp; Versions</string>
+    <string name="settings_modules_versions">Modules and versions</string>
     <string name="settings_paste_example_com">paste.example.com</string>
     <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_pure_black">Pure black</string>
@@ -871,7 +871,7 @@
     <string name="widget_cluster_usage">Cluster usage</string>
     <string name="widget_couldnt_reach_the_cluster">Couldn\'t reach the cluster</string>
     <string name="widget_couldnt_reach_the_server">Couldn\'t reach the server</string>
-    <string name="widget_cpu_memory_and_pods">The CPU, memory and room for pods in use on the active cluster</string>
+    <string name="widget_cpu_memory_and_pods">The CPU, memory, and room for pods in use on the active cluster</string>
     <string name="widget_not_installed">Not installed. Tap to get it</string>
     <string name="widget_open_tunnels">The ports you are forwarding, with a button to stop each</string>
     <string name="widget_pods_of_the_active_cluster">The pods of the active cluster that need attention</string>

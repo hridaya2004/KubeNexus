@@ -121,7 +121,7 @@ class DataObjectEditorViewModelTest {
         assertEquals(1, resources.createCalls.size)
         assertTrue("\"level\":\"debug\"" in resources.createCalls.single().manifest)
         val effect = viewModel.effects.first()
-        assertEquals("ConfigMap 'app' created", (effect as DataObjectEditorUiEffect.Saved).message?.english)
+        assertEquals("ConfigMap \"app\" created", (effect as DataObjectEditorUiEffect.Saved).message?.english)
     }
 
     @Test

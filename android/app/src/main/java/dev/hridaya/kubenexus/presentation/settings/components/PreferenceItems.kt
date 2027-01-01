@@ -220,7 +220,7 @@ private fun PreferenceItemsPreview() {
             )
             ModuleItem(
                 module = ModuleInfo(
-                    title = "Android App",
+                    title = "Android app",
                     subtitle = "dev.hridaya.kubenexus",
                     version = "abc1234",
                     icon = AppIcons.Outlined.Android,

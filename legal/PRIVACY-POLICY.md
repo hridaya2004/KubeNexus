@@ -99,7 +99,7 @@ in the app, or from the notification if you allow notifications.
 
 Your data stays on your device until you remove it:
 
-- **One cluster:** delete it in Manage Clusters. This removes its credentials,
+- **One cluster:** delete it in Manage clusters. This removes its credentials,
   details and cached data. The names of namespaces you pinned stay in your
   preferences, so unpin them first if you want them gone.
 - **Cached data for every cluster:** Settings → Data.

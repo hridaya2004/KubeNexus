@@ -68,7 +68,7 @@ internal object KubeconfigParser {
             )
         val serverUrl = cluster.string("server")
         require(serverUrl.isNotBlank()) {
-            "No Kubernetes API server URL found in kubeconfig. Please verify the 'clusters.cluster.server' field."
+            "No Kubernetes API server URL found in kubeconfig. Check the 'clusters.cluster.server' field."
         }
 
         val userName = context.string("user")

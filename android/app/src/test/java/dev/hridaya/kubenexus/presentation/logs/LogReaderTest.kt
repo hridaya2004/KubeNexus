@@ -203,7 +203,7 @@ class LogReaderTest {
             assertFalse(logs.state.value.isConnected)
             assertEquals(2, logs.state.value.lines.size)
             assertEquals(
-                listOf("Network disconnected - log stream stopped"),
+                listOf("Network disconnected. Log stream stopped"),
                 logs.state.value.notices.map { it.english },
             )
 

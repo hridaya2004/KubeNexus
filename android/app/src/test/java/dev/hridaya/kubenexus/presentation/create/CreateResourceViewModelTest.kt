@@ -145,7 +145,7 @@ class CreateResourceViewModelTest {
             resources.createCalls,
         )
         assertEquals(
-            "Pod 'web-app' created",
+            "Pod \"web-app\" created",
             (viewModel.effects.first() as CreateResourceUiEffect.Created).message.english,
         )
     }

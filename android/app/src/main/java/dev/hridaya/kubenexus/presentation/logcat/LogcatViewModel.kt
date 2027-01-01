@@ -239,7 +239,7 @@ class LogcatViewModel @Inject constructor(
     }
 
     private fun buildFormattedLogText(logs: List<LogcatEntry>): String = buildString {
-        appendLine("=== KubeNexus Logcat Export (${logs.size} entries) ===")
+        appendLine("=== KubeNexus Logcat export (${logs.size} entries) ===")
         appendLine("Timestamp: ${Date()}")
         appendLine()
         for (entry in logs) {

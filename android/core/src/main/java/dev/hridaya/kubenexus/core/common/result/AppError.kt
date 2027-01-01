@@ -4,7 +4,7 @@ sealed interface AppError {
     val message: String
 
     data class Network(
-        override val message: String = "Network connection failed. Please check your connection.",
+        override val message: String = "Network connection failed. Check your connection.",
     ) : AppError
 
     data class Database(override val message: String = "Failed to access local database.") :
