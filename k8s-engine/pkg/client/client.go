@@ -29,7 +29,7 @@ func defaultExecutorFactory(config *rest.Config, method string, u *url.URL) (rem
 
 	spdyExec, err := remotecommand.NewSPDYExecutor(config, method, u)
 	if err != nil {
-		return wsExec, nil //nolint:nilerr // WebSocket executor succeeded, fallback to it if SPDY fails
+		return nil, err
 	}
 
 	return remotecommand.NewFallbackExecutor(wsExec, spdyExec, httpstream.IsUpgradeFailure)

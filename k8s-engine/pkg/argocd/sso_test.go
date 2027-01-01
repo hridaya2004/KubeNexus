@@ -36,7 +36,12 @@ func startTestSSO(t *testing.T) *SSOLogin {
 func callback(t *testing.T, state, code string) int {
 	t.Helper()
 	query := url.Values{"state": {state}, "code": {code}}
-	response, err := http.Get("http://" + ssoListenAddress + "/auth/callback?" + query.Encode()) //nolint:noctx // a browser's request
+	address := "http://" + ssoListenAddress + "/auth/callback?" + query.Encode()
+	request, err := http.NewRequestWithContext(t.Context(), http.MethodGet, address, nil)
+	if err != nil {
+		t.Fatalf("callback: %v", err)
+	}
+	response, err := http.DefaultClient.Do(request)
 	if err != nil {
 		t.Fatalf("callback: %v", err)
 	}

@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -185,14 +186,15 @@ func findFreePort(t *testing.T) int32 {
 	defer func() {
 		_ = ln.Close()
 	}()
-	addr, ok := ln.Addr().(*net.TCPAddr)
-	if !ok {
-		t.Fatalf("unexpected addr type: %T", ln.Addr())
+	_, text, err := net.SplitHostPort(ln.Addr().String())
+	if err != nil {
+		t.Fatalf("unexpected address %q: %v", ln.Addr(), err)
 	}
-	if addr.Port <= 0 || addr.Port > 65535 {
-		t.Fatalf("unexpected port range: %d", addr.Port)
+	port, err := strconv.ParseInt(text, 10, 32)
+	if err != nil {
+		t.Fatalf("unexpected port %q: %v", text, err)
 	}
-	return int32(addr.Port) //nolint:gosec // range 1..65535 checked
+	return int32(port)
 }
 
 func TestStartPortForward_InvalidArgs(t *testing.T) {
