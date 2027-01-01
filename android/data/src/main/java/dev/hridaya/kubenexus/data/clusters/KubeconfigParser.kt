@@ -46,8 +46,7 @@ internal object KubeconfigParser {
             )
         }
 
-        @Suppress("UNCHECKED_CAST")
-        val root = document as? Map<String?, Any?>
+        val root = document as? Map<*, *>
             ?: throw IllegalArgumentException("This kubeconfig is not a YAML or JSON object.")
 
         val currentContext = root.string("current-context")
@@ -101,19 +100,18 @@ internal object KubeconfigParser {
      * Finds `name` in a kubeconfig list such as `clusters:` and returns its body, e.g. the
      * `cluster:` map of `- name: prod / cluster: {...}`.
      */
-    private fun Map<String?, Any?>.namedEntry(
+    private fun Map<*, *>.namedEntry(
         listKey: String,
         bodyKey: String,
         name: String,
-    ): Map<String?, Any?>? {
+    ): Map<*, *>? {
         val entries = this[listKey] as? List<*> ?: return null
         val entry =
             entries.firstOrNull { (it as? Map<*, *>)?.get("name")?.toString()?.trim() == name }
                 as? Map<*, *> ?: return null
-        @Suppress("UNCHECKED_CAST")
-        return entry[bodyKey] as? Map<String?, Any?> ?: emptyMap()
+        return (entry[bodyKey] as? Map<*, *>).orEmpty()
     }
 
-    private fun Map<String?, Any?>.string(key: String): String =
+    private fun Map<*, *>.string(key: String): String =
         this[key]?.toString()?.trim().orEmpty()
 }

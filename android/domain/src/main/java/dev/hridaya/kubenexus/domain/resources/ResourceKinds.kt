@@ -3,20 +3,28 @@ package dev.hridaya.kubenexus.domain.resources
 /** The resource kinds the app models. */
 object ResourceKinds {
 
-    val Pods = ResourceKind<Pod, PodDetails>(
+    val Pods = ResourceKind(
         ResourceType(group = "", version = "v1", plural = "pods", kind = "Pod"),
+        Pod::class,
+        PodDetails::class,
     )
 
-    val Deployments = ResourceKind<DeploymentSummary, DeploymentDetails>(
+    val Deployments = ResourceKind(
         ResourceType(group = "apps", version = "v1", plural = "deployments", kind = "Deployment"),
+        DeploymentSummary::class,
+        DeploymentDetails::class,
     )
 
-    val Services = ResourceKind<ServiceSummary, ServiceDetails>(
+    val Services = ResourceKind(
         ResourceType(group = "", version = "v1", plural = "services", kind = "Service"),
+        ServiceSummary::class,
+        ServiceDetails::class,
     )
 
-    val Events = ResourceKind<EventSummary, K8sEventSummary>(
+    val Events = ResourceKind(
         ResourceType(group = "", version = "v1", plural = "events", kind = "Event"),
+        EventSummary::class,
+        K8sEventSummary::class,
     )
 
     /**

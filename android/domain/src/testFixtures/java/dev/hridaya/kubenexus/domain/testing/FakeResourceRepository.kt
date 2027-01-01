@@ -2,6 +2,7 @@ package dev.hridaya.kubenexus.domain.testing
 
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
+import dev.hridaya.kubenexus.core.common.result.map
 import dev.hridaya.kubenexus.domain.resources.EditableManifest
 import dev.hridaya.kubenexus.domain.resources.K8sEventSummary
 import dev.hridaya.kubenexus.domain.resources.KubeObjectSummary
@@ -10,6 +11,7 @@ import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.domain.resources.ResourceRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceType
+import kotlin.reflect.cast
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -96,7 +98,6 @@ class FakeResourceRepository : ResourceRepository {
         describeResults[kind] = result
     }
 
-    @Suppress("UNCHECKED_CAST")
     override fun <S : KubeObjectSummary> observe(
         clusterId: String?,
         kind: ResourceKind<S, *>,
@@ -105,7 +106,7 @@ class FakeResourceRepository : ResourceRepository {
         when (scope) {
             NamespaceScope.All -> items
             is NamespaceScope.Only -> items.filter { it.namespace == scope.namespace }
-        } as List<S>
+        }.map { kind.summaryClass.cast(it) }
     }
 
     override suspend fun sync(
@@ -121,7 +122,6 @@ class FakeResourceRepository : ResourceRepository {
     override fun observeLastSynced(clusterId: String?, kind: ResourceKind<*, *>): Flow<Long?> =
         lastSynced
 
-    @Suppress("UNCHECKED_CAST")
     override suspend fun <S : KubeObjectSummary> list(
         clusterId: String?,
         kind: ResourceKind<S, *>,
@@ -129,10 +129,10 @@ class FakeResourceRepository : ResourceRepository {
         matchLabels: Map<String, String>,
     ): Result<List<S>> {
         listCalls += ListCall(clusterId, kind, scope, matchLabels)
-        return (listResults[kind] ?: Result.Success(emptyList())) as Result<List<S>>
+        return (listResults[kind] ?: Result.Success(emptyList()))
+            .map { items -> items.map { kind.summaryClass.cast(it) } }
     }
 
-    @Suppress("UNCHECKED_CAST")
     override suspend fun <D : Any> describe(
         clusterId: String?,
         kind: ResourceKind<*, D>,
@@ -140,10 +140,8 @@ class FakeResourceRepository : ResourceRepository {
         name: String,
     ): Result<D> {
         describeCalls += ObjectCall(clusterId, kind, namespace, name)
-        return (
-            describeResults[kind]
-                ?: Result.Error(AppError.NotFound("$name not found"))
-            ) as Result<D>
+        return (describeResults[kind] ?: Result.Error(AppError.NotFound("$name not found")))
+            .map { kind.detailsClass.cast(it) }
     }
 
     override suspend fun delete(

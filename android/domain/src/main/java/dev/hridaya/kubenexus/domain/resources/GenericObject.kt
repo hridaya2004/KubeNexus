@@ -51,4 +51,8 @@ data class GenericObjectDetails(
 class GenericKind(
     type: ResourceType,
     val isSensitive: Boolean = false,
-) : ResourceKind<GenericObjectSummary, GenericObjectDetails>(type)
+) : ResourceKind<GenericObjectSummary, GenericObjectDetails>(
+    type,
+    GenericObjectSummary::class,
+    GenericObjectDetails::class,
+)

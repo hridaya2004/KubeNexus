@@ -22,7 +22,7 @@ class ResourceTypeTest {
     fun `kinds are equal when their types are`() {
         val type = ResourceType(group = "", version = "v1", plural = "services", kind = "Service")
 
-        assertEquals(ResourceKinds.Services, ResourceKind<Nothing, Any>(type))
+        assertEquals(ResourceKinds.Services, ResourceKind(type, KubeObjectSummary::class, Any::class))
         assertNotEquals(ResourceKinds.Services, ResourceKinds.Pods)
     }
 

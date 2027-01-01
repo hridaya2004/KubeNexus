@@ -48,7 +48,6 @@
     <ID>UnsafeCallOnNullableType:PodMapper.kt:it.name!!</ID>
     <ID>UnusedPrivateProperty:ConnectivityNetworkMonitor.kt:ConnectivityNetworkMonitor$val</ID>
     <ID>UseOrEmpty:GenericResourceCodec.kt:GenericResourceCodec$this ?: emptyMap()</ID>
-    <ID>UseOrEmpty:KubeconfigParser.kt:KubeconfigParser$entry[bodyKey] as? Map&lt;String?, Any?&gt; ?: emptyMap()</ID>
     <ID>UseOrEmpty:ResourceRepositoryImpl.kt:ResourceRepositoryImpl$it.lastTimestamp ?: it.eventTime ?: it.firstTimestamp ?: ""</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -80,15 +80,12 @@ internal class ResourceRepositoryImpl @Inject constructor(
         val key = ListKey(clusterId, kind.type, namespace.orEmpty())
         return channelFlow {
             LiveListFollower(
-                codec = codecs.codecFor(kind),
+                codec = codecFor(kind),
                 list = { listLive(clusterId, kind, namespace) },
                 startWatch = { resourceVersion, listener ->
                     watch(clusterId, kind.type, namespace, resourceVersion, listener)
                 },
-                adopted = synced.filter { it.key == key }.map {
-                    @Suppress("UNCHECKED_CAST")
-                    it.list as LiveList<S>
-                },
+                adopted = synced.filter { it.key == key }.map { it.list.typed(kind.summaryClass) },
                 onListed = { stampSynced(clusterId, kind.type) },
                 onIssue = { issue ->
                     liveIssues.update { if (issue == null) it - key else it + (key to issue) }
@@ -99,6 +96,9 @@ internal class ResourceRepositoryImpl @Inject constructor(
             .distinctUntilChanged()
             .flowOn(dispatcherProvider.io)
     }
+
+    private fun <S : KubeObjectSummary, D : Any> codecFor(kind: ResourceKind<S, D>) =
+        TypedCodec(kind, codecs.codecFor(kind))
 
     override fun observeLiveIssue(
         clusterId: String?,
@@ -146,7 +146,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
     ): Result<LiveList<S>> =
         clusterCalls.run(clusterId, "Failed to sync ${kind.type.plural}") { cluster ->
             nativeBridge.listResources(cluster.kubeconfig, kind.type, namespace.orEmpty())
-                .map { listJson -> codecs.codecFor(kind).decodeList(listJson) }
+                .map { listJson -> codecFor(kind).decodeList(listJson) }
         }
 
     private suspend fun watch(
@@ -180,7 +180,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
         clusterCalls.run(clusterId, "Failed to list ${kind.type.plural}") { cluster ->
             val namespace = scope.namespaceFor(kind.type).orEmpty()
             nativeBridge.listResources(cluster.kubeconfig, kind.type, namespace, labelSelector(matchLabels))
-                .map { listJson -> codecs.codecFor(kind).decodeSummaries(listJson) }
+                .map { listJson -> codecFor(kind).decodeSummaries(listJson) }
         }
 
     override suspend fun <D : Any> describe(
@@ -190,7 +190,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
         name: String,
     ): Result<D> =
         clusterCalls.run(clusterId, "Failed to describe ${kind.type.kind} '$name'") { cluster ->
-            val codec = codecs.codecFor(kind)
+            val codec = codecFor(kind)
             nativeBridge.getResource(cluster.kubeconfig, kind.type, namespace, name)
                 .orSayGone(kind.type, name)
                 .map { objectJson ->
@@ -258,7 +258,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
         val labels = selector.mapValues { it.value.jsonPrimitive.content }
         return nativeBridge
             .listResources(kubeconfig, ResourceKinds.Pods.type, namespace, labelSelector(labels))
-            .map { codecs.codecFor(ResourceKinds.Pods).decodeSummaries(it) }
+            .map { codecFor(ResourceKinds.Pods).decodeSummaries(it) }
     }
 
     private fun podsOf(
@@ -320,7 +320,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
             .map { json ->
                 val names = metadataOf(json).filter { it.isOwnedBy(owners) }
                     .mapTo(mutableSetOf()) { it.name }
-                codecs.codecFor(ResourceKinds.Pods).decodeSummaries(json)
+                codecFor(ResourceKinds.Pods).decodeSummaries(json)
                     .filter { it.name in names }
             }
     }

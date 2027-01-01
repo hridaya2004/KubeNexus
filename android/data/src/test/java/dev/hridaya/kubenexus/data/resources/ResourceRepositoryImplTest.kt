@@ -133,11 +133,11 @@ class ResourceRepositoryImplTest {
 
     private fun TestScope.collect(
         scope: NamespaceScope = NamespaceScope.All,
-        kind: ResourceKind<*, *> = ResourceKinds.Services,
+        kind: ResourceKind<out KubeObjectSummary, *> = ResourceKinds.Services,
     ): List<List<String>> {
         val emissions = mutableListOf<List<String>>()
         backgroundScope.launch {
-            repository.observe(CLUSTER, kind as ResourceKind<KubeObjectSummary, *>, scope)
+            repository.observe(CLUSTER, kind, scope)
                 .collect { emissions += it.map(KubeObjectSummary::name) }
         }
         runCurrent()
