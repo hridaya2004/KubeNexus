@@ -9,6 +9,7 @@ import dev.hridaya.kubenexus.domain.clusters.ClearCachedDataUseCase
 import dev.hridaya.kubenexus.domain.clusters.Cluster
 import dev.hridaya.kubenexus.domain.clusters.ClusterConnectionStatus
 import dev.hridaya.kubenexus.domain.clusters.ClusterInfo
+import dev.hridaya.kubenexus.domain.clusters.ClusterRepository
 import dev.hridaya.kubenexus.domain.clusters.DeleteClusterUseCase
 import dev.hridaya.kubenexus.domain.clusters.GetClusterInfoUseCase
 import dev.hridaya.kubenexus.domain.clusters.GetClustersUseCase
@@ -17,10 +18,12 @@ import dev.hridaya.kubenexus.domain.testing.FakeClusterRepository
 import dev.hridaya.kubenexus.domain.testing.FakeResourceRepository
 import dev.hridaya.kubenexus.domain.testing.activeClusterOf
 import dev.hridaya.kubenexus.presentation.testing.english
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -52,16 +55,18 @@ class ClustersViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         activeCluster = activeClusterOf(testDispatcher, clusters, resources, network = network)
-        viewModel = ClustersViewModel(
-            activeCluster = activeCluster,
-            getClusters = GetClustersUseCase(clusters),
-            getClusterInfo = GetClusterInfoUseCase(clusters),
-            updateClusterName = UpdateClusterNameUseCase(clusters),
-            deleteCluster = DeleteClusterUseCase(clusters),
-            clearCachedClusterData = ClearCachedDataUseCase(clusters),
-            dispatcherProvider = TestDispatcherProvider(testDispatcher),
-        )
+        viewModel = viewModelOf(clusters)
     }
+
+    private fun viewModelOf(repository: ClusterRepository) = ClustersViewModel(
+        activeCluster = activeCluster,
+        getClusters = GetClustersUseCase(repository),
+        getClusterInfo = GetClusterInfoUseCase(repository),
+        updateClusterName = UpdateClusterNameUseCase(repository),
+        deleteCluster = DeleteClusterUseCase(repository),
+        clearCachedClusterData = ClearCachedDataUseCase(repository),
+        dispatcherProvider = TestDispatcherProvider(testDispatcher),
+    )
 
     @After
     fun tearDown() {
@@ -78,6 +83,18 @@ class ClustersViewModelTest {
                 isActive = it == activeId,
             )
         }
+    }
+
+    @Test
+    fun `clusters that cannot be read are not reported as none`() = runTest(testDispatcher) {
+        val unreadable = object : ClusterRepository by clusters {
+            override fun getClustersStream() = flow<List<Cluster>> { throw IOException("disk I/O error") }
+        }
+        viewModel = viewModelOf(unreadable)
+
+        advanceUntilIdle()
+
+        assertEquals(ClustersUiState(isLoading = false, hasLoadFailed = true), state)
     }
 
     @Test

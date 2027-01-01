@@ -137,14 +137,12 @@ fun ExploreExplainDetailView(
                             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            // Overview
                             item(key = "static/1", contentType = "overview") {
                                 Box(Modifier.itemMotion().padding(bottom = 10.dp)) {
                                     ExplainOverviewCard(resource, explainDetails)
                                 }
                             }
 
-                            // Fields Header and Search
                             item(key = "static/2", contentType = "header") {
                                 Box(Modifier.itemMotion().padding(bottom = 10.dp)) {
                                     SectionTitle(
@@ -156,7 +154,6 @@ fun ExploreExplainDetailView(
                                 }
                             }
 
-                            // Field Search Bar
                             item(key = "static/3", contentType = "search") {
                                 Box(Modifier.itemMotion().padding(bottom = 10.dp)) {
                                     SearchField(

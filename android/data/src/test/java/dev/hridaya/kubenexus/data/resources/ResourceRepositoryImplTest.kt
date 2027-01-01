@@ -433,13 +433,13 @@ class ResourceRepositoryImplTest {
     @Test
     fun `objects without a namespace are listed in default`() = runTest(testDispatcher) {
         givenCluster()
-        bridge.listResult = Result.Success("""{"items":[{"metadata":{"name":"orphan"}}]}""")
+        bridge.listResult = Result.Success("""{"items":[{"metadata":{"name":"unowned"}}]}""")
 
         val listed =
             repository.observe(CLUSTER, ResourceKinds.Services, NamespaceScope.Only("default"))
                 .first()
 
-        assertEquals("orphan", listed.single().name)
+        assertEquals("unowned", listed.single().name)
     }
 
     @Test
@@ -519,7 +519,7 @@ class ResourceRepositoryImplTest {
             .getOrThrow()
 
         assertEquals("nginx", details.name)
-        assertEquals("SyncFailed", details.events.single().reason)
+        assertEquals("SyncFailed", details.events.orEmpty().single().reason)
         val events = bridge.calls.single { it.operation == "events" }
         assertEquals("web", events.namespace)
         assertEquals("nginx", events.name)
@@ -558,7 +558,7 @@ class ResourceRepositoryImplTest {
         }
 
     @Test
-    fun `describe survives events failing to load`() = runTest(testDispatcher) {
+    fun `describe survives events failing to load and says so`() = runTest(testDispatcher) {
         givenCluster()
         bridge.getResult = Result.Success("""{"metadata":{"name":"nginx"}}""")
         bridge.eventsResult = Result.Error(AppError.Unknown("events are forbidden"))
@@ -566,7 +566,7 @@ class ResourceRepositoryImplTest {
         val details = repository.describe(CLUSTER, ResourceKinds.Deployments, "web", "nginx")
             .getOrThrow()
 
-        assertTrue(details.events.isEmpty())
+        assertNull(details.events)
     }
 
     @Test

@@ -237,17 +237,17 @@ func (c *Client) StartPortForward(
 	cb PortForwardCallback,
 ) (string, error) {
 	if cb == nil {
-		return "", fmt.Errorf("callback cannot be nil")
+		return "", errors.New("callback cannot be nil")
 	}
 
 	ns := strings.TrimSpace(namespace)
 	if ns == "" {
-		return "", fmt.Errorf("namespace is required")
+		return "", errors.New("namespace is required")
 	}
 
 	pod := strings.TrimSpace(podName)
 	if pod == "" {
-		return "", fmt.Errorf("pod name is required")
+		return "", errors.New("pod name is required")
 	}
 
 	if localPort < 1 || localPort > 65535 {
@@ -267,7 +267,7 @@ func (c *Client) StartPortForward(
 	_ = testLn.Close()
 
 	if c.clientset == nil {
-		return "", fmt.Errorf("client is not configured")
+		return "", errors.New("client is not configured")
 	}
 
 	handleID, err := generateHandleID()
@@ -364,7 +364,7 @@ func (c *Client) StartPortForward(
 			f.fireReady(localPort)
 			return handleID, nil
 		}
-		// The tunnel died between becoming ready and being reported.
+		// The tunnel closed between becoming ready and being reported.
 		globalRegistry.remove(handleID)
 		return "", fmt.Errorf("starting port forward: %w", <-startErrChan)
 
@@ -406,7 +406,7 @@ var reconnectHealthyAfter = 10 * time.Second
 // runUntilStopped keeps a started forward alive. client-go closes the whole tunnel
 // connection when any single forwarded connection fails inside the pod (for example
 // "connection refused" because nothing listens on the remote port), so without this a
-// forward dies on the first bad request. It redials on the same local port until the
+// forward stops on the first bad request. It redials on the same local port until the
 // user stops the forward or reconnectAttempts redials in a row fail to come up, and
 // returns the error that ended the forward.
 func (f *activeForwarder) runUntilStopped(
@@ -471,7 +471,7 @@ var errForwardEnded = errors.New("port forward ended")
 func StopPortForward(handleID string) error {
 	id := strings.TrimSpace(handleID)
 	if id == "" {
-		return fmt.Errorf("handle id is required")
+		return errors.New("handle id is required")
 	}
 
 	f, exists := globalRegistry.remove(id)

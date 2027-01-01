@@ -57,13 +57,11 @@ import dev.hridaya.kubenexus.presentation.common.components.Tag
 import dev.hridaya.kubenexus.presentation.common.components.TileColors
 import dev.hridaya.kubenexus.presentation.common.components.fading
 import dev.hridaya.kubenexus.presentation.common.components.morphingShape
+import dev.hridaya.kubenexus.presentation.common.formatDateTime
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 import dev.hridaya.kubenexus.ui.theme.statusColors
 import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 fun ManageClusterCard(
@@ -173,10 +171,7 @@ private fun ClusterDetails(cluster: Cluster) {
     address.port?.let { DetailLine(stringResource(R.string.common_port), it.toString()) }
     DetailLine(stringResource(R.string.clusters_context), cluster.contextName)
     cluster.accessExpiresAt?.let { expiresAt ->
-        val date = remember(expiresAt) {
-            DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-                .format(expiresAt.atZone(ZoneId.systemDefault()))
-        }
+        val date = remember(expiresAt) { formatDateTime(expiresAt.toEpochMilli()) }
         DetailLine(stringResource(R.string.clusters_access_until), date)
     }
 }

@@ -52,7 +52,7 @@ internal abstract class ClusterDao {
      * Removes a cluster and everything cached against it.
      *
      * The child tables carry a plain `clusterId` column with no foreign key, so
-     * nothing cascades automatically. Deleting only the cluster row orphaned its
+     * nothing cascades automatically. Deleting only the cluster row left behind its
      * cached data permanently; the OpenAPI schema blob in particular is the
      * largest row in the database.
      */

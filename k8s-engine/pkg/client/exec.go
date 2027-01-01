@@ -183,7 +183,7 @@ func commandArgv(command string) []string {
 // streaming callbacks and TTY support.
 func (c *Client) StartExecSession(namespace, podName, container, command string, tty bool, callback ExecCallback) (*ExecSession, error) {
 	if callback == nil {
-		return nil, fmt.Errorf("callback cannot be nil")
+		return nil, errors.New("callback cannot be nil")
 	}
 
 	cmdTrimmed := strings.TrimSpace(command)
@@ -259,7 +259,7 @@ func (c *Client) StartExecSession(namespace, podName, container, command string,
 		if err == nil || sessionCtx.Err() != nil {
 			return
 		}
-		if commandNotFound(err) {
+		if isCommandNotFound(err) {
 			callback.OnCommandNotFound()
 		} else {
 			callback.OnError(err.Error())

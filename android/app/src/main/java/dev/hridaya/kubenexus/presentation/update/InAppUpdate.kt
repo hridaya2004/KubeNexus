@@ -55,8 +55,9 @@ fun InAppUpdate() {
     var downloaded by remember { mutableStateOf<AppUpdateResult.Downloaded?>(null) }
 
     LaunchedEffect(manager, lifecycleOwner) {
-        val updates =
-            runCatching { manager.requestUpdateFlow() }.getOrNull() ?: return@LaunchedEffect
+        val updates = runCatching { manager.requestUpdateFlow() }
+            .onFailure { Log.w(TAG, "In-app updates are unavailable: ${LogSanitizer.sanitize(it.message)}") }
+            .getOrNull() ?: return@LaunchedEffect
         updates
             .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
             .catch {

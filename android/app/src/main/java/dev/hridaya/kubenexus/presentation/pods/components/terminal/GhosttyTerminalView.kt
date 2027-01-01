@@ -145,7 +145,6 @@ fun GhosttyTerminalView(
             }
         }
 
-        // Pure pitch black terminal box
         Surface(
             color = GhosttyBg,
             shape = MaterialTheme.shapes.large,
@@ -159,7 +158,6 @@ fun GhosttyTerminalView(
             Column(modifier = Modifier.fillMaxSize()) terminal@{
                 TerminalHeaderBar(uiState = uiState)
 
-                // Render TerminalCanvas & selection controls
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -264,7 +262,6 @@ fun GhosttyTerminalView(
             }
         }
 
-        // Accessory keys bar (Virtual keys for ESC, TAB, CTRL, ALT, UP, DOWN, etc.)
         Spacer(modifier = Modifier.height(6.dp))
         TerminalKeysBar(
             engine = engine,

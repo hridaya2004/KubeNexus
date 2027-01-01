@@ -13,7 +13,6 @@ internal fun parseAnsiToAnnotatedString(
     val cleanText = rawText.replace("\r", "")
     val builder = AnnotatedString.Builder()
 
-    // ANSI parser regex: \u001B\[[0-9;]*m
     val ansiRegex = Regex("""\u001B\[([0-9;]*)m""")
     var lastIndex = 0
     var currentColor = TerminalText

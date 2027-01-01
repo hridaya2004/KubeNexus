@@ -27,7 +27,11 @@ import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
 @Composable
-fun EmptyClustersView(modifier: Modifier = Modifier, onAddClusterClick: (() -> Unit)? = null) {
+fun EmptyClustersView(
+    modifier: Modifier = Modifier,
+    hasLoadFailed: Boolean = false,
+    onAddClusterClick: (() -> Unit)? = null,
+) {
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -58,13 +62,19 @@ fun EmptyClustersView(modifier: Modifier = Modifier, onAddClusterClick: (() -> U
             Spacer(modifier = Modifier.height(20.dp))
 
             Text(
-                text = stringResource(R.string.clusters_no_clusters_configured),
+                text = stringResource(
+                    if (hasLoadFailed) {
+                        R.string.clusters_couldnt_load_your_clusters
+                    } else {
+                        R.string.clusters_no_clusters_configured
+                    },
+                ),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
 
-            if (onAddClusterClick != null) {
+            if (onAddClusterClick != null && !hasLoadFailed) {
                 Spacer(modifier = Modifier.height(24.dp))
                 Button(
                     onClick = onAddClusterClick,

@@ -202,7 +202,6 @@ private fun LogViewerContent(
                         .padding(bottom = 8.dp),
                 )
 
-                // Down arrow button to jump straight to latest log line
                 ScrollToBottomFab(
                     visible = (!tail.isAtBottom || !tail.isFollowing) && rows.size > 0,
                     onClick = {
@@ -220,7 +219,6 @@ private fun LogViewerContent(
 private class TailFollower(val listState: LazyListState, isFollowing: Boolean = true) {
     var isFollowing by mutableStateOf(isFollowing)
 
-    // Content-aware bottom detection
     val isAtBottom by derivedStateOf {
         val layoutInfo = listState.layoutInfo
         val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()

@@ -100,9 +100,9 @@ class DeploymentMapperTest {
             loadFixture("deployment-detail.json"),
         ).toDeploymentDetails(events = listOf(EventDto(type = "", reason = "", message = "")))
 
-        assertNull(details.events.single().type)
-        assertNull(details.events.single().reason)
-        assertNull(details.events.single().message)
-        assertNull(details.events.single().lastTimestampMillis)
+        assertNull(details.events.orEmpty().single().type)
+        assertNull(details.events.orEmpty().single().reason)
+        assertNull(details.events.orEmpty().single().message)
+        assertNull(details.events.orEmpty().single().lastTimestampMillis)
     }
 }

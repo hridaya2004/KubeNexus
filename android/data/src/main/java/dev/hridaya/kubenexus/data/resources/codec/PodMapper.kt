@@ -64,7 +64,7 @@ internal fun PodDto.toDomain(): Pod = Pod(
 )
 
 internal fun PodDto.toDetails(
-    events: List<EventDto> = emptyList(),
+    events: List<EventDto>? = emptyList(),
     nowMillis: Long = System.currentTimeMillis(),
 ): PodDetails = PodDetails(
     name = metadata.name,
@@ -78,7 +78,7 @@ internal fun PodDto.toDetails(
     containers = spec.containers.map { it.toDomain(status.containerStatuses) },
     initContainers = spec.initContainers.map { it.toDomain(status.initContainerStatuses) },
     conditions = status.conditions.map { it.toDomain() },
-    events = events.map { it.toDomain(nowMillis) },
+    events = events?.map { it.toDomain(nowMillis) },
     labels = metadata.labels,
     annotations = metadata.annotations,
     volumes = spec.volumes.map { it.name },

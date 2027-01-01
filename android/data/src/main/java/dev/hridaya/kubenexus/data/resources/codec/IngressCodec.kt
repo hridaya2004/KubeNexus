@@ -23,7 +23,7 @@ internal object IngressCodec :
         return summary.copy(links = summary.links.copy(backends = dto.backends()))
     }
 
-    override fun toDetails(objectJson: String, events: List<EventDto>): GenericObjectDetails =
+    override fun toDetails(objectJson: String, events: List<EventDto>?): GenericObjectDetails =
         generic.toDetails(objectJson, events)
 
     private fun IngressDto.backends(): Set<String> =

@@ -32,7 +32,7 @@ internal class StatusCodec<Dto : KubeObjectDto>(
     override fun toSummary(dto: Dto): GenericObjectSummary =
         dto.metadata.toGenericSummary(namespaceOf(dto)).copy(status = statusOf(dto))
 
-    override fun toDetails(objectJson: String, events: List<EventDto>): GenericObjectDetails =
+    override fun toDetails(objectJson: String, events: List<EventDto>?): GenericObjectDetails =
         generic.toDetails(objectJson, events).copy(status = decodeObject(objectJson).summary.status)
 
     companion object {

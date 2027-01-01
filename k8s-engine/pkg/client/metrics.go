@@ -1,6 +1,7 @@
 package client
 
 import (
+	"errors"
 	"fmt"
 	"net/url"
 )
@@ -14,10 +15,10 @@ const metricsBasePath = "/apis/metrics.k8s.io/v1beta1"
 // metrics-server.
 func (c *Client) TopPodJSON(namespace, podName string) (string, error) {
 	if c.clientset == nil {
-		return "", fmt.Errorf("client is not configured")
+		return "", errors.New("client is not configured")
 	}
 	if namespace == "" || podName == "" {
-		return "", fmt.Errorf("namespace and podName are required")
+		return "", errors.New("namespace and podName are required")
 	}
 
 	path := metricsBasePath + "/namespaces/" + url.PathEscape(namespace) +

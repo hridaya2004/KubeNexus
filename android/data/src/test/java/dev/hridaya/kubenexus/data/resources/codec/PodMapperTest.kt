@@ -198,8 +198,8 @@ class PodMapperTest {
 
         val details = podList().items[0].toDetails(events = events)
 
-        assertEquals(1, details.events.size)
-        assertEquals("Pulled", details.events[0].reason)
+        assertEquals(1, details.events.orEmpty().size)
+        assertEquals("Pulled", details.events.orEmpty()[0].reason)
     }
 
     @Test

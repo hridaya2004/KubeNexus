@@ -146,7 +146,6 @@ fun TerminalCanvas(
                 onScroll = { delta, x, y -> currentOnScroll(delta, x, y) },
             ),
     ) {
-        // Fill canvas area with black scoped to this canvas only
         drawRect(Color.Black)
 
         val snap = currentSnapshot ?: return@Canvas
@@ -198,14 +197,12 @@ fun TerminalCanvas(
                         native.drawRect(bgRect, textPaint)
                     }
 
-                    // Draw cursor
                     if (snap.isCursorVisible && col == snap.cursorX && row == snap.cursorY) {
                         bgRect.set(cellX, rowY, cellX + cellWidth, rowY + cellHeight)
                         textPaint.color = cursorColor.toArgb()
                         native.drawRect(bgRect, textPaint)
                     }
 
-                    // Draw text character
                     if (codepoint != 0 && codepoint != 32) {
                         val isBold = (cellFlag and TerminalSnapshot.CELL_FLAG_BOLD) != 0
                         val isItalic = (cellFlag and TerminalSnapshot.CELL_FLAG_ITALIC) != 0

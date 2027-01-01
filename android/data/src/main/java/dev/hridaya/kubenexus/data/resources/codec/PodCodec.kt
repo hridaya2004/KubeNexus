@@ -13,6 +13,6 @@ internal object PodCodec :
 
     override fun toSummary(dto: PodDto): Pod = dto.toDomain()
 
-    override fun toDetails(objectJson: String, events: List<EventDto>): PodDetails =
+    override fun toDetails(objectJson: String, events: List<EventDto>?): PodDetails =
         K8sJson.decodeFromString(PodDto.serializer(), objectJson).toDetails(events)
 }

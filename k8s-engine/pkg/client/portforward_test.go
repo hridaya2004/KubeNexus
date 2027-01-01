@@ -2,6 +2,7 @@ package client
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -324,7 +325,7 @@ func TestStartPortForward_PortAlreadyInUseOnOS(t *testing.T) {
 }
 
 func TestStartPortForward_DialErrorSynchronous(t *testing.T) {
-	dialErr := fmt.Errorf("connection refused")
+	dialErr := errors.New("connection refused")
 	mockDialer := &mockPortForwardDialer{
 		dialFunc: func(protocols ...string) (httpstream.Connection, string, error) {
 			return nil, "", dialErr
@@ -502,7 +503,7 @@ func TestStartPortForward_StopsWhenRedialsKeepFailing(t *testing.T) {
 			if dials == 1 {
 				return first, portforward.PortForwardProtocolV1Name, nil
 			}
-			return nil, "", fmt.Errorf("pod gone")
+			return nil, "", errors.New("pod gone")
 		},
 	}
 	c := newTestClientWithMockDialer(t, mockDialer)
@@ -644,7 +645,7 @@ func TestStartPortForward_StalledDialTimesOutAndFreesPort(t *testing.T) {
 			dials.Unlock()
 			if first {
 				<-release
-				return nil, "", fmt.Errorf("dial finally failed")
+				return nil, "", errors.New("dial finally failed")
 			}
 			return newMockConnection(), portforward.PortForwardProtocolV1Name, nil
 		},

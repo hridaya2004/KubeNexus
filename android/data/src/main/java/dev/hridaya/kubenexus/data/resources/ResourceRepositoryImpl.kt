@@ -461,14 +461,14 @@ internal class ResourceRepositoryImpl @Inject constructor(
 
     /**
      * Events are a separate, field-selected list. Failing to load them must not
-     * lose the object itself, which is the primary payload.
+     * lose the object itself, which is the primary payload, so it returns null.
      */
     private fun eventsFor(
         kubeconfig: String,
         type: ResourceType,
         namespace: String,
         name: String,
-    ): List<EventDto> =
+    ): List<EventDto>? =
         when (val events = nativeBridge.listEvents(kubeconfig, namespace, type.kind, name)) {
             is Result.Success -> try {
                 K8sJson.decodeFromString(EventListDto.serializer(), events.data).items
@@ -481,7 +481,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
                     TAG,
                     "Unreadable events for ${type.kind} '$name': ${LogSanitizer.sanitize(e.message)}",
                 )
-                emptyList()
+                null
             }
 
             is Result.Error -> {
@@ -489,7 +489,7 @@ internal class ResourceRepositoryImpl @Inject constructor(
                     TAG,
                     "Failed to load events for ${type.kind} '$name': ${LogSanitizer.sanitize(events.error.message)}",
                 )
-                emptyList()
+                null
             }
         }
 

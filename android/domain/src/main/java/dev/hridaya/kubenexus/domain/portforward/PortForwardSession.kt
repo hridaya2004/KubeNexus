@@ -13,7 +13,7 @@ enum class PortForwardSessionStatus {
 
     /**
      * The tunnel is closed. After a user stop the row lingers only long enough to
-     * undo it; one that died, or could not be restarted, keeps the reason in
+     * undo it; one that failed, or could not be restarted, keeps the reason in
      * [ActivePortForwardSession.message] and stays until dismissed.
      */
     STOPPED,

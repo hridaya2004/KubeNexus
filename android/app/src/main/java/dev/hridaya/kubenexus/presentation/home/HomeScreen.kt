@@ -297,6 +297,7 @@ fun HomeScreen(
 
                     clustersState.clusters.isEmpty() -> {
                         EmptyClustersView(
+                            hasLoadFailed = clustersState.hasLoadFailed,
                             onAddClusterClick = onAddCluster,
                         )
                     }

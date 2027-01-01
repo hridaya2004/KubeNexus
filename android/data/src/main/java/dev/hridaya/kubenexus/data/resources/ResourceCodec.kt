@@ -28,8 +28,8 @@ internal interface ResourceCodec<Summary : KubeObjectSummary, Details : Any> {
     /** Decodes one object, as carried by a watch event. */
     fun decodeObject(objectJson: String): LiveObject<Summary>
 
-    /** Builds the describe view from one object's verbatim JSON and its events. */
-    fun toDetails(objectJson: String, events: List<EventDto>): Details
+    /** Builds the describe view from one object's verbatim JSON and its events, null if they failed to load. */
+    fun toDetails(objectJson: String, events: List<EventDto>?): Details
 }
 
 /** One object as a list or a watch event reports it, with what is needed to keep it up to date. */

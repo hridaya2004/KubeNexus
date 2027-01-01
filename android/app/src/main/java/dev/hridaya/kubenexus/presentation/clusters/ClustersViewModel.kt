@@ -80,9 +80,8 @@ class ClustersViewModel @Inject constructor(
                 activeCluster.state.filter { it.isLoaded },
                 ::Pair,
             ).catch { cause ->
-                // The cluster list itself failed (e.g. the database). Keep the app usable.
                 Log.w(TAG, LogSanitizer.withStackTrace("Could not load clusters", cause))
-                _uiState.update { it.copy(isLoading = false) }
+                _uiState.update { it.copy(isLoading = false, hasLoadFailed = true) }
             }.collect { (clusters, active) ->
                 _uiState.update {
                     it.copy(

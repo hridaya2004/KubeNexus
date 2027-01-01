@@ -94,13 +94,13 @@ func NewGroupVersionResource(group, version, resource string) *GroupVersionResou
 
 func (g *GroupVersionResource) validate() (schema.GroupVersionResource, error) {
 	if g == nil {
-		return schema.GroupVersionResource{}, fmt.Errorf("resource identifier is required")
+		return schema.GroupVersionResource{}, errors.New("resource identifier is required")
 	}
 	if strings.TrimSpace(g.Version) == "" {
-		return schema.GroupVersionResource{}, fmt.Errorf("version is required")
+		return schema.GroupVersionResource{}, errors.New("version is required")
 	}
 	if strings.TrimSpace(g.Resource) == "" {
-		return schema.GroupVersionResource{}, fmt.Errorf("resource is required")
+		return schema.GroupVersionResource{}, errors.New("resource is required")
 	}
 	return schema.GroupVersionResource{
 		Group:    g.Group,
@@ -113,7 +113,7 @@ func (g *GroupVersionResource) validate() (schema.GroupVersionResource, error) {
 // the client means all namespaces, or a cluster-scoped resource.
 func resolve(client dynamic.Interface, gvr *GroupVersionResource) (dynamic.NamespaceableResourceInterface, string, error) {
 	if client == nil {
-		return nil, "", fmt.Errorf("client is not configured")
+		return nil, "", errors.New("client is not configured")
 	}
 	resource, err := gvr.validate()
 	if err != nil {
@@ -161,7 +161,7 @@ func (c *Client) GetJSON(gvr *GroupVersionResource, namespace, name string) (str
 		return "", err
 	}
 	if strings.TrimSpace(name) == "" {
-		return "", fmt.Errorf("name is required")
+		return "", errors.New("name is required")
 	}
 
 	ctx, cancel := c.requestContext()
@@ -182,7 +182,7 @@ func (c *Client) DeleteResource(gvr *GroupVersionResource, namespace, name strin
 		return err
 	}
 	if strings.TrimSpace(name) == "" {
-		return fmt.Errorf("name is required")
+		return errors.New("name is required")
 	}
 
 	ctx, cancel := c.requestContext()
@@ -219,7 +219,7 @@ func (c *Client) createResource(gvr *GroupVersionResource, namespace, manifest s
 		return "", err
 	}
 	if strings.TrimSpace(manifest) == "" {
-		return "", fmt.Errorf("manifest is required")
+		return "", errors.New("manifest is required")
 	}
 
 	// YAMLToJSON also accepts pure JSON input, so both manifest flavors take
@@ -243,13 +243,13 @@ func (c *Client) createResource(gvr *GroupVersionResource, namespace, manifest s
 	}
 	obj := &unstructured.Unstructured{Object: content}
 	if obj.GetAPIVersion() == "" {
-		return "", fmt.Errorf("manifest is missing apiVersion")
+		return "", errors.New("manifest is missing apiVersion")
 	}
 	if obj.GetKind() == "" {
-		return "", fmt.Errorf("manifest is missing kind")
+		return "", errors.New("manifest is missing kind")
 	}
 	if obj.GetName() == "" {
-		return "", fmt.Errorf("manifest is missing metadata.name")
+		return "", errors.New("manifest is missing metadata.name")
 	}
 
 	ns := strings.TrimSpace(namespace)
@@ -321,10 +321,10 @@ func (c *Client) PatchResource(gvr *GroupVersionResource, namespace, name, patch
 		return "", err
 	}
 	if strings.TrimSpace(name) == "" {
-		return "", fmt.Errorf("name is required")
+		return "", errors.New("name is required")
 	}
 	if strings.TrimSpace(patchJSON) == "" {
-		return "", fmt.Errorf("patch is required")
+		return "", errors.New("patch is required")
 	}
 
 	ctx, cancel := c.requestContext()
@@ -344,10 +344,10 @@ func (c *Client) PatchResource(gvr *GroupVersionResource, namespace, name, patch
 // whose role grants deployments/scale without full patch rights on deployments.
 func (c *Client) ScaleDeployment(namespace, name string, replicas int64) error {
 	if replicas < 0 {
-		return fmt.Errorf("replicas cannot be negative")
+		return errors.New("replicas cannot be negative")
 	}
 	if strings.TrimSpace(namespace) == "" || strings.TrimSpace(name) == "" {
-		return fmt.Errorf("namespace and name are required")
+		return errors.New("namespace and name are required")
 	}
 	target, _, err := resolve(c.dynamic, DeploymentsResource())
 	if err != nil {
@@ -377,7 +377,7 @@ func (c *Client) RestartDeployment(namespace, name string) error {
 // EventsForJSON lists events referring to a specific object.
 func (c *Client) EventsForJSON(namespace, involvedKind, involvedName string) (string, error) {
 	if strings.TrimSpace(involvedKind) == "" || strings.TrimSpace(involvedName) == "" {
-		return "", fmt.Errorf("involvedKind and involvedName are required")
+		return "", errors.New("involvedKind and involvedName are required")
 	}
 	opts := &ListOptions{
 		FieldSelector: fmt.Sprintf(

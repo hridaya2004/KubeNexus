@@ -46,10 +46,6 @@ import dev.hridaya.kubenexus.domain.resources.ResourceRepository
 import dev.hridaya.kubenexus.domain.settings.ThemePreferencesRepository
 import javax.inject.Singleton
 
-/**
- * Ignore unused warnings.
- */
-@Suppress("unused")
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class RepositoryModule {

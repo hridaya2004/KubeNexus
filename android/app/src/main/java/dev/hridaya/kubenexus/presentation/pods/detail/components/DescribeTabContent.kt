@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -106,11 +107,13 @@ fun DescribeTabContent(
             }
         }
 
-        if (details.events.isNotEmpty()) {
+        val events = details.events
+        if (events == null || events.isNotEmpty()) {
             item(key = "events", contentType = "events") {
                 SegmentedListSection(title = stringResource(R.string.common_events), modifier = Modifier.itemMotion()) {
-                    details.events.forEachIndexed { index, event ->
-                        EventCard(event, shape = segmentedShape(index, details.events.size))
+                    if (events == null) Text(stringResource(R.string.resources_couldnt_load))
+                    events?.forEachIndexed { index, event ->
+                        EventCard(event, shape = segmentedShape(index, events.size))
                     }
                 }
             }

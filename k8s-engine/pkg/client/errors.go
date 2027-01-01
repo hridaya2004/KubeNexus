@@ -15,10 +15,10 @@ func ErrorReason(err error) string {
 	return string(apierrors.ReasonForError(err))
 }
 
-// commandNotFound reports whether an exec failed because the container cannot run the
+// isCommandNotFound reports whether an exec failed because the container cannot run the
 // command. Runtimes say so with the exit codes a shell uses, 126 (cannot be run) and 127
 // (not found), or only in the text when the process never started.
-func commandNotFound(err error) bool {
+func isCommandNotFound(err error) bool {
 	var exit utilexec.ExitError
 	if errors.As(err, &exit) {
 		return exit.ExitStatus() == 126 || exit.ExitStatus() == 127

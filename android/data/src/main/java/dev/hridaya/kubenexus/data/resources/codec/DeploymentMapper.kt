@@ -46,7 +46,7 @@ internal fun DeploymentDto.toDeploymentSummary(): DeploymentSummary {
  * field-selected API call and is passed in rather than fetched here so a
  * failure fetching events cannot lose the primary payload.
  */
-internal fun DeploymentDto.toDeploymentDetails(events: List<EventDto> = emptyList()): DeploymentDetails {
+internal fun DeploymentDto.toDeploymentDetails(events: List<EventDto>? = emptyList()): DeploymentDetails {
     val namespace = metadata.namespaceOrDefault
     return DeploymentDetails(
         name = metadata.name,
@@ -63,7 +63,7 @@ internal fun DeploymentDto.toDeploymentDetails(events: List<EventDto> = emptyLis
         annotations = metadata.annotations,
         conditions = status.conditions.map { it.toDomain() },
         images = images(),
-        events = events.map { it.toEventSummary() },
+        events = events?.map { it.toEventSummary() },
     )
 }
 

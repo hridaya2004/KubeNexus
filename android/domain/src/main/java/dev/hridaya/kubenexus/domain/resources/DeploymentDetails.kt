@@ -44,5 +44,7 @@ data class DeploymentDetails(
     val annotations: Map<String, String>,
     val conditions: List<DeploymentCondition>,
     val images: List<String>,
-    val events: List<K8sEventSummary>,
+
+    /** Null when they could not be read. */
+    val events: List<K8sEventSummary>?,
 )

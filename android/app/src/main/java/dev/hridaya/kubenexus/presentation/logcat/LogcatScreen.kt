@@ -101,7 +101,6 @@ fun LogcatScreen(
     val scope = rememberCoroutineScope()
     var shouldWrapLines by rememberSaveable { mutableStateOf(false) }
 
-    // Scroll-aware bottom detection
     val isAtBottom by remember {
         derivedStateOf {
             val layoutInfo = listState.layoutInfo
@@ -196,7 +195,6 @@ fun LogcatScreen(
                 }
             }
 
-            // Floating Down Arrow Button to scroll to latest logs
             LogcatScrollToLatestButton(
                 isVisible = !isAtBottom && uiState.filteredLogs.isNotEmpty(),
                 onClick = {

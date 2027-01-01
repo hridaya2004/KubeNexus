@@ -30,7 +30,6 @@ internal fun TerminalKeysBar(
         if (modifiers.hasAny) onModifiersChange(TerminalModifiers())
     }
 
-    // Accessory keys bar (Virtual keys for ESC, TAB, CTRL, ALT, UP, DOWN, etc.)
     Row(
         modifier = modifier
             .fillMaxWidth()

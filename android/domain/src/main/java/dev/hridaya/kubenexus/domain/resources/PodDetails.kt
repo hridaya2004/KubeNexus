@@ -39,7 +39,8 @@ data class PodDetails(
     val containers: List<ContainerDetail> = emptyList(),
     val initContainers: List<ContainerDetail> = emptyList(),
     val conditions: List<PodConditionDetail> = emptyList(),
-    val events: List<PodEventDetail> = emptyList(),
+    /** Null when they could not be read. */
+    val events: List<PodEventDetail>? = emptyList(),
     val labels: Map<String, String> = emptyMap(),
     val annotations: Map<String, String> = emptyMap(),
     val volumes: List<String> = emptyList(),

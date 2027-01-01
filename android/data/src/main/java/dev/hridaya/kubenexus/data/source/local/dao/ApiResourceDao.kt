@@ -41,21 +41,18 @@ internal interface ApiResourceDao {
         val incomingIds = resources.map { it.id }.toSet()
         val idsToDelete = existingIds.filter { it !in incomingIds }
 
-        // Delete removed API resources in chunks
         if (idsToDelete.isNotEmpty()) {
             idsToDelete.chunked(chunkSize).forEach { chunk ->
                 deleteApiResourcesByIds(chunk)
             }
         }
 
-        // Upsert new or updated API resources in chunks
         if (resources.isNotEmpty()) {
             resources.chunked(chunkSize).forEach { chunk ->
                 insertApiResources(chunk)
             }
         }
 
-        // Record sync metadata timestamp
         insertSyncMetadata(
             SyncMetadataEntity(
                 key = "${clusterId}_api_resources",

@@ -122,7 +122,7 @@ func readTail(r io.Reader, limit int) (data []byte, truncated bool, err error) {
 // fails, or Cancel is called on the returned LogStream.
 func (c *Client) StartLogStream(namespace, podName, container string, tailLines int64, callback LogCallback) (*LogStream, error) {
 	if callback == nil {
-		return nil, fmt.Errorf("callback cannot be nil")
+		return nil, errors.New("callback cannot be nil")
 	}
 
 	opts := &corev1.PodLogOptions{

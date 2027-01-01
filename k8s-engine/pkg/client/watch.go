@@ -2,6 +2,7 @@ package client
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -44,7 +45,7 @@ func (w *Watch) Cancel() {
 // managedFields stripped, as in ListJSON.
 func (c *Client) StartWatch(gvr *GroupVersionResource, namespace, resourceVersion string, callback WatchCallback) (*Watch, error) {
 	if callback == nil {
-		return nil, fmt.Errorf("callback cannot be nil")
+		return nil, errors.New("callback cannot be nil")
 	}
 	target, resource, err := resolve(c.streamingDynamic, gvr)
 	if err != nil {

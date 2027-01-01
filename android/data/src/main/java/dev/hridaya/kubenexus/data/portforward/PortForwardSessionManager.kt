@@ -62,7 +62,7 @@ internal class PortForwardSessionManager @Inject constructor(
 
     /**
      * Status changes for handles not recorded yet. Go reports a forward's handle only when
-     * StartPortForward returns, so a tunnel that dies immediately can report its error or
+     * StartPortForward returns, so a tunnel that closes immediately can report its error or
      * stop before [addSession] runs; those are applied when the session is added.
      */
     private val earlyUpdates =

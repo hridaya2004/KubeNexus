@@ -95,6 +95,7 @@ fun ManageClustersScreen(
     ) { innerPadding ->
         if (uiState.clusters.isEmpty()) {
             EmptyClustersView(
+                hasLoadFailed = uiState.hasLoadFailed,
                 onAddClusterClick = onAddCluster,
                 modifier = Modifier
                     .fillMaxSize()

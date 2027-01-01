@@ -80,7 +80,7 @@ class PortForwardSessionManagerTest {
         }
 
     // Go reports readiness before StartPortForward returns the handle, and a tunnel that
-    // dies at once can report its error before the session is recorded. Neither may be lost.
+    // closes at once can report its error before the session is recorded. Neither may be lost.
     @Test
     fun `events that arrive before the session is recorded are applied to it`() =
         runTest(testDispatcher) {

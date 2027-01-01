@@ -76,7 +76,7 @@ func TestListAPIResourcesJSON_PassesThrough(t *testing.T) {
 	}
 }
 
-// One dead group version must not discard those that answered, as in kubectl.
+// One unavailable group version must not discard those that answered, as in kubectl.
 func TestListAPIResourcesJSON_PartialFailureKeepsResults(t *testing.T) {
 	mux := discoveryMux()
 	mux.HandleFunc("/apis/apps/v1", func(w http.ResponseWriter, _ *http.Request) {

@@ -60,7 +60,7 @@ internal class GenericResourceCodec(
     override fun toSummary(dto: GenericObjectDto): GenericObjectSummary =
         dto.metadata.toGenericSummary(namespaceOf(dto))
 
-    override fun toDetails(objectJson: String, events: List<EventDto>): GenericObjectDetails {
+    override fun toDetails(objectJson: String, events: List<EventDto>?): GenericObjectDetails {
         val root = parseObject(objectJson)
         val metadata = metadataOf(root)
         val text = root.stringMap(DATA).map { (key, value) ->

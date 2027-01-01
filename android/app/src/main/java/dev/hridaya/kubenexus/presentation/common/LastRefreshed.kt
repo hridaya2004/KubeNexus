@@ -4,7 +4,6 @@ import dev.hridaya.kubenexus.R
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Locale
 
 fun lastRefreshed(
@@ -27,7 +26,7 @@ fun lastRefreshed(
         // Cached data can be days old; a bare time of day would read as today.
         else -> uiText(
             R.string.common_refreshed_on,
-            DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).format(time),
+            formatDateTime(timestamp, zone),
         )
     }
 }

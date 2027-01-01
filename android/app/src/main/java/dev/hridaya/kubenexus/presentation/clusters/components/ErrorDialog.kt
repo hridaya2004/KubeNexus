@@ -40,7 +40,6 @@ import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
 
-@Suppress("DEPRECATION")
 @Composable
 fun ErrorDialog(
     data: ErrorDialogData,

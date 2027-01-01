@@ -15,6 +15,6 @@ internal object DeploymentCodec : JsonResourceCodec<DeploymentDto, DeploymentSum
 
     override fun toSummary(dto: DeploymentDto): DeploymentSummary = dto.toDeploymentSummary()
 
-    override fun toDetails(objectJson: String, events: List<EventDto>): DeploymentDetails =
+    override fun toDetails(objectJson: String, events: List<EventDto>?): DeploymentDetails =
         K8sJson.decodeFromString(DeploymentDto.serializer(), objectJson).toDeploymentDetails(events)
 }

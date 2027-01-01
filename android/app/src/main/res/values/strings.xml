@@ -322,6 +322,7 @@
     <string name="clusters_could_not_load_cluster_information">Couldn\'t load cluster information.</string>
     <string name="clusters_couldnt_clear_cached_data">Couldn\'t clear cached data.</string>
     <string name="clusters_couldnt_connect_check_the_kubeconfig">Couldn\'t connect. Check the kubeconfig and your network.</string>
+    <string name="clusters_couldnt_load_your_clusters">Couldn\'t load your clusters. Restart the app to try again.</string>
     <string name="clusters_couldnt_open_that_file">Couldn\'t open that file.</string>
     <string name="clusters_couldnt_read_that_file">Couldn\'t read that file: %1$s</string>
     <string name="clusters_couldnt_remove_the_cluster_check">Couldn\'t remove the cluster. Check your connection.</string>

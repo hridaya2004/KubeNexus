@@ -2,6 +2,7 @@ package dev.hridaya.kubenexus.presentation.deployments.detail.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -59,8 +60,13 @@ internal fun DeploymentDetailsSection(
             }
         }
 
-        if (details.events.isNotEmpty()) {
-            DeploymentEventsSection(events = details.events)
+        val events = details.events
+        if (events == null) {
+            SegmentedListSection(title = stringResource(R.string.common_events)) {
+                Text(stringResource(R.string.resources_couldnt_load))
+            }
+        } else if (events.isNotEmpty()) {
+            DeploymentEventsSection(events = events)
         }
     }
 }

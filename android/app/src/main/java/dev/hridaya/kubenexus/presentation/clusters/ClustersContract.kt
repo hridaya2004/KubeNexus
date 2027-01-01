@@ -24,6 +24,8 @@ data class ClusterInfoUiState(
 
 data class ClustersUiState(
     val isLoading: Boolean = true,
+    /** The saved clusters could not be read, so an empty [clusters] does not mean there are none. */
+    val hasLoadFailed: Boolean = false,
     val clusters: List<Cluster> = emptyList(),
     val activeCluster: Cluster? = null,
     val connectionStatus: ClusterConnectionStatus = ClusterConnectionStatus.OFFLINE,

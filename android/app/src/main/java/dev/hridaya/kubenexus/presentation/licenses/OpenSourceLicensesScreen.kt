@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.licenses
 
-import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -33,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,7 +42,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import com.mikepenz.aboutlibraries.ui.compose.android.produceLibraries
 import com.mikepenz.aboutlibraries.ui.compose.m3.LibrariesContainer
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibrariesDensity
@@ -52,10 +49,12 @@ import com.mikepenz.aboutlibraries.ui.compose.variant.LibrariesVariant
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryActionMode
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryDetailMode
 import dev.hridaya.kubenexus.R
+import dev.hridaya.kubenexus.presentation.common.LocalAppMessenger
 import dev.hridaya.kubenexus.presentation.common.components.AppLoadingIndicator
 import dev.hridaya.kubenexus.presentation.common.components.ScalingTopAppBar
 import dev.hridaya.kubenexus.presentation.common.components.collapsedAppBarScrollBehavior
 import dev.hridaya.kubenexus.presentation.common.components.excludingBottom
+import dev.hridaya.kubenexus.presentation.common.openUrl
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 
 private const val SOURCE_URL = "https://github.com/hridaya2004/kubenexus"
@@ -248,6 +247,7 @@ private fun KubeNexusOwnLicenseHeader(modifier: Modifier = Modifier) {
 @Composable
 private fun AttributionFooter(modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val messenger = LocalAppMessenger.current
 
     Column(
         modifier = modifier
@@ -272,15 +272,8 @@ private fun AttributionFooter(modifier: Modifier = Modifier) {
             )
         }
 
-        val openSource = remember { SOURCE_URL }
         TextButton(
-            onClick = {
-                val intent = Intent(
-                    Intent.ACTION_VIEW,
-                    openSource.toUri(),
-                )
-                runCatching { context.startActivity(intent) }
-            },
+            onClick = { context.openUrl(SOURCE_URL, messenger) },
             contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
             shapes = ButtonDefaults.shapes(),
         ) {

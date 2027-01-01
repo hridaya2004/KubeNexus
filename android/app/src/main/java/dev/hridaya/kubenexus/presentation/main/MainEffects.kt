@@ -16,6 +16,7 @@ import dev.hridaya.kubenexus.presentation.navigation.Destination
 import dev.hridaya.kubenexus.presentation.navigation.Screen
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -55,6 +56,7 @@ internal fun PublishLauncherShortcuts(clustersViewModel: ClustersViewModel) {
     val context = LocalContext.current
     LaunchedEffect(clustersViewModel) {
         clustersViewModel.loadedState
+            .filterNot { it.hasLoadFailed }
             .map { state -> state.clusters.map { it.id to it.name } }
             .distinctUntilChanged()
             .collect { publishLauncherShortcuts(context, it) }

@@ -20,6 +20,6 @@ internal object EventCodec : JsonResourceCodec<EventDto, EventSummary, K8sEventS
         event = dto.toEventSummary(),
     )
 
-    override fun toDetails(objectJson: String, events: List<EventDto>): K8sEventSummary =
+    override fun toDetails(objectJson: String, events: List<EventDto>?): K8sEventSummary =
         decodeObject(objectJson).summary.event
 }
