@@ -3,7 +3,7 @@
 
 Covers the Go engine (every linked module's license and NOTICE text, read from the modules
 themselves), the Kubernetes client libraries, and the pinned Ghostty and Zig versions. Every APK
-build runs it through the Makefile, and CI fails if the committed files are out of date.
+build through CMake runs it, and CI fails if the committed files are out of date.
 """
 
 import json
@@ -23,7 +23,7 @@ KUBERNETES = ("k8s.io/", "sigs.k8s.io/")
 
 
 def run(*args: str) -> str:
-    return subprocess.run(args, cwd=ENGINE, check=True, capture_output=True, text=True).stdout
+    return subprocess.run(args, cwd=ENGINE, check=True, stdout=subprocess.PIPE, text=True).stdout
 
 
 def module_dir(path: str, version: str) -> pathlib.Path:
