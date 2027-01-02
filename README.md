@@ -50,10 +50,12 @@ everything the app stores and sends.
 KubeNexus runs on Android 15 or newer, on `arm64-v8a` and `x86_64`. To build it you need:
 
 - the Android SDK with its command-line tools, at `~/Android/Sdk` or `$ANDROID_HOME`
-- a JDK to start Gradle
+- an Android SDK platform, API 35 or newer
+- a JDK, with `javac` and `jar` on the `PATH`
 - Go, at the version in [`k8s-engine/go.mod`](k8s-engine/go.mod)
 - Zig, at the version in [`libghostty/build.zig.zon`](libghostty/build.zig.zon)
-- CMake 3.20 or newer, Make and Python 3
+- CMake 3.20 or newer, Make, Python 3, `zip` and `unzip`
+- `clang-format`, for the `fmt` target only
 
 Then, with a device or emulator connected:
 
@@ -64,6 +66,13 @@ cmake --build build --target install-debug
 
 This also installs the pinned NDK, accepting its license for you, and builds the native libraries.
 Afterward the project opens in Android Studio as usual.
+
+Gradle and Android Studio don't build the native libraries. After you pull or edit `k8s-engine` or
+`libghostty`, run:
+
+```sh
+cmake --build build --target jni-go jni-zig
+```
 
 | Target | What it does |
 |---|---|

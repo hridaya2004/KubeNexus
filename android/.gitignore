@@ -1,4 +1,4 @@
-# Native libraries, built by `make jni`
+# Native libraries, built by the `jni-go` and `jni-zig` CMake targets
 data/libs/
 app/src/main/jniLibs/
 

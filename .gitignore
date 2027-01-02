@@ -55,6 +55,6 @@ libghostty/zig-out/
 .scratch/
 __pycache__/
 
-# AboutLibraries compliance report. Generated on demand by `make licenses`; the licenses that
+# AboutLibraries compliance report. Generated on demand by the `licenses` target; the licenses that
 # actually ship come from res/raw/aboutlibraries, produced during the Android build.
 legal/compliance/
