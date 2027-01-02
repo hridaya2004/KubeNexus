@@ -167,6 +167,28 @@ androidComponents {
     }
 }
 
+// Gradle does not build the native libraries, and would package the app without the missing ones.
+val nativeLibs = listOf("arm64-v8a", "x86_64").flatMap { abi ->
+    listOf("src/main/jniLibs/$abi/libghostty_jni.so") +
+        if (playRelease) {
+            listOf(
+                "src/play/jniLibs/$abi/libkubenexus_client.so",
+                "../argocd/src/main/jniLibs/$abi/libkubenexus_full.so",
+            )
+        } else {
+            emptyList()
+        }
+}.map { file(it) }
+val nativeTargets = if (playRelease) "jni-zig jni-go-play" else "jni-zig jni-go"
+tasks.named { it.startsWith("merge") && it.endsWith("NativeLibs") }.configureEach {
+    val libs = nativeLibs
+    val targets = nativeTargets
+    doFirst {
+        val missing = libs.filterNot { it.exists() }
+        check(missing.isEmpty()) { "Missing $missing. Run: cmake -B build && cmake --build build --target $targets" }
+    }
+}
+
 composeCompiler {
     stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("android/config/compose_stability.conf"))
 }
