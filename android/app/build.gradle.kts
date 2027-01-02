@@ -1,4 +1,6 @@
 import com.android.build.api.variant.BuildConfigField
+import com.mikepenz.aboutlibraries.plugin.DuplicateMode
+import com.mikepenz.aboutlibraries.plugin.StrictMode
 
 plugins {
     alias(libs.plugins.android.application)
@@ -183,7 +185,7 @@ aboutLibraries {
     }
 
     license {
-        strictMode = com.mikepenz.aboutlibraries.plugin.StrictMode.FAIL
+        strictMode = StrictMode.FAIL
 
         allowedLicenses.addAll(
             "Apache-2.0",
@@ -222,7 +224,7 @@ aboutLibraries {
     }
 
     library {
-        duplicationMode = com.mikepenz.aboutlibraries.plugin.DuplicateMode.MERGE
+        duplicationMode = DuplicateMode.MERGE
     }
 }
 
