@@ -1,5 +1,6 @@
 package dev.hridaya.kubenexus.presentation.clusters.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -394,10 +395,16 @@ private fun PrimaryAction(
     }
 
     val isTesting = testStatus == ClusterTestStatus.TESTING
+    val onCard = MaterialTheme.colorScheme.onPrimaryContainer
     OutlinedButton(
         onClick = onTestConnection,
         enabled = !isTesting,
         shapes = ButtonDefaults.shapes(),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = onCard,
+            disabledContentColor = onCard,
+        ),
+        border = BorderStroke(1.dp, onCard),
     ) {
         if (isTesting) {
             AppLoadingIndicator(
