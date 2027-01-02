@@ -10,6 +10,7 @@
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/android/app" />
+            <option value="$PROJECT_DIR$/android/baselineprofile" />
             <option value="$PROJECT_DIR$/android/core" />
             <option value="$PROJECT_DIR$/android/data" />
             <option value="$PROJECT_DIR$/android/domain" />
