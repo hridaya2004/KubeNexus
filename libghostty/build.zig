@@ -14,9 +14,9 @@ const abis = [_]Abi{
 pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
     const sysroot = b.option([]const u8, "sysroot", "NDK sysroot: <ndk>/toolchains/llvm/prebuilt/<host>/sysroot") orelse
-        std.debug.panic("missing -Dsysroot; build through `make jni`", .{});
+        std.debug.panic("missing -Dsysroot; build through `cmake --build build --target jni-zig`", .{});
     const api = b.option(u32, "api", "Android API level, the app's minSdk") orelse
-        std.debug.panic("missing -Dapi; build through `make jni`", .{});
+        std.debug.panic("missing -Dapi; build through `cmake --build build --target jni-zig`", .{});
 
     for (abis) |abi| {
         const lib = buildLibrary(b, abi, sysroot, api, optimize);

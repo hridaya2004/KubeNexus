@@ -4,6 +4,9 @@ set(ROOT ${CMAKE_CURRENT_LIST_DIR}/..)
 function(pinned file pattern out)
   file(READ ${ROOT}/${file} text)
   string(REGEX MATCH "${pattern}" _ "\n${text}")
+  if("${CMAKE_MATCH_1}" STREQUAL "")
+    message(FATAL_ERROR "No ${out} found in ${file}")
+  endif()
   set(${out} "${CMAKE_MATCH_1}" PARENT_SCOPE)
 endfunction()
 
@@ -21,7 +24,7 @@ set(ABIS arm64-v8a x86_64)
 
 if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
   list(JOIN ABIS " " abis)
-  foreach(line ndk=${NDK_VERSION} ndk_home=${ANDROID_NDK_HOME} min_sdk=${MIN_SDK} zig=${ZIG_VERSION}
+  foreach(line ndk=${NDK_VERSION} min_sdk=${MIN_SDK} zig=${ZIG_VERSION}
                java=${JAVA_VERSION} abis=${abis})
     execute_process(COMMAND ${CMAKE_COMMAND} -E echo ${line})
   endforeach()
