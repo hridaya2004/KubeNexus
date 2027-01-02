@@ -45,7 +45,7 @@ jobs:
           path: |
             build/native/${{ matrix.lib }}
             ${{ matrix.output }}
-          key: native-${{ matrix.lib }}-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'cmake/versions.cmake', 'gradle/libs.versions.toml', matrix.sources) }}
+          key: native-${{ matrix.lib }}-${{ runner.os }}-${{ steps.android.outputs.ndk }}-${{ steps.android.outputs.min_sdk }}-${{ hashFiles('CMakeLists.txt', 'cmake/versions.cmake', matrix.sources) }}
           restore-keys: |
             native-${{ matrix.lib }}-${{ runner.os }}-
 
@@ -54,7 +54,19 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version-file: k8s-engine/go.mod
-          cache-dependency-path: k8s-engine/go.sum
+          # A key of its own: the Go tests job would otherwise save its cache first, without the Android objects.
+          cache-dependency-path: |
+            k8s-engine/go.sum
+            CMakeLists.txt
+
+      - name: Check in-app licenses are current
+        if: matrix.lib == 'go'
+        run: |
+          cmake -B build && cmake --build build --target notices
+          if ! git diff --exit-code -- android/config; then
+            echo "::error::The in-app licenses are out of date. Run 'cmake --build build --target notices' and commit android/config."
+            exit 1
+          fi
 
       - name: Set up Zig
         if: matrix.lib == 'zig' && steps.library.outputs.cache-hit != 'true'
@@ -80,7 +92,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ matrix.play_output }}
-          key: native-go-play-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'cmake/versions.cmake', 'gradle/libs.versions.toml', matrix.sources) }}
+          key: native-go-play-${{ runner.os }}-${{ steps.android.outputs.ndk }}-${{ steps.android.outputs.min_sdk }}-${{ hashFiles('CMakeLists.txt', 'cmake/versions.cmake', matrix.sources) }}
 
       - name: Build Play engines
         if: matrix.lib == 'go' && inputs.play && steps.play.outputs.cache-hit != 'true'
@@ -94,15 +106,6 @@ jobs:
           path: ${{ matrix.play_output }}
           retention-days: 1
           if-no-files-found: error
-
-      - name: Check in-app licenses are current
-        if: matrix.lib == 'go'
-        run: |
-          cmake -B build && cmake --build build --target notices
-          if ! git diff --exit-code -- android/config; then
-            echo "::error::The in-app licenses are out of date. Run 'cmake --build build --target notices' and commit android/config."
-            exit 1
-          fi
 
       - name: Upload ${{ matrix.lib }} library
         uses: actions/upload-artifact@v7

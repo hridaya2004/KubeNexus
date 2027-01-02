@@ -1,7 +1,9 @@
 name: Set up Android NDK
-description: Reads the pinned versions and installs the pinned NDK, cached across runs.
+description: Reads the pinned versions and installs the pinned NDK if the runner image lacks it.
 
 outputs:
+  ndk:
+    value: ${{ steps.versions.outputs.ndk }}
   min_sdk:
     value: ${{ steps.versions.outputs.min_sdk }}
   zig:
@@ -18,12 +20,6 @@ runs:
       id: versions
       shell: bash
       run: cmake -P cmake/versions.cmake >> "$GITHUB_OUTPUT"
-
-    - name: Cache Android NDK
-      uses: actions/cache@v6
-      with:
-        path: ${{ steps.versions.outputs.ndk_home }}
-        key: ndk-${{ steps.versions.outputs.ndk }}-${{ runner.os }}
 
     - name: Install Android NDK
       shell: bash
