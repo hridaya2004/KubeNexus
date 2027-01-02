@@ -1,9 +1,7 @@
 package dev.hridaya.kubenexus.domain.portforward
 
-import javax.inject.Inject
-
 /** Reopens a stopped port-forward on the same local port and target. */
-class RestartPortForwardUseCase @Inject constructor(
+class RestartPortForwardUseCase(
     private val repository: PortForwardSessionRepository,
 ) {
     suspend operator fun invoke(handleId: String) = repository.restart(handleId)

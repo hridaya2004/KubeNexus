@@ -7,7 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dev.hridaya.kubenexus.domain.argocd.ManagedResource
 import dev.hridaya.kubenexus.domain.create.startDraft
 import dev.hridaya.kubenexus.domain.resources.GenericKind
@@ -39,6 +38,8 @@ import dev.hridaya.kubenexus.presentation.resources.list.ResourceListRoute
 import dev.hridaya.kubenexus.presentation.resources.list.ResourceListViewModel
 import dev.hridaya.kubenexus.presentation.services.detail.ServiceDetailRoute
 import dev.hridaya.kubenexus.presentation.services.detail.ServiceDetailViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /*
  * Maps resource screens to the composables that show them.
@@ -93,9 +94,7 @@ internal fun ResourceListDestination(
     modifier: Modifier = Modifier,
 ) {
     val presentation = customResources.presentationOf(screen.typeKey) ?: return
-    val viewModel: ResourceListViewModel = hiltViewModel(
-        creationCallback = { factory: ResourceListViewModel.Factory -> factory.create(presentation) },
-    )
+    val viewModel: ResourceListViewModel = koinViewModel { parametersOf(presentation) }
     ResourceListRoute(
         presentation = presentation,
         viewModel = viewModel,
@@ -137,14 +136,7 @@ internal fun ResourceDetailDestination(
 ) {
     when (screen.typeKey) {
         PODS -> {
-            val viewModel: PodDetailViewModel = hiltViewModel(
-                creationCallback = { factory: PodDetailViewModel.Factory ->
-                    factory.create(
-                        podName = screen.name,
-                        namespace = screen.namespace,
-                    )
-                },
-            )
+            val viewModel: PodDetailViewModel = koinViewModel { parametersOf(screen.name, screen.namespace) }
             var hasOpenedLogs by rememberSaveable { mutableStateOf(false) }
             LaunchedEffect(Unit) {
                 if (screen.shouldOpenLogs && !hasOpenedLogs) {
@@ -160,22 +152,14 @@ internal fun ResourceDetailDestination(
         }
 
         DEPLOYMENTS -> if (screen.shouldOpenLogs) {
-            val viewModel: DeploymentLogsViewModel = hiltViewModel(
-                creationCallback = { factory: DeploymentLogsViewModel.Factory ->
-                    factory.create(deploymentName = screen.name, namespace = screen.namespace)
-                },
-            )
+            val viewModel: DeploymentLogsViewModel = koinViewModel { parametersOf(screen.name, screen.namespace) }
             DeploymentLogsRoute(
                 viewModel = viewModel,
                 onNavigateBack = onNavigateBack,
                 modifier = modifier,
             )
         } else {
-            val viewModel: DeploymentDetailViewModel = hiltViewModel(
-                creationCallback = { factory: DeploymentDetailViewModel.Factory ->
-                    factory.create(deploymentName = screen.name, namespace = screen.namespace)
-                },
-            )
+            val viewModel: DeploymentDetailViewModel = koinViewModel { parametersOf(screen.name, screen.namespace) }
             DeploymentDetailRoute(
                 viewModel = viewModel,
                 onNavigateBack = onNavigateBack,
@@ -188,11 +172,7 @@ internal fun ResourceDetailDestination(
         }
 
         SERVICES -> {
-            val viewModel: ServiceDetailViewModel = hiltViewModel(
-                creationCallback = { factory: ServiceDetailViewModel.Factory ->
-                    factory.create(serviceName = screen.name, namespace = screen.namespace)
-                },
-            )
+            val viewModel: ServiceDetailViewModel = koinViewModel { parametersOf(screen.name, screen.namespace) }
             ServiceDetailRoute(
                 viewModel = viewModel,
                 onNavigateBack = onNavigateBack,
@@ -206,15 +186,9 @@ internal fun ResourceDetailDestination(
         else -> {
             val presentation =
                 customResources.presentationOf(screen.typeKey) as? GenericPresentation ?: return
-            val viewModel: GenericDetailViewModel = hiltViewModel(
-                creationCallback = { factory: GenericDetailViewModel.Factory ->
-                    factory.create(
-                        presentation.kind,
-                        namespace = screen.namespace,
-                        name = screen.name,
-                    )
-                },
-            )
+            val viewModel: GenericDetailViewModel = koinViewModel {
+                parametersOf(presentation.kind, screen.namespace, screen.name)
+            }
             GenericDetailRoute(
                 presentation = presentation,
                 viewModel = viewModel,
@@ -298,11 +272,7 @@ private fun ManifestEditorDestination(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val viewModel: ManifestEditorViewModel = hiltViewModel(
-        creationCallback = { factory: ManifestEditorViewModel.Factory ->
-            factory.create(kind = kind, namespace = namespace, name = name)
-        },
-    )
+    val viewModel: ManifestEditorViewModel = koinViewModel { parametersOf(kind, namespace, name) }
     LaunchedEffect(viewModel.effects) {
         viewModel.effects.collect { onDismiss() }
     }
@@ -318,11 +288,7 @@ private fun DataObjectEditorDestination(
     modifier: Modifier = Modifier,
 ) {
     val messenger = LocalAppMessenger.current
-    val viewModel: DataObjectEditorViewModel = hiltViewModel(
-        creationCallback = { factory: DataObjectEditorViewModel.Factory ->
-            factory.create(kind = kind, namespace = editNamespace, name = editName)
-        },
-    )
+    val viewModel: DataObjectEditorViewModel = koinViewModel { parametersOf(kind, editNamespace, editName) }
     LaunchedEffect(viewModel.effects) {
         viewModel.effects.collect { effect ->
             when (effect) {

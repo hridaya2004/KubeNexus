@@ -19,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
@@ -50,6 +49,8 @@ import dev.hridaya.kubenexus.presentation.services.detail.components.ServicePort
 import dev.hridaya.kubenexus.presentation.services.detail.components.ServicePortsCard
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun ServiceDetailRoute(
@@ -60,15 +61,9 @@ fun ServiceDetailRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val servicePortForwardViewModel: ServicePortForwardViewModel = hiltViewModel(
+    val servicePortForwardViewModel: ServicePortForwardViewModel = koinViewModel(
         key = "port_forward_service_${uiState.namespace}_${uiState.serviceName}",
-        creationCallback = { factory: ServicePortForwardViewModel.Factory ->
-            factory.create(
-                serviceName = uiState.serviceName,
-                namespace = uiState.namespace,
-            )
-        },
-    )
+    ) { parametersOf(uiState.serviceName, uiState.namespace) }
     val messenger = LocalAppMessenger.current
     LaunchedEffect(viewModel.effects) {
         viewModel.effects.collect { effect ->
@@ -79,7 +74,7 @@ fun ServiceDetailRoute(
         }
     }
     val portForwardUiState by servicePortForwardViewModel.uiState.collectAsStateWithLifecycle()
-    val portForwardSessionsViewModel: PortForwardSessionsViewModel = hiltViewModel()
+    val portForwardSessionsViewModel: PortForwardSessionsViewModel = koinViewModel()
     val requestNotificationPermission = rememberNotificationPermissionRequest()
 
     ServiceDetailScreen(

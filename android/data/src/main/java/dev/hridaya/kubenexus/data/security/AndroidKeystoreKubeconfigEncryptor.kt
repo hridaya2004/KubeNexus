@@ -6,14 +6,13 @@ import dev.hridaya.kubenexus.core.security.AesGcmKubeconfigEncryptor
 import java.security.KeyStore
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
-import javax.inject.Inject
 
 /**
  * Android Keystore-backed implementation of [KubeconfigEncryptor].
  *
  * Persists the AES-256 key inside hardware-backed Android KeyStore (TEE / StrongBox when available).
  */
-internal class AndroidKeystoreKubeconfigEncryptor @Inject constructor() : AesGcmKubeconfigEncryptor(
+internal class AndroidKeystoreKubeconfigEncryptor : AesGcmKubeconfigEncryptor(
     keyProvider = {
         getOrCreateSecretKey(DEFAULT_KEY_ALIAS, ANDROID_KEYSTORE_PROVIDER)
     },

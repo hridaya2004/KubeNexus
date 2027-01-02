@@ -1,9 +1,6 @@
 package dev.hridaya.kubenexus.data.logcat
 
-import dev.hridaya.kubenexus.core.di.ApplicationScope
 import dev.hridaya.kubenexus.domain.logcat.LogcatEntry
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
@@ -18,10 +15,9 @@ import kotlinx.coroutines.launch
  * It is started once at launch, so the Logcat screen opens onto everything logged since the
  * app began and only observes [logs]; opening or closing the screen starts and stops nothing.
  */
-@Singleton
-internal class LogcatCollector @Inject constructor(
+internal class LogcatCollector(
     private val localDataSource: LogcatLocalDataSource,
-    @param:ApplicationScope private val scope: CoroutineScope,
+    private val scope: CoroutineScope,
 ) {
     private val _logs = MutableStateFlow<List<LogcatEntry>>(emptyList())
     val logs: StateFlow<List<LogcatEntry>> = _logs.asStateFlow()

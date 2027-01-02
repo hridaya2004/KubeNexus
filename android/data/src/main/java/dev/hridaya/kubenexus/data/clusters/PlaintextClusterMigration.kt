@@ -2,10 +2,9 @@ package dev.hridaya.kubenexus.data.clusters
 
 import dev.hridaya.kubenexus.core.security.KubeconfigEncryptor
 import dev.hridaya.kubenexus.data.source.local.dao.ClusterDao
-import javax.inject.Inject
 
 /** Encrypts kubeconfigs stored by versions that kept them in plain text. */
-internal class PlaintextClusterMigration @Inject constructor(
+internal class PlaintextClusterMigration(
     private val clusterDao: ClusterDao,
     private val encryptor: KubeconfigEncryptor,
 ) {

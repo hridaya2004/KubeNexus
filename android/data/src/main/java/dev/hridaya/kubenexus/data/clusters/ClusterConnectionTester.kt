@@ -7,9 +7,8 @@ import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.security.LogSanitizer
 import dev.hridaya.kubenexus.data.nativebridge.KubeNexusNativeBridge
 import java.io.IOException
-import javax.inject.Inject
 
-internal open class ClusterConnectionTester @Inject constructor(
+internal open class ClusterConnectionTester(
     private val nativeBridge: KubeNexusNativeBridge,
 ) {
     companion object {

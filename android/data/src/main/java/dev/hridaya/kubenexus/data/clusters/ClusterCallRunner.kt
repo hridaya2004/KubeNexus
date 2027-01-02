@@ -9,14 +9,13 @@ import dev.hridaya.kubenexus.core.common.result.catchingResult
 import dev.hridaya.kubenexus.core.security.KubeconfigEncryptor
 import dev.hridaya.kubenexus.core.security.LogSanitizer
 import dev.hridaya.kubenexus.data.source.local.dao.ClusterDao
-import javax.inject.Inject
 import kotlinx.coroutines.withContext
 
 /**
  * Runs native bridge calls against a cluster: looks the cluster up, decrypts its
  * kubeconfig, hops to the IO dispatcher, then catches, sanitizes and logs failures.
  */
-internal class ClusterCallRunner @Inject constructor(
+internal class ClusterCallRunner(
     private val clusterDao: ClusterDao,
     private val encryptor: KubeconfigEncryptor,
     private val dispatcherProvider: DispatcherProvider,

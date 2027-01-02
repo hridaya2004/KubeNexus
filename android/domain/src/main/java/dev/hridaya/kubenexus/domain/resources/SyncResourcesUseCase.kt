@@ -1,10 +1,9 @@
 package dev.hridaya.kubenexus.domain.resources
 
 import dev.hridaya.kubenexus.core.common.result.Result
-import javax.inject.Inject
 
 /** Lists one resource kind now, refreshing what [ObserveResourcesUseCase] shows and reporting failure. */
-class SyncResourcesUseCase @Inject constructor(
+class SyncResourcesUseCase(
     private val resourceRepository: ResourceRepository,
 ) {
     suspend operator fun invoke(

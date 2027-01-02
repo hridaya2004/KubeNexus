@@ -31,7 +31,6 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.presentation.argocd.install.LocalArgoCdInstaller
 import dev.hridaya.kubenexus.presentation.clusters.ClustersUiAction
@@ -57,6 +56,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 internal fun MainTopLevelScaffold(
@@ -68,7 +68,7 @@ internal fun MainTopLevelScaffold(
     tabStateHolder: SaveableStateHolder,
     modifier: Modifier = Modifier,
 ) {
-    val favoritesViewModel: FavoritesViewModel = hiltViewModel()
+    val favoritesViewModel: FavoritesViewModel = koinViewModel()
     val argoCdInstaller = LocalArgoCdInstaller.current
     val currentDestination = navigation.currentDestination
 
@@ -212,7 +212,7 @@ internal fun MainTopLevelScaffold(
                         }
 
                         Destination.Settings -> {
-                            val settingsViewModel: SettingsViewModel = hiltViewModel()
+                            val settingsViewModel: SettingsViewModel = koinViewModel()
                             val logPasteSettings by settingsViewModel.logPasteSettings.collectAsStateWithLifecycle()
                             SettingsScreen(
                                 logPasteSettings = logPasteSettings,

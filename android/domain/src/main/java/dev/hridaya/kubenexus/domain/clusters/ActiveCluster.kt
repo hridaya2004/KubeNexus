@@ -5,9 +5,6 @@ import dev.hridaya.kubenexus.core.common.network.NetworkMonitor
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.common.result.flatMap
-import dev.hridaya.kubenexus.core.di.ApplicationScope
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,8 +33,7 @@ data class ActiveClusterState(
  * The status is checked when another cluster becomes active and when the network returns, and
  * follows from every [refresh] and [test] of the active cluster.
  */
-@Singleton
-class ActiveCluster @Inject constructor(
+class ActiveCluster(
     private val getActiveCluster: GetActiveClusterUseCase,
     private val setActiveCluster: SetActiveClusterUseCase,
     private val testConnection: TestClusterConnectionUseCase,
@@ -45,7 +41,7 @@ class ActiveCluster @Inject constructor(
     private val refreshWorkloads: RefreshWorkloadsUseCase,
     private val networkMonitor: NetworkMonitor,
     private val dispatcherProvider: DispatcherProvider,
-    @param:ApplicationScope private val scope: CoroutineScope,
+    private val scope: CoroutineScope,
 ) {
     private val _state = MutableStateFlow(ActiveClusterState())
     val state: StateFlow<ActiveClusterState> = _state.asStateFlow()

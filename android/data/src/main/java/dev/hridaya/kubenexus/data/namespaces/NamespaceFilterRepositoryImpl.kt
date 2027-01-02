@@ -9,8 +9,6 @@ import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.data.source.local.readablePreferences
 import dev.hridaya.kubenexus.domain.namespaces.NamespaceFilter
 import dev.hridaya.kubenexus.domain.namespaces.NamespaceFilterRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -20,8 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
 /** Pins and the system switch live in DataStore per cluster; the selection stays in memory. */
-@Singleton
-internal class NamespaceFilterRepositoryImpl @Inject constructor(
+internal class NamespaceFilterRepositoryImpl(
     private val dataStore: DataStore<Preferences>,
     private val dispatcherProvider: DispatcherProvider,
 ) : NamespaceFilterRepository {

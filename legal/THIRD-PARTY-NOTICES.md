@@ -101,7 +101,7 @@ These are under the Apache License 2.0:
 
 - AndroidX and Jetpack Compose
 - Kotlin standard library, coroutines and serialization
-- Dagger Hilt and `javax.inject`
+- Koin
 - snakeyaml-engine
 - AboutLibraries
 - Material Symbols icons

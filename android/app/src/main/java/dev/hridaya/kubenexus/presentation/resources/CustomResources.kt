@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.presentation.resources
 
-import dev.hridaya.kubenexus.core.di.ApplicationScope
 import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
 import dev.hridaya.kubenexus.domain.explore.ApiResource
 import dev.hridaya.kubenexus.domain.explore.GetApiResourcesUseCase
@@ -11,8 +10,6 @@ import dev.hridaya.kubenexus.domain.resources.ResourceType
 import dev.hridaya.kubenexus.presentation.common.uiText
 import dev.hridaya.kubenexus.presentation.resources.kinds.GenericPresentation
 import dev.hridaya.kubenexus.ui.icons.AppIcons
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -77,12 +74,11 @@ fun genericPresentations(apiResources: List<ApiResource>): List<GenericPresentat
  * whenever the cluster changes, brings in ones installed since. A failed refresh keeps the cache.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-@Singleton
-class CustomResourceCatalog @Inject constructor(
+class CustomResourceCatalog(
     activeCluster: ActiveCluster,
     getApiResources: GetApiResourcesUseCase,
     private val refreshStale: RefreshStaleApiResourcesUseCase,
-    @ApplicationScope scope: CoroutineScope,
+    scope: CoroutineScope,
 ) {
     private val clusterId = activeCluster.state.map { it.cluster?.id }.distinctUntilChanged()
 

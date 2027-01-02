@@ -6,8 +6,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.hilt)
     alias(libs.plugins.aboutLibraries)
     alias(libs.plugins.androidx.baselineprofile)
 }
@@ -309,20 +307,15 @@ dependencies {
     implementation(libs.play.feature.delivery)
     implementation(libs.play.feature.delivery.ktx)
 
-    // Hilt (app still needs @HiltAndroidApp processor)
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
-    constraints {
-        // Workaround for Hilt lagging behind Kotlin, remove once fixed: https://github.com/google/dagger/issues/5415
-        ksp(libs.kotlin.metadata.jvm)
-    }
-    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.koin.android)
+    implementation(libs.koin.compose.viewmodel)
 
     testImplementation(testFixtures(project(":core")))
     testImplementation(testFixtures(project(":domain")))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.json)
+    testImplementation(libs.koin.test)
     testImplementation(libs.konsist)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.leakcanary)

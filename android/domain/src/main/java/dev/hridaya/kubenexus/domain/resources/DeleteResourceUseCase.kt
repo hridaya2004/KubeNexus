@@ -2,10 +2,9 @@ package dev.hridaya.kubenexus.domain.resources
 
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
-import javax.inject.Inject
 
 /** Deletes one object from the cluster. */
-class DeleteResourceUseCase @Inject constructor(
+class DeleteResourceUseCase(
     private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(

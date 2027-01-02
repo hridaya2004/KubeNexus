@@ -4,14 +4,13 @@ import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.resources.ResourceChangeRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceType
-import javax.inject.Inject
 
 /**
  * Creates the object that a [ManifestDraft] describes, in two steps on purpose: [invoke] takes the
  * manifest the user reviewed rather than the draft, so the cluster can never receive anything
  * other than what they confirmed.
  */
-class CreateResourceUseCase @Inject constructor(
+class CreateResourceUseCase(
     private val changes: ResourceChangeRepository,
 ) {
     /** The manifest of [draft] to review. Only a draft without errors has one. */

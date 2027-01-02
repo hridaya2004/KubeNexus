@@ -9,12 +9,9 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
 import dev.hridaya.kubenexus.domain.portforward.PortForwardSessionStatus
-import javax.inject.Inject
-import javax.inject.Singleton
 
 internal const val ACTION_SHOW_PORT_FORWARDS = "dev.hridaya.kubenexus.action.SHOW_PORT_FORWARDS"
 
@@ -23,9 +20,8 @@ internal const val ACTION_SHOW_PORT_FORWARDS = "dev.hridaya.kubenexus.action.SHO
  * port-forwarding sessions, ensuring visibility and user control even when
  * the application transitions into the background.
  */
-@Singleton
-class PortForwardNotificationManager @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+class PortForwardNotificationManager(
+    private val context: Context,
 ) {
     private val notificationManager = NotificationManagerCompat.from(context)
 

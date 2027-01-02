@@ -8,7 +8,6 @@ import dev.hridaya.kubenexus.domain.logcat.LogcatEntry
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicLong
 import java.util.regex.Pattern
-import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
@@ -38,7 +37,7 @@ internal interface LogcatLocalDataSource {
     suspend fun clearLogs()
 }
 
-internal class DefaultLogcatLocalDataSource @Inject constructor(private val dispatcherProvider: DispatcherProvider) :
+internal class DefaultLogcatLocalDataSource(private val dispatcherProvider: DispatcherProvider) :
     LogcatLocalDataSource {
 
     private val entryIdSequence = AtomicLong(1L)

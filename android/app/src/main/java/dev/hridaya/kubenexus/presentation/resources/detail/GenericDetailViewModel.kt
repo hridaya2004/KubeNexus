@@ -2,10 +2,6 @@ package dev.hridaya.kubenexus.presentation.resources.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -36,11 +32,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** The detail screen of any kind declared with `ResourceKinds.generic`. */
-@HiltViewModel(assistedFactory = GenericDetailViewModel.Factory::class)
-class GenericDetailViewModel @AssistedInject constructor(
-    @Assisted private val kind: ResourceKind<GenericObjectSummary, GenericObjectDetails>,
-    @Assisted("namespace") private val namespace: String,
-    @Assisted("name") private val name: String,
+class GenericDetailViewModel(
+    private val kind: ResourceKind<GenericObjectSummary, GenericObjectDetails>,
+    private val namespace: String,
+    private val name: String,
     private val activeCluster: ActiveCluster,
     detailLoaders: DetailLoaders,
     private val explainResource: ExplainResourceUseCase,
@@ -52,15 +47,6 @@ class GenericDetailViewModel @AssistedInject constructor(
     private val setNodeCordoned: SetNodeCordonedUseCase,
     dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(
-            kind: ResourceKind<GenericObjectSummary, GenericObjectDetails>,
-            @Assisted("namespace") namespace: String,
-            @Assisted("name") name: String,
-        ): GenericDetailViewModel
-    }
 
     private val _uiState =
         MutableStateFlow(

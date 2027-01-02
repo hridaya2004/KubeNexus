@@ -33,7 +33,6 @@ import dev.hridaya.kubenexus.domain.argocd.ArgoCdSession
 import dev.hridaya.kubenexus.domain.argocd.ArgoResourceDiff
 import dev.hridaya.kubenexus.domain.argocd.ManagedResource
 import dev.hridaya.kubenexus.domain.argocd.SyncOptions
-import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -60,8 +59,8 @@ internal data class StoredArgoCdSession(
     val trustedCertificate: String? = null,
 )
 
-internal class ArgoCdRepositoryImpl @Inject constructor(
-    @param:ArgoCdPreferences private val dataStore: DataStore<Preferences>,
+internal class ArgoCdRepositoryImpl(
+    private val dataStore: DataStore<Preferences>,
     private val encryptor: KubeconfigEncryptor,
     private val bridge: ArgoCdBridge,
     private val dispatcherProvider: DispatcherProvider,

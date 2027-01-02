@@ -20,7 +20,6 @@ import java.net.URL
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.util.UUID
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -48,7 +47,7 @@ internal class PasteRequest(
  * (https://pinnwand.readthedocs.io), rustbin and wastebin (https://github.com/matze/wastebin)
  * servers. A paste is shown to anyone with its link.
  */
-internal class LogPasteRepositoryImpl @Inject constructor(
+internal class LogPasteRepositoryImpl(
     private val dataStore: DataStore<Preferences>,
     private val dispatcherProvider: DispatcherProvider,
 ) : LogPasteRepository {

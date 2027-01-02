@@ -6,14 +6,13 @@ import dev.hridaya.kubenexus.core.common.result.onSuccess
 import dev.hridaya.kubenexus.domain.resources.NamespaceScope
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceRepository
-import javax.inject.Inject
 
 /**
  * Scales a Deployment, then relists the Deployments of its namespace
  * so lists show the new replica count. A failed refresh does not fail the
  * scale; the list just stays stale until its next sync.
  */
-class ScaleDeploymentUseCase @Inject constructor(
+class ScaleDeploymentUseCase(
     private val deploymentRepository: DeploymentRepository,
     private val resourceRepository: ResourceRepository,
 ) {

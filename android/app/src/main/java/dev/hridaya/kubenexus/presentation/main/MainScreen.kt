@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.presentation.argocd.install.LocalArgoCdInstaller
 import dev.hridaya.kubenexus.presentation.argocd.install.rememberArgoCdInstaller
@@ -38,6 +37,7 @@ import dev.hridaya.kubenexus.presentation.home.HomeViewModel
 import dev.hridaya.kubenexus.presentation.navigation.Screen
 import dev.hridaya.kubenexus.presentation.portforward.sessions.PortForwardSessionsViewModel
 import dev.hridaya.kubenexus.presentation.portforward.sessions.rememberPortForwardSessionsState
+import org.koin.compose.viewmodel.koinViewModel
 
 /** The root of the app: the open screen, with what any screen can show over it. */
 @Composable
@@ -48,9 +48,9 @@ fun MainScreen(
     onLaunchRequestHandled: () -> Unit = {},
 ) {
     val resources = LocalResources.current
-    val homeViewModel: HomeViewModel = hiltViewModel()
-    val addClusterViewModel: AddClusterViewModel = hiltViewModel()
-    val portForwardSessionsViewModel: PortForwardSessionsViewModel = hiltViewModel()
+    val homeViewModel: HomeViewModel = koinViewModel()
+    val addClusterViewModel: AddClusterViewModel = koinViewModel()
+    val portForwardSessionsViewModel: PortForwardSessionsViewModel = koinViewModel()
     val portForwardSessionsState by rememberPortForwardSessionsState(portForwardSessionsViewModel)
     val navigation = rememberMainNavigation()
     val messenger = remember { AppMessenger() }

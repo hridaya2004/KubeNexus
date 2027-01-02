@@ -1,9 +1,8 @@
 package dev.hridaya.kubenexus.domain.explore
 
 import dev.hridaya.kubenexus.core.common.result.Result
-import javax.inject.Inject
 
-class ExplainResourceUseCase @Inject constructor(
+class ExplainResourceUseCase(
     private val exploreRepository: ExploreRepository,
 ) {
     suspend operator fun invoke(

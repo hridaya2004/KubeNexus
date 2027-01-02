@@ -2,10 +2,6 @@ package dev.hridaya.kubenexus.presentation.deployments.logs
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.core.common.result.flatMap
 import dev.hridaya.kubenexus.core.common.result.map
@@ -20,23 +16,14 @@ import dev.hridaya.kubenexus.presentation.logs.LogReader
 import dev.hridaya.kubenexus.presentation.logs.LogSource
 
 /** The logs of every container a Deployment runs, in one view. */
-@HiltViewModel(assistedFactory = DeploymentLogsViewModel.Factory::class)
-class DeploymentLogsViewModel @AssistedInject constructor(
-    @Assisted("deploymentName") val deploymentName: String,
-    @Assisted("namespace") val namespace: String,
+class DeploymentLogsViewModel(
+    val deploymentName: String,
+    val namespace: String,
     activeCluster: ActiveCluster,
     logReaders: LogReader.Factory,
     private val describeResource: DescribeResourceUseCase,
     private val listResources: ListResourcesUseCase,
 ) : ViewModel() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(
-            @Assisted("deploymentName") deploymentName: String,
-            @Assisted("namespace") namespace: String,
-        ): DeploymentLogsViewModel
-    }
 
     val logs = logReaders.create(viewModelScope) { clusterId ->
         listPods(clusterId).map(::sourcesOf)

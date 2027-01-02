@@ -2,7 +2,6 @@ package dev.hridaya.kubenexus.presentation.logcat
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -17,7 +16,6 @@ import dev.hridaya.kubenexus.domain.logs.UploadLogsUseCase
 import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.uiText
 import java.util.Date
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -29,8 +27,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-@HiltViewModel
-class LogcatViewModel @Inject constructor(
+class LogcatViewModel(
     private val getLogcatStream: GetLogcatStreamUseCase,
     private val dumpLogcat: DumpLogcatUseCase,
     private val clearLogcat: ClearLogcatUseCase,

@@ -2,7 +2,6 @@ package dev.hridaya.kubenexus.presentation.favorites
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.domain.favorites.AddFavoriteResourceUseCase
 import dev.hridaya.kubenexus.domain.favorites.MoveFavoriteResourceUseCase
@@ -12,7 +11,6 @@ import dev.hridaya.kubenexus.presentation.resources.CustomResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.Favorite
 import dev.hridaya.kubenexus.presentation.resources.ResourceCatalog
 import dev.hridaya.kubenexus.presentation.resources.allWith
-import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -20,8 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-class FavoritesViewModel @Inject constructor(
+class FavoritesViewModel(
     private val observeFavoriteResources: ObserveFavoriteResourcesUseCase,
     private val addFavoriteResource: AddFavoriteResourceUseCase,
     private val removeFavoriteResource: RemoveFavoriteResourceUseCase,

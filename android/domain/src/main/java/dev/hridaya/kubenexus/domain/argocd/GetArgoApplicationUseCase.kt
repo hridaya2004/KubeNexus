@@ -1,9 +1,8 @@
 package dev.hridaya.kubenexus.domain.argocd
 
 import dev.hridaya.kubenexus.core.common.result.Result
-import javax.inject.Inject
 
-class GetArgoApplicationUseCase @Inject constructor(
+class GetArgoApplicationUseCase(
     private val repository: ArgoCdRepository,
 ) {
     suspend operator fun invoke(

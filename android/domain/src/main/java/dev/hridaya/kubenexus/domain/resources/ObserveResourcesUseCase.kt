@@ -1,6 +1,5 @@
 package dev.hridaya.kubenexus.domain.resources
 
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -8,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
  * listed, then again on every change the cluster reports. Collect it only while
  * the list is on screen, since each collector holds a watch open.
  */
-class ObserveResourcesUseCase @Inject constructor(
+class ObserveResourcesUseCase(
     private val resourceRepository: ResourceRepository,
 ) {
     operator fun <S : KubeObjectSummary> invoke(

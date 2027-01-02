@@ -2,10 +2,9 @@ package dev.hridaya.kubenexus.domain.resources
 
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
-import javax.inject.Inject
 
 /** Creates an object that holds key/value data, such as a ConfigMap or a Secret. */
-class CreateDataObjectUseCase @Inject constructor(
+class CreateDataObjectUseCase(
     private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(

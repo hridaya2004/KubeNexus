@@ -14,7 +14,6 @@ import dev.hridaya.kubenexus.domain.resources.ObserveResourcesUseCase
 import dev.hridaya.kubenexus.domain.resources.Pod
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.presentation.common.onReconnected
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,7 +46,7 @@ fun <D : Any> DetailState<D>.after(result: Result<D>): DetailState<D> = when (re
 }
 
 /** Makes the [DetailLoader] of an object of any kind. */
-class DetailLoaders @Inject constructor(
+class DetailLoaders(
     internal val activeCluster: ActiveCluster,
     internal val describeResource: DescribeResourceUseCase,
     internal val observeResources: ObserveResourcesUseCase,

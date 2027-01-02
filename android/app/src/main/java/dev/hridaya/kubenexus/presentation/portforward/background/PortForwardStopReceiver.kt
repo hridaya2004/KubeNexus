@@ -3,16 +3,16 @@ package dev.hridaya.kubenexus.presentation.portforward.background
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import dagger.hilt.android.AndroidEntryPoint
 import dev.hridaya.kubenexus.domain.portforward.StopAllPortForwardsUseCase
-import javax.inject.Inject
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 /** Closes every port forward when "Stop" is tapped on the notification. */
-@AndroidEntryPoint
-class PortForwardStopReceiver : BroadcastReceiver() {
+class PortForwardStopReceiver :
+    BroadcastReceiver(),
+    KoinComponent {
 
-    @Inject
-    lateinit var stopAllPortForwards: StopAllPortForwardsUseCase
+    private val stopAllPortForwards: StopAllPortForwardsUseCase by inject()
 
     override fun onReceive(context: Context, intent: Intent) = stopAllPortForwards()
 }

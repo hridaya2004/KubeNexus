@@ -1,10 +1,9 @@
 package dev.hridaya.kubenexus.domain.resources
 
 import dev.hridaya.kubenexus.core.common.result.Result
-import javax.inject.Inject
 
 /** The events about one object, newest first. */
-class GetEventsUseCase @Inject constructor(
+class GetEventsUseCase(
     private val resourceRepository: ResourceRepository,
 ) {
     suspend operator fun invoke(

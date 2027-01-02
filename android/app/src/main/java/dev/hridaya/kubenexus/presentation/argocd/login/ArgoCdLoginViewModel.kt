@@ -2,7 +2,6 @@ package dev.hridaya.kubenexus.presentation.argocd.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdCredentials
@@ -13,7 +12,6 @@ import dev.hridaya.kubenexus.domain.argocd.CheckArgoCdServerUseCase
 import dev.hridaya.kubenexus.domain.argocd.LoginToArgoCdUseCase
 import dev.hridaya.kubenexus.domain.argocd.LoginToArgoCdWithSsoUseCase
 import dev.hridaya.kubenexus.domain.argocd.ObserveArgoCdSessionUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -26,8 +24,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Signs in to an Argo CD server. The password and the token live only here, never in saved state. */
-@HiltViewModel
-class ArgoCdLoginViewModel @Inject constructor(
+class ArgoCdLoginViewModel(
     private val observeSession: ObserveArgoCdSessionUseCase,
     private val checkServer: CheckArgoCdServerUseCase,
     private val login: LoginToArgoCdUseCase,

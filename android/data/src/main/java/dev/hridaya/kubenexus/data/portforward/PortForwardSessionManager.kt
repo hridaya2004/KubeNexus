@@ -2,7 +2,6 @@ package dev.hridaya.kubenexus.data.portforward
 
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
-import dev.hridaya.kubenexus.core.di.ApplicationScope
 import dev.hridaya.kubenexus.data.clusters.ResolvedCluster
 import dev.hridaya.kubenexus.data.nativebridge.KubeNexusNativeBridge
 import dev.hridaya.kubenexus.data.nativebridge.PodTunnel
@@ -11,8 +10,6 @@ import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
 import dev.hridaya.kubenexus.domain.portforward.PortForwardKeepAlive
 import dev.hridaya.kubenexus.domain.portforward.PortForwardSessionStatus
 import dev.hridaya.kubenexus.domain.portforward.ServiceForward
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,10 +30,9 @@ import kotlinx.coroutines.withContext
  * forward lifecycles and notifying subscribers of state transitions (ready, error,
  * stopped).
  */
-@Singleton
-internal class PortForwardSessionManager @Inject constructor(
+internal class PortForwardSessionManager(
     private val nativeBridge: KubeNexusNativeBridge,
-    @param:ApplicationScope private val externalScope: CoroutineScope,
+    private val externalScope: CoroutineScope,
     private val dispatcherProvider: DispatcherProvider,
     private val keepAlive: PortForwardKeepAlive,
     private val undoWindow: UndoWindow,

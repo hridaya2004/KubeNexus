@@ -6,12 +6,11 @@ import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.logcat.LogcatEntry
 import dev.hridaya.kubenexus.domain.logcat.LogcatRepository
 import java.io.IOException
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
-internal class LogcatRepositoryImpl @Inject constructor(
+internal class LogcatRepositoryImpl(
     private val localDataSource: LogcatLocalDataSource,
     private val collector: LogcatCollector,
     private val dispatcherProvider: DispatcherProvider,

@@ -1,8 +1,6 @@
 package dev.hridaya.kubenexus.domain.favorites
 
-import javax.inject.Inject
-
-class MoveFavoriteResourceUseCase @Inject constructor(
+class MoveFavoriteResourceUseCase(
     private val repository: FavoriteResourcesRepository,
 ) {
     suspend operator fun invoke(typeKey: String, toIndex: Int) =

@@ -4,7 +4,6 @@ import android.content.Context
 import argocd.Argocd
 import argocd.Client
 import argocd.SSOLogin
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.argocd.ArgoApplicationId
@@ -14,12 +13,9 @@ import dev.hridaya.kubenexus.domain.argocd.ArgoCdSignInOptions
 import dev.hridaya.kubenexus.domain.argocd.ArgoCdUntrustedCertificate
 import dev.hridaya.kubenexus.domain.argocd.ManagedResource
 import dev.hridaya.kubenexus.domain.argocd.SyncOptions
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class ArgoCdBridgeImpl @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+internal class ArgoCdBridgeImpl(
+    private val context: Context,
 ) : ArgoCdBridge {
 
     /** The library talks to itself over a socket file, which it can only create here. */

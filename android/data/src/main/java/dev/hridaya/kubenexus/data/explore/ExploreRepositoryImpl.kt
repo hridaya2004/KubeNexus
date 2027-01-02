@@ -29,14 +29,13 @@ import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-internal class ExploreRepositoryImpl @Inject constructor(
+internal class ExploreRepositoryImpl(
     private val clusterCalls: ClusterCallRunner,
     private val apiResourceDao: ApiResourceDao,
     private val explainedResourceDao: ExplainedResourceDao,

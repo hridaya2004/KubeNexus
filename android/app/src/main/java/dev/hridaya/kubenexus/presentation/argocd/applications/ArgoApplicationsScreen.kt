@@ -31,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.argocd.ApplicationSource
@@ -72,6 +71,7 @@ import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceCard
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListNoMatch
 import dev.hridaya.kubenexus.ui.icons.AppIcons
 import dev.hridaya.kubenexus.ui.theme.KubeNexusTheme
+import org.koin.compose.viewmodel.koinViewModel
 
 /** The applications of an Argo CD server, or the way to sign in to one. */
 @Composable
@@ -102,7 +102,7 @@ fun ArgoApplicationsRoute(
         )
 
         else -> ArgoCdLoginRoute(
-            viewModel = hiltViewModel(),
+            viewModel = koinViewModel(),
             onNavigateBack = onNavigateBack,
             modifier = modifier,
         )

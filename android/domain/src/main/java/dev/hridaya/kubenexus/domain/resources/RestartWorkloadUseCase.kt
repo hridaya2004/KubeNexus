@@ -3,13 +3,12 @@ package dev.hridaya.kubenexus.domain.resources
 import dev.hridaya.kubenexus.core.common.result.Result
 import java.time.Instant
 import java.time.temporal.ChronoUnit
-import javax.inject.Inject
 
 /**
  * Has the cluster replace the Pods of a StatefulSet or DaemonSet, the way `kubectl rollout
  * restart` does: by noting the time in the Pod template.
  */
-class RestartWorkloadUseCase @Inject constructor(
+class RestartWorkloadUseCase(
     private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(

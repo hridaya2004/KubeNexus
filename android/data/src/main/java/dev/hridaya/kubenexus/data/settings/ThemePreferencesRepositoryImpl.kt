@@ -2,10 +2,9 @@ package dev.hridaya.kubenexus.data.settings
 
 import dev.hridaya.kubenexus.domain.settings.ThemeMode
 import dev.hridaya.kubenexus.domain.settings.ThemePreferencesRepository
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 
-internal class ThemePreferencesRepositoryImpl @Inject constructor(
+internal class ThemePreferencesRepositoryImpl(
     private val localDataSource: ThemePreferencesLocalDataSource,
 ) : ThemePreferencesRepository {
     override fun getThemeModeStream(): Flow<ThemeMode> = localDataSource.getThemeModeStream()

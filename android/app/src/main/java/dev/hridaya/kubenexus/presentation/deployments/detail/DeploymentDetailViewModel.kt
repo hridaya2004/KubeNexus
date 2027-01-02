@@ -2,10 +2,6 @@ package dev.hridaya.kubenexus.presentation.deployments.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -30,10 +26,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Detail screen for one Deployment and its pods, from where it is scaled, restarted or deleted. */
-@HiltViewModel(assistedFactory = DeploymentDetailViewModel.Factory::class)
-class DeploymentDetailViewModel @AssistedInject constructor(
-    @Assisted("deploymentName") val deploymentName: String,
-    @Assisted("namespace") val namespace: String,
+class DeploymentDetailViewModel(
+    val deploymentName: String,
+    val namespace: String,
     private val activeCluster: ActiveCluster,
     detailLoaders: DetailLoaders,
     private val listResources: ListResourcesUseCase,
@@ -42,14 +37,6 @@ class DeploymentDetailViewModel @AssistedInject constructor(
     private val restartDeploymentUseCase: RestartDeploymentUseCase,
     dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(
-            @Assisted("deploymentName") deploymentName: String,
-            @Assisted("namespace") namespace: String,
-        ): DeploymentDetailViewModel
-    }
 
     private val _uiState = MutableStateFlow(
         DeploymentDetailUiState(

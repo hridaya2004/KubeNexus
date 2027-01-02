@@ -14,10 +14,9 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceType
 import java.time.Instant
-import javax.inject.Inject
 
 /** The single [ResourceChangeRepository] implementation for every kind. */
-internal class ResourceChangeRepositoryImpl @Inject constructor(
+internal class ResourceChangeRepositoryImpl(
     private val clusterCalls: ClusterCallRunner,
     private val nativeBridge: KubeNexusNativeBridge,
     private val codecs: ResourceCodecRegistry,

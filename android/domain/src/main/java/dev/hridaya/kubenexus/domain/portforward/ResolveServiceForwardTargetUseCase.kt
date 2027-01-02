@@ -7,7 +7,6 @@ import dev.hridaya.kubenexus.domain.resources.PodStatus
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceRepository
 import dev.hridaya.kubenexus.domain.resources.ServiceDetails
-import javax.inject.Inject
 
 /**
  * Resolves a concrete pod name and numeric container port destination for
@@ -18,7 +17,7 @@ import javax.inject.Inject
  * targetPort, which may be a number or the name of one of that pod's container
  * ports.
  */
-class ResolveServiceForwardTargetUseCase @Inject constructor(
+class ResolveServiceForwardTargetUseCase(
     private val resourceRepository: ResourceRepository,
 ) {
     suspend operator fun invoke(

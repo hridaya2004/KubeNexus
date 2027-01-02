@@ -5,7 +5,6 @@ import dev.hridaya.kubenexus.domain.namespaces.NamespaceRepository
 import dev.hridaya.kubenexus.domain.resources.NamespaceScope
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceRepository
-import javax.inject.Inject
 
 /**
  * Refreshes the cluster overview shown on Home: the namespace list every filter
@@ -15,7 +14,7 @@ import javax.inject.Inject
  * that answers for pods but not namespaces (a namespaced role, say) is still
  * usable.
  */
-class RefreshWorkloadsUseCase @Inject constructor(
+class RefreshWorkloadsUseCase(
     private val namespaceRepository: NamespaceRepository,
     private val resourceRepository: ResourceRepository,
 ) {

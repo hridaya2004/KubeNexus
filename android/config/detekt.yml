@@ -67,7 +67,9 @@ complexity:
     excludes: ['**/test/**']
     ignoreAnnotated: ['Composable']
   LongParameterList:
-    ignoreAnnotated: ['Composable', 'Inject', 'AssistedInject', 'Provides']
+    ignoreAnnotated: ['Composable']
+    # Koin calls the constructors, and a screen can need many use cases.
+    allowedConstructorParameters: 13
     ignoreDefaultParameters: true
   TooManyFunctions:
     excludes: ['**/test/**', '**/testFixtures/**']

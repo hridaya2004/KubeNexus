@@ -83,10 +83,9 @@ Room, DataStore, Compose, Compose Material3, Compose Adaptive, Window Size
 Class) ................................. Apache License 2.0
 Kotlin standard library, coroutines,
   kotlinx.serialization ................... Apache License 2.0
-Dagger Hilt ............................. Apache License 2.0
+Koin .................................... Apache License 2.0
 LeakCanary .............................. Apache License 2.0 (debug builds only)
 snakeyaml-engine, AboutLibraries ........ Apache License 2.0
-javax.inject ............................ Apache License 2.0
 Material Symbols icons (Google) .......... Apache License 2.0
 
 The app contains no advertising, analytics, or crash-reporting SDKs.

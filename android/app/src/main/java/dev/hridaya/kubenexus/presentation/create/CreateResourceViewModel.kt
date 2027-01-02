@@ -2,10 +2,6 @@ package dev.hridaya.kubenexus.presentation.create
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -33,9 +29,8 @@ import kotlinx.coroutines.launch
  * Creates one object in the active cluster: fill in the form that [blank] starts, review its
  * manifest, then apply exactly that text.
  */
-@HiltViewModel(assistedFactory = CreateResourceViewModel.Factory::class)
-class CreateResourceViewModel @AssistedInject constructor(
-    @Assisted blank: ManifestDraft,
+class CreateResourceViewModel(
+    blank: ManifestDraft,
     private val activeCluster: ActiveCluster,
     private val getNamespaces: GetNamespacesUseCase,
     private val createNewNamespace: CreateNamespaceUseCase,
@@ -43,11 +38,6 @@ class CreateResourceViewModel @AssistedInject constructor(
     private val getResourceSchema: GetResourceSchemaUseCase,
     private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(blank: ManifestDraft): CreateResourceViewModel
-    }
 
     private val cluster = activeCluster.state.value.cluster
 

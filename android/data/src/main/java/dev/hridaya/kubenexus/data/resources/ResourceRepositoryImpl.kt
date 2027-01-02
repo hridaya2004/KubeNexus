@@ -29,7 +29,6 @@ import dev.hridaya.kubenexus.domain.resources.ResourceKinds
 import dev.hridaya.kubenexus.domain.resources.ResourceRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceType
 import dev.hridaya.kubenexus.domain.resources.podIntermediates
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,7 +52,7 @@ import kotlinx.serialization.json.jsonPrimitive
  * only moves JSON between the bridge and those codecs. Nothing about a resource
  * is stored: [observe] lists and then watches the cluster, see [LiveListFollower].
  */
-internal class ResourceRepositoryImpl @Inject constructor(
+internal class ResourceRepositoryImpl(
     private val clusterCalls: ClusterCallRunner,
     private val nativeBridge: KubeNexusNativeBridge,
     private val codecs: ResourceCodecRegistry,

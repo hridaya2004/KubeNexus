@@ -5,18 +5,14 @@ import dev.hridaya.kubenexus.domain.resources.GenericKind
 import dev.hridaya.kubenexus.domain.resources.ResourceKind
 import dev.hridaya.kubenexus.domain.resources.ResourceType
 import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Looks up the [ResourceCodec] for a kind, or for a manifest's apiVersion and kind.
  *
- * Codecs are contributed into a Hilt set (see `ResourceCodecModule`), so adding
- * a kind never edits this class.
+ * Codecs are listed in `ResourceCodecs.kt`, so adding a kind never edits this class.
  */
-@Singleton
-internal class ResourceCodecRegistry @Inject constructor(
-    codecs: Set<@JvmSuppressWildcards ResourceCodec<*, *>>,
+internal class ResourceCodecRegistry(
+    codecs: Set<ResourceCodec<*, *>>,
 ) {
 
     private val codecsByType: Map<ResourceType, ResourceCodec<*, *>> =

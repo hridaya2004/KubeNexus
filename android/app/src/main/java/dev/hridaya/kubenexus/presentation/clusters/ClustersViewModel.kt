@@ -3,7 +3,6 @@ package dev.hridaya.kubenexus.presentation.clusters
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
@@ -20,7 +19,6 @@ import dev.hridaya.kubenexus.domain.clusters.GetClustersUseCase
 import dev.hridaya.kubenexus.domain.clusters.UpdateClusterNameUseCase
 import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.uiText
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -41,8 +39,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** The saved clusters and everything that can be done with one, for every screen that shows them. */
-@HiltViewModel
-class ClustersViewModel @Inject constructor(
+class ClustersViewModel(
     private val activeCluster: ActiveCluster,
     private val getClusters: GetClustersUseCase,
     private val getClusterInfo: GetClusterInfoUseCase,

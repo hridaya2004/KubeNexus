@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntryDecorator
@@ -49,6 +48,8 @@ import dev.hridaya.kubenexus.presentation.logcat.LogcatRoute
 import dev.hridaya.kubenexus.presentation.logcat.LogcatViewModel
 import dev.hridaya.kubenexus.presentation.namespaces.NamespaceResourcesDestination
 import dev.hridaya.kubenexus.presentation.navigation.Screen
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /** The tabs and the screens opened over them. */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
@@ -166,7 +167,7 @@ internal fun MainNavDisplay(
 
             entry<Screen.ApiResources> {
                 ClustersLoadedGate(areClustersLoaded) {
-                    val exploreViewModel: ExploreViewModel = hiltViewModel()
+                    val exploreViewModel: ExploreViewModel = koinViewModel()
                     ExploreRoute(
                         viewModel = exploreViewModel,
                         onNavigateBack = navigation::back,
@@ -180,7 +181,7 @@ internal fun MainNavDisplay(
                     detailPlaceholder = { DetailPlaceholder() },
                 ),
             ) {
-                val applicationsViewModel: ArgoApplicationsViewModel = hiltViewModel()
+                val applicationsViewModel: ArgoApplicationsViewModel = koinViewModel()
                 ArgoApplicationsRoute(
                     viewModel = applicationsViewModel,
                     onNavigateBack = navigation::back,
@@ -192,11 +193,9 @@ internal fun MainNavDisplay(
             }
 
             entry<Screen.ArgoApplication>(metadata = ListDetailSceneStrategy.detailPane()) { screen ->
-                val applicationViewModel: ArgoApplicationViewModel = hiltViewModel(
-                    creationCallback = { factory: ArgoApplicationViewModel.Factory ->
-                        factory.create(ArgoApplicationId(screen.namespace, screen.name))
-                    },
-                )
+                val applicationViewModel: ArgoApplicationViewModel = koinViewModel {
+                    parametersOf(ArgoApplicationId(screen.namespace, screen.name))
+                }
                 val clusters by clustersViewModel.uiState.collectAsStateWithLifecycle()
                 ArgoApplicationRoute(
                     viewModel = applicationViewModel,
@@ -219,7 +218,7 @@ internal fun MainNavDisplay(
 
             entry<Screen.Logcat> {
                 ClustersLoadedGate(areClustersLoaded) {
-                    val logcatViewModel: LogcatViewModel = hiltViewModel()
+                    val logcatViewModel: LogcatViewModel = koinViewModel()
                     LogcatRoute(
                         viewModel = logcatViewModel,
                         onNavigateBack = navigation::back,

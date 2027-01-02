@@ -11,7 +11,6 @@ import client.ListOptions
 import client.LogCallback
 import client.PortForwardCallback
 import client.WatchCallback
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -34,8 +33,6 @@ import dev.hridaya.kubenexus.domain.resources.ResourceType
 import go.Seq
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Concrete implementation of [KubeNexusNativeBridge] that bridges calls to the Go
@@ -45,9 +42,8 @@ import javax.inject.Singleton
  * `deleteResource` methods and is decoded here with kotlinx.serialization: a
  * JSON payload costs one JNI crossing regardless of size.
  */
-@Singleton
-internal class KubeNexusNativeBridgeImpl @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+internal class KubeNexusNativeBridgeImpl(
+    private val context: Context,
     private val jsonParser: NativeBridgeJsonParser = NativeBridgeJsonParser(),
 ) : KubeNexusNativeBridge {
 

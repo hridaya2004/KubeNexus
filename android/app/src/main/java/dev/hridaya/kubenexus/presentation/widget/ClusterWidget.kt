@@ -17,9 +17,8 @@ import dev.hridaya.kubenexus.domain.settings.ObserveThemeSettingsUseCase
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
 import dev.hridaya.kubenexus.presentation.resources.ResourceRow
 import dev.hridaya.kubenexus.presentation.resources.kinds.troubled
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
+import org.koin.core.component.get
 
 data class ClusterPods(
     /** Null when no cluster is active. */
@@ -28,8 +27,7 @@ data class ClusterPods(
     val troubled: List<ResourceRow>? = null,
 )
 
-@Singleton
-class ClusterPodsSource @Inject constructor(
+class ClusterPodsSource(
     private val getActiveCluster: GetActiveClusterUseCase,
     private val observeNamespaceFilter: ObserveNamespaceFilterUseCase,
     private val listResources: ListResourcesUseCase,
@@ -58,7 +56,7 @@ class ClusterWidget :
             ).troubled(emptySet()),
         ),
     ) {
-    override fun source(dependencies: WidgetEntryPoint) = dependencies.clusterPods()
+    override fun source() = get<ClusterPodsSource>()
 
     @Composable
     override fun Content(state: WidgetUiState<ClusterPods>) {

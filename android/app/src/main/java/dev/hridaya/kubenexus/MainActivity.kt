@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -19,8 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import dagger.hilt.android.AndroidEntryPoint
-import dev.hridaya.kubenexus.core.di.ApplicationScope
 import dev.hridaya.kubenexus.domain.settings.ObserveThemeSettingsUseCase
 import dev.hridaya.kubenexus.domain.settings.SetAmoledDarkUseCase
 import dev.hridaya.kubenexus.domain.settings.SetDynamicColorUseCase
@@ -40,34 +37,27 @@ import dev.hridaya.kubenexus.ui.theme.LocalOnThemeModeChange
 import dev.hridaya.kubenexus.ui.theme.LocalThemeMode
 import dev.hridaya.kubenexus.ui.theme.applyToSystem
 import dev.hridaya.kubenexus.ui.theme.isDark
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    @Inject
-    lateinit var observeThemeSettings: ObserveThemeSettingsUseCase
+    private val observeThemeSettings: ObserveThemeSettingsUseCase by inject()
 
-    @Inject
-    lateinit var setThemeMode: SetThemeModeUseCase
+    private val setThemeMode: SetThemeModeUseCase by inject()
 
-    @Inject
-    lateinit var setAmoledDark: SetAmoledDarkUseCase
+    private val setAmoledDark: SetAmoledDarkUseCase by inject()
 
-    @Inject
-    lateinit var setDynamicColor: SetDynamicColorUseCase
+    private val setDynamicColor: SetDynamicColorUseCase by inject()
 
-    @Inject
-    lateinit var widgetUpdater: WidgetUpdater
+    private val widgetUpdater: WidgetUpdater by inject()
 
-    @Inject
-    @ApplicationScope
-    lateinit var applicationScope: CoroutineScope
+    private val applicationScope: CoroutineScope by inject()
 
-    private val clustersViewModel: ClustersViewModel by viewModels()
+    private val clustersViewModel: ClustersViewModel by viewModel()
 
     private var launchRequest by mutableStateOf<LaunchRequest?>(null)
 

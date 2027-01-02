@@ -47,8 +47,7 @@ class NamingTest {
 
     @Test
     fun `view models and only view models end in ViewModel`() {
-        classes.filter { it.hasParentWithName("ViewModel") || it.hasAnnotationWithName("HiltViewModel") }
-            .assertTrue { it.hasNameEndingWith("ViewModel") }
+        classes.filter { it.hasParentWithName("ViewModel") }.assertTrue { it.hasNameEndingWith("ViewModel") }
         classes.withNameEndingWith("ViewModel").assertTrue { it.hasParentWithName("ViewModel") }
     }
 
@@ -64,14 +63,12 @@ class NamingTest {
     }
 
     @Test
-    fun `Room, Hilt and JSON types carry their role as a suffix`() {
+    fun `Room and JSON types carry their role as a suffix`() {
         typesWithSupertypes.filter { it.hasAnnotationWithName("Dao") }.assertTrue { it.name.endsWith("Dao") }
         classes.filter { it.hasAnnotationWithName("Entity") }.assertTrue {
             it.hasNameEndingWith("Entity") && it.residesInPackage("..entity..")
         }
         classes.filter { it.hasAnnotationWithName("Database") }.assertTrue { it.hasNameEndingWith("Database") }
-        (typesWithSupertypes + production.objects()).filter { it.hasAnnotationWithName("Module") }
-            .assertTrue { it.name.endsWith("Module") }
         classes.filter { it.residesInPackage("..remote.dto..") }.assertTrue { it.hasNameEndingWith("Dto") }
     }
 

@@ -6,16 +6,13 @@ import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.domain.explore.ResourceField
 import dev.hridaya.kubenexus.domain.explore.SchemaNode
 import dev.hridaya.kubenexus.domain.explore.SchemaType
-import javax.inject.Inject
-import javax.inject.Singleton
 import org.json.JSONArray
 import org.json.JSONObject
 
 /**
  * Transforms raw JSON payloads from the native Go runtime into domain models.
  */
-@Singleton
-internal class NativeBridgeJsonParser @Inject constructor() {
+internal class NativeBridgeJsonParser {
 
     /**
      * Parses the discovery payload of `Client.listAPIResourcesJSON()`: an array

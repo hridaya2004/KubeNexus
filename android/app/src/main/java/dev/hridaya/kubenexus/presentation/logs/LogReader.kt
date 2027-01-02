@@ -1,8 +1,5 @@
 package dev.hridaya.kubenexus.presentation.logs
 
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.network.NetworkMonitor
@@ -50,9 +47,9 @@ fun interface LogSources {
  * Streamed lines appear in the order they arrive. Only the newest [MAX_LOG_LINES] are kept.
  * A lost network ends a stream, and when it returns, logs that were on screen are read again.
  */
-class LogReader @AssistedInject constructor(
-    @Assisted private val scope: CoroutineScope,
-    @Assisted private val sources: LogSources,
+class LogReader(
+    private val scope: CoroutineScope,
+    private val sources: LogSources,
     private val activeCluster: ActiveCluster,
     private val getPodLogs: GetPodLogsUseCase,
     private val streamPodLogs: StreamPodLogsUseCase,
@@ -62,7 +59,6 @@ class LogReader @AssistedInject constructor(
     private val dispatcherProvider: DispatcherProvider,
 ) {
 
-    @AssistedFactory
     fun interface Factory {
         fun create(scope: CoroutineScope, sources: LogSources): LogReader
     }

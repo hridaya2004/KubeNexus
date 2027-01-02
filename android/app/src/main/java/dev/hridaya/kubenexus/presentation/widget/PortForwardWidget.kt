@@ -17,33 +17,40 @@ import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.provideContent
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.domain.portforward.ActivePortForwardSession
+import dev.hridaya.kubenexus.domain.portforward.ObservePortForwardSessionsUseCase
 import dev.hridaya.kubenexus.domain.portforward.PortForwardSessionStatus
+import dev.hridaya.kubenexus.domain.portforward.StopPortForwardUseCase
+import dev.hridaya.kubenexus.domain.settings.ObserveThemeSettingsUseCase
 import dev.hridaya.kubenexus.domain.settings.ThemeSettings
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
 import dev.hridaya.kubenexus.presentation.portforward.background.ACTION_SHOW_PORT_FORWARDS
 import kotlinx.coroutines.flow.first
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 
 private val HANDLE_ID = ActionParameters.Key<String>("handle_id")
 
 /** The open tunnels. They live in this process, so it shows them as they are instead of refreshing. */
-class PortForwardWidget : GlanceAppWidget() {
+class PortForwardWidget :
+    GlanceAppWidget(),
+    KoinComponent {
 
     override val sizeMode = SizeMode.Responsive(setOf(SQUARE, WIDE, LIST))
     override val previewSizeMode = SizeMode.Responsive(setOf(LIST))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val dependencies = widgetDependencies(context)
-        val themeSettings = dependencies.observeThemeSettings()()
+        val themeSettings = get<ObserveThemeSettingsUseCase>()()
+        val portForwards = get<ObservePortForwardSessionsUseCase>()()
         val firstTheme = themeSettings.first()
         provideContent {
             val theme by remember { themeSettings }.collectAsState(firstTheme)
-            val sessions by dependencies.observePortForwards()().collectAsState()
+            val sessions by portForwards.collectAsState()
             PortForwardWidgetContent(theme, sessions.filter { it.isActive })
         }
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        val theme = widgetDependencies(context).observeThemeSettings()().first()
+        val theme = get<ObserveThemeSettingsUseCase>()().first()
         val sessions = listOf("web" to 8080, "grafana" to 3000).map { (service, port) ->
             ActivePortForwardSession(
                 handleId = service,
@@ -96,10 +103,12 @@ class PortForwardWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget = PortForwardWidget()
 }
 
-class StopPortForwardAction : ActionCallback {
+class StopPortForwardAction :
+    ActionCallback,
+    KoinComponent {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val handleId = parameters[HANDLE_ID] ?: return
-        val _ = widgetDependencies(context).stopPortForward()(handleId)
+        val _ = get<StopPortForwardUseCase>()(handleId)
         // The tunnel may be long gone with the process that held it.
         PortForwardWidget().update(context, glanceId)
     }

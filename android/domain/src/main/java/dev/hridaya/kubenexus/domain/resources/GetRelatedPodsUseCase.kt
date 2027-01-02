@@ -1,10 +1,9 @@
 package dev.hridaya.kubenexus.domain.resources
 
 import dev.hridaya.kubenexus.core.common.result.Result
-import javax.inject.Inject
 
 /** The pods an object runs. */
-class GetRelatedPodsUseCase @Inject constructor(
+class GetRelatedPodsUseCase(
     private val resourceRepository: ResourceRepository,
 ) {
     suspend operator fun invoke(

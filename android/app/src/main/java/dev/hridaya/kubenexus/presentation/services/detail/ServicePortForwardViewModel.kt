@@ -2,13 +2,8 @@ package dev.hridaya.kubenexus.presentation.services.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.flatMap
-import dev.hridaya.kubenexus.core.di.ApplicationScope
 import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
 import dev.hridaya.kubenexus.domain.portforward.ObservePortForwardSessionsUseCase
 import dev.hridaya.kubenexus.domain.portforward.ResolveServiceForwardTargetUseCase
@@ -25,25 +20,16 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel(assistedFactory = ServicePortForwardViewModel.Factory::class)
-class ServicePortForwardViewModel @AssistedInject constructor(
-    @Assisted("serviceName") private val serviceName: String,
-    @Assisted("namespace") private val namespace: String,
+class ServicePortForwardViewModel(
+    private val serviceName: String,
+    private val namespace: String,
     observeSessions: ObservePortForwardSessionsUseCase,
     private val resolveServiceForwardTargetUseCase: ResolveServiceForwardTargetUseCase,
     private val startServicePortForward: StartServicePortForwardUseCase,
     private val activeCluster: ActiveCluster,
-    @param:ApplicationScope private val externalScope: CoroutineScope,
+    private val externalScope: CoroutineScope,
     private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(
-            @Assisted("serviceName") serviceName: String,
-            @Assisted("namespace") namespace: String,
-        ): ServicePortForwardViewModel
-    }
 
     private val _uiState = MutableStateFlow(PortForwardUiState())
     val uiState: StateFlow<PortForwardUiState> = _uiState.asStateFlow()

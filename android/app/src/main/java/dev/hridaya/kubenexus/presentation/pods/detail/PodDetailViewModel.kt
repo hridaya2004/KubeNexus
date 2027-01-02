@@ -3,11 +3,6 @@ package dev.hridaya.kubenexus.presentation.pods.detail
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.network.NetworkMonitor
@@ -45,10 +40,9 @@ private const val METRICS_POLL_INTERVAL_MS = 5_000L
  */
 private const val METRICS_MAX_BACKOFF_MS = 160_000L
 
-@HiltViewModel(assistedFactory = PodDetailViewModel.Factory::class)
-class PodDetailViewModel @AssistedInject constructor(
-    @Assisted("podName") private val podName: String,
-    @Assisted("namespace") private val namespace: String,
+class PodDetailViewModel(
+    private val podName: String,
+    private val namespace: String,
     private val activeCluster: ActiveCluster,
     detailLoaders: DetailLoaders,
     private val getPodMetrics: GetPodMetricsUseCase,
@@ -57,16 +51,8 @@ class PodDetailViewModel @AssistedInject constructor(
     logReaders: LogReader.Factory,
     private val networkMonitor: NetworkMonitor,
     private val dispatcherProvider: DispatcherProvider,
-    @ApplicationContext context: Context,
+    context: Context,
 ) : ViewModel() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(
-            @Assisted("podName") podName: String,
-            @Assisted("namespace") namespace: String,
-        ): PodDetailViewModel
-    }
 
     val terminalEngine = GhosttyTerminalEngine()
 

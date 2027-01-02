@@ -2,10 +2,6 @@ package dev.hridaya.kubenexus.presentation.argocd.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.AppError
@@ -44,9 +40,8 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 /** One Argo CD application, from where it is synced, rolled back and compared with its source. */
-@HiltViewModel(assistedFactory = ArgoApplicationViewModel.Factory::class)
-class ArgoApplicationViewModel @AssistedInject constructor(
-    @Assisted private val id: ArgoApplicationId,
+class ArgoApplicationViewModel(
+    private val id: ArgoApplicationId,
     private val getApplication: GetArgoApplicationUseCase,
     private val syncApplication: SyncArgoApplicationUseCase,
     private val rollbackApplication: RollbackArgoApplicationUseCase,
@@ -54,11 +49,6 @@ class ArgoApplicationViewModel @AssistedInject constructor(
     private val getResourceDiff: GetArgoResourceDiffUseCase,
     private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(id: ArgoApplicationId): ArgoApplicationViewModel
-    }
 
     private val _uiState = MutableStateFlow(ArgoApplicationUiState(id))
     val uiState: StateFlow<ArgoApplicationUiState> = _uiState.asStateFlow()

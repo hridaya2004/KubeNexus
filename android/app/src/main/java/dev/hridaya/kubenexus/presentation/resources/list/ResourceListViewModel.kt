@@ -2,10 +2,6 @@ package dev.hridaya.kubenexus.presentation.resources.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.network.NetworkMonitor
@@ -51,9 +47,8 @@ import kotlinx.coroutines.launch
  * own only while it shows nothing; after that, only on [ResourceListUiAction.Refresh].
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-@HiltViewModel(assistedFactory = ResourceListViewModel.Factory::class)
-class ResourceListViewModel @AssistedInject constructor(
-    @Assisted private val presentation: ResourcePresentation<*>,
+class ResourceListViewModel(
+    private val presentation: ResourcePresentation<*>,
     activeCluster: ActiveCluster,
     private val observeResources: ObserveResourcesUseCase,
     private val observeLiveIssue: ObserveLiveIssueUseCase,
@@ -67,11 +62,6 @@ class ResourceListViewModel @AssistedInject constructor(
     private val networkMonitor: NetworkMonitor,
     private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(presentation: ResourcePresentation<*>): ResourceListViewModel
-    }
 
     private val clusterId = activeCluster.state.value.cluster?.id
     private val isNamespaced = presentation.isNamespaced

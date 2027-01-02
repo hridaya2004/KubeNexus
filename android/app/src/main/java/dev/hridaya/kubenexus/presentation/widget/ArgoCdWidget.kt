@@ -16,9 +16,8 @@ import dev.hridaya.kubenexus.presentation.argocd.label
 import dev.hridaya.kubenexus.presentation.argocd.tone
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
 import dev.hridaya.kubenexus.presentation.main.ACTION_OPEN_ARGO_CD
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
+import org.koin.core.component.get
 
 sealed interface ArgoCdContent {
     data object NotInstalled : ArgoCdContent
@@ -29,8 +28,7 @@ sealed interface ArgoCdContent {
     data class Troubled(val applications: List<ArgoApplication>) : ArgoCdContent
 }
 
-@Singleton
-class ArgoCdSource @Inject constructor(
+class ArgoCdSource(
     private val observeSession: ObserveArgoCdSessionUseCase,
     private val getApplications: GetArgoApplicationsUseCase,
     observeThemeSettings: ObserveThemeSettingsUseCase,
@@ -69,7 +67,7 @@ class ArgoCdWidget :
             ),
         ),
     ) {
-    override fun source(dependencies: WidgetEntryPoint) = dependencies.argoCd()
+    override fun source() = get<ArgoCdSource>()
 
     @Composable
     override fun Content(state: WidgetUiState<ArgoCdContent>) {

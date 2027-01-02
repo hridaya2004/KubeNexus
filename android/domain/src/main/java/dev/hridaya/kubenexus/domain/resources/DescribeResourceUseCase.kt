@@ -1,10 +1,9 @@
 package dev.hridaya.kubenexus.domain.resources
 
 import dev.hridaya.kubenexus.core.common.result.Result
-import javax.inject.Inject
 
 /** Describes one object, including its best-effort events. */
-class DescribeResourceUseCase @Inject constructor(
+class DescribeResourceUseCase(
     private val resourceRepository: ResourceRepository,
 ) {
     suspend operator fun <D : Any> invoke(

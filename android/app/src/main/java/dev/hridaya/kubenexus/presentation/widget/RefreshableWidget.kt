@@ -12,12 +12,6 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.provideContent
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
-import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
-import dev.hridaya.kubenexus.domain.portforward.ObservePortForwardSessionsUseCase
-import dev.hridaya.kubenexus.domain.portforward.StopPortForwardUseCase
 import dev.hridaya.kubenexus.domain.settings.ObserveThemeSettingsUseCase
 import dev.hridaya.kubenexus.domain.settings.ThemeSettings
 import kotlinx.coroutines.coroutineScope
@@ -28,6 +22,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 
 internal val SQUARE = DpSize(100.dp, 60.dp)
 internal val WIDE = DpSize(220.dp, 60.dp)
@@ -65,18 +61,20 @@ abstract class WidgetSource<T>(private val observeThemeSettings: ObserveThemeSet
 }
 
 /** A widget that reads a server, with [sample] shown in the widget picker. */
-abstract class RefreshableWidget<T>(private val sample: T) : GlanceAppWidget() {
+abstract class RefreshableWidget<T>(private val sample: T) :
+    GlanceAppWidget(),
+    KoinComponent {
 
     override val sizeMode = SizeMode.Responsive(setOf(SQUARE, WIDE, LIST))
     override val previewSizeMode = SizeMode.Responsive(setOf(LIST))
 
-    protected abstract fun source(dependencies: WidgetEntryPoint): WidgetSource<T>
+    protected abstract fun source(): WidgetSource<T>
 
     @Composable
     protected abstract fun Content(state: WidgetUiState<T>)
 
     override suspend fun provideGlance(context: Context, id: GlanceId) = coroutineScope {
-        val source = source(widgetDependencies(context))
+        val source = source()
         launch { source.answerRequests() }
         // Until there is something to show, the launcher keeps what the widget showed last.
         source.state.first { it != null }
@@ -87,27 +85,14 @@ abstract class RefreshableWidget<T>(private val sample: T) : GlanceAppWidget() {
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        val theme = widgetDependencies(context).observeThemeSettings()().first()
+        val theme = get<ObserveThemeSettingsUseCase>()().first()
         provideContent { Content(WidgetUiState(theme, sample)) }
     }
 }
 
-class RefreshWidgetsAction : ActionCallback {
+class RefreshWidgetsAction :
+    ActionCallback,
+    KoinComponent {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
-        widgetDependencies(context).updater().update()
+        get<WidgetUpdater>().update()
 }
-
-@EntryPoint
-@InstallIn(SingletonComponent::class)
-interface WidgetEntryPoint {
-    fun updater(): WidgetUpdater
-    fun clusterPods(): ClusterPodsSource
-    fun clusterUsage(): ClusterUsageSource
-    fun argoCd(): ArgoCdSource
-    fun observeThemeSettings(): ObserveThemeSettingsUseCase
-    fun observePortForwards(): ObservePortForwardSessionsUseCase
-    fun stopPortForward(): StopPortForwardUseCase
-}
-
-internal fun widgetDependencies(context: Context): WidgetEntryPoint =
-    EntryPointAccessors.fromApplication<WidgetEntryPoint>(context)

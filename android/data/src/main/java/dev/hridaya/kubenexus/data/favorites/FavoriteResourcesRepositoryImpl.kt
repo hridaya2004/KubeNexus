@@ -8,8 +8,6 @@ import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.data.source.local.readablePreferences
 import dev.hridaya.kubenexus.domain.favorites.FavoriteResourcesRepository
 import dev.hridaya.kubenexus.domain.resources.ResourceKinds
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
@@ -17,8 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 /** Stored as one comma-separated preference; defaults to the kinds Home used to list. */
-@Singleton
-internal class FavoriteResourcesRepositoryImpl @Inject constructor(
+internal class FavoriteResourcesRepositoryImpl(
     private val dataStore: DataStore<Preferences>,
     private val dispatcherProvider: DispatcherProvider,
 ) : FavoriteResourcesRepository {

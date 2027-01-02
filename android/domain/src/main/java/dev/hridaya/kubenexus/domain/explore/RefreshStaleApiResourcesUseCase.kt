@@ -1,10 +1,9 @@
 package dev.hridaya.kubenexus.domain.explore
 
-import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 
 /** Asks the cluster for its API resources once the cached list is older than kubectl keeps its own. */
-class RefreshStaleApiResourcesUseCase @Inject constructor(
+class RefreshStaleApiResourcesUseCase(
     private val exploreRepository: ExploreRepository,
 ) {
     suspend operator fun invoke(clusterId: String, nowMillis: Long) {

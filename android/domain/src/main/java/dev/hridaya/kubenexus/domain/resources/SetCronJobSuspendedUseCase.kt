@@ -1,10 +1,9 @@
 package dev.hridaya.kubenexus.domain.resources
 
 import dev.hridaya.kubenexus.core.common.result.Result
-import javax.inject.Inject
 
 /** Holds a CronJob back from starting Jobs, or lets it start them again. */
-class SetCronJobSuspendedUseCase @Inject constructor(
+class SetCronJobSuspendedUseCase(
     private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(

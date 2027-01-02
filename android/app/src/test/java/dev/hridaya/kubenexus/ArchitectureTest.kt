@@ -32,7 +32,7 @@ class ArchitectureTest {
     fun `only use cases call repositories`() {
         val app = filesOf("app")
         val domain = filesOf("domain")
-        val (modules, data) = filesOf("data").partition { "import dagger.Module" in it.readText() }
+        val (modules, data) = filesOf("data").partition { "import org.koin.dsl.module" in it.readText() }
 
         val bound = modules.flatMap { namesIn(it) }
         val repositories = domain.flatMap { Regex("interface (\\w+)").findAll(it.readText()) }

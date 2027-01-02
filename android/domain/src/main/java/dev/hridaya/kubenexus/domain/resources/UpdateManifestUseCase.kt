@@ -1,10 +1,9 @@
 package dev.hridaya.kubenexus.domain.resources
 
 import dev.hridaya.kubenexus.core.common.result.Result
-import javax.inject.Inject
 
 /** Saves an edited manifest, sending only what differs from the original. */
-class UpdateManifestUseCase @Inject constructor(
+class UpdateManifestUseCase(
     private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(

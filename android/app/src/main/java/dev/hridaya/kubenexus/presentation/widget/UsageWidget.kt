@@ -30,9 +30,8 @@ import dev.hridaya.kubenexus.domain.settings.ObserveThemeSettingsUseCase
 import dev.hridaya.kubenexus.presentation.clusters.UsageStat
 import dev.hridaya.kubenexus.presentation.clusters.usageStats
 import dev.hridaya.kubenexus.presentation.common.components.StatusTone
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
+import org.koin.core.component.get
 
 private val USAGE_SQUARE = DpSize(100.dp, 90.dp)
 private val USAGE_WIDE = DpSize(220.dp, 90.dp)
@@ -48,8 +47,7 @@ data class ClusterUsage(
 
 data class ReadyNodes(val ready: Int, val total: Int)
 
-@Singleton
-class ClusterUsageSource @Inject constructor(
+class ClusterUsageSource(
     private val getActiveCluster: GetActiveClusterUseCase,
     private val getClusterInfo: GetClusterInfoUseCase,
     observeThemeSettings: ObserveThemeSettingsUseCase,
@@ -82,7 +80,7 @@ class UsageWidget :
     override val sizeMode = SizeMode.Responsive(setOf(USAGE_SQUARE, USAGE_WIDE, USAGE_FULL))
     override val previewSizeMode = SizeMode.Responsive(setOf(USAGE_FULL))
 
-    override fun source(dependencies: WidgetEntryPoint) = dependencies.clusterUsage()
+    override fun source() = get<ClusterUsageSource>()
 
     @Composable
     override fun Content(state: WidgetUiState<ClusterUsage>) {

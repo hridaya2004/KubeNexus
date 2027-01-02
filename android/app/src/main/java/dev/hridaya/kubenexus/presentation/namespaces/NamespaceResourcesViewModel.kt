@@ -2,10 +2,6 @@ package dev.hridaya.kubenexus.presentation.namespaces
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
 import dev.hridaya.kubenexus.domain.clusters.ActiveCluster
@@ -44,9 +40,8 @@ import kotlinx.coroutines.launch
  * Everything inside one namespace: the live objects of every namespaced kind the app lists,
  * grouped by kind, watched while the screen is shown. Synced when nothing is shown yet, and after that only on [NamespaceResourcesUiAction.Refresh].
  */
-@HiltViewModel(assistedFactory = NamespaceResourcesViewModel.Factory::class)
-class NamespaceResourcesViewModel @AssistedInject constructor(
-    @Assisted private val namespace: String,
+class NamespaceResourcesViewModel(
+    private val namespace: String,
     activeCluster: ActiveCluster,
     private val observeResources: ObserveResourcesUseCase,
     private val observeLiveIssue: ObserveLiveIssueUseCase,
@@ -55,11 +50,6 @@ class NamespaceResourcesViewModel @AssistedInject constructor(
     customResourceCatalog: CustomResourceCatalog,
     private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(namespace: String): NamespaceResourcesViewModel
-    }
 
     private val clusterId = activeCluster.state.value.cluster?.id
     private val kinds = ResourceCatalog

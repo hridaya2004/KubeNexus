@@ -2,7 +2,6 @@ package dev.hridaya.kubenexus.presentation.explore
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -13,7 +12,6 @@ import dev.hridaya.kubenexus.domain.explore.GetApiResourcesUseCase
 import dev.hridaya.kubenexus.domain.explore.ResourceExplain
 import dev.hridaya.kubenexus.domain.explore.ResourceField
 import dev.hridaya.kubenexus.presentation.common.uiText
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,8 +25,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-class ExploreViewModel @Inject constructor(
+class ExploreViewModel(
     private val activeCluster: ActiveCluster,
     private val getApiResources: GetApiResourcesUseCase,
     private val explainResource: ExplainResourceUseCase,

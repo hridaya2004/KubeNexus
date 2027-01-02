@@ -35,7 +35,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -61,6 +60,8 @@ import dev.hridaya.kubenexus.presentation.resources.detail.EventCard
 import dev.hridaya.kubenexus.presentation.resources.detail.isWarning
 import dev.hridaya.kubenexus.presentation.resources.list.components.ResourceListLoading
 import dev.hridaya.kubenexus.ui.icons.AppIcons
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun NamespaceResourcesDestination(
@@ -69,11 +70,7 @@ fun NamespaceResourcesDestination(
     onOpen: (Screen) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val viewModel: NamespaceResourcesViewModel = hiltViewModel(
-        creationCallback = { factory: NamespaceResourcesViewModel.Factory ->
-            factory.create(screen.name)
-        },
-    )
+    val viewModel: NamespaceResourcesViewModel = koinViewModel { parametersOf(screen.name) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     NamespaceResourcesScreen(
         uiState = uiState,

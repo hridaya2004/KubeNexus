@@ -6,14 +6,12 @@ import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.ServiceCompat
-import dagger.hilt.android.AndroidEntryPoint
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.log.APP_LOG_TAG_PREFIX
 import dev.hridaya.kubenexus.core.security.LogSanitizer
 import dev.hridaya.kubenexus.domain.portforward.ObserveIsForwardingUseCase
 import dev.hridaya.kubenexus.domain.portforward.ObservePortForwardSessionsUseCase
 import dev.hridaya.kubenexus.domain.portforward.StopAllPortForwardsUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -21,6 +19,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 
 /**
  * Foreground Service that keeps Kubernetes port-forward TCP tunnels and native Go
@@ -30,20 +29,15 @@ import kotlinx.coroutines.launch
  * budget runs out the system calls [onTimeout], and the service must stop within seconds
  * or the app is crashed, so it closes the tunnels and tells the user why.
  */
-@AndroidEntryPoint
 class PortForwardService : Service() {
 
-    @Inject
-    lateinit var observeSessions: ObservePortForwardSessionsUseCase
+    private val observeSessions: ObservePortForwardSessionsUseCase by inject()
 
-    @Inject
-    lateinit var observeIsForwarding: ObserveIsForwardingUseCase
+    private val observeIsForwarding: ObserveIsForwardingUseCase by inject()
 
-    @Inject
-    lateinit var stopAllPortForwards: StopAllPortForwardsUseCase
+    private val stopAllPortForwards: StopAllPortForwardsUseCase by inject()
 
-    @Inject
-    lateinit var notificationManager: PortForwardNotificationManager
+    private val notificationManager: PortForwardNotificationManager by inject()
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var observeJob: Job? = null

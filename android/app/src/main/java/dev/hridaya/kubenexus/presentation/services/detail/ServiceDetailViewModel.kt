@@ -2,10 +2,6 @@ package dev.hridaya.kubenexus.presentation.services.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -25,23 +21,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Detail screen for one Service, from where its ports can be forwarded. */
-@HiltViewModel(assistedFactory = ServiceDetailViewModel.Factory::class)
-class ServiceDetailViewModel @AssistedInject constructor(
-    @Assisted("serviceName") private val serviceName: String,
-    @Assisted("namespace") private val namespace: String,
+class ServiceDetailViewModel(
+    private val serviceName: String,
+    private val namespace: String,
     private val activeCluster: ActiveCluster,
     detailLoaders: DetailLoaders,
     private val deleteResource: DeleteResourceUseCase,
     dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(
-            @Assisted("serviceName") serviceName: String,
-            @Assisted("namespace") namespace: String,
-        ): ServiceDetailViewModel
-    }
 
     private val _uiState = MutableStateFlow(
         ServiceDetailUiState(

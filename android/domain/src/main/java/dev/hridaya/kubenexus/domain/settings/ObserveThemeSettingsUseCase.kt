@@ -1,10 +1,9 @@
 package dev.hridaya.kubenexus.domain.settings
 
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
-class ObserveThemeSettingsUseCase @Inject constructor(
+class ObserveThemeSettingsUseCase(
     private val repository: ThemePreferencesRepository,
 ) {
     operator fun invoke(): Flow<ThemeSettings> =

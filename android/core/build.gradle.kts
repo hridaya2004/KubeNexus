@@ -20,7 +20,6 @@ kotlin {
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.javax.inject)
 
     testFixturesImplementation(libs.kotlinx.coroutines.core)
 

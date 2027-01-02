@@ -8,8 +8,6 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.data.source.local.readablePreferences
 import dev.hridaya.kubenexus.domain.settings.ThemeMode
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -24,8 +22,7 @@ internal interface ThemePreferencesLocalDataSource {
     suspend fun setDynamicColor(enabled: Boolean)
 }
 
-@Singleton
-internal class DataStoreThemePreferencesDataSource @Inject constructor(
+internal class DataStoreThemePreferencesDataSource(
     private val dataStore: DataStore<Preferences>,
     private val dispatcherProvider: DispatcherProvider,
 ) : ThemePreferencesLocalDataSource {

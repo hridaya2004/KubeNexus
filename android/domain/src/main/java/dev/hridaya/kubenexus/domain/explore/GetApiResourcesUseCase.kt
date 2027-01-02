@@ -1,10 +1,9 @@
 package dev.hridaya.kubenexus.domain.explore
 
 import dev.hridaya.kubenexus.core.common.result.Result
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 
-class GetApiResourcesUseCase @Inject constructor(
+class GetApiResourcesUseCase(
     private val exploreRepository: ExploreRepository,
 ) {
     fun getStream(clusterId: String?): Flow<List<ApiResource>> =

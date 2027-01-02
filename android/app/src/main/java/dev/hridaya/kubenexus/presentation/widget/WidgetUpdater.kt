@@ -4,15 +4,11 @@ import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.setWidgetPreviews
 import androidx.glance.appwidget.updateAll
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.hridaya.kubenexus.domain.portforward.ObservePortForwardSessionsUseCase
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Brings the widgets on the home screen up to date. */
-@Singleton
-class WidgetUpdater @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+class WidgetUpdater(
+    private val context: Context,
     private val clusterPods: ClusterPodsSource,
     private val clusterUsage: ClusterUsageSource,
     private val argoCd: ArgoCdSource,

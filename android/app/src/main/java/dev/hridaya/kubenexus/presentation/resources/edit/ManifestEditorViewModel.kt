@@ -2,10 +2,6 @@ package dev.hridaya.kubenexus.presentation.resources.edit
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.AppError
@@ -36,26 +32,16 @@ import kotlinx.serialization.json.JsonObject
  *
  * Like [DataObjectEditorViewModel], the text lives only here and never in saved state.
  */
-@HiltViewModel(assistedFactory = ManifestEditorViewModel.Factory::class)
-class ManifestEditorViewModel @AssistedInject constructor(
-    @Assisted private val kind: GenericKind,
-    @Assisted("namespace") private val namespace: String,
-    @Assisted("name") private val name: String,
+class ManifestEditorViewModel(
+    private val kind: GenericKind,
+    private val namespace: String,
+    private val name: String,
     activeCluster: ActiveCluster,
     private val getEditableManifest: GetEditableManifestUseCase,
     private val updateManifest: UpdateManifestUseCase,
     private val getResourceSchema: GetResourceSchemaUseCase,
     private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(
-            kind: GenericKind,
-            @Assisted("namespace") namespace: String,
-            @Assisted("name") name: String,
-        ): ManifestEditorViewModel
-    }
 
     private val clusterId = activeCluster.state.value.cluster?.id
     private var original: EditableManifest? = null

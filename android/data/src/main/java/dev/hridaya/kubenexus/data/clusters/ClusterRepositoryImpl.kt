@@ -16,13 +16,12 @@ import dev.hridaya.kubenexus.domain.clusters.ClusterRepository
 import dev.hridaya.kubenexus.domain.clusters.LimitedAccess
 import dev.hridaya.kubenexus.domain.resources.ResourceType
 import java.util.UUID
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
-internal class ClusterRepositoryImpl @Inject constructor(
+internal class ClusterRepositoryImpl(
     private val clusterDao: ClusterDao,
     private val clusterCalls: ClusterCallRunner,
     private val connectionTester: ClusterConnectionTester,

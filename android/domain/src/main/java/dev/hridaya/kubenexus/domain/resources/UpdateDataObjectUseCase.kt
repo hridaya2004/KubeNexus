@@ -2,13 +2,12 @@ package dev.hridaya.kubenexus.domain.resources
 
 import dev.hridaya.kubenexus.core.common.result.AppError
 import dev.hridaya.kubenexus.core.common.result.Result
-import javax.inject.Inject
 
 /**
  * Saves the edits made to an object that holds key/value data. Only the keys that changed are
  * sent, so a concurrent edit to another key is not overwritten.
  */
-class UpdateDataObjectUseCase @Inject constructor(
+class UpdateDataObjectUseCase(
     private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(

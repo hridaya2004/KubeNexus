@@ -2,27 +2,24 @@ package dev.hridaya.kubenexus
 
 import android.app.Application
 import android.content.Context
-import dagger.hilt.android.HiltAndroidApp
-import dev.hridaya.kubenexus.core.di.ApplicationScope
+import dev.hridaya.kubenexus.data.di.dataModule
 import dev.hridaya.kubenexus.data.startup.DataLayerInitializer
+import dev.hridaya.kubenexus.di.appModule
 import dev.hridaya.kubenexus.presentation.argocd.install.ArgoCdModule
 import dev.hridaya.kubenexus.presentation.widget.WidgetUpdater
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
 
-@HiltAndroidApp
 class KubeNexusApp : Application() {
 
-    @Inject
-    lateinit var dataLayerInitializer: DataLayerInitializer
+    private val dataLayerInitializer: DataLayerInitializer by inject()
 
-    @Inject
-    lateinit var widgetUpdater: WidgetUpdater
+    private val widgetUpdater: WidgetUpdater by inject()
 
-    @Inject
-    @ApplicationScope
-    lateinit var applicationScope: CoroutineScope
+    private val applicationScope: CoroutineScope by inject()
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
@@ -31,6 +28,10 @@ class KubeNexusApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        startKoin {
+            androidContext(this@KubeNexusApp)
+            modules(appModule, dataModule)
+        }
         dataLayerInitializer.initialize()
         applicationScope.launch { widgetUpdater.followPortForwards() }
     }

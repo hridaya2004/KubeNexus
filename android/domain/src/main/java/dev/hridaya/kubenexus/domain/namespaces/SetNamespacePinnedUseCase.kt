@@ -1,8 +1,6 @@
 package dev.hridaya.kubenexus.domain.namespaces
 
-import javax.inject.Inject
-
-class SetNamespacePinnedUseCase @Inject constructor(
+class SetNamespacePinnedUseCase(
     private val repository: NamespaceFilterRepository,
 ) {
     suspend operator fun invoke(clusterId: String?, namespace: String, pinned: Boolean) =

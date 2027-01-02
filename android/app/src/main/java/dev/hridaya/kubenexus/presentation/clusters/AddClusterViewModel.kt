@@ -2,7 +2,6 @@ package dev.hridaya.kubenexus.presentation.clusters
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.AppError
@@ -12,7 +11,6 @@ import dev.hridaya.kubenexus.domain.clusters.CheckAdminAccessUseCase
 import dev.hridaya.kubenexus.domain.clusters.LimitedAccess
 import dev.hridaya.kubenexus.presentation.common.UiText
 import dev.hridaya.kubenexus.presentation.common.uiText
-import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,8 +23,7 @@ import kotlinx.coroutines.launch
  * The add-cluster sheet: its form, and saving the cluster. Saving makes the new cluster
  * active, which [ClustersViewModel] picks up from the database like any other change.
  */
-@HiltViewModel
-class AddClusterViewModel @Inject constructor(
+class AddClusterViewModel(
     private val addCluster: AddClusterUseCase,
     private val checkAdminAccess: CheckAdminAccessUseCase,
     private val dispatcherProvider: DispatcherProvider,

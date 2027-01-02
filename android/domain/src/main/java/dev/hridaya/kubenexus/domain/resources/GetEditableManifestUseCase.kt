@@ -1,10 +1,9 @@
 package dev.hridaya.kubenexus.domain.resources
 
 import dev.hridaya.kubenexus.core.common.result.Result
-import javax.inject.Inject
 
 /** Reads one object as JSON text the user can edit. */
-class GetEditableManifestUseCase @Inject constructor(
+class GetEditableManifestUseCase(
     private val changes: ResourceChangeRepository,
 ) {
     suspend operator fun invoke(

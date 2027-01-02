@@ -7,7 +7,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 /**
  * The one seam between a host surface and the sessions state: hosts obtain
  * their (shared, MainScreen-scoped) [PortForwardSessionsViewModel] via
- * hiltViewModel() and read state through this function. If the collection
+ * koinViewModel() and read state through this function. If the collection
  * strategy ever changes, this is the only file hosts need to revisit.
  */
 @Composable

@@ -2,10 +2,6 @@ package dev.hridaya.kubenexus.presentation.resources.edit
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.hridaya.kubenexus.R
 import dev.hridaya.kubenexus.core.common.dispatcher.DispatcherProvider
 import dev.hridaya.kubenexus.core.common.result.Result
@@ -38,11 +34,10 @@ import kotlinx.serialization.json.JsonPrimitive
  * The form lives only in this view model, never in saved state, because a Secret's values
  * would otherwise be written to disk with the instance state.
  */
-@HiltViewModel(assistedFactory = DataObjectEditorViewModel.Factory::class)
-class DataObjectEditorViewModel @AssistedInject constructor(
-    @Assisted private val kind: GenericKind,
-    @Assisted("namespace") editNamespace: String?,
-    @Assisted("name") private val editName: String?,
+class DataObjectEditorViewModel(
+    private val kind: GenericKind,
+    editNamespace: String?,
+    private val editName: String?,
     activeCluster: ActiveCluster,
     private val getNamespaces: GetNamespacesUseCase,
     private val describeResource: DescribeResourceUseCase,
@@ -50,15 +45,6 @@ class DataObjectEditorViewModel @AssistedInject constructor(
     private val updateDataObject: UpdateDataObjectUseCase,
     private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
-
-    @AssistedFactory
-    interface Factory {
-        fun create(
-            kind: GenericKind,
-            @Assisted("namespace") namespace: String?,
-            @Assisted("name") name: String?,
-        ): DataObjectEditorViewModel
-    }
 
     private val clusterId = activeCluster.state.value.cluster?.id
     private val isEdit = editName != null
