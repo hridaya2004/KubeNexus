@@ -42,7 +42,7 @@ dependencies {
                 "include" to listOf("*.jar", "*.aar"),
                 "exclude" to listOf("*-sources.jar"),
             ),
-        ),
+        ).builtBy(":k8s-engine:bindAar"),
     )
     testImplementation(
         fileTree(
@@ -51,7 +51,7 @@ dependencies {
                 "include" to listOf("*.jar", "*.aar"),
                 "exclude" to listOf("*-sources.jar"),
             ),
-        ),
+        ).builtBy(":k8s-engine:bindAar"),
     )
 
     implementation(project(":core"))

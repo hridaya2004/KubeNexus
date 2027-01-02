@@ -1,5 +1,5 @@
-// Go engine. Not built by Gradle: these tasks run the commands CMakeLists.txt uses, so the
-// module shows up in Android Studio and its tasks can be run from the Gradle panel.
+// Go engine. CMake builds it and rebuilds it only when its sources change; app builds run `bindAar`
+// first, so they never package an old engine.
 plugins {
     base
 }
@@ -22,7 +22,11 @@ tasks.register<Exec>("goVet") {
 
 tasks.register<Exec>("bindAar") {
     group = "build"
-    description = "Builds android/data/libs/kubenexus.aar with gomobile (cmake target jni-go)."
+    description = "Builds android/data/libs/kubenexus.aar with gomobile, and the Play engines for a Play release."
     workingDir = repoRoot.asFile
-    commandLine("sh", "-c", "cmake -B build && cmake --build build --target jni-go")
+    val target = if (providers.gradleProperty("playRelease").isPresent) "jni-go-play" else "jni-go"
+    commandLine("sh", "-c", "cmake -B build && cmake --build build --target $target")
+    // Set where the libraries are already built: by the CMake app targets and by CI.
+    val isNativeBuilt = providers.gradleProperty("nativeBuilt").isPresent
+    onlyIf { !isNativeBuilt }
 }

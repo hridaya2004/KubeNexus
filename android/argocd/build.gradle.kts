@@ -24,6 +24,10 @@ android {
     }
 }
 
+tasks.named { it.startsWith("merge") && it.endsWith("JniLibFolders") }.configureEach {
+    dependsOn(":k8s-engine:bindAar")
+}
+
 dependencies {
     implementation(project(":app"))
 }

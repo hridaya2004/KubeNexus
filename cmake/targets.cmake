@@ -1,4 +1,6 @@
 # Targets that build no native library. Kept out of the library stamps, so an edit here rebuilds nothing.
+list(PREPEND GRADLE ${CMAKE_COMMAND} -E env ORG_GRADLE_PROJECT_nativeBuilt=true)
+
 add_custom_target(verify-jni
   COMMAND ${SDK_ENV} ${CMAKE_SOURCE_DIR}/scripts/verify_jni.sh ${ANDROID_NDK_HOME} ${JNI_LIBS} ${GO_AAR} ${ABIS}
   USES_TERMINAL VERBATIM)

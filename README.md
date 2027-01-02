@@ -67,12 +67,9 @@ cmake --build build --target install-debug
 This also installs the pinned NDK, accepting its license for you, and builds the native libraries.
 Afterward the project opens in Android Studio as usual.
 
-Gradle and Android Studio don't build the native libraries. After you pull or edit `k8s-engine` or
-`libghostty`, run:
+Builds from Android Studio or Gradle also rebuild the native libraries when their sources change.
 
-```sh
-cmake --build build --target jni-go jni-zig
-```
+Run any target with `cmake --build build --target <name>`, and list them all with the target `help`:
 
 | Target | What it does |
 |---|---|
@@ -84,7 +81,7 @@ cmake --build build --target jni-go jni-zig
 Release builds are signed with the debug key unless `KEYSTORE_PATH` is set, so don't distribute
 those.
 
-Run the tests, once the native libraries are built, with:
+Run the tests with:
 
 ```sh
 ./gradlew testDebugUnitTest :core:test :domain:test

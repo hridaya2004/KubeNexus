@@ -13,6 +13,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  ORG_GRADLE_PROJECT_nativeBuilt: true
+
 jobs:
   native:
     name: Native libraries

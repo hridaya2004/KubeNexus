@@ -167,7 +167,7 @@ androidComponents {
     }
 }
 
-// Gradle does not build the native libraries, and would package the app without the missing ones.
+// Gradle would package the app without a missing native library and still succeed.
 val nativeLibs = listOf("arm64-v8a", "x86_64").flatMap { abi ->
     listOf("src/main/jniLibs/$abi/libghostty_jni.so") +
         if (playRelease) {
@@ -180,6 +180,9 @@ val nativeLibs = listOf("arm64-v8a", "x86_64").flatMap { abi ->
         }
 }.map { file(it) }
 val nativeTargets = if (playRelease) "jni-zig jni-go-play" else "jni-zig jni-go"
+tasks.named { it.startsWith("merge") && it.endsWith("JniLibFolders") }.configureEach {
+    dependsOn(":libghostty:zigBuild", ":k8s-engine:bindAar")
+}
 tasks.named { it.startsWith("merge") && it.endsWith("NativeLibs") }.configureEach {
     val libs = nativeLibs
     val targets = nativeTargets
@@ -258,7 +261,7 @@ dependencies {
                 "include" to listOf("*.jar", "*.aar"),
                 "exclude" to listOf("*-sources.jar"),
             ),
-        ),
+        ).builtBy(":k8s-engine:bindAar"),
     )
 
     // Sub-module dependencies
